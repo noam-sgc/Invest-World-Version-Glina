@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { Rich } from './Common';
+import { Rich, speak } from './Common';
 import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
 import { defaultChips, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
@@ -9,6 +9,7 @@ import { ENV_MAP } from '../data/lessons';
 import { levelFromXp } from '../utils';
 import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
+import { questStep } from '../journey/quest';
 
 const memory: LumeMemory = {};
 
@@ -19,14 +20,15 @@ export function useLumeContext(): () => LumeContext {
     const level = levelFromXp(s.xp);
     const unlocked = (env: EnvId) => s.mode === 'compacta' || level >= ENV_MAP[env].unlockLevel;
     const m = nextMission(s, unlocked);
+    const q = s.mode === 'compacta' && !s.journey.done ? questStep(s.journey.step) : null;
     return {
       playerName: s.profile.name,
       cash: s.cash,
       totalWealth: portfolioBreakdown(s, Object.values(useNet.getState().listings)).total,
       level,
       day: s.day,
-      nextMissionTitle: m?.title,
-      nextMissionHint: m?.hint,
+      nextMissionTitle: q ? `Passo ${s.journey.step + 1}: ${q.title}` : m?.title,
+      nextMissionHint: q ? q.instruction : m?.hint,
       hasCompany: !!s.company,
       building: ui.building,
       usdRate: s.market.fx.USD,
@@ -79,6 +81,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     const reply = think(question, getCtx(), memory);
     setTimeout(() => {
       addChat({ from: 'lume', text: reply.text });
+      if (useGame.getState().settings.lumeSpeaks) speak(reply.text, true);
       setChips(reply.chips);
       setLastAction(reply.action ?? null);
       setTyping(false);
@@ -120,6 +123,9 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
               <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Chat do Lume</div>
               <div className="tiny" style={{ opacity: 0.85 }}>IA local de educação financeira · offline</div>
             </div>
+            <button className="btn xs ghost" onClick={() => useUI.getState().setSettings(true)} title="Voz, volume e idioma" aria-label="Configurações de voz">
+              ⚙️
+            </button>
             <button className="btn xs ghost" onClick={() => useGame.getState().clearChat()} title="Limpar conversa">
               🧹
             </button>
@@ -130,7 +136,16 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
           <div className="lume-msgs" ref={listRef}>
             {shown.map((m) => (
               <div key={m.id} className={`msg ${m.from}`}>
-                {m.from === 'lume' ? <Rich text={m.text} /> : m.text}
+                {m.from === 'lume' ? (
+                  <>
+                    <Rich text={m.text} />
+                    <button className="msg-speak" onClick={() => speak(m.text, true)} aria-label="Ouvir resposta" title="Ouvir">
+                      🔊
+                    </button>
+                  </>
+                ) : (
+                  m.text
+                )}
               </div>
             ))}
             {typing && (

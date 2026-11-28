@@ -22,12 +22,10 @@ export default function LibraryScreen() {
   const [topic, setTopic] = useState<string | null>(ui.libraryTopic);
   const [video, setVideo] = useState<string | null>(null);
   const read = useGame((s) => s.topicsRead);
-  const started = useGame((s) => s.started);
 
   const leave = () => {
     useUI.setState({ libraryTopic: null });
-    if (ui.prevScreen === 'world' && started) ui.go('world');
-    else ui.go('title');
+    ui.back();
   };
 
   const module = MODULES.find((m) => m.id === mod);

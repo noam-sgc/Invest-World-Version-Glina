@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AppId, EnvId } from '../types';
+import type { AppId, PlaceId } from '../types';
 
 export type Screen = 'title' | 'avatar' | 'newworld' | 'world' | 'library' | 'friends' | 'journey' | 'pretest' | 'report';
 
@@ -14,7 +14,8 @@ export interface Toast {
 interface UIState {
   screen: Screen;
   prevScreen: Screen;
-  building: EnvId | null;
+  history: Screen[];
+  building: PlaceId | null;
   phoneOpen: boolean;
   phoneApp: AppId | null;
   phoneParams: Record<string, string>;
@@ -31,7 +32,8 @@ interface UIState {
   paused: boolean;
   go: (s: Screen) => void;
   back: () => void;
-  enterBuilding: (e: EnvId | null) => void;
+  home: () => void;
+  enterBuilding: (e: PlaceId | null) => void;
   openPhone: (app?: AppId | null, params?: Record<string, string>) => void;
   closePhone: () => void;
   setLume: (open: boolean, hint?: string | null) => void;
@@ -51,6 +53,7 @@ let tid = 1;
 export const useUI = create<UIState>((set, get) => ({
   screen: 'title',
   prevScreen: 'title',
+  history: [],
   building: null,
   phoneOpen: false,
   phoneApp: null,
@@ -66,8 +69,19 @@ export const useUI = create<UIState>((set, get) => ({
   achievementPopup: null,
   levelUp: null,
   paused: false,
-  go: (screen) => set({ prevScreen: get().screen, screen, phoneOpen: false, mapOpen: false }),
-  back: () => set({ screen: get().prevScreen === get().screen ? 'title' : get().prevScreen }),
+  // navegação com histórico: "Voltar" sempre retorna para a tela de origem
+  go: (screen) => {
+    const cur = get().screen;
+    if (cur === screen) return;
+    set({ prevScreen: cur, history: [...get().history, cur].slice(-20), screen, phoneOpen: false, mapOpen: false, building: null });
+  },
+  back: () => {
+    const h = [...get().history];
+    let prev = h.pop() ?? 'title';
+    while (prev === get().screen && h.length) prev = h.pop()!;
+    set({ screen: prev, prevScreen: h[h.length - 1] ?? 'title', history: h, phoneOpen: false, mapOpen: false });
+  },
+  home: () => set({ screen: 'title', prevScreen: 'title', history: [], phoneOpen: false, mapOpen: false, building: null }),
   enterBuilding: (building) => set({ building, phoneOpen: false, mapOpen: false }),
   openPhone: (app = null, params = {}) => set({ phoneOpen: true, phoneApp: app, phoneParams: params }),
   closePhone: () => set({ phoneOpen: false, phoneApp: null }),
@@ -76,8 +90,17 @@ export const useUI = create<UIState>((set, get) => ({
   setChat: (chatOpen) => set({ chatOpen }),
   setMap: (mapOpen) => set({ mapOpen }),
   setSettings: (settingsOpen) => set({ settingsOpen }),
-  openLibrary: (topic = null, tab = 'modulos') =>
-    set({ prevScreen: get().screen, screen: 'library', libraryTopic: topic, libraryTab: tab, phoneOpen: false }),
+  openLibrary: (topic = null, tab = 'modulos') => {
+    const cur = get().screen;
+    set({
+      prevScreen: cur,
+      history: cur === 'library' ? get().history : [...get().history, cur].slice(-20),
+      screen: 'library',
+      libraryTopic: topic,
+      libraryTab: tab,
+      phoneOpen: false,
+    });
+  },
   toast: (t) => {
     const id = tid++;
     set({ toasts: [...get().toasts, { ...t, id }].slice(-4) });

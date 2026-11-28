@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useUI } from '../store/ui';
 import { ACH_MAP } from '../data/missions';
+import { useGame } from '../store/game';
 
 export function Modal({ children, onClose, wide = false, title, light = false }: { children: ReactNode; onClose?: () => void; wide?: boolean; title?: ReactNode; light?: boolean }) {
   useEffect(() => {
@@ -118,15 +119,41 @@ export function Stat({ label, value, sub, color }: { label: string; value: React
   );
 }
 
-/** Narração por voz (Web Speech API) para as mini-aulas em "vídeo". */
+/** Narração por voz (Web Speech API), com volume, idioma, voz, velocidade e tom configuráveis. */
+export const VOICE_DEFAULTS = { voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '' };
+
+const QUALITY_HINTS = ['natural', 'neural', 'online', 'google', 'francisca', 'luciana', 'thalita', 'antonio', 'premium', 'enhanced'];
+
+export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | undefined {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
+  const voices = window.speechSynthesis.getVoices();
+  if (name) {
+    const v = voices.find((x) => x.name === name);
+    if (v) return v;
+  }
+  const same = voices.filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
+  const family = voices.filter((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  const pool = same.length ? same : family;
+  return pool.find((v) => QUALITY_HINTS.some((h) => v.name.toLowerCase().includes(h))) ?? pool[0];
+}
+
 export function speak(text: string, enabled = true) {
   if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings };
+  if (st.voiceVolume <= 0) return;
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[*_#]/g, ''));
-  u.lang = 'pt-BR';
-  u.rate = 1.02;
-  u.pitch = 1.15;
-  const voice = window.speechSynthesis.getVoices().find((v) => v.lang.startsWith('pt'));
+  const clean = text
+    .replace(/[*_#]/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/IW\$\s?([\d.,]+)/g, '$1 moedas IW').replace(/IW\$/g, 'moedas IW')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = st.voiceLang;
+  u.volume = st.voiceVolume;
+  u.rate = st.voiceRate;
+  u.pitch = st.voicePitch;
+  const voice = pickVoice(st.voiceLang, st.voiceName);
   if (voice) u.voice = voice;
   window.speechSynthesis.speak(u);
 }

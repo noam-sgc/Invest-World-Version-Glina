@@ -45,7 +45,7 @@ export default function JourneyScreen() {
   return (
     <div className="page">
       <div className="page-head">
-        <button className="btn sm ghost" onClick={() => go(useGame.getState().started ? 'world' : 'title')} aria-label="Sair da jornada">
+        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Sair da jornada">
           ✕
         </button>
         <div className="grow">
@@ -111,7 +111,7 @@ export default function JourneyScreen() {
   );
 }
 
-function Intro({ onNext }: { onNext: () => void }) {
+export function Intro({ onNext }: { onNext: () => void }) {
   return (
     <>
       <Lume>
@@ -146,7 +146,7 @@ function Intro({ onNext }: { onNext: () => void }) {
   );
 }
 
-function StepCota({ onNext }: { onNext: () => void }) {
+export function StepCota({ onNext }: { onNext: () => void }) {
   const l = useGame((s) => s.cotaMarket.find((x) => x.id === 'mundotech'))!;
   const holding = useGame((s) => s.cotaHoldings.find((h) => h.companyId === 'mundotech'));
   const [qty, setQty] = useState(10);
@@ -209,7 +209,7 @@ const ROLES = [
   { id: 'contrato', label: '🤖 Contrato inteligente', fn: 'Programa que executa regras automaticamente' },
 ];
 
-function StepToken({ onNext }: { onNext: () => void }) {
+export function StepToken({ onNext }: { onNext: () => void }) {
   const ledger = useGame((s) => s.ledger);
   const [tampered, setTampered] = useState(false);
   const [match, setMatch] = useState<Record<string, string>>({});
@@ -305,7 +305,7 @@ function StepToken({ onNext }: { onNext: () => void }) {
   );
 }
 
-function StepWallet({ onNext }: { onNext: () => void }) {
+export function StepWallet({ onNext }: { onNext: () => void }) {
   const holding = useGame((s) => s.cotaHoldings.find((h) => h.companyId === 'mundotech'));
   const l = useGame((s) => s.cotaMarket.find((x) => x.id === 'mundotech'))!;
   const cash = useGame((s) => s.cash);
@@ -348,7 +348,7 @@ function StepWallet({ onNext }: { onNext: () => void }) {
   );
 }
 
-function StepRisk({ onNext }: { onNext: () => void }) {
+export function StepRisk({ onNext }: { onNext: () => void }) {
   const [phase, setPhase] = useState(0);
   const [decision, setDecision] = useState<string | null>(null);
   const [scam, setScam] = useState<number | null>(null);
@@ -444,7 +444,7 @@ const SCENARIOS = [
   { id: 'crash', label: '📉 Crise global' },
 ] as const;
 
-function StepInternational({ onNext }: { onNext: () => void }) {
+export function StepInternational({ onNext }: { onNext: () => void }) {
   const s = useGame();
   const [answers, setAnswers] = useState<number[]>([]);
   const [alloc, setAlloc] = useState<Record<string, number>>({ reais: 40, etf: 30, tbond: 20, cota: 10 });
@@ -560,7 +560,7 @@ const STATEMENTS = [
   { t: 'Seu significado e seus direitos dependem de quem o emitiu e das regras da rede.', a: 'token' },
 ];
 
-function StepCompare({ onNext }: { onNext: () => void }) {
+export function StepCompare({ onNext }: { onNext: () => void }) {
   const [ans, setAns] = useState<Record<number, string>>({});
   const correct = STATEMENTS.filter((st, i) => ans[i] === st.a).length;
   const done = Object.keys(ans).length === STATEMENTS.length;
@@ -604,7 +604,7 @@ function StepCompare({ onNext }: { onNext: () => void }) {
   );
 }
 
-function StepExplain({ onNext }: { onNext: () => void }) {
+export function StepExplain({ onNext }: { onNext: () => void }) {
   const [txt, setTxt] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState(false);
   const keys = Object.keys(CONCEPT_KEYWORDS);

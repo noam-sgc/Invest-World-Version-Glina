@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
+import SettingsPanel from './components/SettingsPanel';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
 import { toast, useUI } from './store/ui';
@@ -26,13 +27,12 @@ function Loading() {
 }
 
 function ReportScreen() {
-  const go = useUI((s) => s.go);
   const post = useGame((s) => s.postTest);
   const [testing, setTesting] = useState(false);
   return (
     <div className="page">
       <div className="page-head">
-        <button className="btn sm ghost" onClick={() => go(useGame.getState().started ? 'world' : 'title')} aria-label="Voltar">
+        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
         <h2>📊 Relatório de aprendizagem</h2>
@@ -113,6 +113,7 @@ function useProgressWatcher() {
 
 export default function App() {
   const screen = useUI((s) => s.screen);
+  const settingsOpen = useUI((s) => s.settingsOpen);
   useDayClock(screen === 'world');
   useProgressWatcher();
 
@@ -139,6 +140,7 @@ export default function App() {
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
       </Suspense>
+      {settingsOpen && <SettingsPanel />}
       <Toasts />
       <AchievementPopup />
       <LevelUpPopup />

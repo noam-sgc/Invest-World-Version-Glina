@@ -1,4 +1,4 @@
-import type { AppId, EnvId } from '../types';
+import type { AppId, EnvId, PlaceId } from '../types';
 
 export interface Lesson {
   id: string;
@@ -69,3 +69,25 @@ export const ENV_ART: Partial<Record<EnvId, { card: string; scene: string }>> = 
   global: { card: '/art/card-global.webp', scene: '/art/scene-global.webp' },
   conectada: { card: '/art/card-conectada.webp', scene: '/art/card-conectada.webp' },
 };
+
+export interface PlaceDef {
+  id: PlaceId;
+  env: EnvId; // ambiente/aulas a que pertence
+  name: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+}
+
+const CITY_PLACES: PlaceDef[] = [
+  { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
+  { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
+  { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+];
+
+export const PLACES: PlaceDef[] = [
+  ...CITY_PLACES,
+  ...ENVS.filter((e) => e.id !== 'cidade').map((e) => ({ id: e.id as PlaceId, env: e.id, name: e.name, subtitle: e.subtitle, icon: e.icon, color: e.color })),
+];
+export const PLACE_MAP: Record<string, PlaceDef> = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+export const placeArt = (id: PlaceId) => (id === 'mercado' ? ENV_ART.cidade : (ENV_ART as Record<string, { card: string; scene: string } | undefined>)[id]);

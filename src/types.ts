@@ -15,6 +15,8 @@ export interface AvatarConfig {
   accessory: Accessory;
   /** Personagem ilustrado escolhido (arte 2D usada nas telas). */
   preset?: CharacterPreset;
+  /** Cor dos óculos na ilustração ('' = original). */
+  glassesColor?: string;
 }
 
 export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';
@@ -240,6 +242,9 @@ export type EnvId =
   | 'global'
   | 'conectada'
   | 'biblioteca';
+
+/** Lugares onde dá para entrar: os ambientes + os prédios do bairro Cidade do Dinheiro. */
+export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante';
 
 export type AppId =
   | 'carteira'

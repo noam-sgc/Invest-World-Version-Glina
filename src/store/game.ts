@@ -3,7 +3,6 @@ import { persist } from 'zustand/middleware';
 import type {
   AvatarConfig,
   Block,
-  CharacterPreset,
   ChatMessage,
   Company,
   CotaHolding,
@@ -25,15 +24,10 @@ import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../
 import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS } from '../data/company';
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
+import { DEFAULT_CHARACTER } from '../art/characters';
 import { clamp, levelFromXp, pushHistory, randn, uid } from '../utils';
 
-export const CHARACTER_PRESETS: Record<CharacterPreset, { label: string; img: string; avatar: AvatarConfig }> = {
-  cacheada: { label: 'Cacheada', img: '/art/char-cacheada.webp', avatar: { skin: '#c98a5e', hairStyle: 'cacheado', hairColor: '#5b3a1e', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'oculos', preset: 'cacheada' } },
-  trancas: { label: 'Tranças', img: '/art/char-trancas.webp', avatar: { skin: '#d9a273', hairStyle: 'trancas', hairColor: '#3b2314', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'oculos', preset: 'trancas' } },
-  cacheado: { label: 'Cacheado', img: '/art/char-cacheado.webp', avatar: { skin: '#d9a273', hairStyle: 'cacheado', hairColor: '#3b2314', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'nenhum', preset: 'cacheado' } },
-};
-
-export const DEFAULT_AVATAR: AvatarConfig = { ...CHARACTER_PRESETS.cacheada.avatar };
+export const DEFAULT_AVATAR: AvatarConfig = { ...DEFAULT_CHARACTER };
 
 export interface MarketState {
   prices: Record<string, number>;
@@ -60,6 +54,7 @@ export interface JourneyState {
   explanations: Record<string, string>;
   tamperTried?: boolean;
   compareCorrect?: number;
+  endSeen?: boolean;
 }
 
 export interface BudgetPlan {
@@ -103,7 +98,18 @@ export interface GameState {
   scenarioDecisions: { id: string; choice: string; day: number }[];
   securityAnswers: Record<string, boolean>;
   lumeChat: ChatMessage[];
-  settings: { narration: boolean; sound: boolean; reducedMotion: boolean; dayLength: number };
+  settings: {
+    narration: boolean;
+    sound: boolean;
+    reducedMotion: boolean;
+    dayLength: number;
+    voiceVolume?: number;
+    voiceRate?: number;
+    voicePitch?: number;
+    voiceLang?: string;
+    voiceName?: string;
+    lumeSpeaks?: boolean;
+  };
   lastSaved: number;
 }
 
@@ -182,7 +188,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   scenarioDecisions: [],
   securityAnswers: {},
   lumeChat: [],
-  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 20 },
+  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 20, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: false },
   lastSaved: Date.now(),
 });
 

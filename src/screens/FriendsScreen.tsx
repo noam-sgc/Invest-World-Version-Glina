@@ -78,7 +78,7 @@ export default function FriendsScreen() {
   return (
     <div className="page">
       <div className="page-head">
-        <button className="btn sm ghost" onClick={() => go('title')} aria-label="Voltar">
+        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
         <h2>Chamar Amigos</h2>

@@ -1,6 +1,7 @@
 import { LumeSVG } from '../components/Characters';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
+import { useSaves } from '../store/saves';
 
 export default function NewWorldScreen() {
   const newWorld = useGame((s) => s.newWorld);
@@ -8,20 +9,21 @@ export default function NewWorldScreen() {
   const go = useUI((s) => s.go);
 
   const start = (mode: 'compacta' | 'completa') => {
+    useSaves.getState().startNewSlot();
     newWorld(mode);
     useGame.getState().award('primeiro-passo');
     useUI.getState().setHint(null);
-    if (mode === 'compacta') go('journey');
+    if (mode === 'compacta') go('world');
     else go('pretest');
   };
 
   return (
     <div className="page">
       <div className="page-head">
-        <button className="btn sm ghost" onClick={() => go('title')} aria-label="Voltar">
+        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2>Novo Mundo Solo</h2>
+        <h2>Novo Mundo de Investidor</h2>
       </div>
       <div className="page-body">
         <div className="container col" style={{ gap: 16 }}>

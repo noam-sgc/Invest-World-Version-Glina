@@ -2,24 +2,26 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Portrait } from '../components/Characters';
 import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
-import { ENV_ART, ENV_MAP } from '../data/lessons';
+import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
+import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
+import QuestPanel from '../journey/QuestPanel';
+import QuestComplete from '../journey/QuestComplete';
+import { questStep } from '../journey/quest';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
-import { ENTRY_TIPS } from '../lume/brain';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
-import type { EnvId } from '../types';
+import type { EnvId, PlaceId } from '../types';
 import { levelFromXp, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
 import type { WorldInput } from '../world/World3D';
-import BuildingScreen from './BuildingScreen';
 import Phone from '../phone/Phone';
 import { ChatBox } from './FriendsScreen';
 
 const World3D = lazy(() => import('../world/World3D'));
 
-function Joystick({ input }: { input: React.MutableRefObject<WorldInput> }) {
+export function Joystick({ input }: { input: { current: { joy: { x: number; y: number } } } }) {
   const ref = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const active = useRef<number | null>(null);
@@ -121,26 +123,45 @@ export default function WorldScreen() {
   const netStatus = useNet((s) => s.status);
   const unread = useNet((s) => s.unread);
   const onlineCount = useNet((s) => Object.keys(s.players).length);
-  const [near, setNear] = useState<EnvId | null>(null);
+  const [near, setNear] = useState<PlaceId | null>(null);
+  const [questOpen, setQuestOpen] = useState(false);
   const input = useRef<WorldInput>({ joy: { x: 0, y: 0 }, walkTo: null });
   const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   const [lowQ] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches);
 
-  const unlocked = useCallback((env: EnvId) => mode === 'compacta' || level >= ENV_MAP[env].unlockLevel, [mode, level]);
+  const journeyDone = state.journey.done;
+  const unlocked = useCallback((env: EnvId) => mode === 'compacta' || journeyDone || level >= ENV_MAP[env].unlockLevel, [mode, level, journeyDone]);
   const mission = nextMission(state, unlocked);
 
-  const enter = (id: EnvId) => {
-    if (!unlocked(id)) {
-      useUI.getState().toast({ icon: '🔒', title: `${ENV_MAP[id].name} libera no nível ${ENV_MAP[id].unlockLevel}`, body: 'Conclua aulas e missões para ganhar XP.', kind: 'warn' });
-      return;
+  const questActive = mode === 'compacta' && !state.journey.done;
+  const qStep = questStep(state.journey.step);
+  // destino do farol: passo da missão (jornada curta) ou próxima missão (jornada completa)
+  const beacon: PlaceId | 'cidade' | null = questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
+  const guide = () => {
+    if (beacon) {
+      input.current.walkTo = beacon;
+      useUI.getState().toast({ icon: '🧭', title: 'Siga o farol amarelo!', body: 'Seu personagem está indo até lá.', kind: 'info' });
     }
-    useGame.getState().markVisit(id);
-    ui.enterBuilding(id);
-    if (ENTRY_TIPS[id]) useUI.getState().setHint(ENTRY_TIPS[id]);
   };
 
+  const enter = (id: PlaceId) => {
+    const env = PLACE_MAP[id].env;
+    if (!unlocked(env)) {
+      useUI.getState().toast({ icon: '🔒', title: `${PLACE_MAP[id].name} libera no nível ${ENV_MAP[env].unlockLevel}`, body: 'Conclua aulas e missões para ganhar XP.', kind: 'warn' });
+      return;
+    }
+    ui.enterBuilding(id);
+  };
+
+  // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
-    if (!state.visited.length && !ui.lumeHint) useUI.getState().setHint('Bem-vindo à cidade! Use o joystick, as setas ou toque no chão para andar. Toque em mim se precisar de ajuda!');
+    if (questActive && state.journey.step === 0 && !state.preTest) setQuestOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (questActive) useUI.getState().setHint(qStep.lume);
+    else if (!state.visited.length && !ui.lumeHint) useUI.getState().setHint('Bem-vindo à cidade! Use o joystick, as setas ou toque no chão para andar. Toque em mim se precisar de ajuda!');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -150,8 +171,11 @@ export default function WorldScreen() {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const u = useUI.getState();
-      if (u.building || u.phoneOpen || u.lumeOpen) return;
-      if ((e.key === 'e' || e.key === 'Enter') && near) enter(near);
+      if (u.building || u.phoneOpen || u.lumeOpen || u.mapOpen || u.settingsOpen || questOpen) return;
+      if ((e.key === 'e' || e.key === 'Enter' || e.key === ' ') && near) {
+        e.preventDefault();
+        enter(near);
+      }
       if (e.key === 'c') u.openPhone();
       if (e.key === 'm') u.setMap(true);
     };
@@ -159,7 +183,17 @@ export default function WorldScreen() {
     return () => window.removeEventListener('keydown', h);
   });
 
-  const paused = !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen;
+  const paused = !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen || questOpen;
+  const showComplete = state.mode === 'compacta' && state.journey.done && !state.journey.endSeen;
+
+  if (ui.building)
+    return (
+      <>
+        <InteriorScreen place={ui.building} />
+        {ui.phoneOpen && <Phone />}
+        {showComplete && <QuestComplete />}
+      </>
+    );
 
   return (
     <div className="screen">
@@ -171,7 +205,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} />
       </Suspense>
 
       <Ticker />
@@ -205,30 +239,39 @@ export default function WorldScreen() {
         </button>
       </div>
 
-      {/* missão atual */}
-      {mission && !ui.building && (
-        <div className="mission-card" role="status">
-          <div className="bulb">💡</div>
-          <div>
-            <h4>Sua missão:</h4>
-            <div className="bold">{mission.title}</div>
-            <div className="small" style={{ opacity: 0.85 }}>{mission.hint}</div>
+      {/* próximo passo, sempre visível */}
+      {questActive ? (
+        <QuestBanner here={false} onDoNow={() => setQuestOpen(true)} onGuide={guide} />
+      ) : (
+        mission && (
+          <div className="mission-card" role="status">
+            <div className="bulb">💡</div>
+            <div className="grow">
+              <h4>Próximo passo:</h4>
+              <div className="bold">{mission.title}</div>
+              <div className="small" style={{ opacity: 0.85 }}>{mission.hint}</div>
+              <button className="btn xs yellow mt" onClick={guide}>
+                🧭 Me leve até lá
+              </button>
+            </div>
           </div>
-        </div>
+        )
       )}
 
       {/* entrar no prédio */}
-      {near && !ui.building && (
-        <div className="enter-card" style={{ ['--c' as string]: ENV_MAP[near].color }}>
-          <div className="enter-art" style={ENV_ART[near] ? { backgroundImage: `url(${ENV_ART[near]!.card})` } : undefined}>
-            {!ENV_ART[near] && <span>{ENV_MAP[near].icon}</span>}
+      {near && (
+        <div className="enter-card" style={{ ['--c' as string]: PLACE_MAP[near].color }}>
+          <div className="enter-art" style={placeArt(near) ? { backgroundImage: `url(${placeArt(near)!.card})` } : undefined}>
+            {!placeArt(near) && <span>{PLACE_MAP[near].icon}</span>}
           </div>
           <div className="enter-info">
-            <div className="enter-title">{ENV_MAP[near].name}</div>
-            <div className="tiny">{unlocked(near) ? ENV_MAP[near].subtitle : `🔒 Libera no nível ${ENV_MAP[near].unlockLevel}`}</div>
+            <div className="enter-title">{PLACE_MAP[near].name}</div>
+            <div className="tiny">
+              {questActive && qStep.place === near ? `⭐ Missão: ${qStep.title}` : unlocked(PLACE_MAP[near].env) ? PLACE_MAP[near].subtitle : `🔒 Libera no nível ${ENV_MAP[PLACE_MAP[near].env].unlockLevel}`}
+            </div>
           </div>
-          <button className="btn yellow" onClick={() => enter(near)} disabled={!unlocked(near)}>
-            Entrar
+          <button className="btn yellow" onClick={() => enter(near)} disabled={!unlocked(PLACE_MAP[near].env)}>
+            <kbd>Espaço</kbd> Entrar
           </button>
         </div>
       )}
@@ -241,7 +284,7 @@ export default function WorldScreen() {
             Explore a cidade,
             <br />
             aprenda e evolua!
-            <div className="tiny muted">WASD/setas · E entra · C celular · M mapa</div>
+            <div className="tiny muted">WASD/setas · Espaço entra · C celular · M mapa</div>
           </div>
           <span className="tip-chart">📊</span>
         </div>
@@ -297,9 +340,13 @@ export default function WorldScreen() {
         />
       )}
 
-      {ui.settingsOpen && <SettingsModal />}
 
-      {ui.building && <BuildingScreen env={ui.building} />}
+      {questOpen && (
+        <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>
+          <QuestPanel onClose={() => setQuestOpen(false)} />
+        </Modal>
+      )}
+      {showComplete && <QuestComplete />}
       {ui.phoneOpen && <Phone />}
       <LumeWidget />
     </div>
@@ -329,57 +376,4 @@ function Ticker() {
   );
 }
 
-function SettingsModal() {
-  const settings = useGame((s) => s.settings);
-  const setSettings = useGame((s) => s.setSettings);
-  const go = useUI((s) => s.go);
-  const [confirmReset, setConfirmReset] = useState(false);
-  return (
-    <Modal title="⚙️ Configurações" onClose={() => useUI.getState().setSettings(false)}>
-      <div className="col">
-        <label className="row">
-          <input type="checkbox" checked={settings.narration} onChange={(e) => setSettings({ narration: e.target.checked })} /> Narração por voz nas mini-aulas
-        </label>
-        <label className="field">
-          Duração de um dia de jogo: {settings.dayLength}s
-          <input type="range" min={8} max={60} step={2} value={settings.dayLength} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
-        </label>
-        <div className="notice dark small">A cada dia as cotações mudam e chega uma notícia nova. O jogo salva automaticamente no seu navegador.</div>
-        <div className="row wrap">
-          <button className="btn" onClick={() => go('title')}>
-            🏠 Tela inicial
-          </button>
-          <button className="btn" onClick={() => go('avatar')}>
-            👕 Avatar
-          </button>
-          <button className="btn" onClick={() => go('friends')}>
-            👥 Amigos
-          </button>
-          <button className="btn" onClick={() => go('report')}>
-            📊 Relatório
-          </button>
-        </div>
-        {!confirmReset ? (
-          <button className="btn red sm" onClick={() => setConfirmReset(true)}>
-            Apagar progresso
-          </button>
-        ) : (
-          <div className="notice err">
-            Tem certeza? Isso apaga todo o progresso salvo.{' '}
-            <button
-              className="btn xs red"
-              onClick={() => {
-                useGame.getState().hardReset();
-                useUI.getState().setSettings(false);
-                go('title');
-              }}
-            >
-              Sim, apagar
-            </button>
-          </div>
-        )}
-      </div>
-    </Modal>
-  );
-}
 

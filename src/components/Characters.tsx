@@ -1,4 +1,5 @@
 import type { AvatarConfig } from '../types';
+import { useCharacterImage } from '../art/characters';
 
 /** Avatar do jogador desenhado em SVG (retrato ou corpo inteiro). */
 export function AvatarSVG({ a, size = 200, full = true, wave = false }: { a: AvatarConfig; size?: number; full?: boolean; wave?: boolean }) {
@@ -195,18 +196,13 @@ export function GuideBubble({ text, compact = false }: { guide?: 'Lume'; text: s
   );
 }
 
-const PRESET_IMG: Record<string, string> = {
-  cacheada: '/art/char-cacheada.webp',
-  trancas: '/art/char-trancas.webp',
-  cacheado: '/art/char-cacheado.webp',
-};
-
-/** Retrato redondo: usa a ilustração do personagem escolhido ou o avatar desenhado. */
+/** Retrato redondo: usa a ilustração do personagem (com as cores escolhidas) ou o avatar desenhado. */
 export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
-  if (a.preset && PRESET_IMG[a.preset])
+  const url = useCharacterImage(a);
+  if (a.preset && url)
     return (
       <img
-        src={PRESET_IMG[a.preset]}
+        src={url}
         alt=""
         width={size}
         height={size}
@@ -218,7 +214,8 @@ export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
 
 /** Corpo inteiro: ilustração do personagem ou avatar desenhado. */
 export function CharacterArt({ a, height = 300, className }: { a: AvatarConfig; height?: number; className?: string }) {
-  if (a.preset && PRESET_IMG[a.preset])
-    return <img src={PRESET_IMG[a.preset]} alt="Seu personagem" className={className} style={{ height, width: 'auto', display: 'block', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.35))' }} />;
+  const url = useCharacterImage(a);
+  if (a.preset && url)
+    return <img src={url} alt="Seu personagem" className={className} style={{ height, width: 'auto', display: 'block', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.35))' }} />;
   return <AvatarSVG a={a} size={height / 1.65} />;
 }

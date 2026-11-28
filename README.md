@@ -22,7 +22,7 @@ O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json
 
 ## O que existe no jogo
 
-- **Tela inicial**: Continuar, Novo Mundo Solo, Biblioteca Financeira, Personalizar Avatar e Chamar Amigos.
+- **Tela inicial**: Continuar, Novo Mundo de Investidor, Biblioteca Financeira, Personalizar Avatar e Chamar Amigos.
 - **Duas jornadas**
   - **Curta (≈15 min, hackathon)**: missão guiada *Meu Primeiro Investimento Internacional*, com teste inicial, cota (Mundo Tech com 100 cotas), tokenização e registro em blockchain, carteira, risco (perda simulada e golpe), perfil de investidor, câmbio, carteira internacional por cenários, comparação ação × cota × token, explicação com as próprias palavras, teste final, relatório e a conquista **Investidor Global**.
   - **Completa**: cidade aberta com 9 ambientes, 14 aulas, missões, conquistas e ambientes liberados por nível. Também tem testes inicial e final.

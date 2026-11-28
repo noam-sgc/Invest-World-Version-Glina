@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { AvatarConfig, EnvId } from '../types';
+import type { AvatarConfig } from '../types';
+import { renderCharacter } from '../art/characters';
 
 // ------------------------------------------------------------------
 // Materiais (estilo futurista: vidro refletivo, fachadas claras, neon)
@@ -88,7 +89,13 @@ export function signTexture(text: string, bg: string, fg = '#fff', w = 512, h = 
     ctx.stroke();
   }
   ctx.fillStyle = fg;
-  ctx.font = `800 ${Math.floor(h * 0.52)}px "Baloo 2", Nunito, sans-serif`;
+  // ajusta o tamanho da fonte para o texto caber na placa
+  let size = Math.floor(h * 0.52);
+  ctx.font = `800 ${size}px "Baloo 2", Nunito, sans-serif`;
+  while (size > 10 && ctx.measureText(text).width > w * 0.88) {
+    size -= 4;
+    ctx.font = `800 ${size}px "Baloo 2", Nunito, sans-serif`;
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (glow) {
@@ -223,7 +230,7 @@ export function makeLabel(text: string, opts: { bg?: string; fg?: string; size?:
 // Prédios futuristas (porta em z=0 local, virada para a praça em +z)
 // ------------------------------------------------------------------
 
-export function makeBuilding(id: EnvId, color: string): { group: THREE.Group; animate?: (t: number, dt: number) => void } {
+export function makeBuilding(id: string, color: string): { group: THREE.Group; animate?: (t: number, dt: number) => void } {
   const g = new THREE.Group();
   const anims: ((t: number, dt: number) => void)[] = [];
   const add = <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => {
@@ -232,8 +239,7 @@ export function makeBuilding(id: EnvId, color: string): { group: THREE.Group; an
     return o;
   };
   // base/podium arredondado comum
-  const plinth = add(rbox(10.5, 0.4, 8.5, facade('#e2e8f0'), 0.18), 0, 0.2, -4);
-  plinth.receiveShadow = true;
+  if (id !== 'arco') add(rbox(10.5, 0.4, 8.5, facade('#e2e8f0'), 0.18), 0, 0.2, -4);
 
   switch (id) {
     case 'cidade': {
@@ -261,6 +267,76 @@ export function makeBuilding(id: EnvId, color: string): { group: THREE.Group; an
       neonRings(mall, 2.6, 1.6, 4, 1.6, '#e879f9', 0.12);
       const ms = holoSign('SHOPPING', '#7c3aed', 3.6, 0.85);
       add(ms, -7.2, 5.2, -0.6);
+      break;
+    }
+    case 'arco': {
+      // portal de entrada do bairro Cidade do Dinheiro (passa-se por dentro dele)
+      for (const x of [-4.2, 4.2]) {
+        add(curvedTower(7.5, 0.9, facade('#fef3c7'), 0.75), x, 0, 0);
+        add(cylM(1.1, 1.1, 0.3, metal('#fbbf24'), 32), x, 0.15, 0);
+        neonRings(add(new THREE.Group(), x, 0, 0), 0.85, 1.5, 3, 1.8, '#fde047', 0.2);
+      }
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.45, 16, 64, Math.PI), facade('#fde68a'));
+      add(arc, 0, 7, 0);
+      const arcGlow = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.12, 8, 64, Math.PI), neon('#f59e0b', 2.2));
+      arcGlow.position.z = 0.5;
+      add(arcGlow, 0, 7, 0.45);
+      const sign = holoSign('CIDADE DO DINHEIRO', '#dc2626', 6.4, 1.1);
+      add(sign, 0, 8.6, 0.6);
+      const sign2 = sign.clone();
+      sign2.rotation.y = Math.PI;
+      add(sign2, 0, 8.6, -0.6);
+      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.16, 40), metal('#facc15'));
+      coin.rotation.x = Math.PI / 2;
+      add(coin, 0, 11.6, 0);
+      anims.push((t) => (coin.rotation.z = t * 1.5));
+      return { group: g, animate: (t, dt) => anims.forEach((a) => a(t, dt)) };
+    }
+    case 'mercado': {
+      add(rbox(9, 4.2, 6.5, facade('#fff7ed'), 0.9), 0, 2.5, -4);
+      add(rbox(8.2, 2.6, 0.2, glass('#bae6fd'), 0.1), 0, 1.75, -0.7);
+      for (let i = 0; i < 9; i++) {
+        const strip = cylM(1.3, 1.3, 1, mat(i % 2 ? '#ffffff' : '#ef4444', { roughness: 0.6 }), 16, true, 0, Math.PI / 2);
+        strip.rotation.z = Math.PI / 2;
+        add(strip, -4 + i, 3.4, -0.6);
+      }
+      add(holoSign('MERCADO', '#dc2626', 4.6, 1.05), 0, 5.4, -0.6);
+      const cart = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.1, 8, 20), neon('#fde047', 2));
+      add(cart, 3.6, 5.4, -0.5);
+      for (const x of [-3.2, 3.2]) {
+        add(rbox(1.8, 0.8, 1, facade('#a16207'), 0.2), x, 0.8, 1.2);
+        ['#ef4444', '#f59e0b', '#84cc16', '#f97316'].forEach((c, k) => add(sph(0.2, mat(c)), x - 0.6 + k * 0.4, 1.35, 1.2));
+      }
+      break;
+    }
+    case 'shopping': {
+      add(rbox(9.5, 6.5, 7, glass('#c4b5fd'), 1.6), 0, 3.6, -4.2);
+      const band = new THREE.Group();
+      add(band, 0, 0, -4.2);
+      for (let i = 0; i < 3; i++) add(rbox(9.7, 0.12, 7.2, neon('#e879f9', 1.5), 0.06), 0, 1.6 + i * 1.8, -4.2);
+      add(rbox(6, 3, 1.2, glass('#f5d0fe'), 0.5), 0, 1.9, -0.8);
+      add(holoSign('SHOPPING', '#7c3aed', 4.6, 1.05), 0, 7.6, -0.6);
+      const bag = rbox(0.9, 1.1, 0.4, neon('#f0abfc', 1.4), 0.15);
+      add(bag, 3.6, 7.6, -0.5);
+      anims.push((t) => (bag.rotation.y = t));
+      break;
+    }
+    case 'restaurante': {
+      add(rbox(8.5, 3.8, 6, facade('#ffedd5'), 1), 0, 2.3, -4.2);
+      add(cylM(4.4, 4.4, 0.35, facade('#ea580c'), 40, false), 0, 4.4, -4.2);
+      add(rbox(7.6, 2.4, 0.2, glass('#fed7aa'), 0.1), 0, 1.6, -1.15);
+      add(holoSign('RESTAURANTE', '#ea580c', 5, 1), 0, 5.4, -1);
+      // mesas com guarda-sóis no terraço
+      for (const x of [-3, 3]) {
+        add(cylM(0.6, 0.6, 0.1, facade('#ffffff'), 20), x, 0.9, 1.6);
+        add(cylM(0.06, 0.06, 0.9, metal(), 8), x, 0.45, 1.6);
+        add(cylM(0.04, 0.04, 2.4, metal(), 8), x, 1.6, 1.6);
+        add(new THREE.Mesh(new THREE.ConeGeometry(1.4, 0.6, 16, 1, true), mat(x < 0 ? '#f97316' : '#22c55e', { side: THREE.DoubleSide })), x, 2.8, 1.6);
+      }
+      const fork = rbox(0.25, 1.4, 0.1, neon('#fde047', 1.8), 0.05);
+      add(fork, -3.6, 5.4, -0.9);
+      const knife = rbox(0.25, 1.4, 0.1, neon('#fde047', 1.8), 0.05);
+      add(knife, 3.6, 5.4, -0.9);
       break;
     }
     case 'banco': {
@@ -766,4 +842,89 @@ export function makeFlyingCar(color: string) {
   g.add(glow);
   g.traverse((o) => ((o as THREE.Mesh).castShadow = false));
   return g;
+}
+
+// ------------------------------------------------------------------
+// Personagem ilustrado (fiel à arte do projeto) como "sprite" 2.5D
+// ------------------------------------------------------------------
+
+export interface CharacterRig extends AvatarRig {
+  sprite: THREE.Sprite | null;
+  facing: number; // 1 = olhando para a direita da tela, -1 = esquerda
+}
+
+/**
+ * Cria o personagem do jogador: se ele escolheu um personagem ilustrado, usa a própria arte
+ * (sprite sempre voltado para a câmera); caso contrário, usa o modelo 3D personalizável.
+ */
+export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
+  const root = new THREE.Group();
+  const inner = new THREE.Group();
+  root.add(inner);
+  const dummy = () => new THREE.Object3D();
+  const rig: CharacterRig = { group: root, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), update: () => {}, sprite: null, facing: 1 };
+  let model: AvatarRig | null = null;
+  const build = (c: AvatarConfig) => {
+    inner.clear();
+    model = null;
+    rig.sprite = null;
+    if (c.preset) {
+      // textura começa vazia e recebe a ilustração (já recolorida) assim que fica pronta
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 4;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const m = new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.2, depthWrite: true, toneMapped: false, opacity: 0 });
+      const sp = new THREE.Sprite(m);
+      sp.center.set(0.5, 0.02);
+      sp.scale.set(height * 0.4, height, 1);
+      renderCharacter(c).then((art) => {
+        tex.image = art;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+        m.opacity = 1;
+        sp.scale.set((height * art.width) / art.height, height, 1);
+      });
+      inner.add(sp);
+      rig.sprite = sp;
+      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.scale.set(1, 0.55, 1);
+      shadow.position.y = 0.03;
+      inner.add(shadow);
+    } else {
+      model = makeAvatar(c);
+      inner.add(model.group);
+      rig.legL = model.legL;
+      rig.legR = model.legR;
+      rig.armL = model.armL;
+      rig.armR = model.armR;
+    }
+  };
+  build(cfg);
+  rig.update = (c) => build(c);
+  (rig as unknown as { model: () => AvatarRig | null }).model = () => model;
+  return rig;
+}
+
+/** Anima o personagem (sprite ou 3D). `screenDx` = direção horizontal na tela, para espelhar a arte. */
+export function animateCharacter(rig: CharacterRig, t: number, moving: boolean, screenDx = 0) {
+  if (rig.sprite) {
+    const sp = rig.sprite;
+    if (Math.abs(screenDx) > 0.15) rig.facing = screenDx > 0 ? 1 : -1;
+    const map = (sp.material as THREE.SpriteMaterial).map!;
+    // a arte original olha levemente para a direita; espelha ao andar para a esquerda
+    if (map.repeat.x !== rig.facing) {
+      map.repeat.x = rig.facing;
+      map.offset.x = rig.facing === 1 ? 0 : 1;
+      map.wrapS = THREE.RepeatWrapping;
+      map.needsUpdate = true;
+    }
+    const bob = moving ? Math.abs(Math.sin(t * 9)) * 0.12 : Math.sin(t * 2) * 0.02;
+    sp.position.y = bob;
+    (sp.material as THREE.SpriteMaterial).rotation = moving ? Math.sin(t * 9) * 0.05 : 0;
+    return;
+  }
+  const m = (rig as unknown as { model: () => AvatarRig | null }).model();
+  if (m) animateWalk(m, t, moving);
 }

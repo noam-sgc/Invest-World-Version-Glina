@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ENVS } from '../data/lessons';
-import type { AvatarConfig, EnvId } from '../types';
+import { ENVS, PLACE_MAP } from '../data/lessons';
+import type { AvatarConfig, EnvId, PlaceId } from '../types';
 import { useNet } from '../net/multiplayer';
-import { animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph, type AvatarRig } from './builders';
+import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
 
 export interface WorldInput {
   joy: { x: number; y: number };
-  walkTo: EnvId | null;
+  walkTo: PlaceId | EnvId | null;
 }
 
 interface Props {
@@ -18,9 +18,11 @@ interface Props {
   level: number;
   unlocked: (env: EnvId) => boolean;
   input: React.MutableRefObject<WorldInput>;
-  onNear: (env: EnvId | null) => void;
+  onNear: (place: PlaceId | null) => void;
   paused: boolean;
   lowQuality?: boolean;
+  /** destino do próximo passo (farol amarelo) */
+  beacon?: PlaceId | 'cidade' | null;
 }
 
 interface Collider {
@@ -40,12 +42,12 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality }: Props) {
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused });
-  propsRef.current = { avatar, name, level, unlocked, onNear, paused };
-  const rigRef = useRef<AvatarRig | null>(null);
-  const labelsRef = useRef<Map<EnvId, THREE.Sprite>>(new Map());
+  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon });
+  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon };
+  const rigRef = useRef<CharacterRig | null>(null);
+  const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const nameLabelRef = useRef<THREE.Sprite | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
 
@@ -180,13 +182,75 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const FOUNTAIN_R = 3.8;
     const animators: ((t: number, dt: number) => void)[] = [];
     const clickables: THREE.Object3D[] = [];
-    const doors: { id: EnvId; x: number; z: number; dx: number; dz: number }[] = [];
+    const doors: { id: PlaceId; x: number; z: number; dx: number; dz: number }[] = [];
+    let archFront: THREE.Vector3 | null = null;
     for (const id of RING_ORDER) {
       const env = ENVS.find((e) => e.id === id)!;
       const [x, z] = doorPosition(id);
       const len = Math.hypot(x, z);
       const dx = -x / len;
       const dz = -z / len;
+      if (id === 'cidade') {
+        // bairro Cidade do Dinheiro: arco de entrada + Mercado, Shopping e Restaurante
+        const { group: arch, animate: archAnim } = makeBuilding('arco', env.color);
+        arch.position.set(x, 0, z);
+        arch.rotation.y = Math.atan2(dx, dz);
+        arch.traverse((o) => (o.userData.env = 'arco'));
+        scene.add(arch);
+        if (archAnim) animators.push(archAnim);
+        // colisores dos pilares (passa-se pelo meio)
+        const px = -dz;
+        const pz = dx;
+        [-4.2, 4.2].forEach((o) => colliders.push({ pos: new THREE.Vector2(x + px * o, z + pz * o), rot: 0, minX: -1, maxX: 1, minZ: -1, maxZ: 1 }));
+        archFront = new THREE.Vector3(x + dx * 2, 0, z + dz * 2);
+        const archLabel = makeLabel('Cidade do Dinheiro', { bg: '#ffffff', border: env.color, sub: 'Mercado · Shopping · Restaurante' });
+        archLabel.position.set(x, 13.5, z);
+        scene.add(archLabel);
+        labelsRef.current.set('cidade', archLabel);
+        // praça do bairro
+        const ux = -dx;
+        const uz = -dz;
+        const cx0 = x + ux * 9;
+        const cz0 = z + uz * 9;
+        const pl2 = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshStandardMaterial({ map: pavingTexture(), roughness: 0.7 }));
+        pl2.rotation.x = -Math.PI / 2;
+        pl2.position.set(cx0, 0.03, cz0);
+        pl2.receiveShadow = true;
+        scene.add(pl2);
+        const walkway = new THREE.Mesh(new THREE.PlaneGeometry(4, 9), new THREE.MeshStandardMaterial({ color: '#e7d7b8' }));
+        walkway.rotation.x = -Math.PI / 2;
+        walkway.rotation.z = -Math.atan2(dx, dz);
+        walkway.position.set(x + ux * 3.5, 0.029, z + uz * 3.5);
+        scene.add(walkway);
+        const places: [PlaceId, number, number][] = [
+          ['mercado', 72, 8.6],
+          ['shopping', 0, 8.2],
+          ['restaurante', -72, 8.6],
+        ];
+        for (const [pid, angDeg, dist] of places) {
+          const a = (angDeg * Math.PI) / 180;
+          // direção a partir do centro do bairro
+          const vx = ux * Math.cos(a) - uz * Math.sin(a);
+          const vz = ux * Math.sin(a) + uz * Math.cos(a);
+          const bx = cx0 + vx * dist;
+          const bz = cz0 + vz * dist;
+          const def = PLACE_MAP[pid];
+          const { group, animate } = makeBuilding(pid, def.color);
+          group.position.set(bx, 0, bz);
+          group.rotation.y = Math.atan2(-vx, -vz);
+          group.traverse((o) => (o.userData.env = pid));
+          scene.add(group);
+          clickables.push(group);
+          if (animate) animators.push(animate);
+          colliders.push({ pos: new THREE.Vector2(bx, bz), rot: group.rotation.y, minX: -5, maxX: 5, minZ: -8, maxZ: -0.15 });
+          doors.push({ id: pid, x: bx - vx * 1.5, z: bz - vz * 1.5, dx: -vx, dz: -vz });
+          const lb = makeLabel(def.name, { bg: '#ffffff', border: def.color, size: 0.85 });
+          lb.position.set(bx + vx * 2, pid === 'shopping' ? 9.6 : 7.4, bz + vz * 2);
+          scene.add(lb);
+          labelsRef.current.set(pid, lb);
+        }
+        continue;
+      }
       const { group, animate } = makeBuilding(id, env.color);
       group.position.set(x, 0, z);
       group.scale.setScalar(BSCALE);
@@ -195,9 +259,8 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       scene.add(group);
       clickables.push(group);
       if (animate) animators.push(animate);
-      const wide = id === 'cidade';
-      colliders.push({ pos: new THREE.Vector2(x, z), rot: group.rotation.y, minX: (wide ? -9.7 : -5.2) * BSCALE, maxX: (wide ? 4.6 : 5.2) * BSCALE, minZ: -8 * BSCALE, maxZ: -0.15 });
-      doors.push({ id, x: x + dx * 1.5, z: z + dz * 1.5, dx, dz });
+      colliders.push({ pos: new THREE.Vector2(x, z), rot: group.rotation.y, minX: -5.2 * BSCALE, maxX: 5.2 * BSCALE, minZ: -8 * BSCALE, maxZ: -0.15 });
+      doors.push({ id: id as PlaceId, x: x + dx * 1.5, z: z + dz * 1.5, dx, dz });
       // caminho da rua até a porta
       const path = new THREE.Mesh(new THREE.PlaneGeometry(3, 9), new THREE.MeshStandardMaterial({ color: '#d6c7a8' }));
       path.rotation.x = -Math.PI / 2;
@@ -334,15 +397,38 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     });
 
     // jogador
-    const rig = makeAvatar(propsRef.current.avatar);
+    const rig = makeCharacter(propsRef.current.avatar);
     rigRef.current = rig;
     rig.group.position.set(lastPos.x, 0, lastPos.z);
     rig.group.rotation.y = lastPos.rot;
     scene.add(rig.group);
     const nameLabel = makeLabel(propsRef.current.name, { bg: '#1e3a8a', fg: '#ffffff', border: '#fbbf24', size: 0.7 });
-    nameLabel.position.y = 3.6;
+    nameLabel.position.y = 3.9;
     rig.group.add(nameLabel);
     nameLabelRef.current = nameLabel;
+    // farol do próximo passo
+    const beaconG = new THREE.Group();
+    const bPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 40, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    bPillar.position.y = 20;
+    beaconG.add(bPillar);
+    const bArrow = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 24), new THREE.MeshBasicMaterial({ color: '#fde047', toneMapped: false }));
+    bArrow.rotation.x = Math.PI;
+    bArrow.position.y = 8;
+    beaconG.add(bArrow);
+    const bRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.9, 40), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, toneMapped: false }));
+    bRing.rotation.x = -Math.PI / 2;
+    bRing.position.y = 0.07;
+    beaconG.add(bRing);
+    beaconG.visible = false;
+    scene.add(beaconG);
+    // seta no chão apontando o caminho
+    const guideArrow = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 3), new THREE.MeshBasicMaterial({ color: '#fde047', toneMapped: false }));
+    guideArrow.rotation.x = -Math.PI / 2;
+    const guideHolder = new THREE.Group();
+    guideHolder.add(guideArrow);
+    guideArrow.position.z = -2.2;
+    scene.add(guideHolder);
+
     // marcador de destino
     const marker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 24), new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.9 }));
     marker.rotation.x = -Math.PI / 2;
@@ -351,7 +437,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     scene.add(marker);
 
     // jogadores remotos
-    const remotes = new Map<string, { rig: AvatarRig; label: THREE.Sprite; tx: number; tz: number; trot: number; moving: boolean; avatarKey: string }>();
+    const remotes = new Map<string, { rig: CharacterRig; label: THREE.Sprite; tx: number; tz: number; trot: number; moving: boolean; avatarKey: string }>();
 
     // ---------- entrada ----------
     const keys = new Set<string>();
@@ -380,9 +466,12 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(pointer, camera);
       const hitB = raycaster.intersectObjects(clickables, true)[0];
-      if (hitB?.object.userData.env) {
-        const d = doors.find((dd) => dd.id === hitB.object.userData.env)!;
-        target = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8);
+      const hitEnv = hitB?.object.userData.env as string | undefined;
+      const hitDoor = hitEnv ? doors.find((dd) => dd.id === hitEnv) : undefined;
+      if (hitDoor) {
+        target = new THREE.Vector3(hitDoor.x + hitDoor.dx * 0.8, 0, hitDoor.z + hitDoor.dz * 0.8);
+      } else if (hitEnv === 'arco' && archFront) {
+        target = archFront.clone();
       } else {
         const hit = raycaster.intersectObject(ground)[0];
         if (hit) target = hit.point.clone().setY(0);
@@ -399,7 +488,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const clock = new THREE.Clock();
     let raf = 0;
     let lastSend = 0;
-    let lastNear: EnvId | null = null;
+    let lastNear: PlaceId | null = null;
     const camOffset = new THREE.Vector3(17, 31, 29);
     const camTarget = new THREE.Vector3();
     const tmp = new THREE.Vector2();
@@ -465,8 +554,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         }
         if (input.current.walkTo) {
           const d = doors.find((dd) => dd.id === input.current.walkTo);
-          if (d) {
-            target = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8);
+          if (d) target = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8);
+          else if (input.current.walkTo === 'cidade' && archFront) target = archFront.clone();
+          if (target) {
             marker.position.set(target.x, 0.06, target.z);
             marker.visible = true;
           }
@@ -522,13 +612,14 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         diff = Math.atan2(Math.sin(diff), Math.cos(diff));
         rig.group.rotation.y += diff * Math.min(1, dt * 12);
       }
-      animateWalk(rig, t, moving);
+      const yawC = Math.atan2(camOffset.x, camOffset.z);
+      animateCharacter(rig, t, moving, moving ? (mx * Math.cos(yawC) - mz * Math.sin(yawC)) / (len || 1) : 0);
       lastPos.x = pl.x;
       lastPos.z = pl.z;
       lastPos.rot = rig.group.rotation.y;
 
       // porta mais próxima
-      let near: EnvId | null = null;
+      let near: PlaceId | null = null;
       let best = DOOR_RANGE;
       for (const d of doors) {
         const dd = Math.hypot(d.x + d.dx * 0.8 - pl.x, d.z + d.dz * 0.8 - pl.z);
@@ -540,6 +631,27 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       if (near !== lastNear) {
         lastNear = near;
         p.onNear(near);
+      }
+
+      // farol e seta-guia
+      const bt = p.beacon;
+      const bd = bt === 'cidade' ? archFront : bt ? doors.find((dd) => dd.id === bt) : null;
+      if (bd) {
+        const bx = 'dx' in bd ? bd.x + bd.dx * 0.8 : bd.x;
+        const bz = 'dx' in bd ? bd.z + bd.dz * 0.8 : bd.z;
+        beaconG.visible = true;
+        beaconG.position.set(bx, 0, bz);
+        bArrow.position.y = 8 + Math.sin(t * 3) * 0.6;
+        bArrow.rotation.y = t * 2;
+        bRing.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
+        const far = Math.hypot(bx - pl.x, bz - pl.z) > 5;
+        guideHolder.visible = far;
+        guideHolder.position.set(pl.x, 0.15, pl.z);
+        guideHolder.rotation.y = Math.atan2(-(bx - pl.x), -(bz - pl.z));
+        guideArrow.position.z = -2.2 - Math.abs(Math.sin(t * 3)) * 0.4;
+      } else {
+        beaconG.visible = false;
+        guideHolder.visible = false;
       }
 
       // câmera
@@ -582,9 +694,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         let r = remotes.get(id);
         const key = JSON.stringify(rp.avatar);
         if (!r) {
-          const rr = makeAvatar(rp.avatar);
+          const rr = makeCharacter(rp.avatar);
           const label = makeLabel(`${rp.name} · Nv ${rp.level}`, { bg: '#7c3aed', fg: '#fff', border: '#fbbf24', size: 0.65 });
-          label.position.y = 3.6;
+          label.position.y = 3.9;
           rr.group.add(label);
           rr.group.position.set(rp.x, 0, rp.z);
           scene.add(rr.group);
@@ -601,12 +713,14 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         r.moving = rp.moving;
         const g = r.rig.group;
         g.visible = !rp.env; // dentro de prédio = invisível na rua
-        g.position.x += (r.tx - g.position.x) * Math.min(1, dt * 10);
-        g.position.z += (r.tz - g.position.z) * Math.min(1, dt * 10);
+        const ddx = (r.tx - g.position.x) * Math.min(1, dt * 10);
+        const ddz = (r.tz - g.position.z) * Math.min(1, dt * 10);
+        g.position.x += ddx;
+        g.position.z += ddz;
         let dr = r.trot - g.rotation.y;
         dr = Math.atan2(Math.sin(dr), Math.cos(dr));
         g.rotation.y += dr * Math.min(1, dt * 10);
-        animateWalk(r.rig, t, r.moving);
+        animateCharacter(r.rig, t, r.moving, (ddx * Math.cos(yawC) - ddz * Math.sin(yawC)) * 20);
       }
       for (const [id, r] of remotes) {
         if (!players[id]) {

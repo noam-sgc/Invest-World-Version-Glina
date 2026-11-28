@@ -1,0 +1,171 @@
+import { useEffect, useState } from 'react';
+import { Modal, VOICE_DEFAULTS, pickVoice, speak } from './Common';
+import { useGame } from '../store/game';
+import { useUI } from '../store/ui';
+import { SaveControls } from './SavesModal';
+
+const LANGS = [
+  { id: 'pt-BR', label: '🇧🇷 Português (Brasil)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
+  { id: 'pt-PT', label: '🇵🇹 Português (Portugal)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
+  { id: 'en-US', label: '🇺🇸 English (US)', sample: "Hi! I'm Lume. Let's learn about money together?" },
+  { id: 'es-ES', label: '🇪🇸 Español', sample: '¡Hola! Soy Lume. ¿Aprendemos sobre finanzas juntos?' },
+];
+
+function useVoices() {
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis.getVoices() : []));
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const h = () => setVoices(window.speechSynthesis.getVoices());
+    window.speechSynthesis.addEventListener('voiceschanged', h);
+    h();
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
+  }, []);
+  return voices;
+}
+
+/** Configurações da voz do Lume: volume, idioma, voz, velocidade e tom. */
+export function VoiceSettings() {
+  const raw = useGame((s) => s.settings);
+  const setSettings = useGame((s) => s.setSettings);
+  const st = { ...VOICE_DEFAULTS, lumeSpeaks: false, ...raw };
+  const voices = useVoices();
+  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const langVoices = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(st.voiceLang.slice(0, 2).toLowerCase()));
+  const auto = pickVoice(st.voiceLang);
+  const sample = LANGS.find((l) => l.id === st.voiceLang)?.sample ?? LANGS[0].sample;
+
+  if (!supported) return <div className="notice warn">Seu navegador não oferece voz sintetizada. Tente o Chrome, Edge ou Safari.</div>;
+
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <label className="field">
+        🔊 Volume da voz: {Math.round(st.voiceVolume * 100)}%
+        <input type="range" min={0} max={1} step={0.05} value={st.voiceVolume} onChange={(e) => setSettings({ voiceVolume: +e.target.value })} />
+      </label>
+      <label className="field">
+        🌐 Idioma da voz
+        <select className="input" value={st.voiceLang} onChange={(e) => setSettings({ voiceLang: e.target.value, voiceName: '' })}>
+          {LANGS.map((l) => (
+            <option key={l.id} value={l.id}>{l.label}</option>
+          ))}
+        </select>
+      </label>
+      <label className="field">
+        🗣️ Voz
+        <select className="input" value={st.voiceName} onChange={(e) => setSettings({ voiceName: e.target.value })}>
+          <option value="">Automática (melhor disponível{auto ? `: ${auto.name}` : ''})</option>
+          {langVoices.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.name} {v.localService ? '' : '· online'}
+            </option>
+          ))}
+        </select>
+        {langVoices.length === 0 && <span className="tiny muted">Nenhuma voz desse idioma instalada neste aparelho; será usada a voz padrão.</span>}
+      </label>
+      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        <label className="field">
+          Velocidade: {st.voiceRate.toFixed(2)}×
+          <input type="range" min={0.6} max={1.5} step={0.05} value={st.voiceRate} onChange={(e) => setSettings({ voiceRate: +e.target.value })} />
+        </label>
+        <label className="field">
+          Tom: {st.voicePitch.toFixed(2)}
+          <input type="range" min={0.6} max={1.6} step={0.05} value={st.voicePitch} onChange={(e) => setSettings({ voicePitch: +e.target.value })} />
+        </label>
+      </div>
+      <label className="row small">
+        <input type="checkbox" checked={raw.narration} onChange={(e) => setSettings({ narration: e.target.checked })} /> Narração nas mini-aulas
+      </label>
+      <label className="row small">
+        <input type="checkbox" checked={!!st.lumeSpeaks} onChange={(e) => setSettings({ lumeSpeaks: e.target.checked })} /> Lume lê em voz alta as respostas do chat
+      </label>
+      <div className="row">
+        <button className="btn yellow grow" onClick={() => speak(sample, true)}>
+          ▶ Testar voz
+        </button>
+        <button className="btn ghost" onClick={() => setSettings({ ...VOICE_DEFAULTS })}>
+          Restaurar padrão
+        </button>
+      </div>
+      <div className="tiny muted">A qualidade depende das vozes instaladas no aparelho. Vozes "Natural", "Neural", "Online" ou "Google" costumam soar melhor.</div>
+    </div>
+  );
+}
+
+/** Painel completo de configurações (tela inicial e cidade). */
+export default function SettingsPanel() {
+  const settings = useGame((s) => s.settings);
+  const setSettings = useGame((s) => s.setSettings);
+  const started = useGame((s) => s.started);
+  const screen = useUI((s) => s.screen);
+  const go = useUI((s) => s.go);
+  const [tab, setTab] = useState<'voz' | 'jogo' | 'salvar'>(started && screen !== 'title' ? 'salvar' : 'voz');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const close = () => useUI.getState().setSettings(false);
+  return (
+    <Modal title="⚙️ Configurações" onClose={close}>
+      <div className="tabs mb">
+        <button className={`tab ${tab === 'voz' ? 'active' : ''}`} onClick={() => setTab('voz')}>
+          🗣️ Voz do Lume
+        </button>
+        {started && (
+          <button className={`tab ${tab === 'salvar' ? 'active' : ''}`} onClick={() => setTab('salvar')}>
+            💾 Salvar
+          </button>
+        )}
+        <button className={`tab ${tab === 'jogo' ? 'active' : ''}`} onClick={() => setTab('jogo')}>
+          🎮 Jogo
+        </button>
+      </div>
+      {tab === 'salvar' ? (
+        <SaveControls />
+      ) : tab === 'voz' ? (
+        <VoiceSettings />
+      ) : (
+        <div className="col">
+          <label className="field">
+            Duração de um dia de jogo: {settings.dayLength}s
+            <input type="range" min={8} max={60} step={2} value={settings.dayLength} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
+          </label>
+          <div className="notice dark small">A cada dia as cotações mudam e chega uma notícia nova. O jogo salva automaticamente no seu navegador.</div>
+          <div className="row wrap">
+            {screen !== 'title' && (
+              <button className="btn" onClick={() => { close(); useUI.getState().home(); }}>
+                🏠 Tela inicial
+              </button>
+            )}
+            <button className="btn" onClick={() => { close(); go('avatar'); }}>
+              👕 Avatar
+            </button>
+            <button className="btn" onClick={() => { close(); go('friends'); }}>
+              👥 Amigos
+            </button>
+            {started && (
+              <button className="btn" onClick={() => { close(); go('report'); }}>
+                📊 Relatório
+              </button>
+            )}
+          </div>
+          {!confirmReset ? (
+            <button className="btn red sm" onClick={() => setConfirmReset(true)}>
+              Apagar progresso
+            </button>
+          ) : (
+            <div className="notice err">
+              Tem certeza? Isso apaga todo o progresso salvo.{' '}
+              <button
+                className="btn xs red"
+                onClick={() => {
+                  useGame.getState().hardReset();
+                  close();
+                  useUI.getState().home();
+                }}
+              >
+                Sim, apagar
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </Modal>
+  );
+}

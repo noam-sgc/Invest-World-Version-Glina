@@ -12,12 +12,12 @@ export interface Mission {
 
 // Missões ligadas às aulas e ambientes (seção 4.5). Concluídas automaticamente quando a condição é atendida.
 export const MISSIONS: Mission[] = [
-  { id: 'visit-cidade', env: 'cidade', title: 'Visite a Cidade do Dinheiro', hint: 'Caminhe até o mercado de toldo vermelho e toque em "Entrar".', xp: 20, check: (s) => s.visited.includes('cidade') },
-  { id: 'compare-buy', env: 'cidade', title: 'Compre algo pelo menor preço', hint: 'No Mercado, compare as lojas e escolha a mais barata.', xp: 30, check: (s) => s.purchases.some((p) => p.cheapest) },
-  { id: 'budget', env: 'cidade', title: 'Organize seu orçamento', hint: 'Na Cidade do Dinheiro, abra a atividade Orçamento e salve um plano.', xp: 40, check: (s) => !!s.budget },
-  { id: 'goal', env: 'cidade', title: 'Crie uma meta financeira', hint: 'Abra o app Metas no celular e crie um objetivo.', xp: 30, check: (s) => s.goals.length > 0 },
-  { id: 'lesson-a1', env: 'cidade', title: 'Conclua a Aula 1', hint: 'Assista à mini-aula da Cidade do Dinheiro e responda ao quiz.', xp: 40, check: (s) => s.completedLessons.includes('a1') },
-  { id: 'visit-banco', env: 'banco', title: 'Visite o Banco e aprenda sobre renda fixa', hint: 'O Banco fica ao norte da praça, com colunas brancas.', xp: 20, check: (s) => s.visited.includes('banco') },
+  { id: 'visit-cidade', env: 'cidade', title: 'Visite a Cidade do Dinheiro', hint: 'Passe pelo arco dourado da Cidade do Dinheiro e entre no Mercado, no Shopping ou no Restaurante.', xp: 20, check: (s) => s.visited.includes('cidade') },
+  { id: 'compare-buy', env: 'cidade', title: 'Compre algo pelo menor preço', hint: 'No Mercado, compare o preço por kg nas prateleiras e pague no caixa.', xp: 30, check: (s) => s.purchases.some((p) => p.cheapest) },
+  { id: 'budget', env: 'cidade', title: 'Organize seu orçamento', hint: 'No Mercado, use o Mural do orçamento e salve um plano.', xp: 40, check: (s) => !!s.budget },
+  { id: 'goal', env: 'cidade', title: 'Crie uma meta financeira', hint: 'No Shopping, use o Totem de Metas (ou o app Metas) e crie um objetivo.', xp: 30, check: (s) => s.goals.length > 0 },
+  { id: 'lesson-a1', env: 'cidade', title: 'Conclua a Aula 1', hint: 'No Mercado, use a Lousa da aula e responda ao quiz.', xp: 40, check: (s) => s.completedLessons.includes('a1') },
+  { id: 'visit-banco', env: 'banco', title: 'Visite o Banco e aprenda sobre renda fixa', hint: 'O Banco fica ao norte da praça, com colunas brancas. Use o Guichê ou o Totem do Tesouro.', xp: 20, check: (s) => s.visited.includes('banco') },
   { id: 'fixed-income', env: 'banco', title: 'Faça uma aplicação de renda fixa', hint: 'No app Tesouro, compare títulos e aplique um valor.', xp: 40, check: (s) => s.fixedIncome.length > 0 },
   { id: 'lesson-a2', env: 'banco', title: 'Conclua a Aula 2', hint: 'Aula de renda fixa no Banco e Tesouro.', xp: 40, check: (s) => s.completedLessons.includes('a2') },
   { id: 'first-stock', env: 'financeiro', title: 'Conheça empresas na Bolsa', hint: 'No app Bolsa, compre sua primeira ação ou ETF fictício.', xp: 40, check: (s) => Object.keys(s.positions).length > 0 },
