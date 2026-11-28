@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LumeSVG } from './Characters';
+import { Rich } from './Common';
+import { useGame, portfolioBreakdown } from '../store/game';
+import { useUI } from '../store/ui';
+import { defaultChips, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
+import { nextMission } from '../data/missions';
+import { ENV_MAP } from '../data/lessons';
+import { levelFromXp } from '../utils';
+import type { AppId, EnvId } from '../types';
+import { useNet } from '../net/multiplayer';
+
+const memory: LumeMemory = {};
+
+export function useLumeContext(): () => LumeContext {
+  return () => {
+    const s = useGame.getState();
+    const ui = useUI.getState();
+    const level = levelFromXp(s.xp);
+    const unlocked = (env: EnvId) => s.mode === 'compacta' || level >= ENV_MAP[env].unlockLevel;
+    const m = nextMission(s, unlocked);
+    return {
+      playerName: s.profile.name,
+      cash: s.cash,
+      totalWealth: portfolioBreakdown(s, Object.values(useNet.getState().listings)).total,
+      level,
+      day: s.day,
+      nextMissionTitle: m?.title,
+      nextMissionHint: m?.hint,
+      hasCompany: !!s.company,
+      building: ui.building,
+      usdRate: s.market.fx.USD,
+      selic: s.market.selic,
+      inflation: s.market.inflation,
+      lastNews: s.news[0]?.title,
+    };
+  };
+}
+
+/** Lume flutuante: chat com a IA local de educação financeira. */
+export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 'title' }) {
+  const open = useUI((s) => s.lumeOpen);
+  const hint = useUI((s) => s.lumeHint);
+  const chat = useGame((s) => s.lumeChat);
+  const addChat = useGame((s) => s.addChat);
+  const [text, setText] = useState('');
+  const [typing, setTyping] = useState(false);
+  const [chips, setChips] = useState<string[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const getCtx = useLumeContext();
+
+  useEffect(() => {
+    if (open && chat.length === 0) {
+      const ctx = getCtx();
+      addChat({ from: 'lume', text: `Oi, ${ctx.playerName}! Eu sou o Lume 🌍, seu guia no Invest World. Pode me perguntar qualquer coisa sobre educação financeira ou sobre o jogo — funciono aqui no seu aparelho, sem internet. O que vamos aprender hoje?` });
+      setChips(defaultChips(ctx));
+    } else if (open && chips.length === 0) setChips(defaultChips(getCtx()));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [chat.length, typing, open]);
+
+  // esconde a dica depois de um tempo
+  useEffect(() => {
+    if (!hint) return;
+    const id = setTimeout(() => useUI.getState().setHint(null), 9000);
+    return () => clearTimeout(id);
+  }, [hint]);
+
+  const ask = (q: string) => {
+    const question = q.trim();
+    if (!question) return;
+    addChat({ from: 'user', text: question });
+    setText('');
+    setTyping(true);
+    setChips([]);
+    const reply = think(question, getCtx(), memory);
+    setTimeout(() => {
+      addChat({ from: 'lume', text: reply.text });
+      setChips(reply.chips);
+      setLastAction(reply.action ?? null);
+      setTyping(false);
+    }, Math.min(1200, 350 + reply.text.length * 3));
+  };
+
+  const [lastAction, setLastAction] = useState<LumeAction | null>(null);
+
+  const runAction = (a: LumeAction) => {
+    const ui = useUI.getState();
+    if (a.kind === 'library') {
+      if (a.target.startsWith('sim:')) ui.openLibrary(null, 'simuladores');
+      else ui.openLibrary(a.target);
+    } else if (a.kind === 'app') {
+      if (useUI.getState().screen === 'world') ui.openPhone(a.target as AppId);
+      else return;
+    }
+    ui.setLume(false);
+  };
+
+  const canRunApp = useUI((s) => s.screen === 'world');
+  const shown = useMemo(() => chat.slice(-40), [chat]);
+
+  return (
+    <>
+      {!open && (
+        <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
+          <div className="bob">
+            <LumeSVG size={72} talking={!!hint} />
+          </div>
+          {hint && <div className="speech bubble">{hint}</div>}
+        </button>
+      )}
+      {open && (
+        <div className="lume-panel" role="dialog" aria-label="Chat do Lume">
+          <div className="lume-head">
+            <LumeSVG size={44} talking={typing} />
+            <div className="grow">
+              <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Chat do Lume</div>
+              <div className="tiny" style={{ opacity: 0.85 }}>IA local de educação financeira · offline</div>
+            </div>
+            <button className="btn xs ghost" onClick={() => useGame.getState().clearChat()} title="Limpar conversa">
+              🧹
+            </button>
+            <button className="btn xs ghost" onClick={() => useUI.getState().setLume(false)} aria-label="Fechar">
+              ✕
+            </button>
+          </div>
+          <div className="lume-msgs" ref={listRef}>
+            {shown.map((m) => (
+              <div key={m.id} className={`msg ${m.from}`}>
+                {m.from === 'lume' ? <Rich text={m.text} /> : m.text}
+              </div>
+            ))}
+            {typing && (
+              <div className="msg lume typing" aria-label="Lume está digitando">
+                <span />
+                <span />
+                <span />
+              </div>
+            )}
+          </div>
+          {!typing && (chips.length > 0 || lastAction) && (
+            <div className="chips">
+              {lastAction && (lastAction.kind !== 'app' || canRunApp) && (
+                <button className="chip-btn" style={{ background: '#fef3c7', borderColor: '#fcd34d', color: '#92400e' }} onClick={() => runAction(lastAction)}>
+                  ▶ {lastAction.label}
+                </button>
+              )}
+              {chips.map((c) => (
+                <button key={c} className="chip-btn" onClick={() => ask(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
+          <form
+            className="lume-input"
+            onSubmit={(e) => {
+              e.preventDefault();
+              ask(text);
+            }}
+          >
+            <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Digite sua pergunta..." aria-label="Pergunta para o Lume" maxLength={300} />
+            <button className="btn" type="submit" aria-label="Enviar" disabled={!text.trim()}>
+              ➤
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,192 @@
+import { useEffect, useMemo, useState } from 'react';
+import { LumeSVG } from './Characters';
+import { speak, stopSpeaking } from './Common';
+import { TOPIC_MAP, type Question, type Topic } from '../data/library';
+import { LESSON_MAP } from '../data/lessons';
+import { useGame } from '../store/game';
+import { toast } from '../store/ui';
+
+/** Conteúdo completo de um tópico: explicação, analogia, ilustração, situação e pergunta. */
+export function TopicCard({ topic, onAnswered }: { topic: Topic; onAnswered?: (correct: boolean) => void }) {
+  const narration = useGame((s) => s.settings.narration);
+  useEffect(() => {
+    useGame.getState().markTopic(topic.id);
+  }, [topic.id]);
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="card-light col">
+        <div className="row">
+          <span style={{ fontSize: 30 }}>{topic.icon}</span>
+          <h3 className="grow">{topic.title}</h3>
+          <button className="btn xs light" onClick={() => speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}`, true)} aria-label="Ouvir">
+            🔊
+          </button>
+        </div>
+        <div className="chip blue" style={{ alignSelf: 'flex-start' }}>📘 Explicação simples</div>
+        <p>{topic.explanation}</p>
+        <div className="chip yellow" style={{ alignSelf: 'flex-start' }}>💡 Analogia</div>
+        <p>{topic.analogy}</p>
+        <div className="chip purple" style={{ alignSelf: 'flex-start' }}>🎨 Ilustração</div>
+        <div className="comic">
+          {topic.illustration.map((x, i) => (
+            <div key={i}>{x}</div>
+          ))}
+        </div>
+        <div className="chip green" style={{ alignSelf: 'flex-start' }}>🧩 Situação prática</div>
+        <p>{topic.situation}</p>
+      </div>
+      <QuestionCard q={topic.question} onAnswered={onAnswered} narration={narration} />
+    </div>
+  );
+}
+
+export function QuestionCard({ q, onAnswered, narration = false }: { q: Question; onAnswered?: (correct: boolean) => void; narration?: boolean }) {
+  const [sel, setSel] = useState<number | null>(null);
+  const answered = sel !== null;
+  useEffect(() => setSel(null), [q]);
+  return (
+    <div className="card-light col">
+      <div className="chip red" style={{ alignSelf: 'flex-start' }}>❓ Pergunta de compreensão</div>
+      <div className="bold">{q.q}</div>
+      {q.options.map((o, i) => (
+        <button
+          key={i}
+          className={`quiz-opt ${answered ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : ''}`}
+          disabled={answered}
+          onClick={() => {
+            setSel(i);
+            const ok = i === q.answer;
+            if (narration) speak(ok ? 'Isso mesmo!' : 'Quase! Veja a explicação.', true);
+            onAnswered?.(ok);
+          }}
+        >
+          {String.fromCharCode(65 + i)}) {o}
+        </button>
+      ))}
+      {answered && <div className={`notice ${sel === q.answer ? 'ok' : 'warn'}`}>{sel === q.answer ? '✅ Correto! ' : '❌ Não foi dessa vez. '}{q.explanation}</div>}
+    </div>
+  );
+}
+
+/** Mini-aula em "vídeo": slides animados narrados pelo Lume, seguidos de quiz. */
+export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose: () => void }) {
+  const lesson = LESSON_MAP[lessonId];
+  const topics = lesson.topics.map((t) => TOPIC_MAP[t]);
+  const narration = useGame((s) => s.settings.narration);
+  const slides = useMemo(
+    () =>
+      topics.flatMap((t) => [
+        { icon: t.icon, title: t.title, text: t.explanation },
+        { icon: '💡', title: 'Pense assim…', text: t.analogy, comic: t.illustration },
+        { icon: '🧩', title: 'Na prática', text: t.situation },
+      ]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lessonId],
+  );
+  const [i, setI] = useState(0);
+  const [phase, setPhase] = useState<'video' | 'quiz' | 'done'>('video');
+  const [qi, setQi] = useState(0);
+  const [correct, setCorrect] = useState(0);
+  const [answered, setAnswered] = useState(false);
+  const slide = slides[i];
+
+  useEffect(() => {
+    if (phase === 'video' && narration) speak(`${slide.title}. ${slide.text}`, true);
+    return () => {
+      stopSpeaking();
+    };
+  }, [i, phase, narration, slide]);
+
+  const finishQuiz = (c: number) => {
+    useGame.getState().completeLesson(lesson.id, { correct: c, total: topics.length });
+    toast({ icon: '🎓', title: `Aula ${lesson.number} concluída!`, body: `Quiz: ${c}/${topics.length} · +${60 + c * 10} XP`, kind: 'success' });
+    setPhase('done');
+  };
+
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="row">
+        <div className="grow">
+          <div className="tiny bold" style={{ color: 'var(--yellow)' }}>AULA {lesson.number}</div>
+          <h3>{lesson.title}</h3>
+        </div>
+        <button className="btn sm ghost" onClick={() => { stopSpeaking(); onClose(); }}>
+          ✕
+        </button>
+      </div>
+      {phase === 'video' && (
+        <>
+          <div className="slide" key={i} style={{ animation: 'rise 0.35s' }}>
+            <div className="row" style={{ alignSelf: 'stretch' }}>
+              <LumeSVG size={56} talking={narration} />
+              <div className="tiny bold" style={{ opacity: 0.8 }}>▶ Mini-aula narrada pelo Lume · {i + 1}/{slides.length}</div>
+            </div>
+            <div className="big">{slide.icon}</div>
+            <h2 style={{ fontSize: 24 }}>{slide.title}</h2>
+            <p style={{ maxWidth: 560, fontSize: 16 }}>{slide.text}</p>
+            {'comic' in slide && slide.comic && (
+              <div className="comic" style={{ alignSelf: 'stretch' }}>
+                {slide.comic.map((c, k) => (
+                  <div key={k} style={{ animation: `rise 0.3s ${k * 0.15}s both` }}>{c}</div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="progress">
+            <div style={{ width: `${((i + 1) / slides.length) * 100}%` }} />
+          </div>
+          <div className="row">
+            <button className="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
+              ← Anterior
+            </button>
+            <div className="spacer" />
+            {i < slides.length - 1 ? (
+              <button className="btn yellow" onClick={() => setI(i + 1)}>
+                Próximo →
+              </button>
+            ) : (
+              <button className="btn green" onClick={() => { stopSpeaking(); setPhase('quiz'); }}>
+                Ir para o quiz ✓
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {phase === 'quiz' && (
+        <>
+          <div className="tiny bold">Pergunta {qi + 1} de {topics.length}</div>
+          <QuestionCard
+            q={topics[qi].question}
+            narration={narration}
+            onAnswered={(ok) => {
+              setAnswered(true);
+              if (ok) setCorrect((c) => c + 1);
+            }}
+          />
+          <button
+            className="btn green"
+            disabled={!answered}
+            onClick={() => {
+              setAnswered(false);
+              if (qi + 1 < topics.length) setQi(qi + 1);
+              else finishQuiz(correct);
+            }}
+          >
+            {qi + 1 < topics.length ? 'Próxima pergunta' : 'Concluir aula'}
+          </button>
+        </>
+      )}
+      {phase === 'done' && (
+        <div className="panel col" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <LumeSVG size={100} mood="wow" />
+          <h2>Aula concluída!</h2>
+          <p>Você acertou {correct} de {topics.length}. {correct < topics.length ? 'Revise na Biblioteca os pontos que ficaram difíceis.' : 'Mandou muito bem!'}</p>
+          <div className="small muted">Agora pratique: {lesson.activities.slice(0, 3).join(' · ')}</div>
+          <button className="btn yellow" onClick={onClose}>
+            Praticar no ambiente
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

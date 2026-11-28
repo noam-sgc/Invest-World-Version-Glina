@@ -1,0 +1,61 @@
+export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+export const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+/** Moeda virtual do jogo. IW$ = "Invest World dólar", sem valor real. */
+export const money = (v: number, decimals = true) => `IW$ ${(decimals ? nf2 : nf0).format(v)}`;
+export const num = (v: number, d = 2) =>
+  new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}%`;
+
+export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'IW$', USD: 'US$*', EUR: '€*', GBP: '£*', JPY: '¥*' };
+export const CURRENCY_NAME: Record<string, string> = {
+  BRL: 'Real fictício (IW$)',
+  USD: 'Dólar fictício',
+  EUR: 'Euro fictício',
+  GBP: 'Libra fictícia',
+  JPY: 'Iene fictício',
+};
+export const CURRENCY_FLAG: Record<string, string> = { BRL: '🇧🇷', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵' };
+
+export const fxMoney = (v: number, c: string) =>
+  `${CURRENCY_SYMBOL[c] ?? c} ${c === 'JPY' ? nf0.format(v) : nf2.format(v)}`;
+
+/** Gaussiana simples (Box–Muller). */
+export function randn(rng: () => number = Math.random) {
+  let u = 0;
+  let v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+export function pushHistory(arr: number[], v: number, max = 60) {
+  const next = [...arr, v];
+  return next.length > max ? next.slice(next.length - max) : next;
+}
+
+/** Remove acentos e baixa a caixa para buscas. */
+export const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9$%\s]/g, ' ');
+
+export function shuffle<T>(arr: T[], seed = Math.random()): T[] {
+  const a = [...arr];
+  let s = Math.floor(seed * 2147483647) || 1;
+  const rnd = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export const levelFromXp = (xp: number) => Math.floor(xp / 100) + 1;
+export const xpInLevel = (xp: number) => xp % 100;

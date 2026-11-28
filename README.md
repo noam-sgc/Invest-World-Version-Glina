@@ -1,1 +1,62 @@
-# FinanceMaster
+# Invest World — Aprenda · Jogue · Invista
+
+Plataforma gamificada de educação financeira no navegador (computador e celular). O jogador controla um avatar em uma cidade 3D, entra em prédios temáticos, assiste a mini-aulas narradas, cumpre missões e usa um **celular virtual** para cuidar da sua vida financeira, sempre com **dinheiro fictício (IW$)**.
+
+> Todos os valores, empresas, ativos, cotações e notícias são fictícios, parte de uma simulação educacional. O jogo não realiza investimentos reais nem faz recomendações.
+
+## Como rodar
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run build
+```
+
+O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json`).
+
+## O que existe no jogo
+
+- **Tela inicial**: Continuar, Novo Mundo Solo, Biblioteca Financeira, Personalizar Avatar e Chamar Amigos.
+- **Duas jornadas**
+  - **Curta (≈15 min, hackathon)**: missão guiada *Meu Primeiro Investimento Internacional*, com teste inicial, cota (Mundo Tech com 100 cotas), tokenização e registro em blockchain, carteira, risco (perda simulada e golpe), perfil de investidor, câmbio, carteira internacional por cenários, comparação ação × cota × token, explicação com as próprias palavras, teste final, relatório e a conquista **Investidor Global**.
+  - **Completa**: cidade aberta com 9 ambientes, 14 aulas, missões, conquistas e ambientes liberados por nível. Também tem testes inicial e final.
+- **Cidade 3D** (Three.js), em vista isométrica: Cidade do Dinheiro, Banco e Tesouro, Centro Financeiro (Bolsa), Distrito Empresarial, Mundo Digital, Centro de Câmbio, Centro Global, Economia Global Conectada e Biblioteca. Dá para jogar com teclado (WASD/setas), toque/clique no chão ou joystick no celular.
+- **Celular virtual** com 11 apps integrados: Minha Carteira, Banco, Bolsa de Valores, Tesouro, Câmbio, Minha Empresa, Mercado de Cotas, Notícias, Metas, Minha Jornada e Biblioteca.
+- **Bolsa de Valores** (mecânica central): ações, ETFs, FIIs, BDRs e índices fictícios do Brasil, EUA, Europa e Ásia. Inclui gráficos, comparador, compra e venda, pregão ao vivo e uma faixa de cotações na cidade. Ativos estrangeiros pedem moeda estrangeira (câmbio com spread).
+- **Economia dinâmica**: a cada dia de jogo (padrão 20 s) as cotações mudam e chega **uma notícia nova**, de um banco de **177 notícias** que não se repetem na mesma partida. Cada notícia afeta setores, mercados, câmbio, Selic, inflação, a demanda das empresas e as cotas tokenizadas.
+- **Empreendedorismo e cotas tokenizadas** (mecânica central): o jogador cria a empresa (segmento, ponto, capital social) e cuida de preço, estoque, melhorias, resultados diários e histórico de decisões. Depois **tokeniza** a empresa, escolhendo total de cotas, quantas ficam com o dono e o preço inicial, e distribui resultados proporcionalmente. Toda operação vai para um **registro em blockchain educativo**, com hashes SHA-256 reais, que mostra a cadeia "quebrando" quando alguém tenta adulterar um bloco.
+- **Multiplayer peer-to-peer** (WebRTC via PeerJS): salas com código e link de convite, avatares dos amigos andando na cidade e chat. Cada jogador vê a empresa dos outros no Mercado de Cotas (selo P2P) e pode **comprar e vender cotas entre jogadores**; o navegador do dono valida cada operação. Há também um modo local (várias abas do mesmo navegador) para testes.
+- **Lume, o guia**: chat flutuante com uma **IA local** que roda 100% no navegador, sem servidor. Ela combina:
+  - busca BM25 em português, com radicais e sinônimos, sobre a Biblioteca, o glossário e cerca de 70 perguntas frequentes;
+  - intenções reconhecidas (próximo passo, saldo, quiz, recusa de recomendações) e calculadoras (juros simples/compostos, câmbio, % de cotas, inflação);
+  - memória de contexto ("dá um exemplo", "explica mais simples");
+  - dicas automáticas ao entrar em prédios e apps.
+- **Biblioteca Financeira**: 8 módulos e 39 conteúdos, cada um com explicação simples, analogia, ilustração, situação prática e pergunta. Inclui mini-aulas em "vídeo" narradas por voz (Web Speech API), glossário, simuladores (juros, inflação, câmbio, carteira, cotas), comparadores, quizzes e progresso.
+- **Avaliação**: testes antes/depois por conceito, quizzes com feedback, desafios, situações de segurança digital e um relatório final com recomendações de revisão.
+- **Salvamento automático** no navegador (localStorage).
+
+## Estrutura
+
+```
+src/
+  data/        conteúdos: aulas, biblioteca, ativos, notícias, missões, testes, empresas
+  store/       estado do jogo (Zustand + persistência) e simulação diária
+  sim/         SHA-256 e registro em cadeia (blockchain educativa)
+  lume/        IA local do Lume (base de conhecimento + motor de respostas)
+  net/         multiplayer P2P (PeerJS/WebRTC + modo local)
+  world/       cidade 3D (Three.js)
+  phone/       celular virtual e apps
+  buildings/   atividades práticas dos ambientes
+  screens/     telas (inicial, avatar, cidade, prédios, biblioteca, jornada, amigos, relatório)
+  components/  personagens, gráficos, mini-aulas, chat do Lume
+```
+
+## Princípios
+
+Aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações fictícias; nunca prometer rentabilidade nem recomendar investimentos reais.

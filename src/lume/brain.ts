@@ -1,0 +1,439 @@
+/**
+ * Cérebro local do Lume — roda 100% no navegador, sem enviar nada para servidores.
+ *
+ * Combina:
+ *  1. Detecção de intenções (saudação, ajuda/próximo passo, saldo, quiz, recomendações…)
+ *  2. Calculadoras financeiras (juros simples/compostos, câmbio, porcentagem de cotas, inflação)
+ *  3. Busca semântica BM25 sobre a base de conhecimento (FAQ + Biblioteca + Glossário),
+ *     com radicalização (stemming) leve em português e mapa de sinônimos
+ *  4. Memória de contexto (último tema) para "explica melhor", "dá um exemplo", "e o risco?"
+ *  5. Consciência do estado do jogo (missões, saldo, empresa, ambiente atual)
+ */
+import { FAQ } from './faq';
+import { GLOSSARY, TOPICS, TOPIC_MAP, type Topic } from '../data/library';
+import { normalize } from '../utils';
+
+export interface LumeAction {
+  label: string;
+  kind: 'library' | 'app' | 'screen';
+  target: string;
+}
+
+export interface LumeReply {
+  text: string;
+  chips: string[];
+  action?: LumeAction;
+  topicId?: string;
+}
+
+export interface LumeContext {
+  playerName: string;
+  cash: number;
+  totalWealth: number;
+  level: number;
+  day: number;
+  nextMissionTitle?: string;
+  nextMissionHint?: string;
+  hasCompany: boolean;
+  building?: string | null;
+  usdRate: number;
+  selic: number;
+  inflation: number;
+  lastNews?: string;
+}
+
+// ---------------- Processamento de linguagem ----------------
+
+const STOP = new Set(
+  'a o as os um uma uns umas de do da dos das no na nos nas em por para pra pro com sem que qual quais quem como onde quando e ou mas se eu voce vc tu ele ela me te lhe meu minha seu sua isso isto esse essa este esta aquele aquela ao aos ate sobre entre mais muito pouco ja tem ter ser sao foi era e eh esta estao sera seria fazer faz quero queria pode poderia saber sabe explica explique explicar fala falar diga dizer entender entendi coisa coisas tipo funciona funcionam significa significado lume oi ola por favor obrigado obrigada ne aqui ai la algum alguma'.split(' '),
+);
+
+const SYNONYMS: Record<string, string> = {
+  grana: 'dinheiro', bufunfa: 'dinheiro', granas: 'dinheiro', reais: 'real', real: 'real',
+  dolares: 'dolar', usd: 'dolar', euros: 'euro', libras: 'libra', ienes: 'iene', yen: 'iene',
+  acoes: 'acao', papeis: 'acao', papel: 'acao', bolsa: 'bolsa', b3: 'bolsa',
+  cripto: 'token', criptomoeda: 'token', criptomoedas: 'token', tokens: 'token', tokenizada: 'tokenizacao', tokenizado: 'tokenizacao', tokenizar: 'tokenizacao', tokenizadas: 'tokenizacao',
+  cotas: 'cota', quota: 'cota', quotas: 'cota', participacoes: 'participacao',
+  poupar: 'poupanca', economizar: 'poupanca', guardar: 'poupanca', poupando: 'poupanca',
+  gastos: 'despesa', gasto: 'despesa', despesas: 'despesa', contas: 'despesa', ganhos: 'receita', salario: 'receita', mesada: 'receita', renda: 'receita',
+  juro: 'juros', rendimento: 'rentabilidade', rendimentos: 'rentabilidade', rende: 'rentabilidade', render: 'rentabilidade', retorno: 'rentabilidade', lucrar: 'lucro', lucros: 'lucro', prejuizos: 'prejuizo',
+  perder: 'risco', perda: 'risco', perdas: 'risco', arriscado: 'risco', riscos: 'risco', seguro: 'risco', seguranca: 'seguranca',
+  golpes: 'golpe', fraude: 'golpe', piramide: 'golpe', esquema: 'golpe',
+  cambio: 'cambio', conversao: 'cambio', converter: 'cambio', trocar: 'cambio', cotacao: 'cotacao', cotacoes: 'cotacao',
+  exterior: 'internacional', fora: 'internacional', estrangeiro: 'internacional', estrangeira: 'internacional', mundo: 'internacional', global: 'internacional',
+  diversificar: 'diversificacao', diversificado: 'diversificacao', diversifica: 'diversificacao',
+  empresa: 'empresa', negocio: 'empresa', loja: 'empresa', startup: 'empresa', empreender: 'empreendedorismo',
+  carteira: 'carteira', patrimonio: 'carteira', blockchains: 'blockchain', bloco: 'blockchain', blocos: 'blockchain', registro: 'registro', registros: 'registro',
+  precos: 'preco', caro: 'preco', barato: 'preco', inflacionado: 'inflacao', ipca: 'inflacao',
+  dividendo: 'dividendos', proventos: 'dividendos', fundo: 'fundos', etf: 'etf', etfs: 'etf', fiis: 'fii', imobiliario: 'fii',
+  tesouro: 'tesouro', titulo: 'titulo', titulos: 'titulo', cdbs: 'cdb', lcis: 'lci', lcas: 'lca',
+  custodiante: 'custodia', emissora: 'emissor', contratos: 'contrato', inteligentes: 'inteligente',
+  liquido: 'liquidez', resgatar: 'liquidez', sacar: 'liquidez', resgate: 'liquidez',
+};
+
+function stem(w: string): string {
+  if (w.length <= 4) return w;
+  const suffixes = ['izacoes', 'izacao', 'acoes', 'acao', 'mente', 'idade', 'ismo', 'ista', 'eiro', 'eira', 'ados', 'adas', 'ando', 'endo', 'indo', 'ados', 'ado', 'ada', 'ivo', 'iva', 'oes', 'ais', 'eis', 'es', 'as', 'os', 's'];
+  for (const s of suffixes) if (w.endsWith(s) && w.length - s.length >= 4) return w.slice(0, -s.length);
+  return w;
+}
+
+export function tokenize(text: string): string[] {
+  return normalize(text)
+    .split(/\s+/)
+    .filter((w) => w && !STOP.has(w))
+    .map((w) => SYNONYMS[w] ?? w)
+    .map(stem);
+}
+
+// ---------------- Base de conhecimento + índice BM25 ----------------
+
+interface Doc {
+  id: string;
+  kind: 'faq' | 'topic' | 'gloss';
+  text: string;
+  answer: string;
+  chips: string[];
+  topicId?: string;
+  tokens: string[];
+  tf: Map<string, number>;
+}
+
+function buildDocs(): Doc[] {
+  const docs: Omit<Doc, 'tokens' | 'tf'>[] = [];
+  for (const f of FAQ) {
+    // as variações de pergunta pesam mais (repetidas 3x)
+    const qText = f.q.join(' . ');
+    docs.push({ id: `faq:${f.id}`, kind: 'faq', text: `${qText} . ${qText} . ${qText} . ${f.a}`, answer: f.a, chips: f.follow ?? [], topicId: f.topic });
+  }
+  for (const t of TOPICS) {
+    docs.push({
+      id: `topic:${t.id}`,
+      kind: 'topic',
+      text: `${t.title} . ${t.title} . ${t.title} . ${t.explanation} . ${t.analogy}`,
+      answer: `${t.explanation}\n\n💡 ${t.analogy}`,
+      chips: ['Dá um exemplo', 'Me faz uma pergunta sobre isso'],
+      topicId: t.id,
+    });
+  }
+  for (const g of GLOSSARY) {
+    docs.push({ id: `gloss:${g.term}`, kind: 'gloss', text: `${g.term} . ${g.term} . o que e ${g.term} . ${g.def}`, answer: `**${g.term}**: ${g.def}`, chips: [] });
+  }
+  return docs.map((d) => {
+    const tokens = tokenize(d.text);
+    const tf = new Map<string, number>();
+    tokens.forEach((t) => tf.set(t, (tf.get(t) ?? 0) + 1));
+    return { ...d, tokens, tf };
+  });
+}
+
+let INDEX: { docs: Doc[]; df: Map<string, number>; avgLen: number } | null = null;
+
+function index() {
+  if (INDEX) return INDEX;
+  const docs = buildDocs();
+  const df = new Map<string, number>();
+  for (const d of docs) for (const t of new Set(d.tokens)) df.set(t, (df.get(t) ?? 0) + 1);
+  const avgLen = docs.reduce((a, d) => a + d.tokens.length, 0) / docs.length;
+  INDEX = { docs, df, avgLen };
+  return INDEX;
+}
+
+export function search(query: string, k = 3): { doc: Doc; score: number; coverage: number }[] {
+  const { docs, df, avgLen } = index();
+  const q = tokenize(query);
+  if (!q.length) return [];
+  const N = docs.length;
+  const k1 = 1.4;
+  const b = 0.7;
+  const scored = docs.map((d) => {
+    let score = 0;
+    for (const term of q) {
+      const f = d.tf.get(term);
+      if (!f) continue;
+      const n = df.get(term) ?? 0;
+      const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
+      score += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + (b * d.tokens.length) / avgLen)));
+    }
+    // bônus para FAQs (respostas mais conversacionais) e cobertura dos termos
+    const coverage = q.filter((t) => d.tf.has(t)).length / q.length;
+    score *= 0.6 + coverage;
+    if (d.kind === 'faq') score *= 1.15;
+    return { doc: d, score, coverage };
+  });
+  return scored.filter((s) => s.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
+}
+
+// ---------------- Calculadoras ----------------
+
+const parseNum = (s: string) => parseFloat(s.replace(/\./g, '').replace(',', '.'));
+const fmt = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
+  const t = normalize(raw).replace(/\s+/g, ' ');
+  const nums = (raw.match(/\d+(?:[.,]\d+)*/g) ?? []).map(parseNum);
+
+  // Juros compostos/simples: "quanto rende 1000 a 10% ao ano por 5 anos"
+  if (/(juro|rend|aplic|invist)/.test(t) && nums.length >= 3 && /%/.test(raw)) {
+    const [P, r, n] = nums;
+    const months = /mes/.test(t) && !/ano/.test(t.split(/por|durante|em/).pop() ?? '');
+    const rate = r / 100;
+    const simple = P * (1 + rate * n);
+    const compound = P * Math.pow(1 + rate, n);
+    const unit = months ? 'meses' : 'anos';
+    return {
+      text: `Vamos calcular! 🧮 Aplicando IW$ ${fmt(P)} a ${r}% por período durante ${n} ${unit}:\n\n• Juros simples: IW$ ${fmt(simple)} (ganho de ${fmt(simple - P)})\n• Juros compostos: IW$ ${fmt(compound)} (ganho de ${fmt(compound - P)})\n\nA diferença de IW$ ${fmt(compound - simple)} é o efeito "juros sobre juros" — a bola de neve! Lembre que na vida real há impostos, inflação e a taxa pode mudar.`,
+      chips: ['O que é inflação?', 'O que são juros compostos?'],
+      action: { label: 'Abrir simulador de juros', kind: 'library', target: 'sim:juros' },
+      topicId: 'inflacao-juros',
+    };
+  }
+
+  // Conversão: "100 dólares em reais", "quanto é 500 reais em dólar"
+  const curMatch = t.match(/(dolar|dolares|euro|euros|libra|libras|iene|ienes)/);
+  if (curMatch && nums.length >= 1 && /(real|reais|iw|quanto|convert|vale|custa|em )/.test(t)) {
+    const v = nums[0];
+    const rate = /euro/.test(curMatch[1]) ? ctx.usdRate * 1.088 : /libra/.test(curMatch[1]) ? ctx.usdRate * 1.265 : /iene/.test(curMatch[1]) ? ctx.usdRate / 150 : ctx.usdRate;
+    const key = curMatch[1].startsWith('dolar') ? 'dolar' : curMatch[1].startsWith('euro') ? 'euro' : curMatch[1].startsWith('libra') ? 'libra' : 'iene';
+    const NAMES: Record<string, [string, string]> = { dolar: ['dólar', 'dólares'], euro: ['euro', 'euros'], libra: ['libra', 'libras'], iene: ['iene', 'ienes'] };
+    const nm = (q: number) => NAMES[key][q === 1 ? 0 : 1];
+    const name = NAMES[key][0];
+    const toForeign = /reais|real|iw/.test(t.slice(0, t.indexOf(curMatch[1]))) && t.indexOf('em ' + curMatch[1].slice(0, 4)) > -1;
+    if (toForeign) {
+      return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ IW$ ${fmt(rate)}), IW$ ${fmt(v)} viram cerca de ${fmt(v / rate)} ${nm(v / rate)} fictícios — antes do spread da casa de câmbio, que deixa um pouco menos para você.`, chips: ['O que é spread?', 'Por que o dólar sobe?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
+    }
+    return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ IW$ ${fmt(rate)}), ${fmt(v)} ${nm(v)} fictícios equivalem a cerca de IW$ ${fmt(v * rate)}. Na casa de câmbio, o spread faz o preço de compra ser um pouco maior.`, chips: ['O que é spread?', 'O que é câmbio?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
+  }
+
+  // Porcentagem de cotas: "10 cotas de 100", "tenho 25 de 200 cotas"
+  if (/cota/.test(t) && nums.length >= 2) {
+    const [a, b] = nums[0] < nums[1] ? [nums[0], nums[1]] : [nums[1], nums[0]];
+    const p = (a / b) * 100;
+    return { text: `${a} cotas de um total de ${b} representam ${fmt(p)}% da participação econômica definida pelas regras (${a} ÷ ${b} = ${fmt(a / b)}). Se a empresa distribuir resultados, essa fatia recebe ${fmt(p)}% do valor distribuído.`, chips: ['O que é uma cota?', 'Cota tokenizada é ação?'], topicId: 'o-que-e-cota' };
+  }
+
+  // Inflação: "com inflação de 5% quanto vale 100 daqui a 3 anos"
+  if (/inflac/.test(t) && nums.length >= 3) {
+    const [r, v, n] = /%/.test(raw.split(/\d/)[1] ?? '') ? nums : [nums[0], nums[1], nums[2]];
+    const future = v * Math.pow(1 + r / 100, n);
+    return { text: `Com inflação de ${r}% ao ano, algo que custa IW$ ${fmt(v)} hoje custaria cerca de IW$ ${fmt(future)} em ${n} anos. Ou seja: o dinheiro parado perde poder de compra.`, chips: ['O que é poder de compra?', 'O que é IPCA?'], topicId: 'inflacao-juros' };
+  }
+
+  // Porcentagem genérica: "quanto é 10% de 500"
+  const pm = t.match(/(\d+(?:[.,]\d+)?)\s*%?\s*(?:por cento)?\s*de\s*(\d+(?:[.,]\d+)?)/);
+  if (pm && /%|por cento/.test(raw)) {
+    const p = parseNum(pm[1]);
+    const v = parseNum(pm[2]);
+    return { text: `${fmt(p)}% de ${fmt(v)} = ${fmt((p / 100) * v)}. Dica: para calcular porcentagem, multiplique o valor pela porcentagem e divida por 100.`, chips: [] };
+  }
+  return null;
+}
+
+// ---------------- Intenções ----------------
+
+const has = (t: string, ...words: string[]) => words.some((w) => t.includes(w));
+
+function pickTopicQuestion(topic: Topic): LumeReply {
+  const q = topic.question;
+  return {
+    text: `Pergunta rápida sobre **${topic.title}**: ${q.q}\n\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n')}\n\nResponda com a letra!`,
+    chips: q.options.map((_, i) => String.fromCharCode(65 + i)),
+    topicId: topic.id,
+  };
+}
+
+export interface LumeMemory {
+  lastTopic?: string;
+  pendingQuiz?: string; // topicId
+}
+
+export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeReply {
+  const raw = input.trim();
+  const t = normalize(raw).replace(/\s+/g, ' ').trim();
+  if (!t) return { text: 'Pode perguntar! Estou aqui para ajudar com educação financeira e com o jogo. 🌍', chips: defaultChips(ctx) };
+
+  // Resposta a um quiz pendente
+  if (mem.pendingQuiz && /^[a-d]\)?$/i.test(raw.trim())) {
+    const topic = TOPIC_MAP[mem.pendingQuiz];
+    const idx = raw.trim().toUpperCase().charCodeAt(0) - 65;
+    mem.pendingQuiz = undefined;
+    const right = idx === topic.question.answer;
+    return {
+      text: `${right ? '✅ Isso mesmo!' : `❌ Quase! A resposta certa é ${String.fromCharCode(65 + topic.question.answer)}) ${topic.question.options[topic.question.answer]}.`} ${topic.question.explanation}`,
+      chips: ['Outra pergunta', 'Dá um exemplo'],
+      topicId: topic.id,
+    };
+  }
+
+  // Saudações e agradecimentos
+  if (/^(oi|ola|eai|e ai|opa|bom dia|boa tarde|boa noite|hey|salve)\b/.test(t) && t.split(' ').length <= 4) {
+    return { text: `Olá, ${ctx.playerName}! 👋 Eu sou o Lume, seu guia no Invest World. Posso explicar conceitos financeiros, fazer contas, te dar o próximo passo no jogo ou te testar com perguntas. O que você quer saber?`, chips: defaultChips(ctx) };
+  }
+  if (/^(obrigad|valeu|vlw|brigad|show|legal|massa|top|entendi|beleza|ok)\b/.test(t) && t.split(' ').length <= 4) {
+    return { text: 'Por nada! 😄 Quando quiser, é só chamar. Aprender sobre dinheiro é um superpoder!', chips: defaultChips(ctx) };
+  }
+  if (has(t, 'quem e voce', 'quem e vc', 'seu nome', 'o que voce faz', 'voce e uma ia', 'voce e um robo')) {
+    return { text: 'Eu sou o Lume, um globinho curioso e o guia do Invest World! 🌍 Sou uma inteligência local: funciono aqui no seu aparelho, sem enviar suas perguntas para servidores. Conheço os conteúdos da Biblioteca Financeira, faço cálculos e acompanho seu progresso no jogo. Não recomendo investimentos — te ajudo a entender e decidir melhor.', chips: defaultChips(ctx) };
+  }
+
+  // Próximo passo / perdido
+  if (has(t, 'proximo passo', 'o que eu faco', 'o que faco', 'to perdido', 'estou perdido', 'perdida', 'proxima missao', 'minha missao', 'o que fazer', 'me ajuda', 'ajuda', 'help', 'por onde comeco', 'nao sei o que fazer')) {
+    const mission = ctx.nextMissionTitle
+      ? `Sua próxima missão é: **${ctx.nextMissionTitle}**.\n👉 ${ctx.nextMissionHint}`
+      : 'Você concluiu todas as missões disponíveis! Explore a Biblioteca, jogue com amigos ou crie novos negócios.';
+    return { text: `${mission}\n\nDica: abra o Mapa (botão 🗺️) para ver os prédios e tocar em um deles para ir até lá.`, chips: ['Como eu ando pela cidade?', 'Para que serve o celular?'] };
+  }
+
+  // Estado do jogador
+  if (has(t, 'meu saldo', 'quanto tenho', 'quanto eu tenho', 'meu dinheiro', 'meu patrimonio', 'minha carteira')) {
+    return {
+      text: `Hoje (dia ${ctx.day}) você tem IW$ ${fmt(ctx.cash)} disponíveis e um patrimônio fictício total de IW$ ${fmt(ctx.totalWealth)}. Veja os detalhes e a distribuição por tipo de ativo no app Minha Carteira.`,
+      chips: ['O que é diversificação?', 'Qual minha próxima missão?'],
+      action: { label: 'Abrir Minha Carteira', kind: 'app', target: 'carteira' },
+    };
+  }
+  if (has(t, 'selic hoje', 'taxa selic atual', 'qual a selic', 'quanto esta a selic', 'inflacao hoje', 'qual a inflacao', 'cotacao do dolar', 'quanto esta o dolar', 'dolar hoje')) {
+    return { text: `Nos indicadores FICTÍCIOS do jogo hoje: Selic ${fmt(ctx.selic)}% a.a., inflação ${fmt(ctx.inflation)}% a.a. e dólar a IW$ ${fmt(ctx.usdRate)}. Eles mudam todos os dias com as notícias!`, chips: ['O que é Selic?', 'Por que o dólar sobe?'], action: { label: 'Ver notícias', kind: 'app', target: 'noticias' } };
+  }
+  if (has(t, 'ultima noticia', 'noticia de hoje', 'o que aconteceu hoje', 'novidades')) {
+    return { text: ctx.lastNews ? `📰 A notícia de hoje: "${ctx.lastNews}". Abra o app Notícias para ver os setores afetados.` : 'Ainda não há notícias hoje.', chips: ['Como as notícias afetam os preços?'], action: { label: 'Abrir Notícias', kind: 'app', target: 'noticias' } };
+  }
+
+  // Quiz
+  if (has(t, 'me faz uma pergunta', 'me testa', 'quiz', 'pergunta pra mim', 'outra pergunta', 'me pergunta', 'desafio')) {
+    const base = mem.lastTopic && !has(t, 'outra') ? TOPIC_MAP[mem.lastTopic] : TOPICS[Math.floor(Math.random() * TOPICS.length)];
+    mem.pendingQuiz = base.id;
+    mem.lastTopic = base.id;
+    return pickTopicQuestion(base);
+  }
+
+  // Seguimento de contexto
+  if (mem.lastTopic && has(t, 'exemplo', 'situacao', 'na pratica', 'como assim')) {
+    const topic = TOPIC_MAP[mem.lastTopic];
+    if (topic) return { text: `Exemplo prático de **${topic.title}**: ${topic.situation}\n\n${topic.illustration.join('  →  ')}`, chips: ['Me faz uma pergunta sobre isso', 'Abrir na Biblioteca'], topicId: topic.id, action: { label: 'Ver na Biblioteca', kind: 'library', target: topic.id } };
+  }
+  if (mem.lastTopic && has(t, 'mais simples', 'nao entendi', 'explica melhor', 'de novo', 'complicado', 'analogia')) {
+    const topic = TOPIC_MAP[mem.lastTopic];
+    if (topic) return { text: `Vou tentar de outro jeito! 💡 ${topic.analogy}\n\nResumindo: ${topic.explanation.split('. ').slice(0, 2).join('. ')}.`, chips: ['Dá um exemplo', 'Me faz uma pergunta sobre isso'], topicId: topic.id };
+  }
+  if (has(t, 'abrir na biblioteca', 'ver na biblioteca') && mem.lastTopic) {
+    return { text: 'Abrindo o conteúdo na Biblioteca! 📚', chips: [], action: { label: 'Abrir Biblioteca', kind: 'library', target: mem.lastTopic } };
+  }
+
+  // Calculadoras
+  const calc = tryCalc(raw, ctx);
+  if (calc) {
+    if (calc.topicId) mem.lastTopic = calc.topicId;
+    return calc;
+  }
+
+  // Pergunta de definição: "o que é X", "o que significa X", "defina X"
+  const def = t.match(/^(?:o que (?:e|sao|seria|significa)|oque e|que e|define|defina|significado de|conceito de|me explica o que e|explica o que e)\s+(?:um |uma |o |a |os |as )?(.+?)\??$/);
+  // Pergunta idêntica a uma variação do FAQ tem prioridade
+  const clean = t.replace(/\?/g, '').trim();
+  const exact = FAQ.find((f) => f.q.some((q) => normalize(q).replace(/\s+/g, ' ').trim() === clean || (def && normalize(q).trim() === def[1].trim())));
+  if (exact) {
+    if (exact.topic) mem.lastTopic = exact.topic;
+    return { text: exact.a, chips: exact.follow ?? [], topicId: exact.topic, action: exact.topic ? { label: 'Ver na Biblioteca', kind: 'library', target: exact.topic } : undefined };
+  }
+  if (def) {
+    const reply = defineTerm(def[1], mem);
+    if (reply) return reply;
+  }
+
+  // Busca na base de conhecimento
+  const hits = search(raw, 3);
+  const qLen = tokenize(raw).length;
+  if (hits.length && hits[0].score > 1.2 && (qLen < 2 || hits[0].coverage >= 0.6)) {
+    const best = hits[0].doc;
+    if (best.topicId) mem.lastTopic = best.topicId;
+    const related = hits
+      .slice(1)
+      .filter((h) => h.score > hits[0].score * 0.55 && h.doc.kind !== 'gloss')
+      .map((h) => (h.doc.kind === 'topic' ? `Explique: ${TOPIC_MAP[h.doc.topicId!].title}` : FAQ.find((f) => `faq:${f.id}` === h.doc.id)?.q[0]))
+      .filter(Boolean) as string[];
+    const chips = [...new Set([...best.chips, ...related])].slice(0, 3);
+    const action = best.topicId ? { label: 'Ver na Biblioteca', kind: 'library' as const, target: best.topicId } : undefined;
+    const disclaimer = /invest|acao|cota|token|dolar|cambio/.test(t) && Math.random() < 0.25 ? '\n\n_Lembrete: tudo no jogo é fictício e educativo — não é recomendação de investimento._' : '';
+    return { text: capitalize(best.answer) + disclaimer, chips, action, topicId: best.topicId };
+  }
+
+  // Sem resposta confiante
+  const suggestions = hits.length ? hits.map((h) => (h.doc.kind === 'topic' ? TOPIC_MAP[h.doc.topicId!].title : h.doc.kind === 'gloss' ? h.doc.id.slice(6) : FAQ.find((f) => `faq:${f.id}` === h.doc.id)?.q[0] ?? '')).filter(Boolean) : [];
+  return {
+    text: suggestions.length
+      ? `Hmm, não tenho certeza se entendi. 🤔 Você quis dizer algo sobre: ${suggestions.join(', ')}? Tente perguntar de outro jeito, por exemplo "o que é ${suggestions[0].toLowerCase()}?"`
+      : 'Hmm, essa eu não sei responder. 🤔 Sou especialista em educação financeira e no Invest World. Tente perguntar sobre orçamento, juros, renda fixa, ações, cotas tokenizadas, blockchain, câmbio ou investimentos internacionais!',
+    chips: suggestions.length ? suggestions.slice(0, 3).map((s) => `O que é ${s.toLowerCase()}?`) : defaultChips(ctx),
+  };
+}
+
+function defineTerm(term: string, mem: LumeMemory): LumeReply | null {
+  const tt = tokenize(term);
+  if (!tt.length) return null;
+  const nt = normalize(term).trim();
+  // 1) termo do glossário (correspondência exata ou todos os radicais presentes)
+  let best: { term: string; def: string; score: number } | null = null;
+  for (const g of GLOSSARY) {
+    const gn = normalize(g.term).trim();
+    const gt = tokenize(g.term);
+    let score = 0;
+    if (gn === nt || gn.split(' / ').includes(nt)) score = 10;
+    else if (gt.length && gt.every((x) => tt.includes(x))) score = 5 + gt.length - Math.abs(gt.length - tt.length);
+    else if (gt.length && tt.every((x) => gt.includes(x))) score = 4;
+    if (score && (!best || score > best.score)) best = { term: g.term, def: g.def, score };
+  }
+  // 2) conteúdo da Biblioteca mais próximo
+  const topicHit = search(term, 6).find((h) => h.doc.kind === 'topic' && h.coverage >= 0.5);
+  const topic = topicHit ? TOPIC_MAP[topicHit.doc.topicId!] : null;
+  if (!best && !topic) return null;
+  if (topic) mem.lastTopic = topic.id;
+  const parts: string[] = [];
+  if (best) parts.push(`**${best.term}**: ${best.def}`);
+  if (topic) {
+    const firstSentences = topic.explanation.split(/(?<=\.)\s/).slice(0, best ? 2 : 3).join(' ');
+    parts.push(best ? `Mais um pouco sobre **${topic.title}**: ${firstSentences}` : firstSentences);
+    parts.push(`💡 ${topic.analogy}`);
+  }
+  return {
+    text: parts.join('\n\n'),
+    chips: topic ? ['Dá um exemplo', 'Explica mais simples', 'Me faz uma pergunta sobre isso'] : ['Me faz uma pergunta'],
+    action: topic ? { label: 'Ver na Biblioteca', kind: 'library', target: topic.id } : undefined,
+    topicId: topic?.id,
+  };
+}
+
+function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+export function defaultChips(ctx: LumeContext): string[] {
+  const base = ['Qual minha próxima missão?', 'O que é uma cota tokenizada?', 'Me faz uma pergunta'];
+  if (ctx.building === 'cambio') return ['O que é spread?', 'Quanto é 100 dólares em reais?', 'Por que o dólar sobe?'];
+  if (ctx.building === 'banco') return ['O que é liquidez?', 'Quanto rende 1000 a 10% por 3 anos?', 'O que é CDB?'];
+  if (ctx.building === 'financeiro') return ['O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
+  if (ctx.building === 'empresarial') return ['Como vendo cotas da minha empresa?', 'Como definir o preço?', 'O que é capital de giro?'];
+  if (ctx.building === 'digital') return ['O que a blockchain garante?', 'O que é hash?', 'Como identificar um golpe?'];
+  if (ctx.building === 'global') return ['Como investir no exterior?', 'O que é BDR?', 'O que é risco cambial?'];
+  if (ctx.building === 'cidade') return ['Como montar um orçamento?', 'O que é reserva de emergência?', 'O que é inflação?'];
+  return base;
+}
+
+/** Dicas proativas ao entrar em prédios, abrir apps ou ficar parado. */
+export const ENTRY_TIPS: Record<string, string> = {
+  cidade: 'Dica do Lume: compare o preço do mesmo produto em lojas diferentes antes de comprar. E experimente montar seu orçamento! 🛒',
+  banco: 'Dica do Lume: em renda fixa, compare taxa, prazo, liquidez, impostos e garantia — não só a maior taxa. 🏦',
+  financeiro: 'Dica do Lume: ETFs reúnem várias empresas numa só cota. Compare uma carteira concentrada com uma diversificada! 📈',
+  empresarial: 'Dica do Lume: empresa sem estoque não vende! Depois de criar seu negócio, divida-o em cotas e ofereça aos amigos. 🏢',
+  digital: 'Dica do Lume: tente alterar um bloco antigo do registro e veja o que acontece com a cadeia. ⛓️',
+  cambio: 'Dica do Lume: repare na diferença entre o preço de compra e de venda — é o spread! 💱',
+  global: 'Dica do Lume: a missão "Meu Primeiro Investimento Internacional" está aqui. Bora? 🌍',
+  conectada: 'Dica do Lume: leia a notícia, identifique os setores afetados e só então decida. 📡',
+  biblioteca: 'Dica do Lume: cada conteúdo tem explicação, analogia, exemplo e uma pergunta. Teste-se nos quizzes! 📚',
+  carteira: 'Na Carteira você vê tudo: saldo, ativos, cotas, moedas e histórico. Observe a distribuição do patrimônio!',
+  bolsa: 'Ativos estrangeiros pedem moeda estrangeira — converta no Câmbio. BDRs são negociados em IW$.',
+  tesouro: 'Atenção à carência: LCI e LCA não podem ser resgatadas antes de 90 dias no jogo.',
+  cambio_app: 'Converter ida e volta custa o spread duas vezes!',
+  empresa: 'Defina um preço que cubra o custo e o aluguel diário. Acompanhe o lucro no gráfico.',
+  cotas: 'Compare empresas: preço, participação disponível, histórico e se são de outros jogadores (P2P).',
+};

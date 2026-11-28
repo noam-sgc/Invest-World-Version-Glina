@@ -1,0 +1,14 @@
+import type { EnvId } from '../types';
+
+/** Ordem dos prédios ao redor da praça central. */
+export const RING_ORDER: EnvId[] = ['banco', 'financeiro', 'empresarial', 'digital', 'conectada', 'global', 'cambio', 'biblioteca', 'cidade'];
+export const RING_RADIUS = 27;
+
+/** Posição da porta de cada prédio (x, z). A porta fica virada para a praça. */
+export function doorPosition(id: EnvId): [number, number] {
+  const i = RING_ORDER.indexOf(id);
+  const a = Math.PI + (i / RING_ORDER.length) * Math.PI * 2; // começa ao norte (z negativo)
+  return [Math.sin(a) * RING_RADIUS, Math.cos(a) * RING_RADIUS];
+}
+
+export const SPAWN: [number, number] = [0, 11];

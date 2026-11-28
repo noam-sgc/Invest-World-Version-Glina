@@ -1,0 +1,147 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
+import LumeWidget from './components/LumeWidget';
+import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
+import { useGame } from './store/game';
+import { toast, useUI } from './store/ui';
+import { levelFromXp } from './utils';
+import TitleScreen from './screens/TitleScreen';
+import AvatarScreen from './screens/AvatarScreen';
+import NewWorldScreen from './screens/NewWorldScreen';
+import FriendsScreen from './screens/FriendsScreen';
+import { LearningTest, PreTestScreen, ReportView } from './screens/LearningTest';
+import { useNet } from './net/multiplayer';
+
+const WorldScreen = lazy(() => import('./screens/WorldScreen'));
+const LibraryScreen = lazy(() => import('./screens/LibraryScreen'));
+const JourneyScreen = lazy(() => import('./screens/JourneyScreen'));
+
+function Loading() {
+  return (
+    <div className="screen title-bg center" style={{ flexDirection: 'column', gap: 12 }}>
+      <div className="loader" />
+      <div className="bold">Carregando…</div>
+    </div>
+  );
+}
+
+function ReportScreen() {
+  const go = useUI((s) => s.go);
+  const post = useGame((s) => s.postTest);
+  const [testing, setTesting] = useState(false);
+  return (
+    <div className="page">
+      <div className="page-head">
+        <button className="btn sm ghost" onClick={() => go(useGame.getState().started ? 'world' : 'title')} aria-label="Voltar">
+          ←
+        </button>
+        <h2>📊 Relatório de aprendizagem</h2>
+      </div>
+      <div className="page-body">
+        <div className="container col" style={{ maxWidth: 760 }}>
+          {testing ? (
+            <LearningTest
+              kind="post"
+              onDone={(r) => {
+                useGame.getState().savePostTest(r);
+                setTesting(false);
+                toast({ icon: '📝', title: `Teste final: ${r.correct}/${r.total}`, kind: 'success' });
+              }}
+            />
+          ) : (
+            <>
+              <ReportView />
+              <button className="btn yellow" onClick={() => setTesting(true)}>
+                {post ? '🔁 Refazer teste final' : '📝 Fazer teste final'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Relógio do jogo: avança um dia a cada N segundos enquanto o jogador está na cidade. */
+function useDayClock(active: boolean) {
+  const dayLength = useGame((s) => s.settings.dayLength);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      const news = useGame.getState().tick(1);
+      if (news) toast({ icon: '📰', title: news.title, body: news.sectors.slice(0, 3).join(' · '), kind: 'news' });
+      useNet.getState().publishListing();
+    }, dayLength * 1000);
+    return () => clearInterval(id);
+  }, [active, dayLength]);
+}
+
+/** Verifica missões, conquistas e subida de nível após cada mudança de estado. */
+function useProgressWatcher() {
+  useEffect(() => {
+    let lastLevel = levelFromXp(useGame.getState().xp);
+    let pending = false;
+    const check = () => {
+      pending = false;
+      const s = useGame.getState();
+      if (!s.started) return;
+      for (const m of MISSIONS) {
+        if (!s.missionsDone.includes(m.id) && m.check(s)) {
+          s.completeMission(m.id, m.xp);
+          toast({ icon: '🎯', title: `Missão concluída: ${m.title}`, body: `+${m.xp} XP`, kind: 'success' });
+        }
+      }
+      for (const r of ACHIEVEMENT_RULES) {
+        if (!useGame.getState().achievements.includes(r.id) && r.check(useGame.getState())) {
+          if (useGame.getState().award(r.id) && r.id !== 'primeiro-passo') useUI.getState().showAchievement(r.id);
+        }
+      }
+      const lvl = levelFromXp(useGame.getState().xp);
+      if (lvl > lastLevel) useUI.getState().showLevelUp(lvl);
+      lastLevel = lvl;
+    };
+    const unsub = useGame.subscribe(() => {
+      if (pending) return;
+      pending = true;
+      setTimeout(check, 250);
+    });
+    check();
+    return unsub;
+  }, []);
+}
+
+export default function App() {
+  const screen = useUI((s) => s.screen);
+  useDayClock(screen === 'world');
+  useProgressWatcher();
+
+  // link de convite: ?sala=CODIGO abre direto a tela de amigos
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('sala')) useUI.getState().go('friends');
+  }, []);
+
+  return (
+    <>
+      <Suspense fallback={<Loading />}>
+        {screen === 'title' && (
+          <>
+            <TitleScreen />
+            <LumeWidget variant="title" />
+          </>
+        )}
+        {screen === 'avatar' && <AvatarScreen />}
+        {screen === 'newworld' && <NewWorldScreen />}
+        {screen === 'friends' && <FriendsScreen />}
+        {screen === 'pretest' && <PreTestScreen />}
+        {screen === 'world' && <WorldScreen />}
+        {screen === 'library' && <LibraryScreen />}
+        {screen === 'journey' && <JourneyScreen />}
+        {screen === 'report' && <ReportScreen />}
+      </Suspense>
+      <Toasts />
+      <AchievementPopup />
+      <LevelUpPopup />
+    </>
+  );
+}
