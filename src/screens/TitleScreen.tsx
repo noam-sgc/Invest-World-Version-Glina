@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { AvatarSVG, LumeSVG } from '../components/Characters';
+import { CharacterArt, LumeSVG } from '../components/Characters';
 import { Modal } from '../components/Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useNet } from '../net/multiplayer';
 import { FuturisticCity, Logo } from '../components/TitleArt';
 
+/** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
   const started = useGame((s) => s.started);
   const profile = useGame((s) => s.profile);
@@ -18,41 +19,54 @@ export default function TitleScreen() {
   return (
     <div className="screen title-bg">
       <FuturisticCity />
-      <div className="title-layout">
-        <div className="col" style={{ alignItems: 'center' }}>
+      <div className="title-top-icons">
+        <button className="round-icon" onClick={() => go(started ? 'report' : 'avatar')} aria-label="Meu progresso" title="Meu progresso">
+          📊
+        </button>
+        <button className="round-icon" onClick={() => setAbout(true)} aria-label="Configurações e informações" title="Sobre e configurações">
+          ⚙️
+        </button>
+      </div>
+      <div className="title-grid">
+        <div className="title-logo-area">
           <Logo />
-          <div className="tagline">APRENDA · JOGUE · INVISTA</div>
-          <div className="title-hero">
-            <div className="bob">
-              <AvatarSVG a={profile.avatar} size={150} wave />
+          <div className="title-ribbon">Aprenda • Explore • Invista</div>
+        </div>
+        <div className="title-hero">
+          <div className="hero-char">
+            <CharacterArt a={profile.avatar} height={340} />
+          </div>
+          <div className="hero-lume">
+            <div className="speech hero-speech">
+              Olá! Eu sou o Lume!
+              <br />
+              Vamos aprender sobre finanças juntos?
             </div>
-            <LumeSVG size={120} />
+            <div className="bob">
+              <LumeSVG size={150} />
+            </div>
           </div>
         </div>
-        <nav className="menu" aria-label="Menu principal">
-          <button className="menu-btn primary" onClick={() => go('world')} disabled={!started}>
-            <span className="ico">▶</span> Continuar
-            {started && <span className="tiny" style={{ marginLeft: 'auto', opacity: 0.8 }}>Dia {day}</span>}
+        <nav className="title-menu" aria-label="Menu principal">
+          <button className="tm-btn tm-green" onClick={() => go('world')} disabled={!started}>
+            <span className="tm-ico">▶</span> Continuar
+            {started && <span className="tm-sub">Dia {day}</span>}
           </button>
-          <button className="menu-btn" onClick={() => (started ? setConfirmNew(true) : go('newworld'))}>
-            <span className="ico">🌐</span> Novo Mundo Solo
+          <button className="tm-btn tm-blue" onClick={() => (started ? setConfirmNew(true) : go('newworld'))}>
+            <span className="tm-ico">➕</span> Novo mundo Solo
           </button>
-          <button className="menu-btn" onClick={() => useUI.getState().openLibrary()}>
-            <span className="ico">📖</span> Biblioteca Financeira
+          <button className="tm-btn tm-purple" onClick={() => useUI.getState().openLibrary()}>
+            <span className="tm-ico">📖</span> Biblioteca Financeira
           </button>
-          <button className="menu-btn" onClick={() => go('avatar')}>
-            <span className="ico">👕</span> Personalizar Avatar
+          <button className="tm-btn tm-orange" onClick={() => go('avatar')}>
+            <span className="tm-ico">👤</span> Personalizar avatar
           </button>
-          <button className="menu-btn" onClick={() => go('friends')}>
-            <span className="ico">👥</span> Chamar Amigos
-            {netStatus === 'online' && <span className="chip" style={{ marginLeft: 'auto', background: '#16a34a' }}>online</span>}
-          </button>
-          <button className="btn ghost sm" onClick={() => setAbout(true)} style={{ alignSelf: 'center' }}>
-            ℹ️ Sobre o jogo
+          <button className="tm-btn tm-teal" onClick={() => go('friends')}>
+            <span className="tm-ico">👥</span> Chamar amigos
+            {netStatus === 'online' && <span className="tm-sub">online</span>}
           </button>
         </nav>
       </div>
-      <div className="title-caption">Construa seu conhecimento e um futuro financeiro sólido!</div>
       <div className="disclaimer">ⓘ Todos os valores e ativos são fictícios, parte de uma simulação educacional. Não realizamos investimentos reais nem fazemos recomendações.</div>
 
       {confirmNew && (
@@ -81,8 +95,8 @@ export default function TitleScreen() {
             celular virtual para administrar sua vida financeira — com dinheiro <b>fictício</b>.
           </p>
           <p>
-            Você vai aprender sobre orçamento, renda fixa, Bolsa, fundos, empreendedorismo, <b>cotas tokenizadas</b>, blockchain, câmbio e investimentos internacionais. O
-            Lume é seu guia e responde dúvidas com uma IA que roda no seu próprio aparelho.
+            Você vai aprender sobre orçamento, renda fixa, Bolsa de Valores, fundos, empreendedorismo, <b>cotas tokenizadas</b>, blockchain, câmbio e investimentos
+            internacionais. O Lume é seu guia e responde dúvidas com uma IA que roda no seu próprio aparelho.
           </p>
           <p className="small muted">
             Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações fictícias; nunca prometer rentabilidade

@@ -89,7 +89,7 @@ export function FuturisticCity() {
   );
 }
 
-export function Logo() {
+export function Logo({ globe = false }: { globe?: boolean }) {
   return (
     <div className="logo-wrap">
       <svg className="logo-globe" viewBox="0 0 400 300" aria-hidden>
@@ -104,9 +104,9 @@ export function Logo() {
             <stop offset="100%" stopColor="#f97316" />
           </linearGradient>
         </defs>
-        <circle cx="200" cy="150" r="118" fill="url(#lg)" />
-        <path d="M110 110 Q140 80 175 95 Q190 120 165 135 Q140 150 120 140 Z M220 70 Q265 65 290 100 Q280 125 250 118 Q228 105 220 70 Z M250 190 Q285 180 292 205 Q270 235 245 222 Z M100 180 Q120 170 135 190 Q120 210 105 200 Z" fill="#4ade80" opacity="0.9" />
-        <ellipse cx="200" cy="160" rx="190" ry="52" fill="none" stroke="url(#ring)" strokeWidth="10" transform="rotate(-12 200 160)" />
+        {globe && <circle cx="200" cy="150" r="118" fill="url(#lg)" />}
+        {globe && <path d="M110 110 Q140 80 175 95 Q190 120 165 135 Q140 150 120 140 Z M220 70 Q265 65 290 100 Q280 125 250 118 Q228 105 220 70 Z M250 190 Q285 180 292 205 Q270 235 245 222 Z M100 180 Q120 170 135 190 Q120 210 105 200 Z" fill="#4ade80" opacity="0.9" />}
+        {globe && <ellipse cx="200" cy="160" rx="190" ry="52" fill="none" stroke="url(#ring)" strokeWidth="10" transform="rotate(-12 200 160)" />}
         {/* gráfico de barras com seta */}
         <g transform="translate(300 40)">
           <rect x="0" y="40" width="16" height="30" rx="3" fill="#22c55e" stroke="#14532d" strokeWidth="2" />

@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type {
+  AvatarConfig,
   Block,
+  CharacterPreset,
   ChatMessage,
   Company,
   CotaHolding,
@@ -25,15 +27,13 @@ import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
 import { clamp, levelFromXp, pushHistory, randn, uid } from '../utils';
 
-export const DEFAULT_AVATAR = {
-  skin: '#c68642',
-  hairStyle: 'cacheado' as const,
-  hairColor: '#2b1b10',
-  shirt: '#ffffff',
-  pants: '#1e3a8a',
-  shoes: '#f8fafc',
-  accessory: 'nenhum' as const,
+export const CHARACTER_PRESETS: Record<CharacterPreset, { label: string; img: string; avatar: AvatarConfig }> = {
+  cacheada: { label: 'Cacheada', img: '/art/char-cacheada.webp', avatar: { skin: '#c98a5e', hairStyle: 'cacheado', hairColor: '#5b3a1e', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'oculos', preset: 'cacheada' } },
+  trancas: { label: 'Tranças', img: '/art/char-trancas.webp', avatar: { skin: '#d9a273', hairStyle: 'trancas', hairColor: '#3b2314', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'oculos', preset: 'trancas' } },
+  cacheado: { label: 'Cacheado', img: '/art/char-cacheado.webp', avatar: { skin: '#d9a273', hairStyle: 'cacheado', hairColor: '#3b2314', shirt: '#eef2ff', pants: '#1e2a5a', shoes: '#f8fafc', accessory: 'nenhum', preset: 'cacheado' } },
 };
+
+export const DEFAULT_AVATAR: AvatarConfig = { ...CHARACTER_PRESETS.cacheada.avatar };
 
 export interface MarketState {
   prices: Record<string, number>;

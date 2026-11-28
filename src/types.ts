@@ -13,7 +13,11 @@ export interface AvatarConfig {
   pants: string;
   shoes: string;
   accessory: Accessory;
+  /** Personagem ilustrado escolhido (arte 2D usada nas telas). */
+  preset?: CharacterPreset;
 }
+
+export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';
 
 export interface Profile {
   name: string;

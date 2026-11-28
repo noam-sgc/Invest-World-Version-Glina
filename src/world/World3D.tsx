@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENVS } from '../data/lessons';
 import type { AvatarConfig, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
-import { animateWalk, cyl, makeAvatar, makeBench, makeBuilding, makeLabel, makeLamp, makeTree, sphere, type AvatarRig } from './builders';
+import { animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph, type AvatarRig } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
 
 export interface WorldInput {
@@ -37,6 +38,7 @@ const SPEED = 7.5;
 
 /** Persistência da posição entre visitas aos prédios. */
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
+if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
 export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -58,18 +60,35 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     renderer.shadowMap.enabled = quality === 'high';
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     scene.background = new THREE.Color('#9bd8ff');
-    scene.fog = new THREE.Fog('#9bd8ff', 90, 190);
+    scene.fog = new THREE.Fog('#b9e3ff', 110, 260);
+    // mapa de ambiente para reflexos realistas no vidro
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.45;
+    // céu em degradê
+    const skyGeo = new THREE.SphereGeometry(400, 32, 16);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: { top: { value: new THREE.Color('#3b82f6') }, bottom: { value: new THREE.Color('#dbeafe') } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 1.6, 0.0, 1.0); gl_FragColor = vec4(mix(bottom, top, h), 1.0); }',
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
 
     const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 0.1, 300);
 
     // luzes
-    scene.add(new THREE.HemisphereLight('#f0f9ff', '#65a30d', 1.35));
-    const sun = new THREE.DirectionalLight('#fff7ed', 1.9);
+    scene.add(new THREE.HemisphereLight('#e0f2fe', '#4d7c0f', 0.75));
+    const sun = new THREE.DirectionalLight('#fff7ed', 2.4);
     sun.position.set(30, 50, 20);
     sun.castShadow = quality === 'high';
     sun.shadow.mapSize.set(2048, 2048);
@@ -81,17 +100,17 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     scene.add(sun);
 
     // chão
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: '#7fd36b', roughness: 1 }));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: '#5fbf4a', roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     ground.name = 'ground';
     scene.add(ground);
-    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 48), new THREE.MeshStandardMaterial({ color: '#e7d7b8' }));
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 64), new THREE.MeshStandardMaterial({ map: pavingTexture(), roughness: 0.7 }));
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.y = 0.02;
     plaza.receiveShadow = true;
     scene.add(plaza);
-    const ringRoad = new THREE.Mesh(new THREE.RingGeometry(14, 18, 64), new THREE.MeshStandardMaterial({ color: '#64748b' }));
+    const ringRoad = new THREE.Mesh(new THREE.RingGeometry(14, 18, 96), new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.55, metalness: 0.1 }));
     ringRoad.rotation.x = -Math.PI / 2;
     ringRoad.position.y = 0.03;
     ringRoad.receiveShadow = true;
@@ -105,36 +124,61 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       dash.position.set(Math.sin(a) * 16, 0.05, Math.cos(a) * 16);
       scene.add(dash);
     }
-    const sidewalk = new THREE.Mesh(new THREE.RingGeometry(10, 14, 64), new THREE.MeshStandardMaterial({ color: '#cbd5e1' }));
+    const sidewalk = new THREE.Mesh(new THREE.RingGeometry(10, 14, 96), new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.6 }));
+    // linhas de luz nas bordas da avenida
+    [14, 18].forEach((r) => {
+      const edge = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 6, 128), neon('#38bdf8', 1.2));
+      edge.rotation.x = Math.PI / 2;
+      edge.position.y = 0.06;
+      scene.add(edge);
+    });
     sidewalk.rotation.x = -Math.PI / 2;
     sidewalk.position.y = 0.025;
     scene.add(sidewalk);
 
-    // fonte central
-    const basin = cyl(3, 3.2, 0.8, '#94a3b8', 32);
-    basin.position.y = 0.4;
+    // fonte central futurista
+    const basin = cylM(3.1, 3.3, 0.7, facade('#f1f5f9'), 48);
+    basin.position.y = 0.35;
     scene.add(basin);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(2.7, 32), new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 0.3, roughness: 0.1 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(2.85, 48), new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 0.45, roughness: 0.05, metalness: 0.3 }));
     water.rotation.x = -Math.PI / 2;
-    water.position.y = 0.75;
+    water.position.y = 0.71;
     scene.add(water);
-    const pillar = cyl(0.4, 0.6, 2.2, '#e2e8f0');
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.08, 8, 64), neon('#67e8f9', 1.8));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.72;
+    scene.add(rim);
+    const pillar = cylM(0.35, 0.55, 2.2, glass('#bae6fd'), 24);
     pillar.position.y = 1.5;
     scene.add(pillar);
-    const top = cyl(1.2, 0.5, 0.4, '#cbd5e1');
+    const top = cylM(1.2, 0.4, 0.35, facade('#e2e8f0'), 32);
     top.position.y = 2.7;
     scene.add(top);
-    const spout = sphere(0.45, '#7dd3fc', { emissive: '#38bdf8', emissiveIntensity: 0.5, transparent: true, opacity: 0.8 });
+    const jets: THREE.Mesh[] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1.6, 8), new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#38bdf8', emissiveIntensity: 1, transparent: true, opacity: 0.7 }));
+      jet.position.set(Math.sin(a) * 2, 1.4, Math.cos(a) * 2);
+      jet.rotation.z = Math.sin(a) * 0.3;
+      jet.rotation.x = -Math.cos(a) * 0.3;
+      scene.add(jet);
+      jets.push(jet);
+    }
+    const spout = sph(0.45, new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#38bdf8', emissiveIntensity: 0.8, transparent: true, opacity: 0.8 }));
     spout.position.y = 3.3;
     scene.add(spout);
-    const coinStatue = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.15, 24), new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.8, roughness: 0.3 }));
+    const coinStatue = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.14, 40), metal('#fbbf24'));
     coinStatue.rotation.x = Math.PI / 2;
-    coinStatue.position.y = 4.3;
+    coinStatue.position.y = 4.4;
     scene.add(coinStatue);
+    const coinRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.05, 8, 48), neon('#fde047', 2));
+    coinRing.position.y = 4.4;
+    scene.add(coinRing);
 
     // prédios
-    const colliders: Collider[] = [{ pos: new THREE.Vector2(0, 0), rot: 0, minX: -3.3, maxX: 3.3, minZ: -3.3, maxZ: 3.3 }];
-    const animators: ((t: number) => void)[] = [];
+    const colliders: Collider[] = [];
+    const FOUNTAIN_R = 3.8;
+    const animators: ((t: number, dt: number) => void)[] = [];
     const clickables: THREE.Object3D[] = [];
     const doors: { id: EnvId; x: number; z: number; dx: number; dz: number }[] = [];
     for (const id of RING_ORDER) {
@@ -163,7 +207,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       scene.add(path);
       // placa flutuante com o nome
       const label = makeLabel(env.name, { bg: '#ffffff', border: env.color });
-      label.position.set(x - dx * 3, (id === 'financeiro' ? 19 : 9.5) * BSCALE, z - dz * 3);
+      label.position.set(x - dx * 2, id === 'financeiro' ? 12 : 8.2, z - dz * 2);
       scene.add(label);
       labelsRef.current.set(id, label);
     }
@@ -213,11 +257,57 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     }
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2;
-      const bush = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 0), new THREE.MeshStandardMaterial({ color: i % 2 ? '#16a34a' : '#22c55e', flatShading: true }));
-      bush.position.set(Math.sin(a) * 9.6, 0.5, Math.cos(a) * 9.6);
+      const bush = sph(0.62, new THREE.MeshStandardMaterial({ color: i % 2 ? '#16a34a' : '#22c55e', roughness: 0.85 }), 16);
+      bush.scale.set(1.2, 0.8, 1);
+      bush.position.set(Math.sin(a) * 9.6, 0.45, Math.cos(a) * 9.6);
       bush.castShadow = true;
       scene.add(bush);
     }
+
+    // megacidade ao fundo
+    const srnd = mulberry(7);
+    for (let i = 0; i < 46; i++) {
+      const a = (i / 46) * Math.PI * 2 + srnd() * 0.08;
+      const r = 92 + srnd() * 45;
+      const tw = makeSkylineTower(srnd);
+      tw.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+      scene.add(tw);
+    }
+    // monotrilho elevado com trem
+    const railR = 48;
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(railR, 0.35, 8, 160), metal('#e2e8f0'));
+    rail.rotation.x = Math.PI / 2;
+    rail.position.y = 9;
+    scene.add(rail);
+    const railGlow = new THREE.Mesh(new THREE.TorusGeometry(railR, 0.08, 6, 160), neon('#38bdf8', 1.5));
+    railGlow.rotation.x = Math.PI / 2;
+    railGlow.position.y = 8.6;
+    scene.add(railGlow);
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const pillarR = cylM(0.3, 0.45, 9, facade('#f1f5f9'), 12);
+      pillarR.position.set(Math.sin(a) * railR, 4.5, Math.cos(a) * railR);
+      scene.add(pillarR);
+    }
+    const train = new THREE.Group();
+    for (let k = 0; k < 4; k++) {
+      const car = new THREE.Mesh(new THREE.CapsuleGeometry(0.9, 3.2, 6, 16), new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.4, roughness: 0.25 }));
+      car.rotation.z = Math.PI / 2;
+      car.position.x = k * 4.6;
+      train.add(car);
+      const win = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 2.6, 4, 12), glass('#38bdf8'));
+      win.rotation.z = Math.PI / 2;
+      win.position.set(k * 4.6, 0.25, 0);
+      win.scale.set(1, 1, 1.85);
+      train.add(win);
+    }
+    scene.add(train);
+    // carros voadores
+    const cars = ['#f43f5e', '#f8fafc', '#facc15', '#22d3ee', '#a78bfa'].map((c, i) => {
+      const car = makeFlyingCar(c);
+      scene.add(car);
+      return { car, r: 34 + i * 9, h: 16 + i * 3.5, speed: (0.08 + i * 0.015) * (i % 2 ? 1 : -1), a: i * 1.3 };
+    });
 
     // nuvens
     const clouds: THREE.Group[] = [];
@@ -315,6 +405,13 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const tmp = new THREE.Vector2();
 
     const collide = (x: number, z: number): [number, number] => {
+      // fonte central: colisor circular
+      const fr = Math.hypot(x, z);
+      if (fr < FOUNTAIN_R) {
+        const k = FOUNTAIN_R / Math.max(fr, 0.001);
+        x = fr > 0.001 ? x * k : FOUNTAIN_R;
+        z = fr > 0.001 ? z * k : 0;
+      }
       for (const c of colliders) {
         // coordenadas locais do retângulo
         const cos = Math.cos(-c.rot);
@@ -388,6 +485,15 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         } else {
           mx = tmp.x / dist;
           mz = tmp.y / dist;
+          // contorna a fonte quando o caminho reto passa por ela
+          const pr = Math.hypot(pl.x, pl.z);
+          if (pr < FOUNTAIN_R + 1.6 && mx * -pl.x + mz * -pl.z > 0) {
+            const side = pl.x * mz - pl.z * mx >= 0 ? 1 : -1;
+            const tx = (-pl.z / pr) * side;
+            const tz = (pl.x / pr) * side;
+            mx = tx * 0.85 + mx * 0.15;
+            mz = tz * 0.85 + mz * 0.15;
+          }
         }
       }
       if (!target && (mx || mz)) {
@@ -443,9 +549,20 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       camera.lookAt(camTarget);
 
       // animações do cenário
-      animators.forEach((a) => a(t));
+      animators.forEach((a) => a(t, dt));
       spout.scale.setScalar(1 + Math.sin(t * 3) * 0.15);
       coinStatue.rotation.z = t;
+      coinRing.rotation.x = t * 0.8;
+      coinRing.rotation.y = t * 0.5;
+      jets.forEach((j, i) => (j.scale.y = 0.85 + Math.sin(t * 4 + i) * 0.2));
+      const ta = t * 0.05;
+      train.position.set(Math.sin(ta) * railR, 9.9, Math.cos(ta) * railR);
+      train.rotation.y = ta + Math.PI;
+      cars.forEach((c) => {
+        c.a += c.speed * dt;
+        c.car.position.set(Math.sin(c.a) * c.r, c.h + Math.sin(t + c.r) * 0.6, Math.cos(c.a) * c.r);
+        c.car.rotation.y = c.a + (c.speed > 0 ? 0 : Math.PI);
+      });
       clouds.forEach((c, i) => {
         c.position.x += dt * (0.5 + i * 0.05);
         if (c.position.x > 80) c.position.x = -80;
@@ -537,6 +654,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
           mm.dispose();
         });
       });
+      pmrem.dispose();
       renderer.dispose();
       mount.removeChild(renderer.domElement);
     };
@@ -579,6 +697,33 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
   }, [level, unlocked]);
 
   return <div ref={mountRef} className="world-canvas" />;
+}
+
+/** Textura de piso da praça (placas claras com detalhes). */
+function pavingTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#e8e2d6';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const l = 86 + Math.random() * 8;
+      ctx.fillStyle = `hsl(38, 18%, ${l}%)`;
+      ctx.fillRect(x * 32 + 1, y * 32 + 1, 30, 30);
+    }
+  ctx.strokeStyle = 'rgba(56,189,248,0.6)';
+  ctx.lineWidth = 6;
+  for (let r = 80; r < 256; r += 80) {
+    ctx.beginPath();
+    ctx.arc(256, 256, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
 }
 
 function mulberry(seed: number) {

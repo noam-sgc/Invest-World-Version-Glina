@@ -57,3 +57,15 @@ export const ENVS: EnvDef[] = [
 ];
 
 export const ENV_MAP: Record<string, EnvDef> = Object.fromEntries(ENVS.map((e) => [e.id, e]));
+
+/** Ilustrações de cada ambiente (recortadas da arte de referência do projeto). */
+export const ENV_ART: Partial<Record<EnvId, { card: string; scene: string }>> = {
+  cidade: { card: '/art/card-cidade.webp', scene: '/art/scene-cidade.webp' },
+  banco: { card: '/art/card-banco.webp', scene: '/art/scene-banco.webp' },
+  financeiro: { card: '/art/card-financeiro.webp', scene: '/art/scene-financeiro.webp' },
+  empresarial: { card: '/art/card-empresarial.webp', scene: '/art/card-empresarial.webp' },
+  digital: { card: '/art/card-digital.webp', scene: '/art/card-digital.webp' },
+  cambio: { card: '/art/card-cambio.webp', scene: '/art/card-cambio.webp' },
+  global: { card: '/art/card-global.webp', scene: '/art/scene-global.webp' },
+  conectada: { card: '/art/card-conectada.webp', scene: '/art/card-conectada.webp' },
+};

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AvatarSVG } from '../components/Characters';
+import { Portrait } from '../components/Characters';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -132,14 +132,14 @@ export default function FriendsScreen() {
                 <div className="bold small mt">Jogadores ({players.length + 1})</div>
                 <div className="row" style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 12, padding: 6 }}>
                   <div style={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', background: '#93c5fd' }}>
-                    <AvatarSVG a={profile.avatar} size={40} full={false} />
+                    <Portrait a={profile.avatar} size={40} />
                   </div>
                   <div className="grow bold">{profile.name} (você){net.isHost ? ' · anfitrião' : ''}</div>
                 </div>
                 {players.map((p) => (
                   <div key={p.id} className="row" style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 12, padding: 6 }}>
                     <div style={{ width: 40, height: 40, borderRadius: '50%', overflow: 'hidden', background: '#c4b5fd' }}>
-                      <AvatarSVG a={p.avatar} size={40} full={false} />
+                      <Portrait a={p.avatar} size={40} />
                     </div>
                     <div className="grow">
                       <div className="bold">{p.name}</div>

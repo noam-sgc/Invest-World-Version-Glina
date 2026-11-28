@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AvatarSVG } from '../components/Characters';
+import { AvatarSVG, CharacterArt } from '../components/Characters';
+import { CHARACTER_PRESETS } from '../store/game';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
-import type { Accessory, AvatarConfig, HairStyle } from '../types';
+import type { Accessory, AvatarConfig, CharacterPreset, HairStyle } from '../types';
 import { levelFromXp } from '../utils';
 
 const SKINS = ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#a0673d', '#8d5524', '#5c3a21'];
@@ -48,8 +49,8 @@ export default function AvatarScreen() {
   const back = useUI((s) => s.back);
   const [a, setA] = useState<AvatarConfig>(profile.avatar);
   const [name, setName] = useState(profile.name === 'Jogador(a)' ? '' : profile.name);
-  const [tab, setTab] = useState<'corpo' | 'cabelo' | 'roupa' | 'acessorios'>('corpo');
-  const set = (patch: Partial<AvatarConfig>) => setA((x) => ({ ...x, ...patch }));
+  const [tab, setTab] = useState<'personagens' | 'corpo' | 'cabelo' | 'roupa' | 'acessorios'>('personagens');
+  const set = (patch: Partial<AvatarConfig>) => setA((x) => ({ ...x, ...patch, preset: undefined }));
 
   const confirm = () => {
     setProfile({ name: name.trim().slice(0, 18) || 'Jogador(a)', avatar: a });
@@ -67,16 +68,29 @@ export default function AvatarScreen() {
       <div className="page-body">
         <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
           <div className="avatar-stage">
-            <AvatarSVG a={a} size={170} />
+            <CharacterArt a={a} height={330} />
           </div>
           <div className="card-light col" style={{ gap: 12 }}>
             <div className="tabs">
-              {(['corpo', 'cabelo', 'roupa', 'acessorios'] as const).map((t) => (
+              {(['personagens', 'corpo', 'cabelo', 'roupa', 'acessorios'] as const).map((t) => (
                 <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-                  {{ corpo: '🙂 Corpo', cabelo: '💇 Cabelo', roupa: '👕 Roupas', acessorios: '🕶️ Acessórios' }[t]}
+                  {{ personagens: '⭐ Personagens', corpo: '🙂 Corpo', cabelo: '💇 Cabelo', roupa: '👕 Roupas', acessorios: '🕶️ Acessórios' }[t]}
                 </button>
               ))}
             </div>
+            {tab === 'personagens' && (
+              <>
+                <div className="opt-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  {(Object.keys(CHARACTER_PRESETS) as CharacterPreset[]).map((k) => (
+                    <button key={k} className={`opt ${a.preset === k ? 'sel' : ''}`} onClick={() => setA({ ...CHARACTER_PRESETS[k].avatar, accessory: a.accessory === 'nenhum' || !a.preset ? CHARACTER_PRESETS[k].avatar.accessory : a.accessory })} style={{ height: 170, justifyContent: 'flex-end' }}>
+                      <img src={CHARACTER_PRESETS[k].img} alt={CHARACTER_PRESETS[k].label} style={{ height: 130, width: 'auto' }} />
+                      {CHARACTER_PRESETS[k].label}
+                    </button>
+                  ))}
+                </div>
+                <div className="tiny muted">Escolha um personagem ilustrado ou monte o seu nas outras abas (corpo, cabelo, roupas e acessórios).</div>
+              </>
+            )}
             {tab === 'corpo' && <Swatches label="Tom de pele" colors={SKINS} value={a.skin} onChange={(skin) => set({ skin })} />}
             {tab === 'cabelo' && (
               <>

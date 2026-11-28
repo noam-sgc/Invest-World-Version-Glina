@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { AvatarSVG } from '../components/Characters';
+import { Portrait } from '../components/Characters';
 import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
-import { ENV_MAP } from '../data/lessons';
+import { ENV_ART, ENV_MAP } from '../data/lessons';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
 import { ENTRY_TIPS } from '../lume/brain';
@@ -97,7 +97,7 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
             <div key={id} className="env-card" style={{ ['--c' as string]: env.color }}>
               <div className="env-card-title">{env.name}</div>
               <div className="env-card-sub">{env.subtitle}</div>
-              <div className="env-card-art">{env.icon}</div>
+              <div className="env-card-art" style={ENV_ART[id] ? { backgroundImage: `url(${ENV_ART[id]!.card})` } : undefined}>{!ENV_ART[id] && env.icon}</div>
               <button className="btn yellow sm" disabled={!ok} onClick={() => onGo(id)}>
                 {ok ? 'Ir' : `🔒 Nv ${env.unlockLevel}`}
               </button>
@@ -180,7 +180,7 @@ export default function WorldScreen() {
       <div className="hud-top">
         <button className="hud-player" onClick={() => ui.openPhone('jornada')} style={{ border: '2px solid #5b84ee', color: '#fff' }} aria-label="Minha jornada">
           <div className="hud-portrait">
-            <AvatarSVG a={profile.avatar} size={46} full={false} />
+            <Portrait a={profile.avatar} size={46} />
           </div>
           <div style={{ textAlign: 'left' }}>
             <div className="hud-level">Nível {level}</div>
@@ -220,8 +220,8 @@ export default function WorldScreen() {
       {/* entrar no prédio */}
       {near && !ui.building && (
         <div className="enter-card" style={{ ['--c' as string]: ENV_MAP[near].color }}>
-          <div className="enter-art">
-            <span>{ENV_MAP[near].icon}</span>
+          <div className="enter-art" style={ENV_ART[near] ? { backgroundImage: `url(${ENV_ART[near]!.card})` } : undefined}>
+            {!ENV_ART[near] && <span>{ENV_MAP[near].icon}</span>}
           </div>
           <div className="enter-info">
             <div className="enter-title">{ENV_MAP[near].name}</div>

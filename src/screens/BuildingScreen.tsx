@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { GuideBubble } from '../components/Characters';
 import { LessonPlayer } from '../components/Lesson';
-import { ENV_MAP, LESSONS } from '../data/lessons';
+import { ENV_ART, ENV_MAP, LESSONS } from '../data/lessons';
 import { MISSIONS } from '../data/missions';
 import { TOPIC_MAP } from '../data/library';
 import { companyValuation, priceBRL, useGame } from '../store/game';
@@ -185,8 +185,15 @@ export default function BuildingScreen({ env }: { env: EnvId }) {
 
   return (
     <div className="building">
-      <div className="building-hero" style={{ background: `linear-gradient(135deg, ${def.color}, #0b1a4a)` }}>
-        <div style={{ position: 'absolute', right: -10, top: -10, fontSize: 140, opacity: 0.18 }}>{def.icon}</div>
+      <div
+        className="building-hero"
+        style={{
+          background: ENV_ART[env]
+            ? `linear-gradient(180deg, rgba(11,26,74,0.05) 30%, rgba(11,26,74,0.85)), url(${ENV_ART[env]!.scene}) center/cover`
+            : `linear-gradient(135deg, ${def.color}, #0b1a4a)`,
+        }}
+      >
+        {!ENV_ART[env] && <div style={{ position: 'absolute', right: -10, top: -10, fontSize: 140, opacity: 0.18 }}>{def.icon}</div>}
         <div className="title-box">
           <span className="ico">{def.icon}</span>
           <div>
