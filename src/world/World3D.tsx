@@ -37,6 +37,8 @@ interface Props {
   onNearSpot?: (spot: { kind: 'shop' | 'npc'; id: string; name: string } | null) => void;
   /** morador com quem o jogador está conversando (fica parado) */
   talkingTo?: string | null;
+  /** câmera em primeira pessoa (olhos do personagem) */
+  firstPerson?: boolean;
 }
 
 interface Collider {
@@ -56,10 +58,10 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], onNearSpot, talkingTo = null }: Props) {
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo });
-  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo };
+  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo, firstPerson });
+  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo, firstPerson };
   const rigRef = useRef<CharacterRig | null>(null);
   const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const nameLabelRef = useRef<THREE.Sprite | null>(null);
@@ -456,8 +458,24 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let down: { x: number; y: number; t: number } | null = null;
-    const onDown = (e: PointerEvent) => (down = { x: e.clientX, y: e.clientY, t: Date.now() });
+    let fpYaw = lastPos.rot;
+    let fpPitch = 0;
+    let lookLast: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY, t: Date.now() };
+      lookLast = { x: e.clientX, y: e.clientY };
+    };
+    const onLook = (e: PointerEvent) => {
+      if (!lookLast || !propsRef.current.firstPerson || propsRef.current.paused) return;
+      fpYaw -= (e.clientX - lookLast.x) * 0.005;
+      fpPitch = Math.max(-0.35, Math.min(0.35, fpPitch - (e.clientY - lookLast.y) * 0.003));
+      rig.group.rotation.y = fpYaw;
+      lookLast = { x: e.clientX, y: e.clientY };
+    };
+    renderer.domElement.addEventListener('pointermove', onLook);
+    renderer.domElement.addEventListener('pointerleave', () => (lookLast = null));
     const onUp = (e: PointerEvent) => {
+      lookLast = null;
       if (!down || propsRef.current.paused) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
       down = null;
@@ -552,7 +570,28 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       // direção de movimento
       let mx = 0;
       let mz = 0;
+      if (!p.paused && p.firstPerson) {
+        // primeira pessoa: W/S andam para frente/trás, A/D (ou o joystick) viram o corpo
+        let fwd = 0;
+        let turn = 0;
+        if (keys.has('w') || keys.has('arrowup')) fwd += 1;
+        if (keys.has('s') || keys.has('arrowdown')) fwd -= 1;
+        if (keys.has('a') || keys.has('arrowleft')) turn += 1;
+        if (keys.has('d') || keys.has('arrowright')) turn -= 1;
+        const j = input.current.joy;
+        if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
+          fwd += -j.y;
+          turn += -j.x;
+        }
+        fpYaw += turn * dt * 2.2;
+        if (Math.abs(fwd) > 0.05) {
+          mx = Math.sin(fpYaw) * fwd;
+          mz = Math.cos(fpYaw) * fwd;
+          target = null;
+        }
+      }
       if (!p.paused) {
+        if (!p.firstPerson) {
         if (keys.has('w') || keys.has('arrowup')) mz -= 1;
         if (keys.has('s') || keys.has('arrowdown')) mz += 1;
         if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
@@ -561,6 +600,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
           mx += j.x;
           mz += j.y;
+        }
         }
         if (input.current.walkTo) {
           const d = doors.find((dd) => dd.id === input.current.walkTo);
@@ -596,7 +636,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
           }
         }
       }
-      if (!target && (mx || mz)) {
+      if (!target && (mx || mz) && !p.firstPerson) {
         // entrada relativa à câmera (vista isométrica na diagonal)
         const yaw = Math.atan2(camOffset.x, camOffset.z);
         const rx = mx * Math.cos(yaw) + mz * Math.sin(yaw);
@@ -683,11 +723,29 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         guideHolder.visible = false;
       }
 
-      // câmera
-      camTarget.set(pl.x, 1.5, pl.z);
-      const desired = camTarget.clone().add(camOffset);
-      camera.position.lerp(desired, Math.min(1, dt * 5));
-      camera.lookAt(camTarget);
+      // câmera: vista de cima (isométrica) ou primeira pessoa
+      if (p.firstPerson) {
+        if (moving) fpYaw = rig.group.rotation.y;
+        rig.group.visible = false;
+        const eye = new THREE.Vector3(pl.x, 2.5, pl.z);
+        camera.position.lerp(eye, Math.min(1, dt * 10));
+        camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.5 + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
+        if (camera.fov !== 70) {
+          camera.fov = 70;
+          camera.updateProjectionMatrix();
+        }
+      } else {
+        rig.group.visible = true;
+        fpYaw = rig.group.rotation.y;
+        camTarget.set(pl.x, 1.5, pl.z);
+        const desired = camTarget.clone().add(camOffset);
+        camera.position.lerp(desired, Math.min(1, dt * 5));
+        camera.lookAt(camTarget);
+        if (camera.fov !== 50) {
+          camera.fov = 50;
+          camera.updateProjectionMatrix();
+        }
+      }
 
       // animações do cenário
       animators.forEach((a) => a(t, dt));
@@ -708,7 +766,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         c.position.x += dt * (0.5 + i * 0.05);
         if (c.position.x > 80) c.position.x = -80;
       });
-      const yawN = Math.atan2(camOffset.x, camOffset.z);
+      const yawN = p.firstPerson ? fpYaw + Math.PI : Math.atan2(camOffset.x, camOffset.z);
       setCharacterCameraYaw(yawN);
       citizens.update(t, dt, pl, yawN, p.talkingTo ?? null);
 

@@ -217,6 +217,7 @@ export default function WorldScreen() {
         setSpotOpen(spot);
       }
       if (e.key === 'c') u.openPhone();
+      if (e.key === 'v') u.toggleFirstPerson();
       if (e.key === 'm') u.setMap(true);
     };
     window.addEventListener('keydown', h);
@@ -247,7 +248,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
@@ -283,6 +284,9 @@ export default function WorldScreen() {
         </button>
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
+        </button>
+        <button className="icon-btn" onClick={() => ui.toggleFirstPerson()} aria-pressed={ui.firstPerson} aria-label={ui.firstPerson ? 'Voltar para a vista de cima' : 'Ver em primeira pessoa'} title={ui.firstPerson ? 'Vista de cima (V)' : 'Primeira pessoa (V)'}>
+          {ui.firstPerson ? '🗺️' : '👁️'}
         </button>
         <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
           🚪

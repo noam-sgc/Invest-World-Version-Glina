@@ -26,6 +26,9 @@ interface UIState {
   mapOpen: boolean;
   settingsOpen: boolean;
   exitOpen: boolean;
+  /** câmera em primeira pessoa na cidade */
+  firstPerson: boolean;
+  toggleFirstPerson: () => void;
   /** destino escolhido conversando com o Lume (substitui o farol da missão até chegar) */
   guideGoal: { place: string; label: string } | null;
   /** pedido para o personagem andar até um lugar (cidade) ou ponto (dentro do prédio) */
@@ -115,6 +118,8 @@ export const useUI = create<UIState>((set, get) => ({
   setMap: (mapOpen) => set({ mapOpen }),
   setSettings: (settingsOpen) => set({ settingsOpen }),
   exitOpen: false,
+  firstPerson: false,
+  toggleFirstPerson: () => set((st) => ({ firstPerson: !st.firstPerson })),
   guideGoal: null,
   walkRequest: null,
   hintChips: [],

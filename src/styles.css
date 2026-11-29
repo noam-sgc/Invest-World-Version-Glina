@@ -705,3 +705,18 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .skip-link:focus { top: 8px; }
 .page-head h1 { font-size: 22px; margin: 0; }
 :focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+/* celular: o topo da cidade quebra em duas linhas em vez de cortar botões */
+@media (max-width: 800px) {
+  .hud-top { flex-wrap: wrap; row-gap: 4px; }
+  .hud-top .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+  .lume-hint-chips { bottom: calc(150px + var(--safe-b)); right: 8px; left: 8px; max-width: none; justify-content: center; }
+  .lume-hint-chips .chip-btn:nth-child(n + 4) { display: none; }
+  .interior-top { flex-wrap: wrap; }
+}
+@media (max-width: 800px) {
+  /* abre espaço para a 2ª linha de botões do topo */
+  .screen > .quest-banner, .quest-banner:not(.interior .quest-banner) { top: calc(126px + var(--safe-t)); }
+  .mission-card { top: calc(126px + var(--safe-t)); }
+  .interior .lume-hint-chips, .lume-hint-chips { bottom: calc(205px + var(--safe-b)); }
+}
