@@ -5,7 +5,8 @@ import { NumberInput } from '../components/Common';
 import { LessonPlayer, QuestionCard, TopicCard } from '../components/Lesson';
 import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
-import { LESSONS, ENV_MAP } from '../data/lessons';
+import { COURSE, COURSE_MAP, LENSES } from '../data/course';
+import { LESSONS, LESSON_MAP, ENV_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { InflationActivity, PortfolioCompare } from '../buildings/Activities';
@@ -13,7 +14,7 @@ import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApp
 import { money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
-type Tab = 'modulos' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'modulos' | 'nacional' | 'internacional' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
@@ -41,7 +42,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs">
-          {(['modulos', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['modulos', 'nacional', 'internacional', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               className={`tab ${tab === t ? 'active' : ''}`}
@@ -51,7 +52,7 @@ export default function LibraryScreen() {
                 setVideo(null);
               }}
             >
-              {{ modulos: '📘 Módulos', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
+              {{ modulos: '📘 Módulos', nacional: '🏠 Investimento Nacional', internacional: '🌍 Investimento Internacional', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
             </button>
           ))}
         </div>
@@ -72,24 +73,13 @@ export default function LibraryScreen() {
                 <button className="btn sm ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setMod(null)}>
                   ← Módulos
                 </button>
-                <h3>{module.icon} {module.title}</h3>
-                <div className="grid c2">
-                  {module.topics.map((t) => (
-                    <button key={t} className="activity-card" onClick={() => setTopic(t)}>
-                      <div className="ico" style={{ background: '#eef2ff' }}>{TOPIC_MAP[t].icon}</div>
-                      <div className="grow">
-                        <div className="bold">{TOPIC_MAP[t].title} {read.includes(t) && '✅'}</div>
-                        <div className="tiny muted">Explicação · analogia · ilustração · situação · pergunta</div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                <ModulePage id={module.id} onTopic={setTopic} onLesson={(l) => { setTab('videos'); setVideo(l); }} />
               </>
             ) : (
               <>
                 <div className="row" style={{ alignItems: 'flex-end' }}>
                   <LumeSVG size={70} talking />
-                  <div className="speech left" style={{ marginBottom: 20 }}>A Biblioteca acompanha todas as aulas. Revise, pratique e teste-se quando quiser!</div>
+                  <div className="speech left" style={{ marginBottom: 20 }}>Cada módulo junta as aulas do tema e sempre tem os mesmos 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore.</div>
                 </div>
                 <div className="grid c3">
                   {MODULES.map((m, i) => {
@@ -102,13 +92,15 @@ export default function LibraryScreen() {
                         <div className="progress" style={{ width: '100%' }}>
                           <div style={{ width: `${(done / m.topics.length) * 100}%` }} />
                         </div>
-                        <span className="tiny">{done}/{m.topics.length} conteúdos</span>
+                        <span className="tiny">{COURSE_MAP[m.id]?.lessons.length ?? 0} {COURSE_MAP[m.id]?.lessons.length === 1 ? 'aula' : 'aulas'} · {done}/{m.topics.length} leituras · 6 conteúdos</span>
                       </button>
                     );
                   })}
                 </div>
               </>
             )
+          ) : tab === 'nacional' || tab === 'internacional' ? (
+            <ModulePage id={tab === 'nacional' ? 'm3' : 'm10'} onTopic={setTopic} onLesson={(l) => { setTab('videos'); setVideo(l); }} />
           ) : tab === 'videos' ? (
             video ? (
               <div className="panel">
@@ -117,11 +109,16 @@ export default function LibraryScreen() {
             ) : (
               <>
                 <div className="notice dark small">🎬 Mini-aulas narradas pelo Lume (ative o som). Cada uma termina com um quiz e conta como aula concluída.</div>
-                <div className="grid c2">
-                  {LESSONS.map((l) => (
-                    <VideoCard key={l.id} id={l.id} onPlay={() => setVideo(l.id)} />
-                  ))}
-                </div>
+                {COURSE.map((m, i) => (
+                  <div key={m.id} className="col" style={{ gap: 8 }}>
+                    <div className="bold">MÓDULO {i + 1} · {m.icon} {m.title}</div>
+                    <div className="grid c2">
+                      {m.lessons.map((l) => (
+                        <VideoCard key={l} id={l} onPlay={() => setVideo(l)} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </>
             )
           ) : tab === 'glossario' ? (
@@ -367,7 +364,61 @@ function Progress() {
         );
       })}
       <div className="card-light small">
-        🎬 Aulas concluídas: <b>{s.completedLessons.length}/14</b> · 🧮 Simuladores usados: <b>{s.simulatorsUsed.length}</b>
+        🎬 Aulas concluídas: <b>{s.completedLessons.length}/{LESSONS.length}</b> · 🧮 Simuladores usados: <b>{s.simulatorsUsed.length}</b>
+      </div>
+    </div>
+  );
+}
+
+/** Página de um módulo: aulas do tema, os 6 conteúdos fixos e as leituras. */
+function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string) => void; onLesson: (l: string) => void }) {
+  const m = COURSE_MAP[id];
+  const read = useGame((s) => s.topicsRead);
+  const done = useGame((s) => s.completedLessons);
+  const idx = COURSE.findIndex((x) => x.id === id);
+  return (
+    <div className="col" style={{ gap: 12 }}>
+      <div className="card-light" style={{ background: `linear-gradient(135deg, ${m.color}, #1e3a8a)`, color: '#fff' }}>
+        <div className="tiny bold" style={{ opacity: 0.85 }}>MÓDULO {idx + 1}</div>
+        <h2 style={{ margin: '2px 0' }}>{m.icon} {m.title}</h2>
+        <div className="small">{m.intro}</div>
+      </div>
+      <h3>🎬 Aulas do módulo</h3>
+      <div className="grid c2">
+        {m.lessons.map((l) => {
+          const ls = LESSON_MAP[l];
+          return (
+            <button key={l} className={`activity-card ${done.includes(l) ? 'done' : ''}`} onClick={() => onLesson(l)}>
+              <div className="ico" style={{ background: '#e0e7ff' }}>{done.includes(l) ? '✅' : '▶️'}</div>
+              <div className="grow">
+                <div className="tiny bold" style={{ color: '#6366f1' }}>AULA {ls.number}</div>
+                <div className="bold">{ls.title}</div>
+                <div className="tiny muted">{ls.topics.length} conteúdos · quiz</div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <h3>🧩 Os 6 conteúdos deste módulo</h3>
+      <div className="grid c3">
+        {LENSES.map((l) => (
+          <div key={l.key} className="card-light col" style={{ gap: 4, borderTop: `5px solid ${l.color}` }}>
+            <div className="bold">{l.icon} {l.label}</div>
+            <div className="small">{m.lenses[l.key]}</div>
+          </div>
+        ))}
+      </div>
+      <h3>📖 Leituras</h3>
+      <div className="grid c2">
+        {m.topics.map((t) => (
+          <button key={t} className="activity-card" onClick={() => onTopic(t)}>
+            <div className="ico" style={{ background: '#eef2ff' }}>{TOPIC_MAP[t].icon}</div>
+            <div className="grow">
+              <div className="bold">{TOPIC_MAP[t].title} {read.includes(t) && '✅'}</div>
+              <div className="tiny muted">Explicação · analogia · ilustração · situação · pergunta</div>
+            </div>
+          </button>
+        ))}
       </div>
     </div>
   );

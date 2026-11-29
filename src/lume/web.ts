@@ -24,7 +24,7 @@ const TOPIC_WORDS = [
   'renda fixa', 'tesouro', 'cdb', 'lci', 'lca', 'debenture', 'poupanca', 'fundo', 'etf', 'fii', 'bdr', 'dividend', 'lucro', 'empresa', 'empreend', 'orcamento', 'dinheiro',
   'credito', 'cartao', 'divida', 'emprestimo', 'banco', 'financ', 'econom', 'mercado', 'imposto', 'tribut', 'golpe', 'piramide', 'risco', 'diversific', 'liquidez', 'cvm',
   'custodia', 'corretora', 'capital', 'ipo', 'pib', 'deflac', 'cripto', 'bitcoin', 'contrato inteligente', 'sociedade anonima', 'sociedade limitada', 'ltda', 'previdencia',
-  'aposentadoria', 'seguro', 'consumo', 'preco', 'salario', 'renda', 'exporta', 'importa', 'comercio', 'patrimonio', 'ativo', 'passivo', 'indice', 'hash', 'commodit',
+  'aposentadoria', 'seguro', 'offshore', 'paraiso fiscal', 'passaporte', 'visto', 'residencia fiscal', 'bitributa', 'remessa', 'consumo', 'preco', 'salario', 'renda', 'exporta', 'importa', 'comercio', 'patrimonio', 'ativo', 'passivo', 'indice', 'hash', 'commodit',
 ];
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

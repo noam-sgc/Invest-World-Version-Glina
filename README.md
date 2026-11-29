@@ -42,8 +42,9 @@ O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json
   - intenções reconhecidas (próximo passo, saldo, quiz, recusa de recomendações) e calculadoras (juros simples/compostos, câmbio, % de cotas, inflação);
   - memória de contexto ("dá um exemplo", "explica mais simples");
   - dicas automáticas ao entrar em prédios e apps.
+- **Curso unificado em 10 módulos e 20 aulas**: cada módulo junta as aulas do tema, as leituras e sempre os mesmos **6 conteúdos** (cotas, registro, blockchain, tokenização, carteira e offshore), que também fecham cada mini-aula. Abas próprias para **Investimento Nacional** e **Investimento Internacional** (com offshore e o básico para sair do país).
 - **Biblioteca Financeira**: 8 módulos e 39 conteúdos, cada um com explicação simples, analogia, ilustração, situação prática e pergunta. Inclui mini-aulas em "vídeo" narradas por voz (Web Speech API), glossário, simuladores (juros, inflação, câmbio, carteira, cotas), comparadores, quizzes e progresso.
-- **Banco de ~200 questões** de 4 alternativas sobre 20 assuntos do jogo: cada teste sorteia novas perguntas e embaralha as alternativas; quando um assunto acaba, o **Lume cria questões novas** (cálculos com dados do jogo, definições e o que ele pesquisou).
+- **Banco de 230 questões** de 4 alternativas sobre 23 assuntos do jogo (incluindo offshore, investimento nacional e sair do país): cada teste sorteia novas perguntas e embaralha as alternativas; quando um assunto acaba, o **Lume cria questões novas** (cálculos com dados do jogo, definições e o que ele pesquisou).
 - **Lume pesquisa na internet** em fontes confiáveis (Wikipédia e dados abertos do Banco Central), só sobre temas do jogo, e guarda o que aprendeu ("pesquise sobre…", "selic real").
 - **IW Investimentos**: a corretora do celular (antigo app Bolsa), que também tem ações na Bolsa (IWIN3).
 - **Sair salvando ou não**: botão 🚪 na cidade; "Sair sem salvar" volta ao último ponto salvo.

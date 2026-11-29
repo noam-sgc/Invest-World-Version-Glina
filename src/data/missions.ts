@@ -1,3 +1,4 @@
+import { LESSONS } from './lessons';
 import type { GameState } from '../store/game';
 import type { EnvId } from '../types';
 
@@ -59,7 +60,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'investidor-global', title: 'Investidor Global', icon: '🏆', desc: 'Completou a missão Meu Primeiro Investimento Internacional.' },
   { id: 'estrategista', title: 'Estrategista', icon: '♟️', desc: 'Resolveu um cenário econômico.' },
   { id: 'estudioso', title: 'Estudioso', icon: '📚', desc: 'Concluiu 5 aulas.' },
-  { id: 'mestre', title: 'Mestre do Invest World', icon: '👑', desc: 'Concluiu as 14 aulas.' },
+  { id: 'mestre', title: 'Mestre do Invest World', icon: '👑', desc: 'Concluiu todas as aulas.' },
   { id: 'multiplayer', title: 'Mundo Conectado', icon: '🌐', desc: 'Jogou com amigos no modo multiplayer.' },
 ];
 
@@ -82,7 +83,7 @@ export const ACHIEVEMENT_RULES: { id: string; check: (s: GameState) => boolean }
   { id: 'investidor-global', check: (s) => s.journey.done },
   { id: 'estrategista', check: (s) => s.scenarioDecisions.length > 0 },
   { id: 'estudioso', check: (s) => s.completedLessons.length >= 5 },
-  { id: 'mestre', check: (s) => s.completedLessons.length >= 14 },
+  { id: 'mestre', check: (s) => s.completedLessons.length >= LESSONS.length },
   { id: 'anti-golpe', check: (s) => s.journey.scamSpotted === true || s.securityAnswers['golpe-lucro'] === true },
 ];
 

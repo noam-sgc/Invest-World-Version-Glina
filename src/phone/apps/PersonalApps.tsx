@@ -464,7 +464,7 @@ export function JornadaApp() {
           <div style={{ width: `${xpInLevel(s.xp)}%` }} />
         </div>
         <div className="small mt">
-          Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · {s.completedLessons.length}/14 aulas · {s.missionsDone.length}/{MISSIONS.length} missões
+          Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · {s.completedLessons.length}/{LESSONS.length} aulas · {s.missionsDone.length}/{MISSIONS.length} missões
         </div>
       </div>
       <div className="row wrap">

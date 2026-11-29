@@ -1,3 +1,4 @@
+import { LESSONS } from '../data/lessons';
 import { usePauseClock } from '../store/ui';
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
@@ -178,7 +179,7 @@ export function ReportView() {
       <div className="grid c2">
         <div className="card-light">
           <h3 className="mb">Atividades</h3>
-          <div className="small">📚 Aulas concluídas: <b>{s.completedLessons.length}/14</b></div>
+          <div className="small">📚 Aulas concluídas: <b>{s.completedLessons.length}/{LESSONS.length}</b></div>
           <div className="small">🎯 Missões: <b>{s.missionsDone.length}</b></div>
           <div className="small">🏆 Conquistas: <b>{s.achievements.length}</b></div>
           <div className="small">📖 Conteúdos lidos: <b>{s.topicsRead.length}</b></div>

@@ -3,6 +3,7 @@ import { EXCHANGE_FEES } from '../data/exchange';
 import { GLOSSARY } from '../data/library';
 import { BANK_1 } from '../data/questionBank1';
 import { BANK_2 } from '../data/questionBank2';
+import { BANK_3 } from '../data/questionBank3';
 import type { BankQuestion, Concept } from '../data/questionTypes';
 import type { LearnedFact } from '../store/game';
 import { tokenize } from './brain';
@@ -14,7 +15,7 @@ import { tokenize } from './brain';
  * - quando o banco de um assunto acaba, o Lume GERA questões novas (cálculos com dados do jogo,
  *   definições do glossário com alternativas parecidas e o que ele aprendeu pesquisando na internet).
  */
-export const BANK: BankQuestion[] = [...BANK_1, ...BANK_2];
+export const BANK: BankQuestion[] = [...BANK_1, ...BANK_2, ...BANK_3];
 
 export const CONCEPT_LABEL: Record<Concept, string> = {
   cota: 'Cotas',
@@ -37,10 +38,13 @@ export const CONCEPT_LABEL: Record<Concept, string> = {
   empreender: 'Empreendedorismo',
   perfil: 'Perfil e liquidez',
   internacional: 'Investimento internacional',
+  offshore: 'Offshore',
+  nacional: 'Investimento nacional',
+  sairpais: 'Básico para sair do país',
 };
 
 /** Assuntos medidos no teste inicial e no final (para comparar a evolução por assunto). */
-export const CORE: Concept[] = ['cota', 'acao', 'tokenizacao', 'registro', 'carteira', 'risco', 'golpes', 'diversificacao', 'cambio', 'juros'];
+export const CORE: Concept[] = ['cota', 'registro', 'tokenizacao', 'carteira', 'offshore', 'acao', 'nacional', 'internacional', 'risco', 'golpes'];
 export const ALL_CONCEPTS = Object.keys(CONCEPT_LABEL) as Concept[];
 
 export interface QuizItem extends BankQuestion {
@@ -118,6 +122,9 @@ const CONCEPT_WORDS: Record<Concept, string[]> = {
   empreender: ['empresa', 'lucro', 'receita', 'capital', 'empreend', 'caixa'],
   perfil: ['perfil', 'suitability', 'objetivo', 'liquidez', 'prazo'],
   internacional: ['exterior', 'internacional', 'export', 'import', 'pais'],
+  offshore: ['offshore', 'paraiso fiscal', 'conta no exterior', 'holding'],
+  nacional: ['nacional', 'tesouro', 'cdb', 'lci', 'lca', 'fgc'],
+  sairpais: ['passaporte', 'visto', 'saida definitiva', 'residencia fiscal', 'bitributac', 'viagem', 'remessa'],
 };
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export const conceptOf = (text: string): Concept | null => {

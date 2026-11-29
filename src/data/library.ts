@@ -1,3 +1,5 @@
+import { EXTRA_TOPICS } from './libraryExtra';
+import { COURSE } from './course';
 // Biblioteca Financeira: cada conteúdo traz explicação simples, analogia,
 // ilustração, situação prática e pergunta de compreensão (seção 3.3 do projeto).
 
@@ -27,7 +29,7 @@ export interface LibraryModule {
   topics: string[];
 }
 
-export const TOPICS: Topic[] = [
+const BASE_TOPICS: Topic[] = [
   // ---------------- Módulo 1 — Educação financeira ----------------
   {
     id: 'dinheiro-economia',
@@ -467,18 +469,12 @@ export const TOPICS: Topic[] = [
   },
 ];
 
+export const TOPICS: Topic[] = [...BASE_TOPICS, ...EXTRA_TOPICS];
+
 export const TOPIC_MAP: Record<string, Topic> = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
 
-export const MODULES: LibraryModule[] = [
-  { id: 'm1', title: 'Educação financeira', icon: '💵', color: '#22c55e', topics: ['dinheiro-economia', 'orcamento', 'consumo-metas', 'inflacao-juros'] },
-  { id: 'm2', title: 'Renda fixa', icon: '🏦', color: '#3b82f6', topics: ['renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'] },
-  { id: 'm3', title: 'Bolsa e fundos', icon: '📊', color: '#a855f7', topics: ['bolsa-b3', 'acoes-dividendos', 'etfs-fiis', 'indices-diversificacao'] },
-  { id: 'm4', title: 'Empreendedorismo', icon: '🏗️', color: '#f97316', topics: ['criacao-empresas', 'produtos-precos', 'custos-lucro', 'capital-social'] },
-  { id: 'm5', title: 'Cotas tokenizadas e blockchain', icon: '🪙', color: '#06b6d4', topics: ['o-que-e-cota', 'tokenizacao', 'representacao-digital', 'blockchain-registros', 'acoes-cotas-tokens', 'emissor-custodia', 'direitos-riscos-tokens'] },
-  { id: 'm6', title: 'Moedas e câmbio', icon: '💱', color: '#eab308', topics: ['moedas', 'cambio-conversao', 'spread-custos', 'comercio-internacional'] },
-  { id: 'm7', title: 'Economia e investimentos globais', icon: '🌐', color: '#14b8a6', topics: ['economia-mundial', 'bolsas-internacionais', 'indices-estrangeiros', 'acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais'] },
-  { id: 'm8', title: 'Segurança e decisões', icon: '🔐', color: '#ef4444', topics: ['perfil-risco', 'diversificacao-segura', 'riscos-tipos', 'custodia-seguranca', 'analise-informacoes', 'tributacao'] },
-];
+/** Módulos da Biblioteca = módulos do curso unificado (aulas + leituras + 6 conteúdos fixos). */
+export const MODULES: LibraryModule[] = COURSE.map((m) => ({ id: m.id, title: m.title, icon: m.icon, color: m.color, topics: m.topics }));
 
 export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'Ação', def: 'Pequena parte do capital de uma empresa negociada em bolsa; dá participação nos resultados conforme as regras aplicáveis.' },

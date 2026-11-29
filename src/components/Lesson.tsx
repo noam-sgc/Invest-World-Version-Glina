@@ -1,3 +1,4 @@
+import { moduleOfLesson } from '../data/course';
 import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from './Characters';
 import { speak, stopSpeaking } from './Common';
@@ -73,13 +74,24 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
   const lesson = LESSON_MAP[lessonId];
   const topics = lesson.topics.map((t) => TOPIC_MAP[t]);
   const narration = useGame((s) => s.settings.narration);
-  const slides = useMemo(
+  const slides = useMemo<{ icon: string; title: string; text: string; comic?: string[] }[]>(
     () =>
-      topics.flatMap((t) => [
-        { icon: t.icon, title: t.title, text: t.explanation },
-        { icon: '💡', title: 'Pense assim…', text: t.analogy, comic: t.illustration },
-        { icon: '🧩', title: 'Na prática', text: t.situation },
-      ]),
+      [
+        ...topics.flatMap((t) => [
+          { icon: t.icon, title: t.title, text: t.explanation },
+          { icon: '💡', title: 'Pense assim…', text: t.analogy, comic: t.illustration },
+          { icon: '🧩', title: 'Na prática', text: t.situation },
+        ]),
+        // toda aula fecha com os 6 conteúdos do módulo: cotas, registro, blockchain, tokenização, carteira e offshore
+        ...(() => {
+          const m = moduleOfLesson(lessonId);
+          if (!m) return [];
+          return [
+            { icon: '🍕📜🔗', title: 'Cotas, registro e blockchain neste tema', text: `🍕 Cotas: ${m.lenses.cotas}\n\n📜 Registro: ${m.lenses.registro}\n\n🔗 Blockchain: ${m.lenses.blockchain}` },
+            { icon: '🪙👛🏝️', title: 'Tokenização, carteira e offshore neste tema', text: `🪙 Tokenização: ${m.lenses.tokenizacao}\n\n👛 Carteira: ${m.lenses.carteira}\n\n🏝️ Offshore: ${m.lenses.offshore}` },
+          ];
+        })(),
+      ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lessonId],
   );
@@ -123,7 +135,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
             </div>
             <div className="big">{slide.icon}</div>
             <h2 style={{ fontSize: 24 }}>{slide.title}</h2>
-            <p style={{ maxWidth: 560, fontSize: 16 }}>{slide.text}</p>
+            <p style={{ maxWidth: 560, fontSize: 16, whiteSpace: 'pre-line' }}>{slide.text}</p>
             {'comic' in slide && slide.comic && (
               <div className="comic" style={{ alignSelf: 'stretch' }}>
                 {slide.comic.map((c, k) => (
