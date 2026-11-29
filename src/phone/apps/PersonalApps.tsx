@@ -471,7 +471,7 @@ export function JornadaApp() {
         <button className="btn sm" onClick={() => useUI.getState().go('report')}>
           📊 Relatório de aprendizagem
         </button>
-        <button className="btn sm yellow" onClick={() => useUI.getState().go('journey')}>
+        <button className="btn sm yellow" onClick={() => { useUI.getState().closePhone(); useUI.getState().setHint('A missão internacional fica no Centro Global: entre lá e vá ao Portal da missão.'); }}>
           🌍 Missão internacional
         </button>
       </div>

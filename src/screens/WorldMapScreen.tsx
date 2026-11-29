@@ -19,8 +19,6 @@ const RISK_CHIP = { baixo: 'green', médio: 'yellow', alto: 'red' } as const;
 /** Mapa-múndi de países fictícios: escolha onde sua jornada de investidor acontece. */
 export default function WorldMapScreen() {
   const current = useGame((s) => s.country);
-  const mode = useGame((s) => s.mode);
-  const preTest = useGame((s) => s.preTest);
   const [sel, setSel] = useState<CountryId>(current ?? 'solara');
   const [travel, setTravel] = useState(false);
   const c = COUNTRY_MAP[sel];
@@ -31,8 +29,7 @@ export default function WorldMapScreen() {
       useGame.getState().setCountry(sel);
       const ui = useUI.getState();
       ui.enterBuilding(null);
-      if (mode === 'completa' && !preTest) ui.go('pretest');
-      else ui.go('world');
+      ui.go('world');
     }, 1400);
   };
 

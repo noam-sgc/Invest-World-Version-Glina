@@ -19,6 +19,7 @@ import { CotasApp, EmpresaApp, TypesComparison } from '../phone/apps/BusinessApp
 import { Joystick } from '../screens/WorldScreen';
 import { QUEST, questStep } from '../journey/quest';
 import QuestPanel from '../journey/QuestPanel';
+import { StepInternational } from '../screens/JourneyScreen';
 
 const Interior3D = lazy(() => import('./Interior3D'));
 
@@ -107,6 +108,8 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
       return <WorldMapActivity />;
     case 'scenario':
       return <ScenarioActivity />;
+    case 'mission':
+      return <StepInternational onNext={close} />;
   }
   return null;
 }
@@ -144,7 +147,6 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       return;
     }
     if (s.panel === 'friends') return useUI.getState().go('friends');
-    if (s.panel === 'mission') return useUI.getState().go('journey');
     if (s.panel.startsWith('lib:')) return useUI.getState().openLibrary(null, s.panel.slice(4));
     setOpen(s);
     setUsed((u) => (u.includes(s.id) ? u : [...u, s.id]));

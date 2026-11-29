@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine, LineChart } from '../components/Charts';
 import { Modal } from '../components/Common';
-import { CONCEPT_KEYWORDS } from '../data/tests';
+import { EXPLAIN_CHOICES } from '../data/tests';
 import { CotaGrid, CotaLegend, TypesComparison } from '../phone/apps/BusinessApps';
 import { fxAsk, useGame } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
-import { money, normalize, pct, pushHistory } from '../utils';
+import { money, pct, pushHistory } from '../utils';
 import { LearningTest, ReportView } from './LearningTest';
 
 const STEPS = ['Início', 'Teste inicial', 'Cota', 'Tokenização', 'Carteira', 'Risco', 'Internacional', 'Comparar', 'Explique', 'Teste final', 'Relatório'];
@@ -605,42 +605,42 @@ export function StepCompare({ onNext }: { onNext: () => void }) {
 }
 
 export function StepExplain({ onNext }: { onNext: () => void }) {
-  const [txt, setTxt] = useState<Record<string, string>>({});
-  const [checked, setChecked] = useState(false);
-  const keys = Object.keys(CONCEPT_KEYWORDS);
-  const feedback = (k: string) => {
-    const c = CONCEPT_KEYWORDS[k];
-    const n = normalize(txt[k] ?? '');
-    const hits = c.keywords.filter((w) => n.includes(normalize(w).trim()));
-    return { ok: hits.length >= 1 && n.split(/\s+/).length >= 4, hits };
+  const [pick, setPick] = useState<Record<string, number>>({});
+  const all = EXPLAIN_CHOICES.every((c) => pick[c.key] !== undefined);
+  const right = EXPLAIN_CHOICES.filter((c) => pick[c.key] === c.answer).length;
+  const finish = () => {
+    useGame.getState().setJourney({ explanations: Object.fromEntries(EXPLAIN_CHOICES.map((c) => [c.label, c.options[pick[c.key]]])) });
+    onNext();
   };
-  const allFilled = keys.every((k) => (txt[k] ?? '').trim().split(/\s+/).length >= 3);
   return (
     <>
-      <Lume>Agora é com você: explique os 5 conceitos <b>com suas próprias palavras</b>. Não precisa ser perfeito!</Lume>
-      {keys.map((k) => {
-        const c = CONCEPT_KEYWORDS[k];
-        const f = feedback(k);
+      <Lume>Agora é com você! Para cada conceito, <b>toque na frase que explica melhor</b>. Eu digo na hora se acertou.</Lume>
+      {EXPLAIN_CHOICES.map((c) => {
+        const p = pick[c.key];
         return (
-          <div key={k} className="card-light col">
-            <div className="bold">{c.prompt}</div>
-            <textarea className="input" rows={2} value={txt[k] ?? ''} onChange={(e) => setTxt({ ...txt, [k]: e.target.value })} maxLength={400} aria-label={c.prompt} />
-            {checked && (
-              <div className={`notice ${f.ok ? 'ok' : 'warn'} small`}>
-                {f.ok ? '✅ Boa explicação!' : '🔁 Dá para melhorar.'} Uma forma de dizer: <i>{c.model}</i>
-              </div>
-            )}
+          <div key={c.key} className="card-light col">
+            <div className="bold">{c.q}</div>
+            {c.options.map((o, k) => (
+              <button
+                key={k}
+                className={`quiz-opt ${p === undefined ? '' : k === c.answer ? 'right' : k === p ? 'wrong' : ''}`}
+                disabled={p !== undefined}
+                onClick={() => setPick({ ...pick, [c.key]: k })}
+              >
+                {String.fromCharCode(65 + k)}) {o}
+              </button>
+            ))}
+            {p !== undefined && <div className={`notice ${p === c.answer ? 'ok' : 'warn'} small`}>{p === c.answer ? '✅ Isso mesmo!' : `💡 A melhor frase é: "${c.options[c.answer]}"`}</div>}
           </div>
         );
       })}
-      {!checked ? (
-        <button className="btn green big" disabled={!allFilled} onClick={() => { setChecked(true); useGame.getState().setJourney({ explanations: Object.fromEntries(keys.map((k) => [CONCEPT_KEYWORDS[k].label, txt[k]])) }); }}>
-          Ver feedback do Lume
-        </button>
-      ) : (
-        <button className="btn yellow big" onClick={onNext}>
-          Ir para o teste final →
-        </button>
+      {all && (
+        <>
+          <Lume>Você acertou {right} de {EXPLAIN_CHOICES.length}! Falta só o desafio final.</Lume>
+          <button className="btn yellow big" onClick={finish}>
+            Continuar para o desafio final →
+          </button>
+        </>
       )}
     </>
   );

@@ -5,8 +5,9 @@ import LumeWidget from '../components/LumeWidget';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
+import LumeQuiz from '../journey/LumeQuiz';
 import QuestComplete from '../journey/QuestComplete';
-import { questStep } from '../journey/quest';
+import { QUEST, questStep } from '../journey/quest';
 import { COUNTRY_MAP, DEFAULT_COUNTRY } from '../data/countries';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
@@ -128,6 +129,7 @@ export default function WorldScreen() {
   const onlineCount = useNet((s) => Object.keys(s.players).length);
   const [near, setNear] = useState<PlaceId | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
   const input = useRef<WorldInput>({ joy: { x: 0, y: 0 }, walkTo: null });
   const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   const [lowQ] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches);
@@ -158,7 +160,7 @@ export default function WorldScreen() {
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
-    if (questActive && state.journey.step === 0 && !state.preTest) setQuestOpen(true);
+    if (!state.preTest && (!questActive || state.journey.step === 0)) setQuizOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -251,7 +253,7 @@ export default function WorldScreen() {
 
       {/* próximo passo, sempre visível */}
       {questActive ? (
-        <QuestBanner here={false} onDoNow={() => setQuestOpen(true)} onGuide={guide} />
+        !quizOpen && <QuestBanner here={false} onDoNow={() => (qStep.id === 'pretest' || qStep.id === 'final' ? setQuizOpen(true) : setQuestOpen(true))} onGuide={guide} />
       ) : (
         mission && (
           <div className="mission-card" role="status">
@@ -263,6 +265,11 @@ export default function WorldScreen() {
               <button className="btn xs yellow mt" onClick={guide}>
                 🧭 Me leve até lá
               </button>
+              {!state.preTest && !quizOpen && (
+                <button className="btn xs green mt" style={{ marginLeft: 6 }} onClick={() => setQuizOpen(true)}>
+                  ⚡ Desafio do Lume
+                </button>
+              )}
             </div>
           </div>
         )
@@ -286,7 +293,7 @@ export default function WorldScreen() {
         </div>
       )}
 
-      {isTouch && !paused && <Joystick input={input} />}
+      {isTouch && !paused && !quizOpen && <Joystick input={input} />}
 
       {!ui.building && (
         <div className="explore-tip">
@@ -351,6 +358,38 @@ export default function WorldScreen() {
       )}
 
 
+      {quizOpen && !questActive && !state.preTest && (
+        <LumeQuiz
+          kind="pre"
+          onLater={() => setQuizOpen(false)}
+          onDone={(r) => {
+            setQuizOpen(false);
+            useGame.getState().savePreTest(r);
+          }}
+        />
+      )}
+      {quizOpen && questActive && (qStep.id === 'pretest' || qStep.id === 'final') && (
+        <LumeQuiz
+          key={qStep.id}
+          kind={qStep.id === 'pretest' ? 'pre' : 'post'}
+          onLater={() => setQuizOpen(false)}
+          onDone={(r) => {
+            setQuizOpen(false);
+            const g = useGame.getState();
+            if (qStep.id === 'pretest') {
+              g.savePreTest(r);
+              g.setJourney({ step: 1, started: true });
+              const ns = QUEST[1];
+              useUI.getState().toast({ icon: '⭐', title: `Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
+              useUI.getState().setHint(ns.lume);
+            } else {
+              g.savePostTest(r);
+              g.setJourney({ done: true, step: QUEST.length });
+              g.award('investidor-global');
+            }
+          }}
+        />
+      )}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>
           <QuestPanel onClose={() => setQuestOpen(false)} />

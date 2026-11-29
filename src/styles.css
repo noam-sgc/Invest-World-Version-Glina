@@ -407,7 +407,7 @@ table.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03e
 
 /* ---------- blockchain ---------- */
 .chain { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 12px; }
-.block { flex: 0 0 210px; border-radius: 14px; padding: 10px; background: #fff; color: #0f1d4a; border: 3px solid #22c55e; font-size: 12px; position: relative; }
+.block:not(.btn) { flex: 0 0 210px; border-radius: 14px; padding: 10px; background: #fff; color: #0f1d4a; border: 3px solid #22c55e; font-size: 12px; position: relative; }
 .block.bad { border-color: #ef4444; background: #fff1f2; }
 .block .hash { font-family: ui-monospace, monospace; font-size: 10.5px; word-break: break-all; color: #475569; }
 .block-link { align-self: center; font-size: 22px; flex: 0 0 auto; }
@@ -648,3 +648,32 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .worldmap-svg { display: block; width: 100%; height: auto; }
 .country-card { gap: 10px; }
 @media (max-width: 900px) { .worldmap-grid { grid-template-columns: 1fr; } }
+
+/* Desafio do Lume dentro da cidade (balão flutuante, a cidade continua visível) */
+.lume-quiz { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 20px)); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 22px; color: #fff; background: linear-gradient(180deg, rgba(30,64,175,0.95), rgba(11,26,74,0.95)); border: 3px solid var(--yellow); box-shadow: 0 14px 34px rgba(0,0,0,0.4); animation: lq-pop .25s ease-out; max-height: calc(100vh - 200px); overflow: auto; }
+@keyframes lq-pop { from { transform: translate(-50%, 20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.lq-title { font-family: var(--font-title); font-size: 20px; color: var(--yellow); }
+.lq-bubble { background: #fff; color: #0f172a; border-radius: 14px; padding: 10px 12px; font-size: 14px; position: relative; }
+.lq-how { margin-top: 8px; padding: 6px 8px; border-radius: 10px; background: #fef9c3; font-size: 13px; }
+.lq-q { font-weight: 800; font-size: 17px; line-height: 1.25; }
+.lq-opts { display: flex; flex-direction: column; gap: 6px; }
+.lq-opt { display: flex; align-items: center; gap: 8px; text-align: left; padding: 9px 12px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform .1s, background .15s; }
+.lq-opt:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255,255,255,0.22); }
+.lq-opt.sel { background: var(--yellow); color: #0f172a; border-color: #fff; }
+.lq-opt.right { background: #22c55e; border-color: #bbf7d0; }
+.lq-opt.wrong { background: #ef4444; border-color: #fecaca; }
+.lq-opt:disabled { opacity: 0.5; cursor: default; }
+.lq-letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.25); font-size: 13px; flex: none; }
+.lq-feedback { font-size: 13px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.14); }
+.lq-feedback.ok { background: rgba(34,197,94,0.3); }
+.lq-hint { font-size: 12px; opacity: 0.85; }
+@media (max-width: 800px) {
+  .lume-quiz { bottom: calc(12px + var(--safe-b)); padding: 10px; gap: 8px; max-height: calc(100vh - 150px); }
+  .lume-quiz > svg { display: none; }
+  .lq-q { font-size: 15px; }
+  .lq-opt { font-size: 14px; padding: 8px 10px; }
+}
+.lume-quiz .btn { flex: none; }
+.lume-quiz .lq-opt.sel { background: var(--yellow); color: #0f172a; border-color: #fff; box-shadow: 0 0 0 3px rgba(250,204,21,0.35); }
+.lume-quiz .lq-opt.right { background: #22c55e; color: #fff; }
+.lume-quiz .lq-opt.wrong { background: #ef4444; color: #fff; }

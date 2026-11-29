@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Modal } from './Common';
 import { Portrait } from './Characters';
 import { useSaves } from '../store/saves';
-import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { monthLabel } from '../utils';
 
@@ -22,7 +21,7 @@ export default function SavesModal({ onClose }: { onClose: () => void }) {
       return;
     }
     onClose();
-    useUI.getState().go(useGame.getState().mode === 'compacta' && !useGame.getState().journey.done ? 'journey' : 'world');
+    useUI.getState().go('world');
   };
 
   return (
