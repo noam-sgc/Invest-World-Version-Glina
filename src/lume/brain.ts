@@ -653,7 +653,7 @@ export const SCREEN_TIPS: Record<string, string> = {
   avatar: 'Aqui você monta seu personagem: escolha um dos desenhos e troque pele, cabelo, roupa e tênis. Toque em “Salvar” quando gostar do resultado.',
   newworld: 'Escolha a jornada: a curta (cerca de 15 minutos, com passo a passo guiado) ou a completa (cidade livre com cursos, missões e empresas).',
   worldmap: 'Este planeta sou eu! 🌍 Arraste para girar, toque em uma cidade para ver a economia e as empresas dela e depois em “Viajar”. O botão “Ver como mapa” desdobra o planeta.',
-  library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. Em “Desafio 01” estão os cenários e as fichas de teste.',
+  library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. No módulo Básico para Investimento Internacional estão a prática guiada, os cenários e as fichas de teste.',
   friends: 'Aqui você joga com amigos: crie uma sala e compartilhe o código, ou entre na sala de alguém. Vocês se veem na cidade, conversam e negociam cotas.',
   report: 'Este é o seu relatório: compara o teste do começo com o do final, por conceito, e mostra o que vale revisar.',
   pretest: 'Responda ao teste inicial para medirmos o que você já sabe. Não tem problema errar!',

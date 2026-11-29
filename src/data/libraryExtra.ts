@@ -145,4 +145,81 @@ export const EXTRA_TOPICS: Topic[] = [
     situation: 'Siga o Guia do Lume no celular: cada passo se completa sozinho quando você faz a ação.',
     question: { q: 'Qual é a ordem correta para comprar uma ação estrangeira?', options: ['Ter saldo, trocar a moeda no Câmbio e então comprar', 'Comprar primeiro e trocar depois', 'Só comprar, a bolsa converte de graça', 'Vender antes de comprar'], answer: 0, explanation: 'O ativo é pago na moeda dele: o câmbio vem antes.' },
   },
+  {
+    id: 'intl-acoes-bolsa-mundial',
+    title: 'Ações e bolsas pelo mundo',
+    icon: '📈',
+    explanation:
+      'Uma ação é um pedacinho de uma empresa; a bolsa é o mercado organizado onde ela é negociada. No Planeta Lume há bolsas eletrônicas de tecnologia (como a BTT de Techvânia), bolsas tradicionais de grandes empresas (como a BCN de Nova Silício) e bolsas regionais (Valorum, Neo Zéfiro). Cada bolsa tem a sua moeda, horário e regras. Quem compra vira sócio(a): recebe dividendos se a empresa distribuir e sofre se o preço cair. O preço nasce do encontro entre ofertas de compra e de venda e reage a resultados e notícias. Na Bolsa Mundial você compra ações estrangeiras pagando na moeda da bolsa; o resultado soma o que a ação faz e o que a moeda faz.',
+    analogy: 'A bolsa é uma feira de pedacinhos de empresas: cada feira tem seu horário, sua moeda e seu estilo.',
+    illustration: ['📈 ações', '🏛️ BTT e BCN', '💱 moeda da bolsa', '💰 dividendos'],
+    situation: 'Na Bolsa Mundial, compare uma ação da BTT (tecnologia) com uma da BCN (grande empresa tradicional): preço, oscilação e moeda.',
+    question: { q: 'Ao comprar uma ação cotada em outra moeda, o seu resultado depende de:', options: ['Da ação e da moeda', 'Só da ação', 'Só da moeda', 'De nada'], answer: 0, explanation: 'O câmbio soma-se ao risco da ação.' },
+  },
+  {
+    id: 'intl-blockchain-global',
+    title: 'Blockchain: registro sem fronteiras',
+    icon: '⛓️',
+    explanation:
+      'Blockchain é um livro de registros em blocos encadeados por hash: alterar um bloco antigo quebra a cadeia, então fraudes ficam evidentes. Por não depender de um único país ou cartório, o registro funciona de qualquer lugar: serve para provar quem é dono de um token ou cota e para transferir ativos entre países com rapidez. Mas rapidez não dispensa regras: câmbio, impostos e a lei de cada país continuam valendo, e o registro prova a posse digital, não a qualidade do ativo. Guarde bem a chave privada: quem a perde pode perder o acesso.',
+    analogy: 'É um caderno que todo mundo no mundo pode conferir, onde páginas antigas não podem ser rasgadas sem que alguém perceba.',
+    illustration: ['⛓️ blocos', '🔐 hash', '🌍 acesso global', '🗝️ chave privada'],
+    situation: 'Veja no jogo o registro de uma compra de cota mundial e pense: quem confere que ele é verdadeiro? O que ele NÃO garante?',
+    question: { q: 'O que a blockchain garante sobre um registro?', options: ['Que ele não foi alterado sem deixar rastros', 'Que o ativo vai valorizar', 'Que o dono nunca perde a chave', 'Que não há impostos'], answer: 0, explanation: 'Ela protege a integridade do registro, não o valor do ativo.' },
+  },
+  {
+    id: 'intl-cotas-tokenizadas',
+    title: 'Cotas tokenizadas de empresas do mundo',
+    icon: '🪙',
+    explanation:
+      'Cota tokenizada é uma fatia de uma empresa representada por um token em blockchain. Em empresas de outros países, o preço é na moeda delas, a empresa segue as leis do país de origem e a liquidez costuma ser menor do que a de uma bolsa. O Mercado de Cotas Mundial permite comprar essas fatias: antes você troca a sua moeda no Câmbio. Você vira sócio(a) na proporção das cotas e acompanha o risco duplo: a empresa e a moeda. Confira quem emite, quantas cotas existem, quantas ficam com o dono e as regras para vender.',
+    analogy: 'É comprar uma fatia da padaria de outra cidade: você participa dos lucros, mas é mais difícil revender e você depende do que acontece lá.',
+    illustration: ['🪙 cota', '🌐 empresa de fora', '💱 moeda', '⚠️ liquidez menor'],
+    situation: 'Compre 1 cota de uma empresa nas Cotas Mundiais e compare com uma ação da Bolsa Mundial: liquidez, informação e risco.',
+    question: { q: 'Qual o risco extra de uma cota de empresa estrangeira?', options: ['A moeda pode se desvalorizar além do risco da empresa', 'Não há risco nenhum', 'Ela é igual a uma poupança', 'O token impede perdas'], answer: 0, explanation: 'O risco cambial soma-se ao da empresa.' },
+  },
+  {
+    id: 'intl-fundos-etfs-globais',
+    title: 'Fundos, ETFs e FIIs globais',
+    icon: '🧺',
+    explanation:
+      'Fundos reúnem o dinheiro de muitas pessoas para investir em vários ativos; você compra cotas do fundo. ETFs são fundos negociados em bolsa, em geral acompanhando um índice (por exemplo, o Índice 500 de Techvânia). FIIs são fundos que investem em imóveis e distribuem aluguéis. Lá fora, um ETF global dá acesso a centenas de empresas de vários países numa só compra, com diversificação imediata, custo baixo e a moeda do fundo. Compare taxa de administração, o que o fundo possui, a moeda e a liquidez. Índices são termômetros: não se compra o índice, mas dá para comprar o ETF que o replica.',
+    analogy: 'Um ETF é uma cesta de compras pronta: em vez de escolher cada fruta, você leva a cesta com várias frutas.',
+    illustration: ['🧺 cesta de ativos', '📊 índices', '🏢 FIIs', '💶 moeda do fundo'],
+    situation: 'Na Bolsa Mundial, abra a aba ETFs/FIIs e a aba Índices: qual ETF acompanha qual índice?',
+    question: { q: 'Qual a principal vantagem de um ETF global?', options: ['Diversificar vários ativos e países numa só compra', 'Garantir lucro', 'Eliminar o risco cambial', 'Não ter custos'], answer: 0, explanation: 'Diversificação não elimina riscos, mas os reduz.' },
+  },
+  {
+    id: 'intl-carteira-multimoeda',
+    title: 'Carteira e diversificação em várias moedas',
+    icon: '👛',
+    explanation:
+      'Carteira é o conjunto de tudo o que você tem investido. Diversificar é não concentrar: reparta por tipos de ativo, setores, países e moedas, de acordo com o seu perfil de risco e prazo. No Investimento Internacional a carteira mostra o patrimônio em várias moedas: na moeda da casa ele é fixo; nas outras muda com o câmbio. Defina um teto para o exterior, rebalanceie de tempos em tempos e mantenha a reserva de emergência na sua moeda. Olhe o conjunto, não cada ativo isolado.',
+    analogy: 'É não colocar todos os ovos na mesma cesta, e ter cestas em lugares diferentes.',
+    illustration: ['👛 carteira', '🧺 diversificar', '🌍 várias moedas', '📏 teto para o exterior'],
+    situation: 'Na Carteira do celular, veja a distribuição e o patrimônio em outras moedas: o que acontece se uma moeda cair 10%?',
+    question: { q: 'Para reduzir risco cambial na carteira, o melhor é:', options: ['Diversificar moedas e limitar a fatia no exterior', 'Concentrar tudo numa moeda', 'Usar a reserva de emergência', 'Ignorar o câmbio'], answer: 0, explanation: 'Diversificar e limitar reduz a dependência de uma só moeda.' },
+  },
+  {
+    id: 'intl-empresa-exterior',
+    title: 'Empresas e sociedades: do bairro à bolsa mundial',
+    icon: '🏢',
+    explanation:
+      'Empresa é um negócio com capital, sócios e regras. Em uma sociedade limitada o capital é dividido em cotas; numa sociedade anônima, em ações, que podem ser negociadas em bolsa se a empresa abrir capital (IPO). Na modalidade Internacional a sua empresa pode listar ações numa bolsa estrangeira, com preço em moeda estrangeira: atrai investidores de fora, paga taxas de listagem e passa a depender do câmbio. Quem abre capital divide o controle e presta contas aos acionistas. Planeje: quanto vender, a que preço, a que custo e em qual moeda.',
+    analogy: 'É abrir uma segunda filial em outro país: você alcança mais clientes e sócios, mas passa a seguir outras regras e a lidar com outra moeda.',
+    illustration: ['🏢 empresa', '🤝 sócios', '📈 IPO', '🌐 bolsa estrangeira'],
+    situation: 'Em Minha Empresa, abra o capital escolhendo uma bolsa estrangeira e veja o preço da ação em moeda estrangeira e o valor na sua moeda.',
+    question: { q: 'O que muda ao listar a empresa numa bolsa estrangeira?', options: ['O preço da ação passa a depender também do câmbio', 'Nada muda', 'A empresa deixa de pagar taxas', 'O controle fica garantido'], answer: 0, explanation: 'A moeda da listagem influencia o valor.' },
+  },
+  {
+    id: 'intl-tokenizacao-global',
+    title: 'Tokenização e registro de ativos pelo mundo',
+    icon: '🧩',
+    explanation:
+      'Tokenizar é representar um ativo (uma empresa, um imóvel, um título) por tokens digitais em blockchain. Ganhos possíveis: dividir em frações pequenas, negociar sem fronteiras e registrar a posse de forma transparente. Cuidados: o token precisa ter lastro claro (qual ativo real está por trás e quem o guarda), o emissor precisa ser confiável, e a lei do país do ativo continua valendo. Em ativos internacionais, confira regras de câmbio, impostos e quem responde se algo der errado. Registro digital não é garantia de valor.',
+    analogy: 'É picar uma pizza em fatias digitais que qualquer pessoa pode comprar, desde que a pizza exista de verdade e alguém a guarde.',
+    illustration: ['🧩 frações', '🔗 lastro', '🔐 registro', '⚖️ regras de cada país'],
+    situation: 'Compare no jogo uma ação, uma cota e um token: quem é o emissor, onde fica o registro e o que cada um garante?',
+    question: { q: 'O que é o lastro de um token?', options: ['O ativo real que ele representa', 'A cor do token', 'O preço do dia', 'A taxa da corretora'], answer: 0, explanation: 'Sem lastro claro, o token é só um número.' },
+  },
 ];

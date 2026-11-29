@@ -6,10 +6,10 @@ import { fichasCsv, useFichas, type Ficha } from '../store/fichas';
 import { money } from '../utils';
 
 /**
- * Material do desafio 01 · Meu primeiro investimento internacional.
+ * Material do desafio "Meu primeiro investimento internacional", agora dentro dos módulos da Biblioteca.
  * Cada parte é uma região com título, para facilitar a navegação com teclado e leitores de tela.
  */
-export default function Desafio() {
+export function DesafioBasico() {
   return (
     <div className="col" style={{ gap: 16 }}>
       <section aria-labelledby="d-intro" className="card-light col" style={{ gap: 6 }}>
@@ -21,7 +21,6 @@ export default function Desafio() {
         <p className="tiny muted" style={{ margin: 0 }}>Todos os números são inventados e apresentados como simulação. Pesquisa e revisão das fontes: 28/10/2026.</p>
       </section>
       <TargetSentences />
-      <TokenLimits />
       <ScenarioCards />
       <KeyQuestionCard />
       <GlossaryPlus />
@@ -31,7 +30,7 @@ export default function Desafio() {
   );
 }
 
-function TargetSentences() {
+export function TargetSentences() {
   return (
     <section aria-labelledby="d-frases" className="col" style={{ gap: 8 }}>
       <h2 id="d-frases">🎯 O que você deve conseguir dizer no final</h2>
@@ -50,7 +49,7 @@ function TargetSentences() {
   );
 }
 
-function TokenLimits() {
+export function TokenLimits() {
   return (
     <section aria-labelledby="d-token" className="card-light col" style={{ gap: 6 }}>
       <h2 id="d-token">🪙 Três coisas diferentes: token, direitos e desempenho</h2>
@@ -86,7 +85,7 @@ function scenarioResult(c: ScenarioCard, start = 1000) {
   return { end: usdEnd * rate, lines: [`Em dólar siliciano: SD$ ${usd.toFixed(2)} → SD$ ${usdEnd.toFixed(2)} (${(c.assetUsd * 100).toFixed(0)}%)`, `Dólar Siliciano: 5,00 → ${rate.toFixed(2)} (${c.fx > 0 ? '+' : ''}${(c.fx * 100).toFixed(0)}%)`] };
 }
 
-function ScenarioCards() {
+export function ScenarioCards() {
   const [open, setOpen] = useState<Record<string, number>>({});
   return (
     <section aria-labelledby="d-cenarios" className="col" style={{ gap: 8 }}>
@@ -141,7 +140,7 @@ function ScenarioCards() {
   );
 }
 
-function KeyQuestionCard() {
+export function KeyQuestionCard() {
   const [a1, setA1] = useState<number | null>(null);
   const [a2, setA2] = useState<number | null>(null);
   const [txt, setTxt] = useState('');
@@ -175,7 +174,7 @@ function KeyQuestionCard() {
   );
 }
 
-function GlossaryPlus() {
+export function GlossaryPlus() {
   return (
     <section aria-labelledby="d-glossario" className="col" style={{ gap: 8 }}>
       <h2 id="d-glossario">📖 Glossário com analogias e seus limites</h2>
@@ -213,7 +212,7 @@ function GlossaryPlus() {
 }
 
 /** Fichas anônimas para quem aplica o teste com participantes. */
-function Fichas() {
+export function Fichas() {
   const { fichas, add, update, remove } = useFichas();
   const s = useGame();
   const conceptMap = (items?: { concept: string; ok: boolean }[]) =>
@@ -285,7 +284,7 @@ function Fichas() {
   );
 }
 
-function References() {
+export function References() {
   return (
     <section aria-labelledby="d-ref" className="card-light col" style={{ gap: 6 }}>
       <h2 id="d-ref">📚 Referências comentadas</h2>

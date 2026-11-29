@@ -5,7 +5,7 @@ import { NumberInput } from '../components/Common';
 import { LessonPlayer, QuestionCard, TopicCard } from '../components/Lesson';
 import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
-import Desafio from '../components/Desafio';
+import { DesafioBasico, TokenLimits } from '../components/Desafio';
 import PhoneGuideLibrary from '../components/PhoneGuideLibrary';
 import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
 import { LESSONS, LESSON_MAP, ENV_MAP, lessonRange } from '../data/lessons';
@@ -16,7 +16,7 @@ import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApp
 import { money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
-type Tab = 'modulos' | 'nacional' | 'internacional' | 'celular' | 'desafio' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'modulos' | 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
@@ -50,7 +50,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['modulos', 'nacional', 'internacional', 'celular', 'desafio', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['modulos', 'nacional', 'internacional', 'celular', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
@@ -61,7 +61,7 @@ export default function LibraryScreen() {
                 setMod(null);
               }}
             >
-              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', desafio: '🎯 Desafio 01', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
+              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
             </button>
           ))}
         </div>
@@ -108,8 +108,6 @@ export default function LibraryScreen() {
             )
           ) : tab === 'celular' ? (
             <PhoneGuideLibrary />
-          ) : tab === 'desafio' ? (
-            <Desafio />
           ) : tab === 'videos' ? (
             video ? (
               <div className="panel">
@@ -417,6 +415,12 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
           </div>
         ))}
       </div>
+      {(id === 'm6' || id === 'mi7') && (
+        <>
+          <h3>🧩 O que o token representa (e o que não representa)</h3>
+          <TokenLimits />
+        </>
+      )}
       <h3>📖 Leituras</h3>
       <div className="grid c2">
         {m.topics.map((t) => (
@@ -429,6 +433,12 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
           </button>
         ))}
       </div>
+      {id === 'm10d' && (
+        <>
+          <h3>🎯 Prática guiada: meu primeiro investimento internacional</h3>
+          <DesafioBasico />
+        </>
+      )}
     </div>
   );
 }
