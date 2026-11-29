@@ -101,15 +101,57 @@ function rgb2hsv(r: number, g: number, b: number): [number, number, number] {
 
 function classify(r: number, g: number, b: number, xn: number, yn: number, face: BaseDef['face']): number {
   const [h, s, v] = rgb2hsv(r / 255, g / 255, b / 255);
-  if (yn < 0.25 && h >= 190 && h <= 235 && s > 0.45 && v > 0.45) return R_CODE.glasses;
-  if (yn > 0.84 && s < 0.2 && v > 0.62) return R_CODE.shoes;
-  if (h >= 205 && h <= 260 && v < 0.55 && s > 0.25 && yn > 0.4) return R_CODE.pants;
-  if (s < 0.22 && v > 0.55 && yn > 0.15 && yn < 0.7) return R_CODE.shirt;
-  if (h >= 225 && h <= 290 && s < 0.3 && v > 0.45 && yn > 0.15 && yn < 0.7) return R_CODE.shirt;
-  if ((h <= 40 || h >= 345) && s >= 0.18 && s <= 0.62 && v >= 0.5) return R_CODE.skin;
   const inFace = xn > face[0] && xn < face[1] && yn > face[2] && yn < face[3];
-  if (!inFace && (h <= 45 || h >= 340) && v < 0.62 && yn < 0.6) return R_CODE.hair;
+  const warm = h <= 50 || h >= 335;
+  if (yn < 0.25 && h >= 190 && h <= 235 && s > 0.4 && v > 0.35) return R_CODE.glasses;
+  // rosto: pele inclui sombras e luzes; dentes e branco dos olhos (pouca saturação) ficam intocados
+  if (inFace) return warm && s >= 0.12 && v >= 0.2 ? R_CODE.skin : R_CODE.other;
+  if (yn > 0.84 && s < 0.22 && v > 0.55) return R_CODE.shoes;
+  if (h >= 200 && h <= 265 && v < 0.6 && s > 0.2 && yn > 0.4) return R_CODE.pants;
+  if (yn > 0.15 && yn < 0.72 && ((s < 0.2 && v > 0.5) || (h >= 220 && h <= 295 && s < 0.32 && v > 0.42))) return R_CODE.shirt;
+  if (warm && yn < 0.62 && v < 0.45) return R_CODE.hair;
+  if (warm && s >= 0.12 && s <= 0.78 && v >= 0.42) return R_CODE.skin;
+  if (warm && yn < 0.6 && v < 0.62 && s > 0.3) return R_CODE.hair;
   return R_CODE.other;
+}
+
+// ---------------- conversão RGB ↔ Lab (para recolorir preservando luz e sombra) ----------------
+
+const srgbToLin = (c: number) => {
+  c /= 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+};
+const linToSrgb = (c: number) => {
+  const v = c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  return Math.max(0, Math.min(255, Math.round(v * 255)));
+};
+const fLab = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const fInv = (t: number) => (t * t * t > 0.008856 ? t * t * t : (t - 16 / 116) / 7.787);
+
+function rgbToLab(r: number, g: number, b: number): [number, number, number] {
+  const R = srgbToLin(r);
+  const G = srgbToLin(g);
+  const B = srgbToLin(b);
+  const x = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+  const y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+  const z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const fx = fLab(x);
+  const fy = fLab(y);
+  const fz = fLab(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function labToRgb(L: number, a: number, bb: number): [number, number, number] {
+  const fy = (L + 16) / 116;
+  const fx = fy + a / 500;
+  const fz = fy - bb / 200;
+  const x = fInv(fx) * 0.95047;
+  const y = fInv(fy);
+  const z = fInv(fz) * 1.08883;
+  const R = x * 3.2406 + y * -1.5372 + z * -0.4986;
+  const G = x * -0.9689 + y * 1.8758 + z * 0.0415;
+  const B = x * 0.0557 + y * -0.204 + z * 1.057;
+  return [linToSrgb(R), linToSrgb(G), linToSrgb(B)];
 }
 
 interface LoadedBase {
@@ -117,12 +159,11 @@ interface LoadedBase {
   h: number;
   data: Uint8ClampedArray;
   cls: Uint8Array;
-  refLum: Record<Region, number>;
+  /** média Lab de cada região na ilustração original */
+  mean: Record<Region, [number, number, number]>;
 }
 
 const baseCache = new Map<CharacterPreset, Promise<LoadedBase>>();
-
-const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 function loadBase(p: CharacterPreset): Promise<LoadedBase> {
   if (!baseCache.has(p)) {
@@ -139,7 +180,7 @@ function loadBase(p: CharacterPreset): Promise<LoadedBase> {
           ctx.drawImage(img, 0, 0);
           const { data } = ctx.getImageData(0, 0, c.width, c.height);
           const cls = new Uint8Array(c.width * c.height);
-          const sum: Record<number, [number, number]> = {};
+          const sum: Record<number, [number, number, number, number]> = {};
           const face = BASES[p].face;
           for (let y = 0; y < c.height; y++)
             for (let x = 0; x < c.width; x++) {
@@ -147,17 +188,48 @@ function loadBase(p: CharacterPreset): Promise<LoadedBase> {
               if (data[i * 4 + 3] < 40) continue;
               const k = classify(data[i * 4], data[i * 4 + 1], data[i * 4 + 2], x / c.width, y / c.height, face);
               cls[i] = k;
-              const L = lum(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
-              sum[k] ??= [0, 0];
+              if (!k) continue;
+              const [L, A, B] = rgbToLab(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]);
+              sum[k] ??= [0, 0, 0, 0];
               sum[k][0] += L;
-              sum[k][1]++;
+              sum[k][1] += A;
+              sum[k][2] += B;
+              sum[k][3]++;
             }
-          const refLum = {} as Record<Region, number>;
+          // fios de cabelo que caem sobre o rosto: cresce a região do cabelo por pixels escuros conectados
+          {
+            const W = c.width;
+            const H = c.height;
+            const cand = (i: number) => {
+              if (cls[i] !== R_CODE.other && cls[i] !== R_CODE.skin) return false;
+              if (data[i * 4 + 3] < 40) return false;
+              const [hh, ss, vv] = rgb2hsv(data[i * 4] / 255, data[i * 4 + 1] / 255, data[i * 4 + 2] / 255);
+              return vv < 0.42 && (hh <= 50 || hh >= 335 || ss < 0.15) && Math.floor(i / W) < 0.3 * H;
+            };
+            const q: number[] = [];
+            for (let i = 0; i < cls.length; i++) if (cls[i] === R_CODE.hair) q.push(i);
+            while (q.length) {
+              const i = q.pop()!;
+              const x = i % W;
+              for (const j of [i - 1, i + 1, i - W, i + W]) {
+                if (j < 0 || j >= cls.length || Math.abs((j % W) - x) > 1) continue;
+                if (cand(j)) {
+                  cls[j] = R_CODE.hair;
+                  const [L, A, B] = rgbToLab(data[j * 4], data[j * 4 + 1], data[j * 4 + 2]);
+                  sum[R_CODE.hair] ??= [0, 0, 0, 0];
+                  const hs = sum[R_CODE.hair];
+                  hs[0] += L; hs[1] += A; hs[2] += B; hs[3]++;
+                  q.push(j);
+                }
+              }
+            }
+          }
+          const mean = {} as Record<Region, [number, number, number]>;
           REGIONS.forEach((r) => {
             const sv = sum[R_CODE[r]];
-            refLum[r] = sv ? sv[0] / sv[1] : 128;
+            mean[r] = sv ? [sv[0] / sv[3], sv[1] / sv[3], sv[2] / sv[3]] : [50, 0, 0];
           });
-          resolve({ w: c.width, h: c.height, data, cls, refLum });
+          resolve({ w: c.width, h: c.height, data, cls, mean });
         };
         img.onerror = reject;
         img.src = BASES[p].url;
@@ -174,7 +246,11 @@ export const avatarKey = (a: AvatarConfig) =>
 
 const renderCache = new Map<string, Promise<HTMLCanvasElement>>();
 
-/** Gera a ilustração recolorida (canvas) para a configuração do avatar. */
+/**
+ * Gera a ilustração recolorida (canvas). Usa transferência de cor no espaço Lab:
+ * - pele: desloca suavemente o tom (mantém traços, sombras e brilho do rosto);
+ * - cabelo, roupas, tênis e óculos: troca a cor média preservando o sombreado original.
+ */
 export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
   const p = a.preset ?? 'cacheada';
   const key = avatarKey({ ...a, preset: p });
@@ -188,24 +264,41 @@ export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
         const ctx = c.getContext('2d')!;
         const out = new ImageData(new Uint8ClampedArray(b.data), b.w, b.h);
         const d = out.data;
-        const targets: (number[] | null)[] = [null];
+        const targets: ([number, number, number] | null)[] = [null];
         REGIONS.forEach((r) => {
           const col = regionColor(a, r);
-          targets[R_CODE[r]] = isHex(col) ? hexToRgb(col) : null;
+          if (!isHex(col)) {
+            targets[R_CODE[r]] = null;
+            return;
+          }
+          const [rr, gg, bb] = hexToRgb(col);
+          targets[R_CODE[r]] = rgbToLab(rr, gg, bb);
         });
         for (let i = 0; i < b.cls.length; i++) {
           const k = b.cls[i];
-          const t = targets[k];
-          if (!k || !t) continue;
+          const t = k ? targets[k] : null;
+          if (!t) continue;
           const r = REGIONS[k - 1];
-          const L = lum(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
-          // preserva luz e sombra: escala a cor-alvo pela luminância relativa do pixel
-          const ratio = L / Math.max(1, b.refLum[r]);
-          const lift = r === 'hair' || r === 'pants' ? 0.25 : 0;
-          const f = Math.min(1.6, ratio * (1 - lift) + lift);
-          d[i * 4] = Math.min(255, t[0] * f);
-          d[i * 4 + 1] = Math.min(255, t[1] * f);
-          d[i * 4 + 2] = Math.min(255, t[2] * f);
+          const m = b.mean[r];
+          const [L, A, B] = rgbToLab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+          let nL: number;
+          let nA: number;
+          let nB: number;
+          if (r === 'skin') {
+            nL = L + (t[0] - m[0]) * 0.85;
+            nA = A + (t[1] - m[1]);
+            nB = B + (t[2] - m[2]);
+          } else {
+            // contraste do sombreado ajustado ao brilho da cor-alvo
+            const k2 = r === 'hair' ? 0.9 : t[0] < 35 ? 0.7 : 1;
+            nL = t[0] + (L - m[0]) * k2;
+            nA = t[1] + (A - m[1]) * 0.35;
+            nB = t[2] + (B - m[2]) * 0.35;
+          }
+          const [R2, G2, B2] = labToRgb(Math.max(0, Math.min(100, nL)), nA, nB);
+          d[i * 4] = R2;
+          d[i * 4 + 1] = G2;
+          d[i * 4 + 2] = B2;
         }
         ctx.putImageData(out, 0, 0);
         return c;
