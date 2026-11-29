@@ -1,0 +1,125 @@
+import { useEffect } from 'react';
+import { useUI } from '../store/ui';
+import { useGame } from '../store/game';
+import type { AppId } from '../types';
+import { ENTRY_TIPS } from '../lume/brain';
+import { dateLabel } from '../utils';
+import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
+import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
+import { EmpresaApp, CotasApp } from './apps/BusinessApps';
+
+export const APPS: { id: AppId; name: string; icon: string; color: string }[] = [
+  { id: 'carteira', name: 'Minha Carteira', icon: '👛', color: 'linear-gradient(135deg,#22c55e,#15803d)' },
+  { id: 'banco', name: 'Banco', icon: '🏦', color: 'linear-gradient(135deg,#3b82f6,#1d4ed8)' },
+  { id: 'bolsa', name: 'Bolsa de Valores', icon: '📈', color: 'linear-gradient(135deg,#a855f7,#6d28d9)' },
+  { id: 'tesouro', name: 'Tesouro', icon: '📜', color: 'linear-gradient(135deg,#14b8a6,#0f766e)' },
+  { id: 'cambio', name: 'Câmbio', icon: '💱', color: 'linear-gradient(135deg,#facc15,#ca8a04)' },
+  { id: 'empresa', name: 'Minha Empresa', icon: '🏢', color: 'linear-gradient(135deg,#fb923c,#c2410c)' },
+  { id: 'cotas', name: 'Mercado de Cotas', icon: '🪙', color: 'linear-gradient(135deg,#22d3ee,#0e7490)' },
+  { id: 'noticias', name: 'Notícias', icon: '📰', color: 'linear-gradient(135deg,#f43f5e,#be123c)' },
+  { id: 'metas', name: 'Metas', icon: '🎯', color: 'linear-gradient(135deg,#f472b6,#be185d)' },
+  { id: 'jornada', name: 'Minha Jornada', icon: '🧭', color: 'linear-gradient(135deg,#818cf8,#4338ca)' },
+  { id: 'biblioteca', name: 'Biblioteca', icon: '📚', color: 'linear-gradient(135deg,#4ade80,#166534)' },
+];
+
+export default function Phone() {
+  const app = useUI((s) => s.phoneApp);
+  const close = useUI((s) => s.closePhone);
+  const day = useGame((s) => s.day);
+  const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
+
+  useEffect(() => {
+    if (!app) return;
+    const first = !useGame.getState().appsOpened.includes(app);
+    useGame.getState().markApp(app);
+    if (app === 'biblioteca') {
+      useUI.getState().openLibrary();
+      return;
+    }
+    const tip = ENTRY_TIPS[app === 'cambio' ? 'cambio_app' : app];
+    if (tip && first) useUI.getState().setHint(tip);
+  }, [app]);
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [close]);
+
+  const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const current = APPS.find((a) => a.id === app);
+
+  return (
+    <div className="phone-wrap" onClick={close}>
+      <div className="phone" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Celular virtual">
+        <div className="phone-screen">
+          <div className="phone-notch" />
+          <div className="phone-status">
+            <span>{time}</span>
+            <span>{dateLabel(day)} · 📶 🔋</span>
+          </div>
+          {!app || app === 'biblioteca' ? (
+            <>
+              <div className="row" style={{ padding: '4px 16px' }}>
+                <div className="grow bold" style={{ fontFamily: 'var(--font-title)', fontSize: 20 }}>Invest Phone</div>
+                <button className="btn xs ghost" onClick={close} aria-label="Fechar celular">
+                  ✕
+                </button>
+              </div>
+              <div className="phone-home">
+                {APPS.map((a) => (
+                  <button key={a.id} className="app-icon" onClick={() => useUI.getState().openPhone(a.id)}>
+                    <div className="ai" style={{ background: a.color, position: 'relative' }}>
+                      {a.icon}
+                      {a.id === 'noticias' && unreadNews > 0 && <span className="badge" style={{ position: 'absolute', top: -4, right: -4 }}>{unreadNews}</span>}
+                    </div>
+                    {a.name}
+                  </button>
+                ))}
+              </div>
+              <div className="notice dark tiny" style={{ margin: 12 }}>
+                Os dados são integrados: compras na cidade, cotas, ações e resultados da empresa aparecem na Minha Carteira. Tudo fictício.
+              </div>
+            </>
+          ) : (
+            <div className="phone-app">
+              <div className="app-bar">
+                <button className="btn xs ghost" onClick={() => useUI.getState().openPhone(null)} aria-label="Voltar para a tela inicial do celular">
+                  ←
+                </button>
+                <span style={{ fontSize: 22 }}>{current?.icon}</span>
+                <h3>{current?.name}</h3>
+                <button className="btn xs ghost" onClick={close} aria-label="Fechar celular">
+                  ✕
+                </button>
+              </div>
+              <div className="app-body">
+                {app === 'carteira' && <CarteiraApp />}
+                {app === 'banco' && <BancoApp />}
+                {app === 'bolsa' && <BolsaApp />}
+                {app === 'tesouro' && <TesouroApp />}
+                {app === 'cambio' && <CambioApp />}
+                {app === 'empresa' && <EmpresaApp />}
+                {app === 'cotas' && <CotasApp />}
+                {app === 'noticias' && <NoticiasApp />}
+                {app === 'metas' && <MetasApp />}
+                {app === 'jornada' && <JornadaApp />}
+              </div>
+              <div className="app-nav">
+                <button onClick={() => useUI.getState().openPhone(null)}>
+                  <span className="i">🏠</span>Início
+                </button>
+                {([['carteira', '👛', 'Carteira'], ['bolsa', '📈', 'Bolsa'], ['cotas', '🪙', 'Cotas'], ['jornada', '🧭', 'Jornada']] as [AppId, string, string][]).map(([id, icon, label]) => (
+                  <button key={id} className={app === id ? 'on' : ''} onClick={() => useUI.getState().openPhone(id)}>
+                    <span className="i">{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

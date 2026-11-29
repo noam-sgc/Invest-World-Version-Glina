@@ -1,0 +1,855 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { ENVS, PLACE_MAP } from '../data/lessons';
+import type { AvatarConfig, EnvId, PlaceId } from '../types';
+import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries';
+import { useNet } from '../net/multiplayer';
+import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
+import { RING_ORDER, SPAWN, doorPosition } from './layout';
+
+export interface WorldInput {
+  joy: { x: number; y: number };
+  walkTo: PlaceId | EnvId | null;
+}
+
+interface Props {
+  avatar: AvatarConfig;
+  name: string;
+  level: number;
+  unlocked: (env: EnvId) => boolean;
+  input: React.MutableRefObject<WorldInput>;
+  onNear: (place: PlaceId | null) => void;
+  paused: boolean;
+  lowQuality?: boolean;
+  /** destino do próximo passo (farol amarelo) */
+  beacon?: PlaceId | 'cidade' | null;
+  theme?: CityTheme;
+}
+
+interface Collider {
+  pos: THREE.Vector2;
+  rot: number;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+const DOOR_RANGE = 3.4;
+const BSCALE = 1.22;
+const SPEED = 7.5;
+
+/** Persistência da posição entre visitas aos prédios. */
+const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
+if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
+
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme }: Props) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon });
+  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon };
+  const rigRef = useRef<CharacterRig | null>(null);
+  const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
+  const nameLabelRef = useRef<THREE.Sprite | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+
+  // ---------- montagem da cena (uma vez) ----------
+  useEffect(() => {
+    const mount = mountRef.current!;
+    const isMobile = window.matchMedia('(max-width: 800px)').matches || 'ontouchstart' in window;
+    const quality = lowQuality || isMobile ? 'low' : 'high';
+    const renderer = new THREE.WebGLRenderer({ antialias: quality === 'high', powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality === 'high' ? 2 : 1.5));
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    renderer.shadowMap.enabled = quality === 'high';
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = theme.exposure;
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    sceneRef.current = scene;
+    scene.background = new THREE.Color(theme.skyBottom);
+    scene.fog = new THREE.Fog(theme.fog, 110, 260);
+    // mapa de ambiente para reflexos realistas no vidro
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.45;
+    // céu em degradê
+    const skyGeo = new THREE.SphereGeometry(400, 32, 16);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: { top: { value: new THREE.Color(theme.skyTop) }, bottom: { value: new THREE.Color(theme.skyBottom) } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 1.6, 0.0, 1.0); gl_FragColor = vec4(mix(bottom, top, h), 1.0); }',
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 0.1, 300);
+
+    // luzes
+    scene.add(new THREE.HemisphereLight(theme.night ? '#c4b5fd' : '#e0f2fe', '#4d7c0f', theme.hemi));
+    const sun = new THREE.DirectionalLight(theme.sun, theme.sunIntensity);
+    sun.position.set(30, 50, 20);
+    sun.castShadow = quality === 'high';
+    sun.shadow.mapSize.set(2048, 2048);
+    const sc = sun.shadow.camera as THREE.OrthographicCamera;
+    sc.left = -50;
+    sc.right = 50;
+    sc.top = 50;
+    sc.bottom = -50;
+    scene.add(sun);
+
+    // chão
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    ground.name = 'ground';
+    scene.add(ground);
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 64), new THREE.MeshStandardMaterial({ map: pavingTexture(theme.plaza), roughness: 0.7 }));
+    plaza.rotation.x = -Math.PI / 2;
+    plaza.position.y = 0.02;
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+    const ringRoad = new THREE.Mesh(new THREE.RingGeometry(14, 18, 96), new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.55, metalness: 0.1 }));
+    ringRoad.rotation.x = -Math.PI / 2;
+    ringRoad.position.y = 0.03;
+    ringRoad.receiveShadow = true;
+    scene.add(ringRoad);
+    // faixa tracejada
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * Math.PI * 2;
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 1.1), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+      dash.rotation.x = -Math.PI / 2;
+      dash.rotation.z = -a;
+      dash.position.set(Math.sin(a) * 16, 0.05, Math.cos(a) * 16);
+      scene.add(dash);
+    }
+    const sidewalk = new THREE.Mesh(new THREE.RingGeometry(10, 14, 96), new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.6 }));
+    // linhas de luz nas bordas da avenida
+    [14, 18].forEach((r) => {
+      const edge = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 6, 128), neon('#38bdf8', 1.2));
+      edge.rotation.x = Math.PI / 2;
+      edge.position.y = 0.06;
+      scene.add(edge);
+    });
+    sidewalk.rotation.x = -Math.PI / 2;
+    sidewalk.position.y = 0.025;
+    scene.add(sidewalk);
+
+    // fonte central futurista
+    const basin = cylM(3.1, 3.3, 0.7, facade('#f1f5f9'), 48);
+    basin.position.y = 0.35;
+    scene.add(basin);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(2.85, 48), new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 0.45, roughness: 0.05, metalness: 0.3 }));
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.71;
+    scene.add(water);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.08, 8, 64), neon('#67e8f9', 1.8));
+    rim.rotation.x = Math.PI / 2;
+    rim.position.y = 0.72;
+    scene.add(rim);
+    const pillar = cylM(0.35, 0.55, 2.2, glass('#bae6fd'), 24);
+    pillar.position.y = 1.5;
+    scene.add(pillar);
+    const top = cylM(1.2, 0.4, 0.35, facade('#e2e8f0'), 32);
+    top.position.y = 2.7;
+    scene.add(top);
+    const jets: THREE.Mesh[] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1.6, 8), new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#38bdf8', emissiveIntensity: 1, transparent: true, opacity: 0.7 }));
+      jet.position.set(Math.sin(a) * 2, 1.4, Math.cos(a) * 2);
+      jet.rotation.z = Math.sin(a) * 0.3;
+      jet.rotation.x = -Math.cos(a) * 0.3;
+      scene.add(jet);
+      jets.push(jet);
+    }
+    const spout = sph(0.45, new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#38bdf8', emissiveIntensity: 0.8, transparent: true, opacity: 0.8 }));
+    spout.position.y = 3.3;
+    scene.add(spout);
+    const coinStatue = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.14, 40), metal('#fbbf24'));
+    coinStatue.rotation.x = Math.PI / 2;
+    coinStatue.position.y = 4.4;
+    scene.add(coinStatue);
+    const coinRing = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.05, 8, 48), neon('#fde047', 2));
+    coinRing.position.y = 4.4;
+    scene.add(coinRing);
+
+    // prédios
+    const colliders: Collider[] = [];
+    const FOUNTAIN_R = 3.8;
+    const animators: ((t: number, dt: number) => void)[] = [];
+    const clickables: THREE.Object3D[] = [];
+    const doors: { id: PlaceId; x: number; z: number; dx: number; dz: number }[] = [];
+    let archFront: THREE.Vector3 | null = null;
+    for (const id of RING_ORDER) {
+      const env = ENVS.find((e) => e.id === id)!;
+      const [x, z] = doorPosition(id);
+      const len = Math.hypot(x, z);
+      const dx = -x / len;
+      const dz = -z / len;
+      if (id === 'cidade') {
+        // bairro Cidade do Dinheiro: arco de entrada + Mercado, Shopping e Restaurante
+        const { group: arch, animate: archAnim } = makeBuilding('arco', env.color);
+        arch.position.set(x, 0, z);
+        arch.rotation.y = Math.atan2(dx, dz);
+        arch.traverse((o) => (o.userData.env = 'arco'));
+        scene.add(arch);
+        if (archAnim) animators.push(archAnim);
+        // colisores dos pilares (passa-se pelo meio)
+        const px = -dz;
+        const pz = dx;
+        [-4.2, 4.2].forEach((o) => colliders.push({ pos: new THREE.Vector2(x + px * o, z + pz * o), rot: 0, minX: -1, maxX: 1, minZ: -1, maxZ: 1 }));
+        archFront = new THREE.Vector3(x + dx * 2, 0, z + dz * 2);
+        const archLabel = makeLabel('Cidade do Dinheiro', { bg: '#ffffff', border: env.color, sub: 'Mercado · Shopping · Restaurante' });
+        archLabel.position.set(x, 13.5, z);
+        scene.add(archLabel);
+        labelsRef.current.set('cidade', archLabel);
+        // praça do bairro
+        const ux = -dx;
+        const uz = -dz;
+        const cx0 = x + ux * 9;
+        const cz0 = z + uz * 9;
+        const pl2 = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshStandardMaterial({ map: pavingTexture(theme.plaza), roughness: 0.7 }));
+        pl2.rotation.x = -Math.PI / 2;
+        pl2.position.set(cx0, 0.03, cz0);
+        pl2.receiveShadow = true;
+        scene.add(pl2);
+        const walkway = new THREE.Mesh(new THREE.PlaneGeometry(4, 9), new THREE.MeshStandardMaterial({ color: '#e7d7b8' }));
+        walkway.rotation.x = -Math.PI / 2;
+        walkway.rotation.z = -Math.atan2(dx, dz);
+        walkway.position.set(x + ux * 3.5, 0.029, z + uz * 3.5);
+        scene.add(walkway);
+        const places: [PlaceId, number, number][] = [
+          ['mercado', 72, 8.6],
+          ['shopping', 0, 8.2],
+          ['restaurante', -72, 8.6],
+        ];
+        for (const [pid, angDeg, dist] of places) {
+          const a = (angDeg * Math.PI) / 180;
+          // direção a partir do centro do bairro
+          const vx = ux * Math.cos(a) - uz * Math.sin(a);
+          const vz = ux * Math.sin(a) + uz * Math.cos(a);
+          const bx = cx0 + vx * dist;
+          const bz = cz0 + vz * dist;
+          const def = PLACE_MAP[pid];
+          const { group, animate } = makeBuilding(pid, def.color);
+          group.position.set(bx, 0, bz);
+          group.rotation.y = Math.atan2(-vx, -vz);
+          group.traverse((o) => (o.userData.env = pid));
+          scene.add(group);
+          clickables.push(group);
+          if (animate) animators.push(animate);
+          colliders.push({ pos: new THREE.Vector2(bx, bz), rot: group.rotation.y, minX: -5, maxX: 5, minZ: -8, maxZ: -0.15 });
+          doors.push({ id: pid, x: bx - vx * 1.5, z: bz - vz * 1.5, dx: -vx, dz: -vz });
+          const lb = makeLabel(def.name, { bg: '#ffffff', border: def.color, size: 0.85 });
+          lb.position.set(bx + vx * 2, pid === 'shopping' ? 9.6 : 7.4, bz + vz * 2);
+          scene.add(lb);
+          labelsRef.current.set(pid, lb);
+        }
+        continue;
+      }
+      const { group, animate } = makeBuilding(id, env.color);
+      group.position.set(x, 0, z);
+      group.scale.setScalar(BSCALE);
+      group.rotation.y = Math.atan2(dx, dz);
+      group.traverse((o) => (o.userData.env = id));
+      scene.add(group);
+      clickables.push(group);
+      if (animate) animators.push(animate);
+      colliders.push({ pos: new THREE.Vector2(x, z), rot: group.rotation.y, minX: -5.2 * BSCALE, maxX: 5.2 * BSCALE, minZ: -8 * BSCALE, maxZ: -0.15 });
+      doors.push({ id: id as PlaceId, x: x + dx * 1.5, z: z + dz * 1.5, dx, dz });
+      // caminho da rua até a porta
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(3, 9), new THREE.MeshStandardMaterial({ color: '#d6c7a8' }));
+      path.rotation.x = -Math.PI / 2;
+      path.rotation.z = -group.rotation.y;
+      path.position.set(x + dx * 4.5, 0.028, z + dz * 4.5);
+      path.receiveShadow = true;
+      scene.add(path);
+      // placa flutuante com o nome
+      const label = makeLabel(env.name, { bg: '#ffffff', border: env.color });
+      label.position.set(x - dx * 2, id === 'financeiro' ? 12 : 8.2, z - dz * 2);
+      scene.add(label);
+      labelsRef.current.set(id, label);
+    }
+
+    // árvores, postes, bancos
+    const rnd = mulberry(42);
+    for (let i = 0; i < 70; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = 38 + rnd() * 40;
+      const t = makeTree(0.8 + rnd() * 0.8, theme.trees);
+      t.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+      scene.add(t);
+    }
+    RING_ORDER.forEach((_, i) => {
+      const a = Math.PI + ((i + 0.5) / RING_ORDER.length) * Math.PI * 2;
+      const t = makeTree(1.1, theme.trees);
+      t.position.set(Math.sin(a) * 24, 0, Math.cos(a) * 24);
+      scene.add(t);
+      colliders.push({ pos: new THREE.Vector2(Math.sin(a) * 24, Math.cos(a) * 24), rot: 0, minX: -0.6, maxX: 0.6, minZ: -0.6, maxZ: 0.6 });
+    });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.13;
+      const l = makeLamp();
+      l.position.set(Math.sin(a) * 12.8, 0, Math.cos(a) * 12.8);
+      scene.add(l);
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.5;
+      const b = makeBench();
+      b.position.set(Math.sin(a) * 7.5, 0, Math.cos(a) * 7.5);
+      b.rotation.y = a + Math.PI;
+      scene.add(b);
+    }
+    // canteiros de flores e arbustos
+    const flowerColors = ['#f472b6', '#facc15', '#f87171', '#a78bfa', '#fb923c'];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + 0.2;
+      const r = 19.5 + (i % 2) * 0.8;
+      const bed = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.35, 12), new THREE.MeshStandardMaterial({ color: '#65a30d' }));
+      bed.position.set(Math.sin(a) * r, 0.17, Math.cos(a) * r);
+      scene.add(bed);
+      for (let k = 0; k < 5; k++) {
+        const f = sphere(0.18, flowerColors[(i + k) % flowerColors.length]);
+        f.position.set(bed.position.x + Math.cos(k * 1.3) * 0.6, 0.45, bed.position.z + Math.sin(k * 1.3) * 0.6);
+        scene.add(f);
+      }
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const bush = sph(0.62, new THREE.MeshStandardMaterial({ color: i % 2 ? '#16a34a' : '#22c55e', roughness: 0.85 }), 16);
+      bush.scale.set(1.2, 0.8, 1);
+      bush.position.set(Math.sin(a) * 9.6, 0.45, Math.cos(a) * 9.6);
+      bush.castShadow = true;
+      scene.add(bush);
+    }
+
+    // megacidade ao fundo
+    const srnd = mulberry(7);
+    for (let i = 0; i < theme.towerCount; i++) {
+      const a = (i / theme.towerCount) * Math.PI * 2 + srnd() * 0.08;
+      const r = 92 + srnd() * 45;
+      const tw = makeSkylineTower(srnd, { tints: theme.towerTints, neon: theme.neon, height: theme.towerHeight, night: theme.night });
+      tw.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+      scene.add(tw);
+    }
+    // monotrilho elevado com trem
+    const railR = 48;
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(railR, 0.35, 8, 160), metal('#e2e8f0'));
+    rail.rotation.x = Math.PI / 2;
+    rail.position.y = 9;
+    scene.add(rail);
+    const railGlow = new THREE.Mesh(new THREE.TorusGeometry(railR, 0.08, 6, 160), neon('#38bdf8', 1.5));
+    railGlow.rotation.x = Math.PI / 2;
+    railGlow.position.y = 8.6;
+    scene.add(railGlow);
+    for (let i = 0; i < 20; i++) {
+      const a = (i / 20) * Math.PI * 2;
+      const pillarR = cylM(0.3, 0.45, 9, facade('#f1f5f9'), 12);
+      pillarR.position.set(Math.sin(a) * railR, 4.5, Math.cos(a) * railR);
+      scene.add(pillarR);
+    }
+    const train = new THREE.Group();
+    for (let k = 0; k < 4; k++) {
+      const car = new THREE.Mesh(new THREE.CapsuleGeometry(0.9, 3.2, 6, 16), new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.4, roughness: 0.25 }));
+      car.rotation.z = Math.PI / 2;
+      car.position.x = k * 4.6;
+      train.add(car);
+      const win = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 2.6, 4, 12), glass('#38bdf8'));
+      win.rotation.z = Math.PI / 2;
+      win.position.set(k * 4.6, 0.25, 0);
+      win.scale.set(1, 1, 1.85);
+      train.add(win);
+    }
+    scene.add(train);
+    // carros voadores
+    const cars = ['#f43f5e', '#f8fafc', '#facc15', '#22d3ee', '#a78bfa'].map((c, i) => {
+      const car = makeFlyingCar(c);
+      scene.add(car);
+      return { car, r: 34 + i * 9, h: 16 + i * 3.5, speed: (0.08 + i * 0.015) * (i % 2 ? 1 : -1), a: i * 1.3 };
+    });
+
+    // nuvens
+    const clouds: THREE.Group[] = [];
+    for (let i = 0; i < 8; i++) {
+      const c = new THREE.Group();
+      for (let k = 0; k < 4; k++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(2 + rnd() * 1.5, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }));
+        puff.position.set(k * 2.2, rnd(), rnd());
+        c.add(puff);
+      }
+      c.position.set(-60 + rnd() * 120, 28 + rnd() * 8, -60 + rnd() * 120);
+      scene.add(c);
+      clouds.push(c);
+    }
+
+    // pedestres (NPCs)
+    const npcColors = ['#f43f5e', '#22c55e', '#eab308', '#a855f7', '#0ea5e9', '#f97316', '#14b8a6', '#ec4899'];
+    const skins = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'];
+    const npcs = npcColors.map((shirt, i) => {
+      const rig = makeAvatar({ skin: skins[i % skins.length], hairStyle: (['curto', 'cacheado', 'longo', 'coque', 'raspado', 'trancas'] as const)[i % 6], hairColor: i % 3 ? '#1f2937' : '#78350f', shirt, pants: i % 2 ? '#1e3a8a' : '#334155', shoes: '#f8fafc', accessory: i % 4 === 0 ? 'oculos' : 'nenhum' });
+      rig.group.scale.setScalar(0.9);
+      scene.add(rig.group);
+      return { rig, a: (i / npcColors.length) * Math.PI * 2, r: 14.8 + (i % 3) * 1.1, speed: (0.05 + rnd() * 0.06) * (i % 2 ? 1 : -1) };
+    });
+
+    // jogador
+    const rig = makeCharacter(propsRef.current.avatar);
+    rigRef.current = rig;
+    rig.group.position.set(lastPos.x, 0, lastPos.z);
+    rig.group.rotation.y = lastPos.rot;
+    scene.add(rig.group);
+    const nameLabel = makeLabel(propsRef.current.name, { bg: '#1e3a8a', fg: '#ffffff', border: '#fbbf24', size: 0.7 });
+    nameLabel.position.y = 3.9;
+    rig.group.add(nameLabel);
+    nameLabelRef.current = nameLabel;
+    // farol do próximo passo
+    const beaconG = new THREE.Group();
+    const bPillar = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 40, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    bPillar.position.y = 20;
+    beaconG.add(bPillar);
+    const bArrow = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.2, 24), new THREE.MeshBasicMaterial({ color: '#fde047', toneMapped: false }));
+    bArrow.rotation.x = Math.PI;
+    bArrow.position.y = 8;
+    beaconG.add(bArrow);
+    const bRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.9, 40), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, toneMapped: false }));
+    bRing.rotation.x = -Math.PI / 2;
+    bRing.position.y = 0.07;
+    beaconG.add(bRing);
+    beaconG.visible = false;
+    scene.add(beaconG);
+    // seta no chão apontando o caminho
+    const guideArrow = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 3), new THREE.MeshBasicMaterial({ color: '#fde047', toneMapped: false }));
+    guideArrow.rotation.x = -Math.PI / 2;
+    const guideHolder = new THREE.Group();
+    guideHolder.add(guideArrow);
+    guideArrow.position.z = -2.2;
+    scene.add(guideHolder);
+
+    // marcador de destino
+    const marker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 24), new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.9 }));
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.y = 0.06;
+    marker.visible = false;
+    scene.add(marker);
+
+    // jogadores remotos
+    const remotes = new Map<string, { rig: CharacterRig; label: THREE.Sprite; tx: number; tz: number; trot: number; moving: boolean; avatarKey: string }>();
+
+    // ---------- entrada ----------
+    const keys = new Set<string>();
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.type === 'keydown') keys.add(e.key.toLowerCase());
+      else keys.delete(e.key.toLowerCase());
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    const blur = () => keys.clear();
+    window.addEventListener('blur', blur);
+
+    let target: THREE.Vector3 | null = null;
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let down: { x: number; y: number; t: number } | null = null;
+    const onDown = (e: PointerEvent) => (down = { x: e.clientX, y: e.clientY, t: Date.now() });
+    const onUp = (e: PointerEvent) => {
+      if (!down || propsRef.current.paused) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      down = null;
+      if (moved > 10) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      raycaster.setFromCamera(pointer, camera);
+      const hitB = raycaster.intersectObjects(clickables, true)[0];
+      const hitEnv = hitB?.object.userData.env as string | undefined;
+      const hitDoor = hitEnv ? doors.find((dd) => dd.id === hitEnv) : undefined;
+      if (hitDoor) {
+        target = new THREE.Vector3(hitDoor.x + hitDoor.dx * 0.8, 0, hitDoor.z + hitDoor.dz * 0.8);
+      } else if (hitEnv === 'arco' && archFront) {
+        target = archFront.clone();
+      } else {
+        const hit = raycaster.intersectObject(ground)[0];
+        if (hit) target = hit.point.clone().setY(0);
+      }
+      if (target) {
+        marker.position.set(target.x, 0.06, target.z);
+        marker.visible = true;
+      }
+    };
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    renderer.domElement.addEventListener('pointerup', onUp);
+
+    // ---------- loop ----------
+    const clock = new THREE.Clock();
+    let raf = 0;
+    let lastSend = 0;
+    let lastNear: PlaceId | null = null;
+    const camOffset = new THREE.Vector3(17, 31, 29);
+    const camTarget = new THREE.Vector3();
+    const tmp = new THREE.Vector2();
+
+    const collide = (x: number, z: number): [number, number] => {
+      // fonte central: colisor circular
+      const fr = Math.hypot(x, z);
+      if (fr < FOUNTAIN_R) {
+        const k = FOUNTAIN_R / Math.max(fr, 0.001);
+        x = fr > 0.001 ? x * k : FOUNTAIN_R;
+        z = fr > 0.001 ? z * k : 0;
+      }
+      for (const c of colliders) {
+        // coordenadas locais do retângulo
+        const cos = Math.cos(-c.rot);
+        const sin = Math.sin(-c.rot);
+        const lx = (x - c.pos.x) * cos + (z - c.pos.y) * sin;
+        const lz = -(x - c.pos.x) * sin + (z - c.pos.y) * cos;
+        const pad = 0.45;
+        if (lx > c.minX - pad && lx < c.maxX + pad && lz > c.minZ - pad && lz < c.maxZ + pad) {
+          // empurra pela menor distância
+          const pen = [lx - (c.minX - pad), c.maxX + pad - lx, lz - (c.minZ - pad), c.maxZ + pad - lz];
+          const m = Math.min(...pen);
+          let nlx = lx;
+          let nlz = lz;
+          if (m === pen[0]) nlx = c.minX - pad;
+          else if (m === pen[1]) nlx = c.maxX + pad;
+          else if (m === pen[2]) nlz = c.minZ - pad;
+          else nlz = c.maxZ + pad;
+          const cos2 = Math.cos(c.rot);
+          const sin2 = Math.sin(c.rot);
+          x = c.pos.x + nlx * cos2 + nlz * sin2;
+          z = c.pos.y - nlx * sin2 + nlz * cos2;
+        }
+      }
+      const r = Math.hypot(x, z);
+      if (r > 70) {
+        x *= 70 / r;
+        z *= 70 / r;
+      }
+      return [x, z];
+    };
+
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      const p = propsRef.current;
+      const pl = rig.group.position;
+
+      // direção de movimento
+      let mx = 0;
+      let mz = 0;
+      if (!p.paused) {
+        if (keys.has('w') || keys.has('arrowup')) mz -= 1;
+        if (keys.has('s') || keys.has('arrowdown')) mz += 1;
+        if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
+        if (keys.has('d') || keys.has('arrowright')) mx += 1;
+        const j = input.current.joy;
+        if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
+          mx += j.x;
+          mz += j.y;
+        }
+        if (input.current.walkTo) {
+          const d = doors.find((dd) => dd.id === input.current.walkTo);
+          if (d) target = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8);
+          else if (input.current.walkTo === 'cidade' && archFront) target = archFront.clone();
+          if (target) {
+            marker.position.set(target.x, 0.06, target.z);
+            marker.visible = true;
+          }
+          input.current.walkTo = null;
+        }
+      }
+      if (mx || mz) {
+        target = null;
+        marker.visible = false;
+      } else if (target) {
+        tmp.set(target.x - pl.x, target.z - pl.z);
+        const dist = tmp.length();
+        if (dist < 0.3) {
+          target = null;
+          marker.visible = false;
+        } else {
+          mx = tmp.x / dist;
+          mz = tmp.y / dist;
+          // contorna a fonte quando o caminho reto passa por ela
+          const pr = Math.hypot(pl.x, pl.z);
+          if (pr < FOUNTAIN_R + 1.6 && mx * -pl.x + mz * -pl.z > 0) {
+            const side = pl.x * mz - pl.z * mx >= 0 ? 1 : -1;
+            const tx = (-pl.z / pr) * side;
+            const tz = (pl.x / pr) * side;
+            mx = tx * 0.85 + mx * 0.15;
+            mz = tz * 0.85 + mz * 0.15;
+          }
+        }
+      }
+      if (!target && (mx || mz)) {
+        // entrada relativa à câmera (vista isométrica na diagonal)
+        const yaw = Math.atan2(camOffset.x, camOffset.z);
+        const rx = mx * Math.cos(yaw) + mz * Math.sin(yaw);
+        const rz = -mx * Math.sin(yaw) + mz * Math.cos(yaw);
+        mx = rx;
+        mz = rz;
+      }
+      const len = Math.hypot(mx, mz);
+      const moving = len > 0.01;
+      if (moving) {
+        const k = Math.min(1, len);
+        const nx = pl.x + (mx / len) * SPEED * k * dt;
+        const nz = pl.z + (mz / len) * SPEED * k * dt;
+        const [cx, cz] = collide(nx, nz);
+        if (target && Math.hypot(cx - nx, cz - nz) > 0.001 && Math.hypot(cx - pl.x, cz - pl.z) < 0.002) {
+          target = null; // preso
+          marker.visible = false;
+        }
+        pl.x = cx;
+        pl.z = cz;
+        const want = Math.atan2(mx, mz);
+        let diff = want - rig.group.rotation.y;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        rig.group.rotation.y += diff * Math.min(1, dt * 12);
+      }
+      const yawC = Math.atan2(camOffset.x, camOffset.z);
+      animateCharacter(rig, t, moving, moving ? (mx * Math.cos(yawC) - mz * Math.sin(yawC)) / (len || 1) : 0);
+      lastPos.x = pl.x;
+      lastPos.z = pl.z;
+      lastPos.rot = rig.group.rotation.y;
+
+      // porta mais próxima
+      let near: PlaceId | null = null;
+      let best = DOOR_RANGE;
+      for (const d of doors) {
+        const dd = Math.hypot(d.x + d.dx * 0.8 - pl.x, d.z + d.dz * 0.8 - pl.z);
+        if (dd < best) {
+          best = dd;
+          near = d.id;
+        }
+      }
+      if (near !== lastNear) {
+        lastNear = near;
+        p.onNear(near);
+      }
+
+      // farol e seta-guia
+      const bt = p.beacon;
+      const bd = bt === 'cidade' ? archFront : bt ? doors.find((dd) => dd.id === bt) : null;
+      if (bd) {
+        const bx = 'dx' in bd ? bd.x + bd.dx * 0.8 : bd.x;
+        const bz = 'dx' in bd ? bd.z + bd.dz * 0.8 : bd.z;
+        beaconG.visible = true;
+        beaconG.position.set(bx, 0, bz);
+        bArrow.position.y = 8 + Math.sin(t * 3) * 0.6;
+        bArrow.rotation.y = t * 2;
+        bRing.scale.setScalar(1 + Math.sin(t * 3) * 0.12);
+        const far = Math.hypot(bx - pl.x, bz - pl.z) > 5;
+        guideHolder.visible = far;
+        guideHolder.position.set(pl.x, 0.15, pl.z);
+        guideHolder.rotation.y = Math.atan2(-(bx - pl.x), -(bz - pl.z));
+        guideArrow.position.z = -2.2 - Math.abs(Math.sin(t * 3)) * 0.4;
+      } else {
+        beaconG.visible = false;
+        guideHolder.visible = false;
+      }
+
+      // câmera
+      camTarget.set(pl.x, 1.5, pl.z);
+      const desired = camTarget.clone().add(camOffset);
+      camera.position.lerp(desired, Math.min(1, dt * 5));
+      camera.lookAt(camTarget);
+
+      // animações do cenário
+      animators.forEach((a) => a(t, dt));
+      spout.scale.setScalar(1 + Math.sin(t * 3) * 0.15);
+      coinStatue.rotation.z = t;
+      coinRing.rotation.x = t * 0.8;
+      coinRing.rotation.y = t * 0.5;
+      jets.forEach((j, i) => (j.scale.y = 0.85 + Math.sin(t * 4 + i) * 0.2));
+      const ta = t * 0.05;
+      train.position.set(Math.sin(ta) * railR, 9.9, Math.cos(ta) * railR);
+      train.rotation.y = ta + Math.PI;
+      cars.forEach((c) => {
+        c.a += c.speed * dt;
+        c.car.position.set(Math.sin(c.a) * c.r, c.h + Math.sin(t + c.r) * 0.6, Math.cos(c.a) * c.r);
+        c.car.rotation.y = c.a + (c.speed > 0 ? 0 : Math.PI);
+      });
+      clouds.forEach((c, i) => {
+        c.position.x += dt * (0.5 + i * 0.05);
+        if (c.position.x > 80) c.position.x = -80;
+      });
+      npcs.forEach((n) => {
+        n.a += n.speed * dt;
+        const x = Math.sin(n.a) * n.r;
+        const z = Math.cos(n.a) * n.r;
+        n.rig.group.position.set(x, 0, z);
+        n.rig.group.rotation.y = n.a + (n.speed > 0 ? Math.PI / 2 : -Math.PI / 2);
+        animateWalk(n.rig, t + n.r, true);
+      });
+
+      // jogadores remotos
+      const players = useNet.getState().players;
+      for (const [id, rp] of Object.entries(players)) {
+        let r = remotes.get(id);
+        const key = JSON.stringify(rp.avatar);
+        if (!r) {
+          const rr = makeCharacter(rp.avatar);
+          const label = makeLabel(`${rp.name} · Nv ${rp.level}`, { bg: '#7c3aed', fg: '#fff', border: '#fbbf24', size: 0.65 });
+          label.position.y = 3.9;
+          rr.group.add(label);
+          rr.group.position.set(rp.x, 0, rp.z);
+          scene.add(rr.group);
+          r = { rig: rr, label, tx: rp.x, tz: rp.z, trot: rp.rot, moving: rp.moving, avatarKey: key };
+          remotes.set(id, r);
+        }
+        if (r.avatarKey !== key) {
+          r.rig.update(rp.avatar);
+          r.avatarKey = key;
+        }
+        r.tx = rp.x;
+        r.tz = rp.z;
+        r.trot = rp.rot;
+        r.moving = rp.moving;
+        const g = r.rig.group;
+        g.visible = !rp.env; // dentro de prédio = invisível na rua
+        const ddx = (r.tx - g.position.x) * Math.min(1, dt * 10);
+        const ddz = (r.tz - g.position.z) * Math.min(1, dt * 10);
+        g.position.x += ddx;
+        g.position.z += ddz;
+        let dr = r.trot - g.rotation.y;
+        dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+        g.rotation.y += dr * Math.min(1, dt * 10);
+        animateCharacter(r.rig, t, r.moving, (ddx * Math.cos(yawC) - ddz * Math.sin(yawC)) * 20);
+      }
+      for (const [id, r] of remotes) {
+        if (!players[id]) {
+          scene.remove(r.rig.group);
+          remotes.delete(id);
+        }
+      }
+
+      // envia posição (~8x/s)
+      if (t - lastSend > 0.12) {
+        lastSend = t;
+        useNet.getState().sendState({ x: +pl.x.toFixed(2), z: +pl.z.toFixed(2), rot: +rig.group.rotation.y.toFixed(2), moving, env: p.paused ? 'inside' : null });
+      }
+
+      renderer.render(scene, camera);
+    };
+    loop();
+
+    const onResize = () => {
+      camera.aspect = mount.clientWidth / mount.clientHeight;
+      // em telas em pé, afasta a câmera para ver mais
+      const portrait = mount.clientHeight > mount.clientWidth;
+      camOffset.set(portrait ? 18 : 17, portrait ? 38 : 31, portrait ? 32 : 29);
+      camera.updateProjectionMatrix();
+      renderer.setSize(mount.clientWidth, mount.clientHeight);
+    };
+    onResize();
+    window.addEventListener('resize', onResize);
+    camera.position.set(lastPos.x + 14, 26, lastPos.z + 24);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', blur);
+      renderer.domElement.removeEventListener('pointerdown', onDown);
+      renderer.domElement.removeEventListener('pointerup', onUp);
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose?.();
+        const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+        mats.forEach((mm) => {
+          (mm as THREE.MeshBasicMaterial).map?.dispose();
+          mm.dispose();
+        });
+      });
+      pmrem.dispose();
+      renderer.dispose();
+      mount.removeChild(renderer.domElement);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- atualizações reativas ----------
+  useEffect(() => {
+    rigRef.current?.update(avatar);
+  }, [avatar]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const rig = rigRef.current;
+    if (!scene || !rig) return;
+    if (nameLabelRef.current) rig.group.remove(nameLabelRef.current);
+    const l = makeLabel(name, { bg: '#1e3a8a', fg: '#ffffff', border: '#fbbf24', size: 0.7 });
+    l.position.y = 3.6;
+    rig.group.add(l);
+    nameLabelRef.current = l;
+  }, [name]);
+
+  // placas com cadeado para prédios bloqueados
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    for (const env of ENVS) {
+      const old = labelsRef.current.get(env.id);
+      if (!old) continue;
+      const isUnlocked = unlocked(env.id);
+      const key = `${env.id}:${isUnlocked}`;
+      if (old.userData.key === key) continue;
+      const label = makeLabel(env.name, { bg: isUnlocked ? '#ffffff' : '#e2e8f0', border: isUnlocked ? env.color : '#64748b', sub: isUnlocked ? undefined : `🔒 Nível ${env.unlockLevel}` });
+      label.position.copy(old.position);
+      label.userData.key = key;
+      scene.remove(old);
+      scene.add(label);
+      labelsRef.current.set(env.id, label);
+    }
+  }, [level, unlocked]);
+
+  return <div ref={mountRef} className="world-canvas" />;
+}
+
+/** Textura de piso da praça (placas claras com detalhes). */
+function pavingTexture(base = '#e8e2d6') {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const l = 86 + Math.random() * 8;
+      ctx.fillStyle = `hsl(38, 18%, ${l}%)`;
+      ctx.fillRect(x * 32 + 1, y * 32 + 1, 30, 30);
+    }
+  ctx.strokeStyle = 'rgba(56,189,248,0.6)';
+  ctx.lineWidth = 6;
+  for (let r = 80; r < 256; r += 80) {
+    ctx.beginPath();
+    ctx.arc(256, 256, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function mulberry(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+

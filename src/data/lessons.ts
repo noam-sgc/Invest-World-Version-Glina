@@ -1,0 +1,93 @@
+import type { AppId, EnvId, PlaceId } from '../types';
+
+export interface Lesson {
+  id: string;
+  number: number;
+  title: string;
+  env: EnvId;
+  topics: string[];
+  activities: string[];
+  apps: AppId[];
+  compact: boolean; // faz parte da jornada compacta
+}
+
+export const LESSONS: Lesson[] = [
+  { id: 'a1', number: 1, title: 'Dinheiro, economia e planejamento financeiro', env: 'cidade', topics: ['dinheiro-economia', 'orcamento', 'consumo-metas', 'inflacao-juros'], activities: ['Comprar produtos e comparar preços', 'Identificar gastos necessários e supérfluos', 'Organizar um orçamento fictício', 'Criar uma meta de economia', 'Comparar o poder de compra com inflação', 'Observar o efeito dos juros'], apps: ['carteira', 'banco', 'metas'], compact: false },
+  { id: 'a2', number: 2, title: 'Renda fixa, juros e investimentos', env: 'banco', topics: ['renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'], activities: ['Comparar opções de renda fixa', 'Identificar taxas e prazos', 'Escolher uma aplicação fictícia', 'Acompanhar a evolução simulada'], apps: ['tesouro', 'carteira'], compact: false },
+  { id: 'a3', number: 3, title: 'Bolsa de Valores, ações e mercado financeiro', env: 'financeiro', topics: ['bolsa-b3', 'acoes-dividendos'], activities: ['Explorar empresas fictícias', 'Comparar ações', 'Simular compras e vendas', 'Acompanhar mudanças nos preços'], apps: ['bolsa', 'carteira'], compact: false },
+  { id: 'a4', number: 4, title: 'Fundos, ETFs e diversificação', env: 'financeiro', topics: ['etfs-fiis', 'indices-diversificacao'], activities: ['Conhecer fundos fictícios', 'Comparar carteiras concentradas e diversificadas'], apps: ['bolsa', 'carteira'], compact: false },
+  { id: 'a5', number: 5, title: 'Empreendedorismo e criação de empresas', env: 'empresarial', topics: ['criacao-empresas', 'produtos-precos'], activities: ['Escolher um segmento', 'Criar uma empresa e sua identidade', 'Escolher um terreno e montar a loja'], apps: ['empresa'], compact: false },
+  { id: 'a6', number: 6, title: 'Gestão empresarial e resultados', env: 'empresarial', topics: ['custos-lucro'], activities: ['Definir preços', 'Abastecer a loja', 'Realizar vendas fictícias', 'Comprar melhorias', 'Analisar resultados'], apps: ['empresa', 'carteira'], compact: false },
+  { id: 'a7', number: 7, title: 'Capital social, participação societária e cotas tokenizadas', env: 'empresarial', topics: ['capital-social', 'o-que-e-cota', 'tokenizacao'], activities: ['Dividir a empresa em cotas', 'Disponibilizar cotas no mercado', 'Comprar cotas de outros jogadores', 'Acompanhar valorização e desvalorização'], apps: ['empresa', 'cotas', 'carteira'], compact: true },
+  { id: 'a8', number: 8, title: 'Blockchain, tokens e comparação entre ativos', env: 'digital', topics: ['blockchain-registros', 'representacao-digital', 'acoes-cotas-tokens', 'emissor-custodia', 'direitos-riscos-tokens'], activities: ['Visualizar um registro em blockchain', 'Criar um token demonstrativo', 'Comparar formas de participação', 'Resolver situações de segurança digital'], apps: ['cotas', 'biblioteca', 'carteira'], compact: true },
+  { id: 'a9', number: 9, title: 'Moedas, câmbio e comércio internacional', env: 'cambio', topics: ['moedas', 'cambio-conversao', 'spread-custos', 'comercio-internacional'], activities: ['Comparar moedas', 'Simular conversões', 'Observar o impacto do câmbio nos importados'], apps: ['cambio', 'carteira'], compact: true },
+  { id: 'a10', number: 10, title: 'Economia mundial e empresas multinacionais', env: 'global', topics: ['economia-mundial'], activities: ['Explorar o mapa mundial', 'Acompanhar notícias econômicas', 'Observar impactos na cidade'], apps: ['noticias', 'bolsa', 'cambio'], compact: false },
+  { id: 'a11', number: 11, title: 'Bolsas e índices internacionais', env: 'global', topics: ['bolsas-internacionais', 'indices-estrangeiros'], activities: ['Visitar bolsas internacionais', 'Consultar índices internacionais', 'Comparar mercados'], apps: ['bolsa'], compact: false },
+  { id: 'a12', number: 12, title: 'Tipos de investimentos internacionais', env: 'global', topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais'], activities: ['Explorar ativos internacionais', 'Comparar empresas e fundos', 'Montar uma carteira internacional demonstrativa'], apps: ['bolsa', 'carteira'], compact: true },
+  { id: 'a13', number: 13, title: 'Do Brasil para o mundo: primeiros passos', env: 'global', topics: ['perfil-risco', 'diversificacao-segura', 'tributacao'], activities: ['Escolher um mercado e uma moeda', 'Analisar riscos e custos', 'Montar carteira internacional simulada'], apps: ['cambio', 'bolsa', 'carteira', 'biblioteca'], compact: true },
+  { id: 'a14', number: 14, title: 'Cenários econômicos e decisões estratégicas', env: 'conectada', topics: ['riscos-tipos', 'analise-informacoes', 'custodia-seguranca'], activities: ['Receber notícia econômica', 'Avaliar efeitos na sua empresa', 'Comparar decisões e consequências'], apps: ['noticias', 'bolsa', 'carteira', 'empresa'], compact: true },
+];
+
+export const LESSON_MAP: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
+
+export interface EnvDef {
+  id: EnvId;
+  name: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+  accent: string;
+  unlockLevel: number;
+  guide: 'Lume';
+  welcome: string;
+  // posição da porta no mundo 3D
+  pos: [number, number];
+}
+
+export const ENVS: EnvDef[] = [
+  { id: 'cidade', name: 'Cidade do Dinheiro', subtitle: 'Aprenda a administrar seus recursos!', icon: '🛒', color: '#ef4444', accent: '#fde68a', unlockLevel: 1, guide: 'Lume', welcome: 'Bem-vindo à Cidade do Dinheiro! Aqui ficam o mercado, o shopping e o restaurante. Vamos aprender a comparar preços, montar um orçamento e criar metas.', pos: [-16, -8] },
+  { id: 'banco', name: 'Banco e Tesouro', subtitle: 'Descubra a renda fixa!', icon: '🏦', color: '#1d4ed8', accent: '#e0e7ff', unlockLevel: 1, guide: 'Lume', welcome: 'No Banco e Tesouro você vai conhecer CDB, LCI, LCA e títulos públicos — e entender rentabilidade, liquidez e riscos.', pos: [0, -18] },
+  { id: 'financeiro', name: 'Centro Financeiro', subtitle: 'Explore a Bolsa de Valores!', icon: '📈', color: '#7c3aed', accent: '#ede9fe', unlockLevel: 2, guide: 'Lume', welcome: 'Este é o Centro Financeiro, onde fica a Bolsa do jogo. Conheça empresas fictícias, ETFs e FIIs, e veja como a diversificação muda os resultados.', pos: [16, -8] },
+  { id: 'empresarial', name: 'Distrito Empresarial', subtitle: 'Crie e gerencie sua empresa!', icon: '🏢', color: '#ea580c', accent: '#ffedd5', unlockLevel: 2, guide: 'Lume', welcome: 'Aqui você pode criar sua empresa e lançar cotas tokenizadas fictícias para outros jogadores!', pos: [20, 8] },
+  { id: 'digital', name: 'Mundo Digital', subtitle: 'Conheça blockchain e tokens!', icon: '🧊', color: '#0891b2', accent: '#cffafe', unlockLevel: 3, guide: 'Lume', welcome: 'Bem-vindo ao Mundo Digital! Vamos ver como um registro em blockchain funciona, criar um token demonstrativo e aprender a se proteger de golpes.', pos: [8, 20] },
+  { id: 'cambio', name: 'Centro de Câmbio', subtitle: 'Explore moedas do mundo!', icon: '💱', color: '#ca8a04', accent: '#fef9c3', unlockLevel: 3, guide: 'Lume', welcome: 'No Centro de Câmbio você troca moedas fictícias, entende cotação e spread e vê como o câmbio mexe com os preços dos importados.', pos: [-8, 20] },
+  { id: 'global', name: 'Centro Global', subtitle: 'Invista no mundo!', icon: '🌍', color: '#0d9488', accent: '#ccfbf1', unlockLevel: 4, guide: 'Lume', welcome: 'Vamos explorar investimentos no exterior? Aqui ficam as bolsas internacionais e a missão Meu Primeiro Investimento Internacional!', pos: [-20, 8] },
+  { id: 'conectada', name: 'Economia Global Conectada', subtitle: 'Acompanhe os cenários!', icon: '📡', color: '#db2777', accent: '#fce7f3', unlockLevel: 5, guide: 'Lume', welcome: 'Aqui os acontecimentos do mundo chegam em tempo real. Analise cenários, tome decisões e veja as consequências.', pos: [0, 30] },
+  { id: 'biblioteca', name: 'Biblioteca Financeira', subtitle: 'Revise e pratique!', icon: '📚', color: '#16a34a', accent: '#dcfce7', unlockLevel: 1, guide: 'Lume', welcome: 'A Biblioteca tem mini-aulas, glossário, simuladores, comparadores e quizzes.', pos: [-4, -30] },
+];
+
+export const ENV_MAP: Record<string, EnvDef> = Object.fromEntries(ENVS.map((e) => [e.id, e]));
+
+/** Ilustrações de cada ambiente (recortadas da arte de referência do projeto). */
+export const ENV_ART: Partial<Record<EnvId, { card: string; scene: string }>> = {
+  cidade: { card: '/art/card-cidade.webp', scene: '/art/scene-cidade.webp' },
+  banco: { card: '/art/card-banco.webp', scene: '/art/scene-banco.webp' },
+  financeiro: { card: '/art/card-financeiro.webp', scene: '/art/scene-financeiro.webp' },
+  empresarial: { card: '/art/card-empresarial.webp', scene: '/art/card-empresarial.webp' },
+  digital: { card: '/art/card-digital.webp', scene: '/art/card-digital.webp' },
+  cambio: { card: '/art/card-cambio.webp', scene: '/art/card-cambio.webp' },
+  global: { card: '/art/card-global.webp', scene: '/art/scene-global.webp' },
+  conectada: { card: '/art/card-conectada.webp', scene: '/art/card-conectada.webp' },
+};
+
+export interface PlaceDef {
+  id: PlaceId;
+  env: EnvId; // ambiente/aulas a que pertence
+  name: string;
+  subtitle: string;
+  icon: string;
+  color: string;
+}
+
+const CITY_PLACES: PlaceDef[] = [
+  { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
+  { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
+  { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+];
+
+export const PLACES: PlaceDef[] = [
+  ...CITY_PLACES,
+  ...ENVS.filter((e) => e.id !== 'cidade').map((e) => ({ id: e.id as PlaceId, env: e.id, name: e.name, subtitle: e.subtitle, icon: e.icon, color: e.color })),
+];
+export const PLACE_MAP: Record<string, PlaceDef> = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+export const placeArt = (id: PlaceId) => (id === 'mercado' ? ENV_ART.cidade : (ENV_ART as Record<string, { card: string; scene: string } | undefined>)[id]);

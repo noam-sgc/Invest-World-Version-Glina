@@ -1,0 +1,576 @@
+import { useState } from 'react';
+import { Bars, LineChart, MultiLine } from '../../components/Charts';
+import { NumberInput } from '../../components/Common';
+import { LOCATIONS, SEGMENTS, SEGMENT_MAP, UPGRADES } from '../../data/company';
+import { useNet } from '../../net/multiplayer';
+import { companyValuation, useGame } from '../../store/game';
+import { toast, useUI } from '../../store/ui';
+import type { CotaListing, Segment } from '../../types';
+import { dateLabel, money, pct } from '../../utils';
+
+const COLORS = ['#f97316', '#2563eb', '#16a34a', '#a855f7', '#dc2626', '#0891b2', '#eab308', '#ec4899'];
+
+export function CotaGrid({ total, owner, mine, others, size = 10 }: { total: number; owner: number; mine: number; others: number; size?: number }) {
+  // Representa a empresa em 100 quadradinhos (cada um = 1% se total≠100)
+  const cells = 100;
+  const scale = cells / total;
+  const o = Math.round(owner * scale);
+  const m = Math.round(mine * scale);
+  const x = Math.round(others * scale);
+  return (
+    <div className="cota-grid" style={{ gridTemplateColumns: `repeat(${size}, 1fr)` }} aria-label="Distribuição das cotas">
+      {Array.from({ length: cells }).map((_, i) => (
+        <div key={i} className={`cota-cell ${i < o ? 'owner' : i < o + m ? 'mine' : i < o + m + x ? 'others' : 'avail'}`} />
+      ))}
+    </div>
+  );
+}
+
+export function CotaLegend() {
+  return (
+    <div className="row wrap tiny" style={{ gap: 10 }}>
+      <span className="row" style={{ gap: 4 }}><span className="legend-dot" style={{ background: '#f59e0b' }} />Dono</span>
+      <span className="row" style={{ gap: 4 }}><span className="legend-dot" style={{ background: '#22c55e' }} />Você</span>
+      <span className="row" style={{ gap: 4 }}><span className="legend-dot" style={{ background: '#a855f7' }} />Outros sócios</span>
+      <span className="row" style={{ gap: 4 }}><span className="legend-dot" style={{ background: '#93c5fd' }} />Disponível</span>
+    </div>
+  );
+}
+
+function CreateCompany() {
+  const cash = useGame((s) => s.cash);
+  const [name, setName] = useState('');
+  const [segment, setSegment] = useState<Segment>('alimentacao');
+  const [loc, setLoc] = useState('centro');
+  const [capital, setCapital] = useState(1500);
+  const [color, setColor] = useState(COLORS[0]);
+  const seg = SEGMENT_MAP[segment];
+  const location = LOCATIONS.find((l) => l.id === loc)!;
+  const total = capital + location.cost;
+  return (
+    <>
+      <div className="notice info small">🏗️ Aula 5 na prática: escolha um segmento, dê nome e identidade, escolha o ponto e invista o capital social inicial.</div>
+      <div className="card-light col">
+        <label className="field">
+          Nome da empresa
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Sabor da Vila" maxLength={24} />
+        </label>
+        <div className="bold small">Segmento</div>
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          {SEGMENTS.map((s) => (
+            <button key={s.id} className={`opt ${segment === s.id ? 'sel' : ''}`} onClick={() => setSegment(s.id)} style={{ flexDirection: 'row', justifyContent: 'flex-start' }}>
+              <span style={{ fontSize: 22 }}>{s.icon}</span> {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="small">
+          Produto: <b>{seg.product}</b> · custo ≈ {money(seg.unitCost)} · preço de referência {money(seg.refPrice)}<br />
+          Público-alvo: <i>{seg.audience}</i>
+        </div>
+        <div className="bold small">Ponto comercial</div>
+        {LOCATIONS.map((l) => (
+          <button key={l.id} className={`opt ${loc === l.id ? 'sel' : ''}`} onClick={() => setLoc(l.id)} style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
+            <span style={{ fontSize: 20 }}>{l.icon}</span>
+            <span style={{ textAlign: 'left' }}>
+              {l.name} · {money(l.cost, false)}
+              <br />
+              <span className="tiny" style={{ fontWeight: 600 }}>{l.desc} Aluguel/dia ≈ {money(seg.rent * l.rentMult)}</span>
+            </span>
+          </button>
+        ))}
+        <label className="field">
+          Capital social (dinheiro que você coloca na empresa)
+          <NumberInput value={capital} onChange={setCapital} />
+        </label>
+        <div className="row wrap">
+          {COLORS.map((c) => (
+            <button key={c} className={`swatch ${color === c ? 'sel' : ''}`} style={{ background: c, width: 28, height: 28 }} onClick={() => setColor(c)} aria-label={`Cor ${c}`} />
+          ))}
+        </div>
+        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + ponto). Seu saldo: {money(cash)}.</div>
+        <button
+          className="btn green big"
+          onClick={() => {
+            const r = useGame.getState().createCompany(name, segment, loc, capital, color);
+            toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+          }}
+        >
+          Criar empresa
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function EmpresaApp() {
+  const c = useGame((s) => s.company);
+  const cash = useGame((s) => s.cash);
+  const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'historico'>('loja');
+  const [restockQty, setRestockQty] = useState(30);
+  const [transfer, setTransfer] = useState(500);
+  if (!c) return <CreateCompany />;
+  const seg = SEGMENT_MAP[c.segment];
+  const last = c.history.slice(-14);
+  const last7 = c.history.slice(-7);
+  const sum = (k: 'revenue' | 'costs' | 'profit' | 'sales') => last7.reduce((a, d) => a + d[k], 0);
+
+  return (
+    <>
+      <div className="card-light" style={{ background: `linear-gradient(135deg, ${c.color}, #0f172a)`, color: '#fff' }}>
+        <div className="row">
+          <span style={{ fontSize: 34 }}>{seg.icon}</span>
+          <div className="grow">
+            <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 20 }}>{c.name}</div>
+            <div className="tiny" style={{ opacity: 0.85 }}>{seg.label} · {LOCATIONS.find((l) => l.id === c.location)?.name}</div>
+          </div>
+        </div>
+        <div className="row mt">
+          <div className="grow">
+            <div className="tiny bold" style={{ opacity: 0.8 }}>CAIXA (capital de giro)</div>
+            <div className="big-number" style={{ fontSize: 24 }}>{money(c.cash)}</div>
+          </div>
+          <div className="right">
+            <div className="tiny bold" style={{ opacity: 0.8 }}>VALOR ESTIMADO</div>
+            <div className="bold">{money(companyValuation(c))}</div>
+          </div>
+        </div>
+      </div>
+      <div className="tabs">
+        {(['loja', 'resultados', 'cotas', 'historico'] as const).map((t) => (
+          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+            {{ loja: '🏪 Loja', resultados: '📊 Resultados', cotas: '🪙 Cotas', historico: '📜 Decisões' }[t]}
+          </button>
+        ))}
+      </div>
+      {tab === 'loja' && (
+        <>
+          <div className="card-light col">
+            <div className="bold">🏷️ Preço de venda — {c.product.name}</div>
+            <div className="row">
+              <button className="btn xs light" onClick={() => useGame.getState().setProductPrice(Math.max(0.5, +(c.product.price - 1).toFixed(2)))}>−1</button>
+              <div className="big-number grow center" style={{ fontSize: 26 }}>{money(c.product.price)}</div>
+              <button className="btn xs light" onClick={() => useGame.getState().setProductPrice(+(c.product.price + 1).toFixed(2))}>+1</button>
+            </div>
+            <div className="small">
+              Custo por unidade: <b>{money(c.product.unitCost)}</b> · Margem: <b className={c.product.price > c.product.unitCost ? 'up' : 'down'}>{money(c.product.price - c.product.unitCost)}</b> · Preço de referência do mercado: {money(seg.refPrice)}
+            </div>
+            {c.product.price < c.product.unitCost && <div className="notice err small">Preço abaixo do custo: cada venda dá prejuízo!</div>}
+            {c.product.price > seg.refPrice * 1.6 && <div className="notice warn small">Preço bem acima do mercado: os clientes podem sumir.</div>}
+          </div>
+          <div className="card-light col">
+            <div className="row">
+              <div className="bold grow">📦 Estoque: {c.product.stock} unidades</div>
+              {c.product.stock === 0 && <span className="chip red">Sem estoque!</span>}
+            </div>
+            <div className="row">
+              <NumberInput value={restockQty} onChange={(v) => setRestockQty(Math.max(1, Math.round(v)))} />
+              <button
+                className="btn sm"
+                onClick={() => {
+                  const r = useGame.getState().restock(restockQty);
+                  toast({ icon: r.ok ? '📦' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+                }}
+              >
+                Abastecer ({money(restockQty * c.product.unitCost)})
+              </button>
+            </div>
+            <div className="tiny muted">Os clientes (controlados pelo jogo) compram a cada dia. Demanda depende do preço, do ponto, das melhorias e das notícias.</div>
+          </div>
+          <div className="card-light col">
+            <div className="bold">✨ Melhorias</div>
+            {UPGRADES.map((u) => {
+              const has = c.upgrades.includes(u.id);
+              return (
+                <div key={u.id} className="row small">
+                  <span style={{ fontSize: 20 }}>{u.icon}</span>
+                  <span className="grow">
+                    <b>{u.name}</b> · {u.desc}
+                  </span>
+                  {has ? (
+                    <span className="chip green">✓</span>
+                  ) : (
+                    <button
+                      className="btn xs"
+                      onClick={() => {
+                        const r = useGame.getState().buyUpgrade(u.id);
+                        toast({ icon: r.ok ? '✨' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+                      }}
+                    >
+                      {money(u.cost, false)}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div className="card-light col">
+            <div className="bold">💸 Movimentar dinheiro</div>
+            <NumberInput value={transfer} onChange={setTransfer} />
+            <div className="row">
+              <button className="btn sm grow" onClick={() => toastR(useGame.getState().moveToCompany(transfer))}>
+                Aportar na empresa
+              </button>
+              <button className="btn sm light grow" onClick={() => toastR(useGame.getState().withdrawFromCompany(transfer))}>
+                Retirar para mim
+              </button>
+            </div>
+            <div className="tiny muted">Seu saldo pessoal: {money(cash)}. Separar o dinheiro da empresa do dinheiro pessoal é uma boa prática!</div>
+          </div>
+        </>
+      )}
+      {tab === 'resultados' && (
+        <>
+          <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <div className="card-light"><div className="tiny muted bold">VENDAS (7 DIAS)</div><div className="bold">{sum('sales')} un.</div></div>
+            <div className="card-light"><div className="tiny muted bold">RECEITA (7 DIAS)</div><div className="bold">{money(sum('revenue'))}</div></div>
+            <div className="card-light"><div className="tiny muted bold">CUSTOS + DESPESAS</div><div className="bold down">{money(sum('costs'))}</div></div>
+            <div className="card-light"><div className="tiny muted bold">LUCRO (7 DIAS)</div><div className={`bold ${sum('profit') >= 0 ? 'up' : 'down'}`}>{money(sum('profit'))}</div></div>
+          </div>
+          <div className="card-light">
+            <div className="bold small">Lucro/prejuízo por dia</div>
+            {last.length ? <Bars data={last.map((d) => ({ label: `${d.day}`, value: Math.round(d.profit) }))} color="#16a34a" /> : <div className="small muted">Aguarde alguns dias de jogo.</div>}
+          </div>
+          <div className="card-light tbl-wrap">
+            <table className="tbl">
+              <thead>
+                <tr><th>Dia</th><th>Vendas</th><th>Receita</th><th>Custos</th><th>Lucro</th></tr>
+              </thead>
+              <tbody>
+                {[...last].reverse().map((d) => (
+                  <tr key={d.day}>
+                    <td>{d.day}</td>
+                    <td>{d.sales}</td>
+                    <td>{d.revenue.toFixed(0)}</td>
+                    <td>{d.costs.toFixed(0)}</td>
+                    <td className={d.profit >= 0 ? 'up' : 'down'}>{d.profit.toFixed(0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="notice info small">Lucro = receita − custo das mercadorias − aluguel. Reinvista o lucro em melhorias para crescer!</div>
+        </>
+      )}
+      {tab === 'cotas' && <CompanyCotas />}
+      {tab === 'historico' && (
+        <div className="col" style={{ gap: 6 }}>
+          {[...c.decisions].reverse().map((d, i) => (
+            <div key={i} className="list-item small" style={{ padding: 8 }}>
+              <span className="chip blue">{dateLabel(d.day)}</span> {d.text}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+const toastR = (r: { ok: boolean; msg: string }) => toast({ icon: r.ok ? '✅' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+
+function CompanyCotas() {
+  const c = useGame((s) => s.company)!;
+  const netOnline = useNet((s) => s.status === 'online');
+  const [total, setTotal] = useState(100);
+  const [keep, setKeep] = useState(60);
+  const [price, setPrice] = useState(() => Math.max(1, Math.round((companyValuation(c) / 100) * 100) / 100));
+  const [dist, setDist] = useState(100);
+  const sold = c.shareholders.reduce((a, h) => a + h.qty, 0);
+
+  if (!c.cotasEnabled)
+    return (
+      <>
+        <div className="notice info small">🪙 Aula 7 na prática: divida sua empresa em cotas tokenizadas fictícias. Quem comprar passa a ter participação proporcional e o dinheiro da venda entra no caixa da empresa.</div>
+        <div className="card-light col">
+          <label className="field">
+            Quantidade total de cotas: {total}
+            <input type="range" min={10} max={1000} step={10} value={total} onChange={(e) => { const t = +e.target.value; setTotal(t); setKeep(Math.min(keep, t)); }} />
+          </label>
+          <label className="field">
+            Cotas que ficam com você: {keep} ({((keep / total) * 100).toFixed(0)}%)
+            <input type="range" min={Math.ceil(total * 0.01)} max={total} value={keep} onChange={(e) => setKeep(+e.target.value)} />
+          </label>
+          <label className="field">
+            Valor inicial por cota (IW$)
+            <NumberInput value={price} onChange={setPrice} />
+          </label>
+          <CotaGrid total={total} owner={keep} mine={0} others={0} />
+          <CotaLegend />
+          <div className="small">
+            Você vai disponibilizar <b>{total - keep}</b> cotas. Se todas forem vendidas, a empresa capta <b>{money((total - keep) * price)}</b>. Valor total implícito: {money(total * price)}.
+          </div>
+          <div className="notice warn small">Regra do jogo: estas cotas são representações educativas e fictícias. Não correspondem a ações reais, propriedade legal ou direitos societários reais.</div>
+          <button className="btn yellow big" onClick={() => toastR(useGame.getState().configureCotas(total, keep, price))}>
+            🪙 Tokenizar e disponibilizar
+          </button>
+        </div>
+      </>
+    );
+
+  return (
+    <>
+      <div className="card-light col">
+        <div className="row">
+          <div className="grow">
+            <div className="tiny muted bold">PREÇO SIMULADO DA COTA</div>
+            <div className="big-number" style={{ fontSize: 26 }}>{money(c.cotaPrice)}</div>
+          </div>
+          <div className="right small">
+            {c.cotaHistory.length > 1 && <div className={c.cotaPrice >= c.cotaHistory[0] ? 'up bold' : 'down bold'}>{pct(c.cotaPrice / c.cotaHistory[0] - 1)} desde o lançamento</div>}
+          </div>
+        </div>
+        <LineChart data={c.cotaHistory} height={80} />
+        <CotaGrid total={c.totalCotas} owner={c.ownerCotas} mine={0} others={sold} />
+        <CotaLegend />
+        <div className="small">
+          Total: <b>{c.totalCotas}</b> · Com você: <b>{c.ownerCotas}</b> ({((c.ownerCotas / c.totalCotas) * 100).toFixed(1)}%) · Vendidas: <b>{sold}</b> · Disponíveis: <b>{c.offered}</b>
+        </div>
+        {!netOnline && <div className="notice info small">Entre em uma sala em "Chamar Amigos" para que outros jogadores vejam e comprem suas cotas (P2P).</div>}
+      </div>
+      <div className="card-light col">
+        <div className="bold">👥 Participantes</div>
+        <div className="row small"><span className="grow">Você (dono)</span><b>{c.ownerCotas} · {((c.ownerCotas / c.totalCotas) * 100).toFixed(1)}%</b></div>
+        {c.shareholders.map((h) => (
+          <div key={h.id} className="row small"><span className="grow">{h.name}</span><b>{h.qty} · {((h.qty / c.totalCotas) * 100).toFixed(1)}%</b></div>
+        ))}
+        {c.shareholders.length === 0 && <div className="tiny muted">Ninguém comprou ainda.</div>}
+      </div>
+      <div className="card-light col">
+        <div className="bold">➕ Disponibilizar mais cotas</div>
+        <div className="row">
+          <NumberInput value={keep} onChange={(v) => setKeep(Math.round(v))} />
+          <button className="btn sm" onClick={() => { toastR(useGame.getState().configureCotas(c.totalCotas, Math.min(keep, c.ownerCotas), c.cotaPrice)); useNet.getState().publishListing(); }}>
+            Manter só essa quantidade
+          </button>
+        </div>
+      </div>
+      <div className="card-light col">
+        <div className="bold">💸 Distribuir resultados</div>
+        <div className="small">Divide um valor do caixa igualmente por cota. Cada sócio recebe proporcionalmente — inclusive você.</div>
+        <div className="row">
+          <NumberInput value={dist} onChange={setDist} />
+          <button
+            className="btn sm green"
+            onClick={() => {
+              const r = useGame.getState().distributeResults(dist);
+              toast({ icon: r.ok ? '💸' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+              if (r.ok) useNet.getState().notifyDividends(r.perCota);
+            }}
+          >
+            Distribuir
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------
+
+export function CotasApp() {
+  const params = useUI((s) => s.phoneParams);
+  const s = useGame();
+  const net = useNet();
+  const [sel, setSel] = useState<string | null>(params.company ?? null);
+  const [tab, setTab] = useState<'mercado' | 'comparar' | 'tipos'>('mercado');
+  const remote = Object.values(net.listings);
+  const own: CotaListing[] = s.company?.cotasEnabled
+    ? [{ id: s.company.id, name: s.company.name, segment: SEGMENT_MAP[s.company.segment].label, ownerName: `${s.profile.name} (você)`, totalCotas: s.company.totalCotas, ownerCotas: s.company.ownerCotas, available: s.company.offered, price: s.company.cotaPrice, history: s.company.cotaHistory, shareholders: [{ id: 'owner', name: s.profile.name, qty: s.company.ownerCotas }, ...s.company.shareholders], description: 'Sua empresa tokenizada.', valuation: s.company.cotaPrice * s.company.totalCotas, lastProfit: s.company.history.at(-1)?.profit ?? 0, npc: false }]
+    : [];
+  const all = [...remote, ...s.cotaMarket, ...own];
+  const listing = all.find((l) => l.id === sel);
+
+  if (listing) return <CotaDetail l={listing} isRemote={remote.includes(listing)} isOwn={own.includes(listing)} onBack={() => setSel(null)} />;
+
+  return (
+    <>
+      <div className="tabs">
+        {(['mercado', 'comparar', 'tipos'] as const).map((t) => (
+          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+            {{ mercado: '🪙 Empresas', comparar: '⚖️ Comparar', tipos: '🔀 Ação × Cota × Token' }[t]}
+          </button>
+        ))}
+      </div>
+      {tab === 'mercado' && (
+        <>
+          {net.status === 'online' ? (
+            <div className="notice ok small">🌐 Conectado à sala {net.room}: empresas de outros jogadores aparecem com o selo P2P.</div>
+          ) : (
+            <div className="notice info small">Jogue com amigos (Chamar Amigos) para negociar cotas das empresas deles!</div>
+          )}
+          {all.map((l) => {
+            const ch = l.history.length > 1 ? l.price / l.history[l.history.length - 2] - 1 : 0;
+            const isRemote = remote.includes(l);
+            return (
+              <button key={l.id} className="list-item" onClick={() => setSel(l.id)}>
+                <div className="asset-logo" style={{ background: isRemote ? '#7c3aed' : own.includes(l) ? '#f97316' : '#0891b2' }}>🪙</div>
+                <div className="grow" style={{ minWidth: 0 }}>
+                  <div className="bold small">
+                    {l.name} {isRemote && <span className="chip purple">P2P</span>} {own.includes(l) && <span className="chip yellow">Sua</span>} {l.troubled && <span className="chip red">⚠ dificuldades</span>}
+                  </div>
+                  <div className="tiny muted">{l.segment} · {l.available}/{l.totalCotas} disponíveis · {l.ownerName}</div>
+                </div>
+                <div className="right">
+                  <div className="small bold">{money(l.price)}</div>
+                  <div className={`tiny bold ${ch >= 0 ? 'up' : 'down'}`}>{pct(ch)}</div>
+                </div>
+              </button>
+            );
+          })}
+        </>
+      )}
+      {tab === 'comparar' && <CompareCotas all={all} />}
+      {tab === 'tipos' && <TypesComparison />}
+    </>
+  );
+}
+
+function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: boolean; isOwn: boolean; onBack: () => void }) {
+  const s = useGame();
+  const [qty, setQty] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const holding = s.cotaHoldings.find((h) => h.companyId === l.id);
+  const othersQty = l.shareholders.filter((h) => h.id !== 'owner' && h.id !== 'me' && h.id !== useNet.getState().myId).reduce((a, h) => a + h.qty, 0);
+  const mine = holding?.qty ?? 0;
+
+  const buy = async () => {
+    setBusy(true);
+    const r = isRemote ? await useNet.getState().requestBuy(l, qty) : s.buyNpcCota(l.id, qty);
+    setBusy(false);
+    toast({ icon: r.ok ? '🪙' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+  };
+  const sell = async () => {
+    setBusy(true);
+    const r = isRemote ? await useNet.getState().requestSell(l.id, l.ownerPeerId!, qty) : s.sellNpcCota(l.id, qty);
+    setBusy(false);
+    toast({ icon: r.ok ? '💰' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+  };
+
+  return (
+    <>
+      <button className="btn xs light" style={{ alignSelf: 'flex-start' }} onClick={onBack}>
+        ← Voltar
+      </button>
+      <div className="card-light col">
+        <div className="row">
+          <div className="grow">
+            <div className="bold" style={{ fontSize: 18 }}>{l.name} {isRemote && <span className="chip purple">P2P</span>}</div>
+            <div className="tiny muted">{l.segment} · emissor: {l.ownerName}</div>
+          </div>
+          <div className="right">
+            <div className="big-number" style={{ fontSize: 24 }}>{money(l.price)}</div>
+            <div className="tiny muted">por cota</div>
+          </div>
+        </div>
+        <LineChart data={l.history} height={90} />
+        <div className="small">{l.description}</div>
+        {l.troubled && <div className="notice err small">⚠️ A empresa enfrenta dificuldades. O valor das cotas pode cair — risco da empresa emissora.</div>}
+        <CotaGrid total={l.totalCotas} owner={l.ownerCotas} mine={mine} others={Math.max(0, othersQty)} />
+        <CotaLegend />
+        <div className="small">
+          {l.totalCotas} cotas · dono {l.ownerCotas} ({((l.ownerCotas / l.totalCotas) * 100).toFixed(0)}%) · disponíveis <b>{l.available}</b> · 1 cota = {(100 / l.totalCotas).toFixed(2)}% de participação
+        </div>
+        {mine > 0 && (
+          <div className="notice ok small">
+            Você tem <b>{mine}</b> cotas = <b>{((mine / l.totalCotas) * 100).toFixed(1)}%</b> da participação. Valor simulado: {money(mine * l.price)} ({pct(l.price / holding!.avgPrice - 1)})
+          </div>
+        )}
+      </div>
+      {!isOwn ? (
+        <div className="card-light col">
+          <div className="row">
+            <button className="btn xs light" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+            <NumberInput value={qty} onChange={(v) => setQty(Math.max(1, Math.round(v)))} />
+            <button className="btn xs light" onClick={() => setQty(qty + 1)}>+</button>
+          </div>
+          <div className="small">
+            {qty} cota(s) = {((qty / l.totalCotas) * 100).toFixed(2)}% · total ≈ <b>{money(qty * l.price)}</b> · seu saldo {money(s.cash)}
+          </div>
+          <div className="row">
+            <button className="btn green grow" disabled={busy} onClick={buy}>
+              {busy ? '…' : 'Comprar cotas'}
+            </button>
+            <button className="btn red grow" disabled={busy || mine < 1} onClick={sell}>
+              Vender
+            </button>
+          </div>
+          <div className="tiny muted">
+            {isRemote
+              ? 'O pedido vai até o navegador do dono, que confere disponibilidade e preço. Na venda, a empresa dele precisa ter caixa para recomprar (liquidez!).'
+              : 'Vendas no mercado secundário fictício têm spread de 3%.'}{' '}
+            Toda transferência é registrada no seu registro digital (Mundo Digital).
+          </div>
+        </div>
+      ) : (
+        <div className="notice info small">Esta é a sua empresa. Gerencie as cotas no app Minha Empresa.</div>
+      )}
+    </>
+  );
+}
+
+function CompareCotas({ all }: { all: CotaListing[] }) {
+  const [a, setA] = useState(all[0]?.id);
+  const [b, setB] = useState(all[1]?.id);
+  const A = all.find((x) => x.id === a);
+  const B = all.find((x) => x.id === b);
+  if (!A || !B) return <div className="small muted">Precisa de pelo menos duas empresas.</div>;
+  const n = (h: number[]) => h.map((v) => (v / h[0]) * 100);
+  return (
+    <div className="card-light col">
+      <div className="row">
+        <select className="input" value={a} onChange={(e) => setA(e.target.value)} aria-label="Empresa A">
+          {all.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+        <select className="input" value={b} onChange={(e) => setB(e.target.value)} aria-label="Empresa B">
+          {all.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+      </div>
+      <MultiLine series={[{ data: n(A.history), color: '#2563eb' }, { data: n(B.history), color: '#f59e0b' }]} height={100} />
+      <table className="tbl">
+        <tbody>
+          <tr><td></td><th style={{ color: '#2563eb' }}>{A.name}</th><th style={{ color: '#b45309' }}>{B.name}</th></tr>
+          <tr><td>Segmento</td><td>{A.segment}</td><td>{B.segment}</td></tr>
+          <tr><td>Preço/cota</td><td>{money(A.price)}</td><td>{money(B.price)}</td></tr>
+          <tr><td>Total de cotas</td><td>{A.totalCotas}</td><td>{B.totalCotas}</td></tr>
+          <tr><td>1 cota =</td><td>{(100 / A.totalCotas).toFixed(2)}%</td><td>{(100 / B.totalCotas).toFixed(2)}%</td></tr>
+          <tr><td>Disponíveis</td><td>{A.available}</td><td>{B.available}</td></tr>
+          <tr><td>Valor total implícito</td><td>{money(A.price * A.totalCotas, false)}</td><td>{money(B.price * B.totalCotas, false)}</td></tr>
+          <tr><td>Variação no período</td><td>{pct(A.price / A.history[0] - 1)}</td><td>{pct(B.price / B.history[0] - 1)}</td></tr>
+          <tr><td>Dono</td><td>{A.ownerName}</td><td>{B.ownerName}</td></tr>
+        </tbody>
+      </table>
+      <div className="notice warn small">Preço por cota baixo não significa "barato": compare a participação que cada cota representa e o valor total da empresa.</div>
+    </div>
+  );
+}
+
+export function TypesComparison() {
+  const rows: [string, string, string, string][] = [
+    ['O que é', 'Valor mobiliário que pode representar participação em uma empresa', 'Representação digital de participação econômica FICTÍCIA no jogo', 'Unidade digital que pode representar diferentes coisas'],
+    ['Quem define os direitos', 'A classe da ação e as regras aplicáveis do mercado', 'As regras do Invest World', 'O sistema/emissor em que ele existe'],
+    ['Regulação', 'Mercado regulado (ex.: CVM, B3 na vida real)', 'Nenhuma: é educativo', 'Varia muito; pode não haver'],
+    ['Onde é registrado', 'Escrituração e custódia em instituições autorizadas', 'Registro educativo do jogo (Mundo Digital)', 'Geralmente uma blockchain'],
+    ['Liquidez', 'Em geral alta para ações negociadas em bolsa', 'Depende de outros jogadores e do caixa da empresa', 'Pode ser alta, baixa ou nenhuma'],
+    ['Riscos', 'Mercado, empresa, liquidez', 'Mercado, empresa, liquidez (simulados)', 'Mercado, tecnológico, operacional, emissor, golpes'],
+    ['Vale fora do jogo?', '—', 'NÃO. Sem valor real', 'Depende do sistema'],
+  ];
+  return (
+    <div className="card-light tbl-wrap">
+      <table className="tbl">
+        <thead>
+          <tr><th></th><th>📄 Ação</th><th>🎮 Cota IW</th><th>🪙 Token</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r[0]}>
+              <td className="bold">{r[0]}</td>
+              <td>{r[1]}</td>
+              <td>{r[2]}</td>
+              <td>{r[3]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="notice warn small mt">Registrar algo em uma rede não garante, por si só, propriedade, rentabilidade, liquidez ou recuperação de valores.</div>
+    </div>
+  );
+}

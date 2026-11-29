@@ -1,0 +1,29 @@
+{
+  "name": "invest-world",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Invest World — jogo educativo de educação financeira com multiplayer peer-to-peer",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5",
+    "react": "19.2",
+    "react-dom": "19.2",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "5.9",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { CharacterArt, LumeSVG } from '../components/Characters';
+import { Modal } from '../components/Common';
+import { useGame } from '../store/game';
+import { useUI } from '../store/ui';
+import { useNet } from '../net/multiplayer';
+import { FuturisticCity, Logo } from '../components/TitleArt';
+import SavesModal from '../components/SavesModal';
+import { useSaves } from '../store/saves';
+
+/** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
+export default function TitleScreen() {
+  const started = useGame((s) => s.started);
+  const profile = useGame((s) => s.profile);
+  const go = useUI((s) => s.go);
+  const netStatus = useNet((s) => s.status);
+  const [about, setAbout] = useState(false);
+  const [saves, setSaves] = useState(false);
+  const slotCount = useSaves((s) => s.slots.length);
+
+  return (
+    <div className="screen title-bg">
+      <FuturisticCity />
+      <div className="title-top-icons">
+        <button className="round-icon" onClick={() => go(started ? 'report' : 'avatar')} aria-label="Meu progresso" title="Meu progresso">
+          📊
+        </button>
+        <button className="round-icon" onClick={() => useUI.getState().setSettings(true)} aria-label="Configurações" title="Configurações (voz, volume, idioma)">
+          ⚙️
+        </button>
+        <button className="round-icon info" onClick={() => setAbout(true)} aria-label="Sobre o jogo" title="Sobre o jogo">
+          ℹ️
+        </button>
+      </div>
+      <div className="title-grid">
+        <div className="title-logo-area">
+          <Logo />
+          <div className="title-ribbon">Aprenda • Explore • Invista</div>
+        </div>
+        <div className="title-hero">
+          <button className="hero-char hero-click" onClick={() => go('avatar')} title="Personalizar avatar" aria-label="Personalizar avatar">
+            <CharacterArt a={profile.avatar} height={340} />
+            <span className="hero-tip">✏️ Personalizar</span>
+          </button>
+          <div className="hero-lume">
+            <div className="speech hero-speech">
+              Olá! Eu sou o Lume!
+              <br />
+              Vamos aprender sobre finanças juntos?
+            </div>
+            <button className="bob hero-click" onClick={() => useUI.getState().setLume(true, null)} title="Conversar com o Lume" aria-label="Conversar com o Lume">
+              <LumeSVG size={150} />
+              <span className="hero-tip">💬 Conversar</span>
+            </button>
+          </div>
+        </div>
+        <nav className="title-menu" aria-label="Menu principal">
+          <button className="tm-btn tm-green" onClick={() => setSaves(true)} disabled={!started && slotCount === 0}>
+            <span className="tm-ico">▶</span> Continuar
+            {slotCount > 0 && <span className="tm-sub">{slotCount} {slotCount === 1 ? 'jornada' : 'jornadas'}</span>}
+          </button>
+          <button className="tm-btn tm-blue" onClick={() => go('newworld')}>
+            <span className="tm-ico">➕</span> Novo Mundo de Investidor
+          </button>
+          <button className="tm-btn tm-purple" onClick={() => useUI.getState().openLibrary()}>
+            <span className="tm-ico">📖</span> Biblioteca Financeira
+          </button>
+          <button className="tm-btn tm-orange" onClick={() => go('avatar')}>
+            <span className="tm-ico">👤</span> Personalizar avatar
+          </button>
+          <button className="tm-btn tm-teal" onClick={() => go('friends')}>
+            <span className="tm-ico">👥</span> Chamar amigos
+            {netStatus === 'online' && <span className="tm-sub">online</span>}
+          </button>
+        </nav>
+      </div>
+      <div className="disclaimer">ⓘ Todos os valores e ativos são fictícios, parte de uma simulação educacional. Não realizamos investimentos reais nem fazemos recomendações.</div>
+
+      {saves && <SavesModal onClose={() => setSaves(false)} />}
+      {about && (
+        <Modal title="Sobre o Invest World" onClose={() => setAbout(false)}>
+          <p>
+            O <b>Invest World</b> é uma plataforma gamificada de educação financeira. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
+            celular virtual para administrar sua vida financeira — com dinheiro <b>fictício</b>.
+          </p>
+          <p>
+            Você vai aprender sobre orçamento, renda fixa, Bolsa de Valores, fundos, empreendedorismo, <b>cotas tokenizadas</b>, blockchain, câmbio e investimentos
+            internacionais. O Lume é seu guia e responde dúvidas com uma IA que roda no seu próprio aparelho.
+          </p>
+          <p className="small muted">
+            Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações fictícias; nunca prometer rentabilidade
+            nem recomendar investimentos reais.
+          </p>
+        </Modal>
+      )}
+    </div>
+  );
+}

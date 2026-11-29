@@ -1,0 +1,10 @@
+{
+  "name": "Invest World",
+  "short_name": "Invest World",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1a4a",
+  "theme_color": "#0b1a4a",
+  "orientation": "any",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

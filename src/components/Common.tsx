@@ -1,0 +1,172 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { useUI } from '../store/ui';
+import { ACH_MAP } from '../data/missions';
+import { useGame } from '../store/game';
+
+export function Modal({ children, onClose, wide = false, title, light = false }: { children: ReactNode; onClose?: () => void; wide?: boolean; title?: ReactNode; light?: boolean }) {
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose?.();
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [onClose]);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className={`modal ${wide ? 'wide' : ''} ${light ? 'card-light' : 'panel'}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal>
+        {(title || onClose) && (
+          <div className="row mb">
+            <h3 className="grow" style={{ fontSize: 20 }}>{title}</h3>
+            {onClose && (
+              <button className="btn sm ghost" onClick={onClose} aria-label="Fechar" style={light ? { color: '#1e3a8a', borderColor: '#c7d2fe' } : undefined}>
+                ✕
+              </button>
+            )}
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Toasts() {
+  const toasts = useUI((s) => s.toasts);
+  const dismiss = useUI((s) => s.dismiss);
+  return (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((t) => (
+        <div key={t.id} className={`toast ${t.kind}`} onClick={() => dismiss(t.id)}>
+          <div className="ti">{t.icon}</div>
+          <div className="grow">
+            <div className="bold">{t.title}</div>
+            {t.body && <div className="small" style={{ color: '#475569' }}>{t.body}</div>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AchievementPopup() {
+  const id = useUI((s) => s.achievementPopup);
+  const close = () => useUI.getState().showAchievement(null);
+  if (!id) return null;
+  const a = ACH_MAP[id];
+  if (!a) return null;
+  return (
+    <div className="overlay" onClick={close} style={{ zIndex: 70 }}>
+      <div className="panel modal achievement-pop" onClick={(e) => e.stopPropagation()} style={{ width: 'min(380px, 100%)', padding: 24 }}>
+        <h2 style={{ fontSize: 26, color: '#fff', textShadow: '0 2px 0 #92400e' }}>Conquista Desbloqueada!</h2>
+        <div className="trophy">{a.icon}</div>
+        <div className="panel" style={{ padding: 12, marginTop: 6 }}>
+          <h3 style={{ fontSize: 24 }}>{a.title}</h3>
+          <p className="muted" style={{ marginTop: 4 }}>{a.desc}</p>
+          <div className="chip" style={{ background: '#16a34a' }}>+50 XP</div>
+        </div>
+        <button className="btn green big block mt" onClick={close}>
+          Continuar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function LevelUpPopup() {
+  const lvl = useUI((s) => s.levelUp);
+  if (!lvl) return null;
+  return (
+    <div className="overlay" onClick={() => useUI.getState().showLevelUp(null)} style={{ zIndex: 69 }}>
+      <div className="panel modal" style={{ width: 'min(360px, 100%)', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
+        <div style={{ fontSize: 70 }} className="bob">⭐</div>
+        <h2 style={{ fontSize: 30, color: 'var(--yellow)' }}>Nível {lvl}!</h2>
+        <p className="muted">Você subiu de nível. Novos ambientes podem ter sido liberados na cidade!</p>
+        <button className="btn yellow block" onClick={() => useUI.getState().showLevelUp(null)}>
+          Oba!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function NumberInput({ value, onChange, min = 0, step = 1, className = 'input', placeholder }: { value: number; onChange: (v: number) => void; min?: number; step?: number; className?: string; placeholder?: string }) {
+  const [txt, setTxt] = useState(String(value));
+  useEffect(() => {
+    if (parseFloat(txt.replace(',', '.')) !== value) setTxt(String(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+  return (
+    <input
+      className={className}
+      inputMode="decimal"
+      value={txt}
+      placeholder={placeholder}
+      onChange={(e) => {
+        setTxt(e.target.value);
+        const v = parseFloat(e.target.value.replace(',', '.'));
+        if (!isNaN(v) && v >= min) onChange(v);
+      }}
+      step={step}
+    />
+  );
+}
+
+export function Stat({ label, value, sub, color }: { label: string; value: ReactNode; sub?: ReactNode; color?: string }) {
+  return (
+    <div className="card-light" style={{ padding: 10 }}>
+      <div className="tiny muted bold" style={{ textTransform: 'uppercase' }}>{label}</div>
+      <div className="bold" style={{ fontSize: 18, color }}>{value}</div>
+      {sub && <div className="tiny muted">{sub}</div>}
+    </div>
+  );
+}
+
+/** Narração por voz (Web Speech API), com volume, idioma, voz, velocidade e tom configuráveis. */
+export const VOICE_DEFAULTS = { voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '' };
+
+const QUALITY_HINTS = ['natural', 'neural', 'online', 'google', 'francisca', 'luciana', 'thalita', 'antonio', 'premium', 'enhanced'];
+
+export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | undefined {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
+  const voices = window.speechSynthesis.getVoices();
+  if (name) {
+    const v = voices.find((x) => x.name === name);
+    if (v) return v;
+  }
+  const same = voices.filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
+  const family = voices.filter((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+  const pool = same.length ? same : family;
+  return pool.find((v) => QUALITY_HINTS.some((h) => v.name.toLowerCase().includes(h))) ?? pool[0];
+}
+
+export function speak(text: string, enabled = true) {
+  if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings };
+  if (st.voiceVolume <= 0) return;
+  window.speechSynthesis.cancel();
+  const clean = text
+    .replace(/[*_#]/g, '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/IW\$\s?([\d.,]+)/g, '$1 moedas IW').replace(/IW\$/g, 'moedas IW')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = st.voiceLang;
+  u.volume = st.voiceVolume;
+  u.rate = st.voiceRate;
+  u.pitch = st.voicePitch;
+  const voice = pickVoice(st.voiceLang, st.voiceName);
+  if (voice) u.voice = voice;
+  window.speechSynthesis.speak(u);
+}
+export const stopSpeaking = () => typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.cancel();
+
+/** Renderiza **negrito** e _itálico_ simples. */
+export function Rich({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|_[^_]+_)/g);
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith('_') && p.endsWith('_') && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : <span key={i}>{p}</span>,
+      )}
+    </>
+  );
+}

@@ -1,0 +1,46 @@
+import type { CotaListing, Segment } from '../types';
+
+export interface SegmentDef {
+  id: Segment;
+  label: string;
+  icon: string;
+  product: string;
+  unitCost: number;
+  refPrice: number;
+  baseDemand: number;
+  rent: number;
+  audience: string;
+}
+
+export const SEGMENTS: SegmentDef[] = [
+  { id: 'alimentacao', label: 'Alimentação', icon: '🍔', product: 'Lanche artesanal', unitCost: 6, refPrice: 15, baseDemand: 34, rent: 70, audience: 'Estudantes e trabalhadores na hora do almoço' },
+  { id: 'tecnologia', label: 'Tecnologia', icon: '💻', product: 'Assinatura de app', unitCost: 3, refPrice: 22, baseDemand: 16, rent: 90, audience: 'Pessoas que usam celular para organizar a rotina' },
+  { id: 'moda', label: 'Moda', icon: '👕', product: 'Camiseta estampada', unitCost: 18, refPrice: 45, baseDemand: 12, rent: 80, audience: 'Jovens que gostam de estilo próprio' },
+  { id: 'servicos', label: 'Serviços', icon: '🧰', product: 'Aula de reforço', unitCost: 8, refPrice: 35, baseDemand: 11, rent: 45, audience: 'Famílias com estudantes' },
+  { id: 'games', label: 'Games', icon: '🎮', product: 'Jogo indie', unitCost: 4, refPrice: 28, baseDemand: 18, rent: 85, audience: 'Gamers de todas as idades' },
+  { id: 'sustentavel', label: 'Sustentável', icon: '♻️', product: 'Garrafa reutilizável', unitCost: 9, refPrice: 28, baseDemand: 16, rent: 60, audience: 'Pessoas preocupadas com o meio ambiente' },
+];
+
+export const SEGMENT_MAP = Object.fromEntries(SEGMENTS.map((s) => [s.id, s])) as Record<Segment, SegmentDef>;
+
+export const LOCATIONS = [
+  { id: 'bairro', name: 'Rua do Bairro', icon: '🏘️', rentMult: 0.7, demandMult: 0.85, cost: 500, desc: 'Aluguel barato, menos movimento.' },
+  { id: 'centro', name: 'Avenida Central', icon: '🏙️', rentMult: 1.0, demandMult: 1.15, cost: 1000, desc: 'Equilíbrio entre custo e movimento.' },
+  { id: 'shopping', name: 'Shopping Invest', icon: '🏬', rentMult: 1.7, demandMult: 1.6, cost: 2000, desc: 'Muito movimento, aluguel alto.' },
+];
+
+export const UPGRADES = [
+  { id: 'vitrine', name: 'Vitrine nova', icon: '🪟', cost: 600, demand: 0.15, costCut: 0, desc: '+15% clientes' },
+  { id: 'marketing', name: 'Campanha nas redes', icon: '📣', cost: 1000, demand: 0.25, costCut: 0, desc: '+25% clientes' },
+  { id: 'eficiencia', name: 'Fornecedor melhor', icon: '🤝', cost: 900, demand: 0, costCut: 0.15, desc: '−15% custo por unidade' },
+  { id: 'delivery', name: 'Delivery', icon: '🛵', cost: 1500, demand: 0.3, costCut: 0, desc: '+30% clientes' },
+  { id: 'app', name: 'App próprio', icon: '📱', cost: 2500, demand: 0.4, costCut: 0, desc: '+40% clientes' },
+];
+
+/** Empresas fictícias do Mercado de Cotas controladas pelo jogo. */
+export const NPC_COTA_COMPANIES: CotaListing[] = [
+  { id: 'mundotech', name: 'Mundo Tech', segment: 'Tecnologia', ownerName: 'Ana Souza (NPC)', totalCotas: 100, ownerCotas: 60, available: 40, price: 10, history: [10], shareholders: [{ id: 'owner', name: 'Ana Souza (NPC)', qty: 60 }], description: 'Startup fictícia que cria aplicativos para pequenos comércios. Exemplo clássico: 100 cotas, dona mantém 60 e oferece 40.', valuation: 1000, lastProfit: 12, npc: true },
+  { id: 'paodemel', name: 'Padaria Pão de Mel', segment: 'Alimentação', ownerName: 'Seu Jorge (NPC)', totalCotas: 200, ownerCotas: 140, available: 60, price: 15, history: [15], shareholders: [{ id: 'owner', name: 'Seu Jorge (NPC)', qty: 140 }], description: 'Padaria de bairro com clientela fiel. Cresce devagar e é menos volátil.', valuation: 3000, lastProfit: 25, npc: true },
+  { id: 'ecobike', name: 'EcoBike Entregas', segment: 'Sustentável', ownerName: 'Bia Lima (NPC)', totalCotas: 500, ownerCotas: 300, available: 200, price: 4, history: [4], shareholders: [{ id: 'owner', name: 'Bia Lima (NPC)', qty: 300 }], description: 'Entregas de bicicleta. Cresce rápido, mas ainda dá prejuízo em alguns meses.', valuation: 2000, lastProfit: -5, npc: true },
+  { id: 'pixelgames', name: 'Pixel Games Studio', segment: 'Games', ownerName: 'Leo Tanaka (NPC)', totalCotas: 100, ownerCotas: 50, available: 50, price: 25, history: [25], shareholders: [{ id: 'owner', name: 'Leo Tanaka (NPC)', qty: 50 }], description: 'Estúdio de jogos independentes. Resultado depende de lançamentos: muito arriscado.', valuation: 2500, lastProfit: 0, npc: true },
+];

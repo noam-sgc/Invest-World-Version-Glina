@@ -1,0 +1,260 @@
+// Tipos centrais do Invest World. Todos os valores são fictícios.
+
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY';
+
+export type HairStyle = 'curto' | 'cacheado' | 'longo' | 'trancas' | 'raspado' | 'coque';
+export type Accessory = 'nenhum' | 'oculos' | 'bone' | 'fone' | 'coroa' | 'laco';
+
+export interface AvatarConfig {
+  skin: string;
+  hairStyle: HairStyle;
+  hairColor: string;
+  shirt: string;
+  pants: string;
+  shoes: string;
+  accessory: Accessory;
+  /** Personagem ilustrado escolhido (arte 2D usada nas telas). */
+  preset?: CharacterPreset;
+  /** Cor dos óculos na ilustração ('' = original). */
+  glassesColor?: string;
+}
+
+export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';
+
+export interface Profile {
+  name: string;
+  avatar: AvatarConfig;
+}
+
+export type TxCategory =
+  | 'compra'
+  | 'receita'
+  | 'investimento'
+  | 'resgate'
+  | 'cambio'
+  | 'empresa'
+  | 'cotas'
+  | 'meta'
+  | 'premio';
+
+export interface Transaction {
+  id: string;
+  day: number;
+  description: string;
+  amount: number; // positivo = entrada, negativo = saída (em IW$)
+  category: TxCategory;
+}
+
+export type AssetKind = 'acao' | 'etf' | 'fii' | 'bdr' | 'indice';
+export type Market = 'BR' | 'EUA' | 'EUROPA' | 'ASIA';
+
+export interface AssetDef {
+  id: string;
+  ticker: string;
+  name: string;
+  kind: AssetKind;
+  market: Market;
+  sector: string;
+  currency: 'BRL' | Currency;
+  basePrice: number;
+  volatility: number; // desvio diário aproximado (0.02 = 2%)
+  drift: number; // tendência diária
+  dividendYield: number; // ao ano
+  description: string;
+  risk: 'baixo' | 'médio' | 'alto';
+}
+
+export interface Position {
+  qty: number;
+  avgPrice: number; // em IW$
+}
+
+export type FixedIncomeKind = 'selic' | 'prefixado' | 'ipca' | 'cdb' | 'lci' | 'lca' | 'poupanca' | 'tbond';
+
+export interface FixedIncomeDef {
+  id: string;
+  name: string;
+  kind: FixedIncomeKind;
+  issuer: string;
+  rateType: 'pós-fixado' | 'prefixado' | 'híbrido';
+  /** taxa anual descritiva; para pós-fixados é multiplicador da Selic */
+  rate: number;
+  rateLabel: string;
+  termDays: number;
+  liquidity: string;
+  graceDays: number; // carência para resgate
+  taxFree: boolean;
+  guarantee: string;
+  minAmount: number;
+  risk: 'baixo' | 'médio' | 'alto';
+  currency?: Currency;
+}
+
+export interface FixedIncomeHolding {
+  id: string;
+  defId: string;
+  principal: number;
+  value: number;
+  startDay: number;
+}
+
+export interface CotaHolding {
+  companyId: string;
+  companyName: string;
+  ownerName: string;
+  qty: number;
+  avgPrice: number;
+  remote: boolean; // empresa de outro jogador (P2P)
+  ownerPeerId?: string;
+}
+
+export interface Shareholder {
+  id: string; // peerId ou 'npc-x' ou 'owner'
+  name: string;
+  qty: number;
+}
+
+export interface CotaListing {
+  id: string;
+  name: string;
+  segment: string;
+  ownerName: string;
+  ownerPeerId?: string;
+  totalCotas: number;
+  ownerCotas: number;
+  available: number;
+  price: number;
+  history: number[];
+  shareholders: Shareholder[];
+  description: string;
+  valuation: number;
+  lastProfit: number;
+  npc: boolean;
+  troubled?: boolean;
+}
+
+export type Segment = 'alimentacao' | 'tecnologia' | 'moda' | 'servicos' | 'games' | 'sustentavel';
+
+export interface Product {
+  name: string;
+  unitCost: number;
+  price: number;
+  stock: number;
+}
+
+export interface CompanyDay {
+  day: number;
+  sales: number;
+  revenue: number;
+  costs: number;
+  profit: number;
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  segment: Segment;
+  location: string;
+  color: string;
+  product: Product;
+  cash: number;
+  upgrades: string[];
+  history: CompanyDay[];
+  createdDay: number;
+  decisions: { day: number; text: string }[];
+  // cotas tokenizadas
+  cotasEnabled: boolean;
+  totalCotas: number;
+  ownerCotas: number;
+  offered: number; // disponibilizadas no mercado (ainda não vendidas)
+  cotaPrice: number;
+  cotaHistory: number[];
+  shareholders: Shareholder[];
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  target: number;
+  saved: number;
+  createdDay: number;
+  icon: string;
+}
+
+export interface NewsEffect {
+  sectors?: Record<string, number>; // impulso no preço (ex.: 0.05 = +5%)
+  markets?: Partial<Record<Market, number>>;
+  fx?: Partial<Record<Currency, number>>;
+  selic?: number; // variação em p.p.
+  inflation?: number; // variação em p.p.
+  demand?: number; // multiplicador de demanda das empresas (ex.: -0.15)
+  cotaCompanies?: Record<string, number>;
+}
+
+export interface NewsItem {
+  id: string;
+  day: number;
+  title: string;
+  body: string;
+  sectors: string[];
+  effect: NewsEffect;
+  tone: 'positivo' | 'negativo' | 'neutro';
+  lesson?: string;
+}
+
+export interface Block {
+  index: number;
+  timestamp: number;
+  day: number;
+  data: string;
+  prevHash: string;
+  hash: string;
+}
+
+export interface QuizResult {
+  correct: number;
+  total: number;
+}
+
+export interface TestResult {
+  answers: number[];
+  correct: number;
+  total: number;
+  day: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  from: 'user' | 'lume';
+  text: string;
+  ts: number;
+}
+
+export type JourneyMode = 'compacta' | 'completa';
+
+export type EnvId =
+  | 'cidade'
+  | 'banco'
+  | 'financeiro'
+  | 'empresarial'
+  | 'digital'
+  | 'cambio'
+  | 'global'
+  | 'conectada'
+  | 'biblioteca';
+
+/** Lugares onde dá para entrar: os ambientes + os prédios do bairro Cidade do Dinheiro. */
+export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante';
+
+export type AppId =
+  | 'carteira'
+  | 'banco'
+  | 'bolsa'
+  | 'tesouro'
+  | 'cambio'
+  | 'empresa'
+  | 'cotas'
+  | 'noticias'
+  | 'metas'
+  | 'jornada'
+  | 'biblioteca';
