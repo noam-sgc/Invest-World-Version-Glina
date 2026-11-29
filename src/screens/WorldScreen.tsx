@@ -1,18 +1,22 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Portrait } from '../components/Characters';
 import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
+import LumeQuiz from '../journey/LumeQuiz';
+import ErrorBoundary from '../components/ErrorBoundary';
+import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
+import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import QuestComplete from '../journey/QuestComplete';
-import { questStep } from '../journey/quest';
+import { QUEST, questStep } from '../journey/quest';
 import { COUNTRY_MAP, DEFAULT_COUNTRY } from '../data/countries';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
-import { useUI } from '../store/ui';
+import { useClockBadge, useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
@@ -122,11 +126,24 @@ export default function WorldScreen() {
   const state = useGame();
   const level = levelFromXp(xp);
   const ui = useUI();
+  const clockBadge = useClockBadge();
   const netStatus = useNet((s) => s.status);
   const unread = useNet((s) => s.unread);
   const onlineCount = useNet((s) => Object.keys(s.players).length);
   const [near, setNear] = useState<PlaceId | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [spot, setSpot] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
+  const [spotOpen, setSpotOpen] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
+  const myCompany = useGame((s) => s.company);
+  const myOthers = useGame((s) => s.otherCompanies);
+  const companies = useMemo(
+    () => [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c).map((c) => ({ id: c.id, name: c.name, color: c.color, zone: zoneOfLocation(c.location) })),
+    // reconstrói a cidade só quando muda a lista (nome, cor, ponto)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [[myCompany, ...(myOthers ?? [])].map((c) => (c ? `${c.id}${c.name}${c.color}${c.location}` : '')).join('|')],
+  );
+  const companiesKey = companies.map((c) => c.id + c.name + c.color + c.zone).join('|');
   const input = useRef<WorldInput>({ joy: { x: 0, y: 0 }, walkTo: null });
   const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   const [lowQ] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches);
@@ -157,7 +174,7 @@ export default function WorldScreen() {
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
-    if (questActive && state.journey.step === 0 && !state.preTest) setQuestOpen(true);
+    if (!state.preTest && (!questActive || state.journey.step === 0)) setQuizOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -177,9 +194,16 @@ export default function WorldScreen() {
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const u = useUI.getState();
       if (u.building || u.phoneOpen || u.lumeOpen || u.mapOpen || u.settingsOpen || questOpen) return;
+      if (spotOpen) {
+        if (e.key === 'Escape') setSpotOpen(null);
+        return;
+      }
       if ((e.key === 'e' || e.key === 'Enter' || e.key === ' ') && near) {
         e.preventDefault();
         enter(near);
+      } else if ((e.key === 'e' || e.key === 'Enter' || e.key === ' ') && spot) {
+        e.preventDefault();
+        setSpotOpen(spot);
       }
       if (e.key === 'c') u.openPhone();
       if (e.key === 'm') u.setMap(true);
@@ -188,13 +212,15 @@ export default function WorldScreen() {
     return () => window.removeEventListener('keydown', h);
   });
 
-  const paused = !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen || questOpen;
+  const paused = !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen || questOpen || !!spotOpen;
   const showComplete = state.mode === 'compacta' && state.journey.done && !state.journey.endSeen;
 
   if (ui.building)
     return (
       <>
-        <InteriorScreen place={ui.building} />
+        <ErrorBoundary resetKey={ui.building}>
+          <InteriorScreen place={ui.building} />
+        </ErrorBoundary>
         {ui.phoneOpen && <Phone />}
         {showComplete && <QuestComplete />}
       </>
@@ -210,7 +236,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} />
       </Suspense>
 
       <Ticker />
@@ -231,8 +257,9 @@ export default function WorldScreen() {
         </button>
         <div className="spacer" />
         <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {COUNTRY_MAP[country].city}</button>
-        <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo; as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
+        <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo na cidade (3× mais lento dentro dos prédios e no celular, e parado durante os testes); as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
+          {clockBadge && <span className="lbl tiny" style={{ opacity: 0.85 }}> · {clockBadge}</span>}
         </div>
         <div className="hud-money">
           <span className="coin">$</span>
@@ -245,11 +272,14 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>
+        <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
+          🚪
+        </button>
       </div>
 
       {/* próximo passo, sempre visível */}
       {questActive ? (
-        <QuestBanner here={false} onDoNow={() => setQuestOpen(true)} onGuide={guide} />
+        !quizOpen && <QuestBanner here={false} onDoNow={() => (qStep.id === 'pretest' || qStep.id === 'final' ? setQuizOpen(true) : setQuestOpen(true))} onGuide={guide} />
       ) : (
         mission && (
           <div className="mission-card" role="status">
@@ -261,6 +291,11 @@ export default function WorldScreen() {
               <button className="btn xs yellow mt" onClick={guide}>
                 🧭 Me leve até lá
               </button>
+              {!state.preTest && !quizOpen && (
+                <button className="btn xs green mt" style={{ marginLeft: 6 }} onClick={() => setQuizOpen(true)}>
+                  ⚡ Desafio do Lume
+                </button>
+              )}
             </div>
           </div>
         )
@@ -284,7 +319,33 @@ export default function WorldScreen() {
         </div>
       )}
 
-      {isTouch && !paused && <Joystick input={input} />}
+      {!near && spot && !spotOpen && (
+        <div className="enter-card" style={{ ['--c' as string]: spot.kind === 'npc' ? '#22c55e' : '#f59e0b' }}>
+          <div className="enter-art">
+            <span>{spot.kind === 'npc' ? '💬' : spot.id.startsWith('my:') ? '⭐' : (STOREFRONT_MAP[spot.id]?.icon ?? '🏢')}</span>
+          </div>
+          <div className="enter-info">
+            <div className="enter-title">{spot.name}</div>
+            <div className="tiny">{spot.kind === 'npc' ? 'Morador da cidade: pergunte sobre a estratégia e o patrimônio.' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
+          </div>
+          <button className="btn yellow" onClick={() => setSpotOpen(spot)}>
+            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : 'Ver empresa'}
+          </button>
+        </div>
+      )}
+      {spotOpen && (
+        <Modal title={<span>{spotOpen.kind === 'npc' ? '💬' : '🏢'} {spotOpen.name}</span>} onClose={() => setSpotOpen(null)}>
+          {spotOpen.kind === 'npc' ? (
+            <CitizenCard id={spotOpen.id} />
+          ) : spotOpen.id.startsWith('my:') ? (
+            <MyCompanyCard companyId={spotOpen.id.slice(3)} onClose={() => setSpotOpen(null)} />
+          ) : (
+            <CompanyCard id={spotOpen.id} onClose={() => setSpotOpen(null)} />
+          )}
+        </Modal>
+      )}
+
+      {isTouch && !paused && !quizOpen && <Joystick input={input} />}
 
       {!ui.building && (
         <div className="explore-tip">
@@ -304,7 +365,7 @@ export default function WorldScreen() {
           <span className="ico">👛</span>Minha Carteira
         </button>
         <button className="hud-btn" onClick={() => ui.openPhone('bolsa')} style={{ borderColor: '#c4b5fd' }}>
-          <span className="ico">📈</span>Bolsa
+          <span className="ico">💹</span>IW Invest
         </button>
         <button className="hud-btn" onClick={() => ui.openPhone('metas')}>
           <span className="ico">🎯</span>Metas
@@ -349,6 +410,38 @@ export default function WorldScreen() {
       )}
 
 
+      {quizOpen && !questActive && !state.preTest && (
+        <LumeQuiz
+          kind="pre"
+          onLater={() => setQuizOpen(false)}
+          onDone={(r) => {
+            setQuizOpen(false);
+            useGame.getState().savePreTest(r);
+          }}
+        />
+      )}
+      {quizOpen && questActive && (qStep.id === 'pretest' || qStep.id === 'final') && (
+        <LumeQuiz
+          key={qStep.id}
+          kind={qStep.id === 'pretest' ? 'pre' : 'post'}
+          onLater={() => setQuizOpen(false)}
+          onDone={(r) => {
+            setQuizOpen(false);
+            const g = useGame.getState();
+            if (qStep.id === 'pretest') {
+              g.savePreTest(r);
+              g.setJourney({ step: 1, started: true });
+              const ns = QUEST[1];
+              useUI.getState().toast({ icon: '⭐', title: `Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
+              useUI.getState().setHint(ns.lume);
+            } else {
+              g.savePostTest(r);
+              g.setJourney({ done: true, step: QUEST.length });
+              g.award('investidor-global');
+            }
+          }}
+        />
+      )}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>
           <QuestPanel onClose={() => setQuestOpen(false)} />

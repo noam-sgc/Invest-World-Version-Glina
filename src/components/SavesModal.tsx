@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Modal } from './Common';
 import { Portrait } from './Characters';
 import { useSaves } from '../store/saves';
-import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { monthLabel } from '../utils';
 
@@ -21,8 +20,9 @@ export default function SavesModal({ onClose }: { onClose: () => void }) {
       setError('Não foi possível abrir esta jornada.');
       return;
     }
+    useSaves.getState().checkpoint();
     onClose();
-    useUI.getState().go(useGame.getState().mode === 'compacta' && !useGame.getState().journey.done ? 'journey' : 'world');
+    useUI.getState().go('world');
   };
 
   return (
@@ -99,7 +99,7 @@ export function SaveControls() {
         Jornada atual: <b>{current?.name ?? 'ainda não salva'}</b>
         {lastSaved > 0 && <span className="muted"> · salvo às {new Date(lastSaved).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>}
       </div>
-      <button className="btn green" onClick={() => setMsg(saveNow() ? '💾 Jornada salva!' : 'Não foi possível salvar.')}>
+      <button className="btn green" onClick={() => { const ok = saveNow(); useSaves.getState().checkpoint(); setMsg(ok ? '💾 Jornada salva!' : 'Não foi possível salvar.'); }}>
         💾 Salvar agora
       </button>
       <div className="row">
@@ -110,5 +110,55 @@ export function SaveControls() {
       </div>
       {msg && <div className="notice ok small">{msg}</div>}
     </div>
+  );
+}
+
+/** Sair para a tela inicial, salvando ou descartando o progresso desde o último salvamento. */
+export function ExitModal() {
+  const close = () => useUI.getState().setExit(false);
+  const hasCp = (() => {
+    const id = useSaves.getState().active;
+    try {
+      return !!id && !!localStorage.getItem(`invest-world-slot-${id}-cp`);
+    } catch {
+      return false;
+    }
+  })();
+  const leave = () => {
+    close();
+    useUI.getState().home();
+  };
+  return (
+    <Modal title="🚪 Sair para a tela inicial" onClose={close}>
+      <div className="col" style={{ gap: 10 }}>
+        <div className="small">Você quer guardar o que fez nesta partida?</div>
+        <button
+          className="btn green big"
+          onClick={() => {
+            useSaves.getState().saveNow();
+            useSaves.getState().checkpoint();
+            leave();
+          }}
+        >
+          💾 Salvar e sair
+        </button>
+        <button
+          className="btn red"
+          disabled={!hasCp}
+          onClick={() => {
+            useSaves.getState().discardToCheckpoint();
+            leave();
+          }}
+        >
+          🗑️ Sair sem salvar
+        </button>
+        <div className="tiny muted">
+          {hasCp ? '“Sair sem salvar” volta a jornada para o último ponto salvo (quando você entrou ou clicou em Salvar).' : 'Ainda não há um ponto salvo anterior para voltar.'}
+        </div>
+        <button className="btn ghost" onClick={close}>
+          Continuar jogando
+        </button>
+      </div>
+    </Modal>
   );
 }

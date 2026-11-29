@@ -22,6 +22,7 @@ import type {
 } from '../types';
 import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../data/assets';
 import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS } from '../data/company';
+import { annualFee, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
 import { DEFAULT_CHARACTER } from '../art/characters';
@@ -63,6 +64,15 @@ export interface BudgetPlan {
   items: { name: string; amount: number; kind: 'necessario' | 'superfluo' | 'poupanca' }[];
 }
 
+export interface LearnedFact {
+  title: string;
+  extract: string;
+  url: string;
+  source: string;
+  query: string;
+  day: number;
+}
+
 export interface GameState {
   started: boolean;
   profile: Profile;
@@ -76,6 +86,12 @@ export interface GameState {
   fixedIncome: FixedIncomeHolding[];
   cotaHoldings: CotaHolding[];
   company: Company | null;
+  /** outras empresas do jogador (a ativa fica em `company`) */
+  otherCompanies: Company[];
+  /** questões já respondidas (ids do banco ou das geradas pelo Lume) */
+  seenQuestions: string[];
+  /** o que o Lume aprendeu pesquisando na internet */
+  learned: LearnedFact[];
   cotaMarket: CotaListing[];
   goals: Goal[];
   budget: BudgetPlan | null;
@@ -113,6 +129,26 @@ export interface GameState {
     lumeSpeaks?: boolean;
   };
   lastSaved: number;
+}
+
+/**
+ * Completa uma partida salva com o que foi adicionado ao jogo depois (novos ativos, campos novos),
+ * para que saves antigos nunca quebrem as telas.
+ */
+export function repairState<T extends Partial<GameState>>(p: T): T {
+  if (!p) return p;
+  const m = p.market;
+  if (m) {
+    for (const a of ASSETS) {
+      if (m.prices[a.id] === undefined) m.prices[a.id] = a.basePrice;
+      if (!m.open || m.open[a.id] === undefined) (m.open ??= {})[a.id] = m.prices[a.id];
+      if (!m.history || !Array.isArray(m.history[a.id]) || !m.history[a.id].length) (m.history ??= {})[a.id] = Array.from({ length: 20 }, () => m.prices[a.id]);
+    }
+  }
+  if (!Array.isArray(p.otherCompanies)) (p as Partial<GameState>).otherCompanies = [];
+  if (!Array.isArray(p.seenQuestions)) (p as Partial<GameState>).seenQuestions = [];
+  if (!Array.isArray(p.learned)) (p as Partial<GameState>).learned = [];
+  return p;
 }
 
 const initialMarket = (): MarketState => {
@@ -165,6 +201,9 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   fixedIncome: [],
   cotaHoldings: [],
   company: null,
+  otherCompanies: [],
+  seenQuestions: [],
+  learned: [],
   cotaMarket: NPC_COTA_COMPANIES.map((c) => ({ ...c, history: seedHistory(c.price), shareholders: [...c.shareholders] })),
   goals: [],
   budget: null,
@@ -245,11 +284,8 @@ export function portfolioBreakdown(s: GameState, remoteListings: CotaListing[] =
   }, 0);
   const moedas = (Object.keys(s.fxBalance) as Currency[]).reduce((sum, c) => sum + s.fxBalance[c] * fxBid(s, c), 0);
   const cotas = s.cotaHoldings.reduce((sum, h) => sum + h.qty * cotaPriceFor(s, h, remoteListings), 0);
-  const empresa = s.company
-    ? s.company.cotasEnabled
-      ? s.company.ownerCotas * s.company.cotaPrice
-      : companyValuation(s.company)
-    : 0;
+  const companyWorth = (c: Company) => (c.ipo ? c.ipo.ownerShares * c.ipo.price + 0 : c.cotasEnabled ? c.ownerCotas * c.cotaPrice : companyValuation(c));
+  const empresa = (s.company ? companyWorth(s.company) : 0) + (s.otherCompanies ?? []).reduce((a, c) => a + companyWorth(c), 0);
   const metas = s.goals.reduce((sum, g) => sum + g.saved, 0);
   const caixa = s.cash;
   const total = acoes + fundos + rendaFixa + moedas + cotas + empresa + metas + caixa;
@@ -306,6 +342,12 @@ export interface GameActions {
   recordRemoteSell: (companyId: string, qty: number, price: number) => void;
   receiveDividend: (companyName: string, amount: number) => void;
   buyNpcCota: (companyId: string, qty: number) => Result;
+  switchCompany: (id: string) => void;
+  markQuestions: (ids: string[]) => void;
+  addLearned: (f: LearnedFact) => void;
+  ipoCompany: (ticker: string, totalShares: number, sellShares: number, price: number) => Result;
+  /** muda quantas ações o dono mantém: qty > 0 vende na Bolsa, qty < 0 recompra */
+  adjustOwnerShares: (qty: number) => Result;
   sellNpcCota: (companyId: string, qty: number) => Result;
   canAfford: (amount: number) => boolean;
   addBlock: (data: string) => void;
@@ -474,7 +516,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!a || a.kind === 'indice') return fail('Índices não são comprados diretamente: use um ETF que os acompanhe.');
         if (qty <= 0 || !Number.isInteger(qty)) return fail('Quantidade inválida.');
         const local = s.market.prices[id];
-        const fee = 0; // corretagem zero no jogo
+        const fee = tradeFee(local * qty); // taxa de negociação da Bolsa (emolumentos)
         if (a.currency !== 'BRL') {
           const cost = local * qty + fee;
           if (s.fxBalance[a.currency] < cost) return fail(`Você precisa de ${cost.toFixed(2)} em ${a.currency} fictícios. Converta no Centro de Câmbio.`);
@@ -506,12 +548,13 @@ export const useGame = create<GameState & GameActions>()(
         const positions = { ...s.positions };
         if (pos.qty === qty) delete positions[id];
         else positions[id] = { ...pos, qty: pos.qty - qty };
+        const net = local * qty - tradeFee(local * qty); // desconta a taxa de negociação da Bolsa
         if (a.currency !== 'BRL') {
-          set({ positions, fxBalance: { ...s.fxBalance, [a.currency]: s.fxBalance[a.currency] + local * qty } });
-          get().tx(`Venda de ${qty} ${a.ticker} (${(local * qty).toFixed(2)} ${a.currency})`, 0, 'resgate');
+          set({ positions, fxBalance: { ...s.fxBalance, [a.currency]: s.fxBalance[a.currency] + net } });
+          get().tx(`Venda de ${qty} ${a.ticker} (${net.toFixed(2)} ${a.currency}, já sem a taxa da Bolsa)`, 0, 'resgate');
         } else {
-          set({ positions, cash: s.cash + local * qty });
-          get().tx(`Venda de ${qty} ${a.ticker}`, local * qty, 'resgate');
+          set({ positions, cash: s.cash + net });
+          get().tx(`Venda de ${qty} ${a.ticker} (já sem a taxa da Bolsa)`, net, 'resgate');
         }
         return ok(`Venda de ${qty} ${a.ticker} realizada!`);
       },
@@ -573,7 +616,7 @@ export const useGame = create<GameState & GameActions>()(
           cotaHistory: [],
           shareholders: [],
         };
-        set({ cash: s.cash - total, company });
+        set({ cash: s.cash - total, company, otherCompanies: s.company ? [...(s.otherCompanies ?? []), s.company] : s.otherCompanies ?? [] });
         get().tx(`Capital social da empresa ${company.name}`, -capital, 'empresa');
         get().tx(`Ponto comercial: ${loc.name}`, -loc.cost, 'empresa');
         get().addBlock(`EMPRESA_CRIADA ${company.name} capital=${capital}`);
@@ -726,6 +769,68 @@ export const useGame = create<GameState & GameActions>()(
         set((s) => ({ cash: s.cash + amount }));
         get().tx(`Resultados recebidos de ${companyName}`, amount, 'cotas');
       },
+      markQuestions: (ids) => set((s) => ({ seenQuestions: [...new Set([...(s.seenQuestions ?? []), ...ids])].slice(-2000) })),
+      addLearned: (f) => set((s) => ({ learned: [f, ...(s.learned ?? []).filter((x) => x.title !== f.title)].slice(0, 80) })),
+      switchCompany: (id) => {
+        const s = get();
+        const others = s.otherCompanies ?? [];
+        const target = others.find((c) => c.id === id);
+        if (!target) return;
+        set({ company: target, otherCompanies: [...others.filter((c) => c.id !== id), ...(s.company ? [s.company] : [])] });
+      },
+      ipoCompany: (ticker, totalShares, sellShares, price) => {
+        const s = get();
+        const c = s.company;
+        if (!c) return fail('Crie uma empresa primeiro.');
+        if (c.ipo) return fail('Esta empresa já tem capital aberto na Bolsa.');
+        if (c.cotasEnabled) return fail('Esta empresa já foi dividida em cotas tokenizadas. Crie outra empresa para abrir capital na Bolsa.');
+        const t = ticker.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        if (t.length < 3) return fail('O código (ticker) precisa ter de 3 a 6 letras ou números.');
+        if (!Number.isInteger(totalShares) || totalShares < 100) return fail('Divida a empresa em pelo menos 100 ações.');
+        if (sellShares <= 0 || sellShares >= totalShares) return fail('Venda parte das ações e fique com o resto.');
+        if (price <= 0) return fail('Preço inválido.');
+        const offer = sellShares * price;
+        const fees = ipoFees(offer);
+        if (offer <= fees.total) return fail(`A oferta (${offer.toFixed(2)}) não cobre as taxas (${fees.total.toFixed(2)}). Venda mais ações ou aumente o preço.`);
+        const raised = offer - fees.total;
+        set({
+          company: {
+            ...c,
+            cash: c.cash + raised,
+            ipo: { ticker: t, totalShares, ownerShares: totalShares - sellShares, price, history: [price], listedDay: s.day, raised: offer, feesPaid: fees.total },
+            decisions: [...c.decisions, { day: s.day, text: `Abriu capital na Bolsa (${t}): ${sellShares} de ${totalShares} ações a ${price.toFixed(2)}. Taxas: ${fees.total.toFixed(2)}.` }].slice(-60),
+          },
+        });
+        get().tx(`Taxas de abertura de capital (${t}) pagas pela empresa`, 0, 'empresa');
+        get().addBlock(`IPO ${c.name} ${t} acoes=${totalShares} oferta=${sellShares}@${price.toFixed(2)} taxas=${fees.total.toFixed(2)}`);
+        return ok(`${c.name} agora está na Bolsa como ${t}! A empresa recebeu ${raised.toFixed(2)} (já descontadas as taxas de ${fees.total.toFixed(2)}).`);
+      },
+      adjustOwnerShares: (qty) => {
+        const s = get();
+        const c = s.company;
+        if (!c?.ipo) return fail('Abra o capital da empresa primeiro.');
+        const ipo = c.ipo;
+        const n = Math.round(Math.abs(qty));
+        if (!n) return fail('Quantidade inválida.');
+        const value = n * ipo.price;
+        const fee = tradeFee(value);
+        if (qty > 0) {
+          if (n > ipo.ownerShares) return fail('Você não tem todas essas ações.');
+          const owner = ipo.ownerShares - n;
+          const price = Math.max(0.05, Math.round(ipo.price * (1 - Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100);
+          set({ cash: s.cash + value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Vendeu ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
+          get().tx(`Venda de ${n} ações da própria empresa (${ipo.ticker}), já sem a taxa da Bolsa`, value - fee, 'resgate');
+          return ok(`Você vendeu ${n} ações e recebeu ${(value - fee).toFixed(2)} (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
+        }
+        const free = ipo.totalShares - ipo.ownerShares;
+        if (n > free) return fail(`Só há ${free} ações nas mãos de outros investidores.`);
+        if (s.cash < value + fee) return fail('Saldo insuficiente.');
+        const owner = ipo.ownerShares + n;
+        const price = Math.round(ipo.price * (1 + Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100;
+        set({ cash: s.cash - value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Recomprou ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
+        get().tx(`Recompra de ${n} ações da própria empresa (${ipo.ticker}) + taxa da Bolsa`, -(value + fee), 'investimento');
+        return ok(`Você recomprou ${n} ações (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
+      },
       buyNpcCota: (companyId, qty) => {
         const s = get();
         const l = s.cotaMarket.find((x) => x.id === companyId);
@@ -808,11 +913,12 @@ export const useGame = create<GameState & GameActions>()(
     }),
     {
       name: 'invest-world-save-v1',
-      version: 2,
+      version: 3,
+      merge: (persisted, current) => repairState({ ...current, ...(persisted as object) }) as GameState & GameActions,
       migrate: (persisted) => {
         const p = persisted as GameState;
         if (p?.settings && p.settings.dayLength > 5) p.settings.dayLength = 1;
-        return p as unknown as GameState & GameActions;
+        return repairState(p) as unknown as GameState & GameActions;
       },
       partialize: (s) => {
         // não persiste funções
@@ -884,7 +990,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const meanRevert = ((a.basePrice - prev) / a.basePrice) * 0.01;
     let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0);
     if (a.id === 'NUVM34') {
-      // BDR acompanha a ação nos EUA e o câmbio
+      // RSDR acompanha a ação nos EUA e o câmbio
       continue;
     }
     if (a.kind === 'fii') r += (m.selic > 12 ? -0.0006 : 0.0002);
@@ -902,7 +1008,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     fxHistory[c] = pushHistory(m.fxHistory[c], fx[c], 60);
   });
 
-  // BDR = ação lá fora × câmbio ÷ fator de conversão
+  // RSDR = ação lá fora × câmbio ÷ fator de conversão
   prices['NUVM34'] = round((prices['CLDM'] * fx.USD) / 17.85, 52);
   history['NUVM34'] = pushHistory(m.history['NUVM34'], prices['NUVM34'], 60);
 
@@ -955,6 +1061,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   // 6) empresa do jogador
   let company = s.company;
   if (company) company = simulateCompany(company, day, demandMod);
+  const otherCompanies = (s.otherCompanies ?? []).map((c) => simulateCompany(c, day, demandMod));
 
   // 7) cotas das empresas NPC
   const cotaMarket = s.cotaMarket.map((l) => {
@@ -973,7 +1080,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   const market = t ? applyNewsEffect(base, t) : base;
   const nextCota = t ? applyCotaEffect(cotaMarket, t) : cotaMarket;
   // registra o preço final do dia (pós-notícia) no histórico
-  for (const a of ASSETS) market.history[a.id] = [...market.history[a.id].slice(0, -1), market.prices[a.id]];
+  for (const a of ASSETS) market.history[a.id] = [...(market.history[a.id] ?? []).slice(0, -1), market.prices[a.id]];
   (Object.keys(fx) as Currency[]).forEach((c) => (market.fxHistory[c] = [...market.fxHistory[c].slice(0, -1), market.fx[c]]));
 
   set({
@@ -982,6 +1089,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     cash,
     fixedIncome,
     company,
+    otherCompanies,
     cotaMarket: nextCota,
     news: news ? [news, ...s.news].slice(0, 60) : s.news,
     usedNews: !t ? s.usedNews : s.usedNews.length >= 170 ? [t.key] : [...s.usedNews, t.key],
@@ -1014,6 +1122,14 @@ function simulateCompany(c: Company, day: number, demandMod: number): Company {
     const fair = companyValuation(next) / next.totalCotas;
     const price = Math.max(0.1, next.cotaPrice * 0.85 + fair * 0.15 + next.cotaPrice * 0.02 * randn());
     next = { ...next, cotaPrice: Math.round(price * 100) / 100, cotaHistory: pushHistory(next.cotaHistory, Math.round(price * 100) / 100, 60) };
+  }
+  if (next.ipo) {
+    const ipo = next.ipo;
+    const fair = (companyValuation(next) + ipo.raised) / ipo.totalShares;
+    const price = Math.max(0.05, Math.round((ipo.price * 0.9 + fair * 0.1 + ipo.price * 0.025 * randn()) * 100) / 100);
+    // anuidade da Bolsa cobrada aos poucos (por dia)
+    const fee = annualFee(price * ipo.totalShares) / 365;
+    next = { ...next, cash: next.cash - fee, ipo: { ...ipo, price, history: pushHistory(ipo.history, price, 60), feesPaid: ipo.feesPaid + fee } };
   }
   return next;
 }

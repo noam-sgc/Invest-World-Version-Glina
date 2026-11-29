@@ -170,6 +170,19 @@ export interface Company {
   cotaPrice: number;
   cotaHistory: number[];
   shareholders: Shareholder[];
+  /** capital aberto na Bolsa (empresa dividida em ações) */
+  ipo?: CompanyIpo;
+}
+
+export interface CompanyIpo {
+  ticker: string;
+  totalShares: number;
+  ownerShares: number;
+  price: number;
+  history: number[];
+  listedDay: number;
+  raised: number; // valor arrecadado na oferta
+  feesPaid: number; // taxas pagas à Bolsa e ao coordenador
 }
 
 export interface Goal {
@@ -221,6 +234,8 @@ export interface TestResult {
   correct: number;
   total: number;
   day: number;
+  /** questões respondidas (id, assunto e se acertou) — testes sorteados do banco */
+  items?: { id: string; concept: string; ok: boolean }[];
 }
 
 export interface ChatMessage {
@@ -244,7 +259,7 @@ export type EnvId =
   | 'biblioteca';
 
 /** Lugares onde dá para entrar: os ambientes + os prédios do bairro Cidade do Dinheiro. */
-export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante';
+export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante' | 'casa';
 
 export type AppId =
   | 'carteira'

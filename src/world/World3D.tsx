@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ENVS, PLACE_MAP } from '../data/lessons';
+import { ENVS } from '../data/lessons';
 import type { AvatarConfig, EnvId, PlaceId } from '../types';
 import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries';
 import { useNet } from '../net/multiplayer';
-import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
+import { decorateSkyline, styleBuilding } from './styles';
+import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
+import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
+import { centralGraph, createCitizens } from './npcs';
+
+const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6 };
 
 export interface WorldInput {
   joy: { x: number; y: number };
@@ -25,6 +31,12 @@ interface Props {
   /** destino do próximo passo (farol amarelo) */
   beacon?: PlaceId | 'cidade' | null;
   theme?: CityTheme;
+  /** empresas do jogador (aparecem na avenida, no shopping ou na rua do bairro) */
+  companies?: PlayerCompanyInfo[];
+  /** fachada de empresa ou morador perto do jogador */
+  onNearSpot?: (spot: { kind: 'shop' | 'npc'; id: string; name: string } | null) => void;
+  /** morador com quem o jogador está conversando (fica parado) */
+  talkingTo?: string | null;
 }
 
 interface Collider {
@@ -44,10 +56,10 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme }: Props) {
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], onNearSpot, talkingTo = null }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon });
-  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon };
+  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo });
+  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo };
   const rigRef = useRef<CharacterRig | null>(null);
   const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const nameLabelRef = useRef<THREE.Sprite | null>(null);
@@ -67,6 +79,12 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = theme.exposure;
     mount.appendChild(renderer.domElement);
+    // se o aparelho perder a placa de vídeo (pouca memória), recria a cena em vez de ficar uma tela vazia
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setTimeout(() => useUI.getState().bumpGl(), 300);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
@@ -104,7 +122,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     scene.add(sun);
 
     // chão
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 72), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     ground.name = 'ground';
@@ -186,6 +204,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const clickables: THREE.Object3D[] = [];
     const doors: { id: PlaceId; x: number; z: number; dx: number; dz: number }[] = [];
     let archFront: THREE.Vector3 | null = null;
+    let district: DistrictResult | null = null;
     for (const id of RING_ORDER) {
       const env = ENVS.find((e) => e.id === id)!;
       const [x, z] = doorPosition(id);
@@ -193,67 +212,19 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const dx = -x / len;
       const dz = -z / len;
       if (id === 'cidade') {
-        // bairro Cidade do Dinheiro: arco de entrada + Mercado, Shopping e Restaurante
-        const { group: arch, animate: archAnim } = makeBuilding('arco', env.color);
-        arch.position.set(x, 0, z);
-        arch.rotation.y = Math.atan2(dx, dz);
-        arch.traverse((o) => (o.userData.env = 'arco'));
-        scene.add(arch);
-        if (archAnim) animators.push(archAnim);
-        // colisores dos pilares (passa-se pelo meio)
-        const px = -dz;
-        const pz = dx;
-        [-4.2, 4.2].forEach((o) => colliders.push({ pos: new THREE.Vector2(x + px * o, z + pz * o), rot: 0, minX: -1, maxX: 1, minZ: -1, maxZ: 1 }));
-        archFront = new THREE.Vector3(x + dx * 2, 0, z + dz * 2);
-        const archLabel = makeLabel('Cidade do Dinheiro', { bg: '#ffffff', border: env.color, sub: 'Mercado · Shopping · Restaurante' });
-        archLabel.position.set(x, 13.5, z);
-        scene.add(archLabel);
-        labelsRef.current.set('cidade', archLabel);
-        // praça do bairro
-        const ux = -dx;
-        const uz = -dz;
-        const cx0 = x + ux * 9;
-        const cz0 = z + uz * 9;
-        const pl2 = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshStandardMaterial({ map: pavingTexture(theme.plaza), roughness: 0.7 }));
-        pl2.rotation.x = -Math.PI / 2;
-        pl2.position.set(cx0, 0.03, cz0);
-        pl2.receiveShadow = true;
-        scene.add(pl2);
-        const walkway = new THREE.Mesh(new THREE.PlaneGeometry(4, 9), new THREE.MeshStandardMaterial({ color: '#e7d7b8' }));
-        walkway.rotation.x = -Math.PI / 2;
-        walkway.rotation.z = -Math.atan2(dx, dz);
-        walkway.position.set(x + ux * 3.5, 0.029, z + uz * 3.5);
-        scene.add(walkway);
-        const places: [PlaceId, number, number][] = [
-          ['mercado', 72, 8.6],
-          ['shopping', 0, 8.2],
-          ['restaurante', -72, 8.6],
-        ];
-        for (const [pid, angDeg, dist] of places) {
-          const a = (angDeg * Math.PI) / 180;
-          // direção a partir do centro do bairro
-          const vx = ux * Math.cos(a) - uz * Math.sin(a);
-          const vz = ux * Math.sin(a) + uz * Math.cos(a);
-          const bx = cx0 + vx * dist;
-          const bz = cz0 + vz * dist;
-          const def = PLACE_MAP[pid];
-          const { group, animate } = makeBuilding(pid, def.color);
-          group.position.set(bx, 0, bz);
-          group.rotation.y = Math.atan2(-vx, -vz);
-          group.traverse((o) => (o.userData.env = pid));
-          scene.add(group);
-          clickables.push(group);
-          if (animate) animators.push(animate);
-          colliders.push({ pos: new THREE.Vector2(bx, bz), rot: group.rotation.y, minX: -5, maxX: 5, minZ: -8, maxZ: -0.15 });
-          doors.push({ id: pid, x: bx - vx * 1.5, z: bz - vz * 1.5, dx: -vx, dz: -vz });
-          const lb = makeLabel(def.name, { bg: '#ffffff', border: def.color, size: 0.85 });
-          lb.position.set(bx + vx * 2, pid === 'shopping' ? 9.6 : 7.4, bz + vz * 2);
-          scene.add(lb);
-          labelsRef.current.set(pid, lb);
-        }
+        // bairro Cidade do Dinheiro: arco, avenida, rua do bairro, casas e praça
+        const d = buildDistrict(scene, [x, z], env.color, theme, pavingTexture, propsRef.current.companies);
+        district = d;
+        archFront = d.archFront;
+        d.colliders.forEach((c) => colliders.push(c));
+        d.doors.forEach((dd) => doors.push(dd));
+        d.clickables.forEach((o) => clickables.push(o));
+        d.animators.forEach((fn) => animators.push(fn));
+        d.labels.forEach(([k, lb]) => labelsRef.current.set(k, lb));
         continue;
       }
-      const { group, animate } = makeBuilding(id, env.color);
+      const { group, animate } = makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
+      styleBuilding(group, id, theme.style, animators);
       group.position.set(x, 0, z);
       group.scale.setScalar(BSCALE);
       group.rotation.y = Math.atan2(dx, dz);
@@ -282,7 +253,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     for (let i = 0; i < 70; i++) {
       const a = rnd() * Math.PI * 2;
       const r = 38 + rnd() * 40;
-      const t = makeTree(0.8 + rnd() * 0.8, theme.trees);
+      const sc = 0.8 + rnd() * 0.8;
+      if (district?.inside(Math.sin(a) * r, Math.cos(a) * r)) continue;
+      const t = makeTree(sc, theme.trees);
       t.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
       scene.add(t);
     }
@@ -335,7 +308,11 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const a = (i / theme.towerCount) * Math.PI * 2 + srnd() * 0.08;
       const r = 92 + srnd() * 45;
       const tw = makeSkylineTower(srnd, { tints: theme.towerTints, neon: theme.neon, height: theme.towerHeight, night: theme.night });
-      tw.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+      decorateSkyline(tw, theme.style, srnd);
+      const [cxx, czz] = doorPosition('cidade');
+      const da = Math.atan2(Math.sin(a - Math.atan2(cxx, czz)), Math.cos(a - Math.atan2(cxx, czz)));
+      if (Math.abs(da) < 0.55) continue; // não esconder o bairro atrás dos arranha-céus
+      tw.position.set(Math.sin(a) * (r + 15), 0, Math.cos(a) * (r + 15));
       scene.add(tw);
     }
     // monotrilho elevado com trem
@@ -352,6 +329,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const a = (i / 20) * Math.PI * 2;
       const pillarR = cylM(0.3, 0.45, 9, facade('#f1f5f9'), 12);
       pillarR.position.set(Math.sin(a) * railR, 4.5, Math.cos(a) * railR);
+      if (district?.inside(pillarR.position.x, pillarR.position.z)) continue;
       scene.add(pillarR);
     }
     const train = new THREE.Group();
@@ -388,15 +366,35 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       clouds.push(c);
     }
 
-    // pedestres (NPCs)
-    const npcColors = ['#f43f5e', '#22c55e', '#eab308', '#a855f7', '#0ea5e9', '#f97316', '#14b8a6', '#ec4899'];
-    const skins = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69', '#ffdbac'];
-    const npcs = npcColors.map((shirt, i) => {
-      const rig = makeAvatar({ skin: skins[i % skins.length], hairStyle: (['curto', 'cacheado', 'longo', 'coque', 'raspado', 'trancas'] as const)[i % 6], hairColor: i % 3 ? '#1f2937' : '#78350f', shirt, pants: i % 2 ? '#1e3a8a' : '#334155', shoes: '#f8fafc', accessory: i % 4 === 0 ? 'oculos' : 'nenhum' });
-      rig.group.scale.setScalar(0.9);
-      scene.add(rig.group);
-      return { rig, a: (i / npcColors.length) * Math.PI * 2, r: 14.8 + (i % 3) * 1.1, speed: (0.05 + rnd() * 0.06) * (i % 2 ? 1 : -1) };
-    });
+    // moradores (NPCs) caminhando pela cidade toda
+    const central = centralGraph(doors, RING_ORDER.filter((e) => e !== 'cidade'));
+    const graph = { nodes: [...central.nodes], edges: [...central.edges], stops: [...central.stops] };
+    if (district) {
+      const off = graph.nodes.length;
+      district.nodes.forEach((n) => graph.nodes.push(n));
+      district.edges.forEach(([u, v]) => graph.edges.push([u + off, v + off]));
+      district.stops.forEach((k) => graph.stops.push(k + off));
+      district.doors.forEach((d) => {
+        graph.nodes.push(new THREE.Vector2(d.x + d.dx * 1.4, d.z + d.dz * 1.4));
+        const k = graph.nodes.length - 1;
+        // liga a porta ao ponto mais próximo do bairro
+        let best = off;
+        let bd = Infinity;
+        for (let i = off; i < off + district!.nodes.length; i++) {
+          const dd = graph.nodes[i].distanceTo(graph.nodes[k]);
+          if (dd < bd) {
+            bd = dd;
+            best = i;
+          }
+        }
+        graph.edges.push([k, best]);
+        graph.stops.push(k);
+      });
+      const [cx0, cz0] = doorPosition('cidade');
+      graph.edges.push([district.entryNode + off, central.ringNode(Math.atan2(cx0, cz0))]);
+    }
+    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1);
+    clickables.push(...citizens.objects);
 
     // jogador
     const rig = makeCharacter(propsRef.current.avatar);
@@ -469,8 +467,16 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       raycaster.setFromCamera(pointer, camera);
       const hitB = raycaster.intersectObjects(clickables, true)[0];
       const hitEnv = hitB?.object.userData.env as string | undefined;
+      const hitCitizen = hitB?.object.userData.citizen as string | undefined;
+      const hitShop = hitB?.object.userData.shop as string | undefined;
+      const shopSpot = hitShop ? district?.shops.find((sh) => sh.id === hitShop) : undefined;
+      const citizenPos = hitCitizen ? citizens.positionOf(hitCitizen) : null;
       const hitDoor = hitEnv ? doors.find((dd) => dd.id === hitEnv) : undefined;
-      if (hitDoor) {
+      if (citizenPos) {
+        target = new THREE.Vector3(citizenPos.x + 1.2, 0, citizenPos.y + 1.2);
+      } else if (shopSpot) {
+        target = new THREE.Vector3(shopSpot.x, 0, shopSpot.z);
+      } else if (hitDoor) {
         target = new THREE.Vector3(hitDoor.x + hitDoor.dx * 0.8, 0, hitDoor.z + hitDoor.dz * 0.8);
       } else if (hitEnv === 'arco' && archFront) {
         target = archFront.clone();
@@ -491,6 +497,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     let raf = 0;
     let lastSend = 0;
     let lastNear: PlaceId | null = null;
+    let lastSpot = '';
     const camOffset = new THREE.Vector3(17, 31, 29);
     const camTarget = new THREE.Vector3();
     const tmp = new THREE.Vector2();
@@ -527,9 +534,10 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         }
       }
       const r = Math.hypot(x, z);
-      if (r > 70) {
-        x *= 70 / r;
-        z *= 70 / r;
+      const lim = district?.inside(x, z) ? 120 : 70;
+      if (r > lim) {
+        x *= lim / r;
+        z *= lim / r;
       }
       return [x, z];
     };
@@ -634,6 +642,25 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         lastNear = near;
         p.onNear(near);
       }
+      // fachada de empresa ou morador por perto
+      let spot: { kind: 'shop' | 'npc'; id: string; name: string } | null = null;
+      if (!near) {
+        const nn = citizens.nearest(pl);
+        let sd = nn ? nn.dist : 2.6;
+        if (nn) spot = { kind: 'npc', id: nn.id, name: nn.name };
+        for (const sh of district?.shops ?? []) {
+          const dd = Math.hypot(sh.x - pl.x, sh.z - pl.z);
+          if (dd < sd) {
+            sd = dd;
+            spot = { kind: 'shop', id: sh.id, name: sh.name };
+          }
+        }
+      }
+      const spotKey = spot ? spot.kind + spot.id : '';
+      if (spotKey !== lastSpot) {
+        lastSpot = spotKey;
+        p.onNearSpot?.(spot);
+      }
 
       // farol e seta-guia
       const bt = p.beacon;
@@ -681,14 +708,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         c.position.x += dt * (0.5 + i * 0.05);
         if (c.position.x > 80) c.position.x = -80;
       });
-      npcs.forEach((n) => {
-        n.a += n.speed * dt;
-        const x = Math.sin(n.a) * n.r;
-        const z = Math.cos(n.a) * n.r;
-        n.rig.group.position.set(x, 0, z);
-        n.rig.group.rotation.y = n.a + (n.speed > 0 ? Math.PI / 2 : -Math.PI / 2);
-        animateWalk(n.rig, t + n.r, true);
-      });
+      const yawN = Math.atan2(camOffset.x, camOffset.z);
+      setCharacterCameraYaw(yawN);
+      citizens.update(t, dt, pl, yawN, p.talkingTo ?? null);
 
       // jogadores remotos
       const players = useNet.getState().players;
@@ -771,7 +793,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         });
       });
       pmrem.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
       renderer.dispose();
+      renderer.forceContextLoss();
       mount.removeChild(renderer.domElement);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

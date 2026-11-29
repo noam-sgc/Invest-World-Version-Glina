@@ -164,6 +164,11 @@ export type StationModel =
   | 'blocks'
   | 'portal'
   | 'bookshelf'
+  | 'boutique'
+  | 'bed'
+  | 'wardrobe'
+  | 'piggy'
+  | 'pc'
   | 'door';
 
 export interface Station {
@@ -223,8 +228,12 @@ export const INTERIORS: Record<PlaceId, Interior> = {
       { id: 'brinquedos', label: 'Loja de Brinquedos', icon: '🧸', verb: 'Comprar brinquedo', hint: 'Desejo ou necessidade?', model: 'store', pos: [-8, -6.2], panel: 'store:brinquedos', color: '#f59e0b', staff: true },
       { id: 'celulares', label: 'Loja de Celulares', icon: '📱', verb: 'Comprar celular', hint: 'Compare o custo total do parcelado.', model: 'store', pos: [0, -6.6], panel: 'store:celulares', color: '#2563eb', staff: true },
       { id: 'moda', label: 'Moda e Tênis', icon: '👟', verb: 'Comprar roupa ou tênis', hint: 'Marca famosa × custo-benefício.', model: 'store', pos: [8, -6.2], panel: 'store:moda', color: '#ec4899', staff: true },
-      { id: 'metas', label: 'Totem de Metas', icon: '🎯', verb: 'Criar uma meta', hint: 'Quer algo caro? Planeje e guarde aos poucos.', model: 'kiosk', pos: [-5, 2.5], panel: 'goals' },
-      { id: 'atm', label: 'Caixa eletrônico', icon: '🏧', verb: 'Ver minha carteira', hint: 'Confira saldo e histórico de compras.', model: 'kiosk', pos: [5, 2.5], panel: 'wallet' },
+      { id: 'burger', label: 'Burger Planet', icon: '🍔', verb: 'Conhecer a Burger Planet', hint: 'Você pode ser cliente e também acionista (BURG).', model: 'boutique', pos: [-10, 0.2], panel: 'brand:burger', color: '#ea580c', staff: true },
+      { id: 'lumiere', label: 'Maison Lumière', icon: '👜', verb: 'Conhecer a Maison Lumière', hint: 'Marca forte não é ação sem risco (LUXE).', model: 'boutique', pos: [-5, 0.2], panel: 'brand:lumiere', color: '#be185d' },
+      { id: 'varejo', label: 'Varejo Popular', icon: '🛍️', verb: 'Conhecer o Varejo Popular', hint: 'Vende mais quando a economia vai bem (VARJ3).', model: 'boutique', pos: [5, 0.2], panel: 'brand:varejo', color: '#2563eb' },
+      { id: 'pixel', label: 'Pixel Games', icon: '🎮', verb: 'Conhecer o Pixel Games', hint: 'Estúdio com cotas tokenizadas.', model: 'boutique', pos: [10, 0.2], panel: 'brand:pixel', color: '#7c3aed', staff: true },
+      { id: 'metas', label: 'Totem de Metas', icon: '🎯', verb: 'Criar uma meta', hint: 'Quer algo caro? Planeje e guarde aos poucos.', model: 'kiosk', pos: [-6, 4.6], panel: 'goals' },
+      { id: 'atm', label: 'Caixa eletrônico', icon: '🏧', verb: 'Ver minha carteira', hint: 'Confira saldo e histórico de compras.', model: 'kiosk', pos: [6, 4.6], panel: 'wallet' },
       exit,
     ],
   },
@@ -334,7 +343,7 @@ export const INTERIORS: Record<PlaceId, Interior> = {
     stations: [
       { id: 'globo', label: 'Globo das bolsas', icon: '🌍', verb: 'Explorar mercados', hint: 'Nova York, Londres, Tóquio e São Paulo.', model: 'globe', pos: [0, -4], panel: 'worldmap' },
       { id: 'missao', label: 'Portal da missão', icon: '🏆', verb: 'Iniciar a missão internacional', hint: 'Meu Primeiro Investimento Internacional.', model: 'portal', pos: [7.5, -6.5], panel: 'mission' },
-      { id: 'terminal', label: 'Terminal internacional', icon: '🌎', verb: 'Operar ativos internacionais', hint: 'Ações, ETFs e BDRs.', model: 'desk', pos: [-7, -5.5], panel: 'stocks' },
+      { id: 'terminal', label: 'Terminal internacional', icon: '🌎', verb: 'Operar ativos internacionais', hint: 'Ações, ETFs e RSDRs.', model: 'desk', pos: [-7, -5.5], panel: 'stocks' },
       { id: 'cambio', label: 'Câmbio rápido', icon: '💱', verb: 'Converter moedas', hint: 'Ativos lá fora pedem moeda estrangeira.', model: 'kiosk', pos: [5, 3], panel: 'fx' },
       lesson('global', [-9.5, 1.5], 'Auditório (aulas 10 a 13)'),
       exit,
@@ -352,6 +361,23 @@ export const INTERIORS: Record<PlaceId, Interior> = {
       { id: 'cenario', label: 'Mesa de cenários', icon: '♟️', verb: 'Tomar uma decisão', hint: 'Compare decisões e consequências.', model: 'table', pos: [-5, -2], panel: 'scenario' },
       { id: 'empresa', label: 'Efeitos na empresa', icon: '🏢', verb: 'Analisar minha empresa', hint: 'Resultados e histórico de decisões.', model: 'desk', pos: [6.5, -3.5], panel: 'company' },
       lesson('conectada', [-9.5, 2]),
+      exit,
+    ],
+  },
+  casa: {
+    id: 'casa',
+    env: 'cidade',
+    intro: 'Bem-vindo ao seu quarto! Aqui você descansa, organiza o orçamento, guarda dinheiro no cofrinho e acompanha seus investimentos.',
+    floor: '#fef9c3',
+    wall: '#e0f2fe',
+    accent: '#f59e0b',
+    stations: [
+      { id: 'cama', label: 'Cama', icon: '🛏️', verb: 'Dormir (avança 1 semana)', hint: 'Descansar também é importante. O tempo passa e seus investimentos rendem (ou oscilam).', model: 'bed', pos: [-8, -5.6], panel: 'rest', color: '#60a5fa' },
+      { id: 'escrivaninha', label: 'Escrivaninha', icon: '📒', verb: 'Organizar o orçamento', hint: 'Anote quanto entra e quanto sai. Gaste menos do que ganha!', model: 'desk', pos: [0, -6.2], panel: 'budget' },
+      { id: 'computador', label: 'Computador', icon: '💻', verb: 'Ver meus investimentos', hint: 'Acompanhe a carteira e a Bolsa sem sair de casa.', model: 'pc', pos: [8, -5.8], panel: 'portfolio', color: '#2563eb' },
+      { id: 'cofrinho', label: 'Cofrinho', icon: '🐷', verb: 'Guardar para uma meta', hint: 'Um pouquinho todo mês vira muito: crie uma meta.', model: 'piggy', pos: [-6, 3.6], panel: 'goals', color: '#ec4899' },
+      { id: 'guardaroupa', label: 'Guarda-roupa', icon: '👕', verb: 'Trocar de visual', hint: 'Mude a roupa, o cabelo e as cores do seu avatar.', model: 'wardrobe', pos: [10.5, 1.5], panel: 'avatar', color: '#b45309' },
+      { id: 'mural', label: 'Mural de conquistas', icon: '🏆', verb: 'Ver meu progresso', hint: 'Suas conquistas e o relatório de aprendizagem.', model: 'board', pos: [5, 3.6], panel: 'report' },
       exit,
     ],
   },

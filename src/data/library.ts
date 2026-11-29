@@ -1,3 +1,5 @@
+import { EXTRA_TOPICS } from './libraryExtra';
+import { COURSE } from './course';
 // Biblioteca Financeira: cada conteúdo traz explicação simples, analogia,
 // ilustração, situação prática e pergunta de compreensão (seção 3.3 do projeto).
 
@@ -27,7 +29,7 @@ export interface LibraryModule {
   topics: string[];
 }
 
-export const TOPICS: Topic[] = [
+const BASE_TOPICS: Topic[] = [
   // ---------------- Módulo 1 — Educação financeira ----------------
   {
     id: 'dinheiro-economia',
@@ -121,10 +123,10 @@ export const TOPICS: Topic[] = [
   // ---------------- Módulo 3 — Bolsa e fundos ----------------
   {
     id: 'bolsa-b3',
-    title: 'Bolsa de Valores e B3',
+    title: 'Bolsa de Valores',
     icon: '🏛️',
     explanation:
-      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. No Brasil, a bolsa é a B3. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
+      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. Cada país tem a sua: no jogo, a da República de Solara é a Bolsa de Solara. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
     analogy: 'A bolsa é como uma grande feira organizada: em vez de frutas, as barracas negociam pedacinhos de empresas, e o preço muda conforme a procura.',
     illustration: ['🏢 empresa abre capital', '🏛️ bolsa organiza', '🧑‍💼 corretora intermedeia', '🧑 investidor compra'],
     situation: 'No Centro Financeiro, observe as cotações mudando. Uma notícia boa sobre a TechNova faz mais pessoas quererem comprar — o preço sobe.',
@@ -138,7 +140,7 @@ export const TOPICS: Topic[] = [
       'Uma ação é uma pequena parte do capital de uma empresa. Quem tem ações se torna sócio e participa dos resultados: se a empresa cresce, a ação pode valorizar; se vai mal, pode desvalorizar. Dividendos são parte do lucro distribuída aos acionistas. Ganhos passados não garantem ganhos futuros, e é possível perder parte do dinheiro investido.',
     analogy: 'Ter uma ação é como ter uma fatia de uma pizza-empresa: se a pizzaria vende muito, sua fatia vale mais e ainda pode render "pedaços extras" (dividendos).',
     illustration: ['🍕 empresa', '🔪 dividida em ações', '🧑 você tem fatias', '💸 dividendos'],
-    situation: 'Você tem 10 ações da Energia Solar Brasil a IW$ 34. Se ela pagar IW$ 0,50 por ação em dividendos, quanto você recebe? (IW$ 5.)',
+    situation: 'Você tem 10 ações da Energia Solar Solara a IW$ 34. Se ela pagar IW$ 0,50 por ação em dividendos, quanto você recebe? (IW$ 5.)',
     question: { q: 'Dividendos são…', options: ['Uma taxa que o investidor paga', 'Parte do lucro distribuída aos acionistas', 'O preço da ação', 'Um tipo de empréstimo'], answer: 1, explanation: 'Quando a empresa lucra, pode distribuir parte do lucro aos sócios.' },
   },
   {
@@ -149,7 +151,7 @@ export const TOPICS: Topic[] = [
       'Um fundo junta o dinheiro de muitos investidores, que recebem cotas do fundo. ETF é um fundo negociado na bolsa que replica um índice — com uma cota você tem um pedacinho de muitas empresas. FII (fundo imobiliário) investe em imóveis ou títulos do setor e costuma distribuir rendimentos vindos de aluguéis. Fundos têm taxas e também têm riscos.',
     analogy: 'Um ETF é como uma cesta de frutas pronta: em vez de comprar cada fruta separadamente, você leva um pouco de tudo de uma vez.',
     illustration: ['🧺 cesta = fundo', '🍎🍌🍇 várias empresas', '🏢 FII = imóveis', '💰 aluguéis distribuídos'],
-    situation: 'Compare: comprar 1 ação da TechNova ou 1 cota do ETF Índice Brasil. Qual depende de uma só empresa?',
+    situation: 'Compare: comprar 1 ação da TechNova ou 1 cota do ETF Índice Solara. Qual depende de uma só empresa?',
     question: { q: 'Qual a principal característica de um ETF?', options: ['Garante lucro', 'Replica um índice com várias empresas', 'Só investe em imóveis', 'Não pode ser vendido'], answer: 1, explanation: 'ETFs acompanham índices, reunindo vários ativos em uma única cota.' },
   },
   {
@@ -214,7 +216,7 @@ export const TOPICS: Topic[] = [
     title: 'O que é uma cota',
     icon: '🍰',
     explanation:
-      'Cota é uma parte de um conjunto. Se uma empresa fictícia é dividida em 100 cotas, cada cota representa 1% da participação econômica definida pelas regras do jogo. O dono pode ficar com algumas cotas e disponibilizar outras para outros jogadores. Quem compra passa a participar proporcionalmente dos resultados simulados — tanto ganhos quanto perdas.',
+      'Cota é uma parte de um conjunto. Em uma empresa limitada (Ltda), o capital é dividido em cotas: se ela tem 100 cotas, cada uma representa 1% do capital e dá direito à parte proporcional dos lucros (e das perdas). Os donos das cotas são os sócios, registrados no contrato social. Fundos de investimento também são divididos em cotas. Quem compra cotas passa a participar proporcionalmente dos resultados — tanto ganhos quanto perdas.',
     analogy: 'Uma cota é uma fatia de bolo: o bolo inteiro é a empresa; cada fatia é igual; quem tem mais fatias tem mais bolo.',
     illustration: ['🎂 empresa = 100 cotas', '🍰 1 cota = 1%', '👤 dono: 60 cotas', '🛒 mercado: 40 cotas'],
     situation: 'Mundo Tech: 100 cotas a IW$ 10. Dono mantém 60 e oferece 40. Você compra 10 → passa a representar 10%. Restam 30 disponíveis.',
@@ -239,7 +241,7 @@ export const TOPICS: Topic[] = [
       'Uma representação digital liga um registro (token) a algo do mundo real ou do jogo. Para funcionar, alguém precisa definir: o que o token representa, quem o emitiu, quais direitos ele dá e como ele é transferido. Se essa ligação não for clara ou não for respeitada, o token pode não representar nada de útil.',
     analogy: 'É como a etiqueta de bagagem no aeroporto: ela representa sua mala, mas só funciona se a companhia aérea respeitar o sistema de etiquetas.',
     illustration: ['🏷️ token', '🔗 ligação/regras', '🧳 ativo representado', '🏢 emissor responsável'],
-    situation: 'Uma cota tokenizada da sua empresa no jogo representa participação econômica fictícia — e não propriedade legal real.',
+    situation: 'Uma cota tokenizada da sua empresa representa uma parte dela registrada em blockchain: quem a tem participa dos resultados conforme as regras da oferta.',
     question: { q: 'O que torna um token útil como representação?', options: ['Ter um desenho bonito', 'Regras claras sobre o que ele representa e quais direitos dá', 'Ser muito caro', 'Estar na moda'], answer: 1, explanation: 'O valor de uma representação depende das regras e de quem as cumpre.' },
   },
   {
@@ -258,9 +260,9 @@ export const TOPICS: Topic[] = [
     title: 'Diferenças entre ações, cotas e tokens',
     icon: '🔀',
     explanation:
-      'AÇÃO: valor mobiliário que pode representar participação em uma empresa, com direitos definidos por sua classe e pelas regras aplicáveis, negociada em mercado regulado. COTA TOKENIZADA DO INVEST WORLD: representação digital de uma participação econômica FICTÍCIA, definida pelas regras do jogo. TOKEN GENÉRICO: unidade digital que pode representar diferentes coisas; seu significado e direitos dependem do sistema em que existe.',
-    analogy: 'Ação é um contrato reconhecido no "cartório" do mercado; a cota do jogo é uma ficha do jogo; um token genérico é uma ficha que pode valer algo em um lugar e nada em outro.',
-    illustration: ['📄 ação = regras do mercado', '🎮 cota IW = regras do jogo', '🪙 token = regras do sistema'],
+      'AÇÃO: parte do capital de uma sociedade anônima (S.A.). Se a companhia é aberta, as ações são negociadas na bolsa por meio de corretoras, seguindo regras da CVM; dão direito a dividendos e, nas ações ordinárias (ON), a voto. COTA: parte do capital de uma sociedade limitada (Ltda) — ou de um fundo de investimento. As cotas de uma Ltda não são negociadas na bolsa: para vender, é preciso alterar o contrato social, e os outros sócios costumam ter preferência, por isso a liquidez é menor. COTA TOKENIZADA: a mesma participação, registrada como um token em uma blockchain, o que facilita registrar e transferir. TOKEN GENÉRICO: unidade digital que pode representar diferentes coisas; seus direitos dependem de quem o emitiu e das regras do sistema.',
+    analogy: 'Ação é como um ingresso de um grande evento, que pode ser revendido numa bilheteria oficial (a bolsa); cota de uma Ltda é como a parte de um time de amigos: para sair, você precisa combinar com os outros e mudar o contrato; o token é só a forma digital de registrar quem tem cada parte.',
+    illustration: ['📄 ação = S.A., negociada na bolsa', '🤝 cota = Ltda ou fundo, por contrato', '🪙 token = forma digital de registrar'],
     situation: 'No Mercado de Cotas, use o comparador para ver lado a lado direitos, regulação, liquidez e riscos de cada tipo.',
     question: { q: 'O que define os direitos de um token genérico?', options: ['A blockchain sempre dá os mesmos direitos', 'O sistema e as regras em que ele existe', 'O preço dele', 'Nada; tokens não têm regras'], answer: 1, explanation: 'Um token pode representar qualquer coisa; o que ele significa depende do sistema e das regras.' },
   },
@@ -348,10 +350,10 @@ export const TOPICS: Topic[] = [
     title: 'Bolsas internacionais',
     icon: '🗽',
     explanation:
-      'Além da B3, existem bolsas em todo o mundo: a NYSE e a Nasdaq (EUA), a Bolsa de Londres (Reino Unido) e a Bolsa de Tóquio (Japão), entre outras. Elas funcionam em fusos horários e moedas diferentes. A Nasdaq concentra muitas empresas de tecnologia.',
+      'Além da Bolsa de Solara, cada país do jogo tem a sua: a Techvânia Exchange, a Bolsa Real de Valorum, a Bolsa de Ferrovale, a Bolsa Coral e a Bolsa de Neo Kaze. Elas funcionam em fusos horários e moedas diferentes. A Techvânia Exchange concentra muitas empresas de tecnologia.',
     analogy: 'São como grandes feiras em cidades diferentes do mundo: cada uma tem seu horário de funcionamento e suas barracas típicas.',
     illustration: ['🗽 Nova York', '💻 Nasdaq', '🎡 Londres', '🗼 Tóquio'],
-    situation: 'No app Bolsa, alterne entre os mercados EUA, Europa e Ásia e compare as empresas fictícias.',
+    situation: 'No app IW Investimentos, alterne entre os mercados EUA, Europa e Ásia e compare as empresas fictícias.',
     question: { q: 'Qual bolsa é conhecida por concentrar empresas de tecnologia?', options: ['Nasdaq', 'Bolsa de Tóquio apenas', 'Nenhuma', 'Banco Central'], answer: 0, explanation: 'A Nasdaq reúne muitas grandes empresas de tecnologia.' },
   },
   {
@@ -362,19 +364,19 @@ export const TOPICS: Topic[] = [
       'S&P 500: 500 grandes empresas dos EUA. Dow Jones: 30 empresas tradicionais americanas. Nasdaq Composite: empresas listadas na Nasdaq, com peso forte de tecnologia. Também existem índices como o Nikkei (Japão) e o FTSE (Reino Unido). No jogo, usamos índices fictícios inspirados neles (IW-500, IW-30, IW-TEC, IW-225).',
     analogy: 'Cada índice é um termômetro diferente: um mede a febre do mercado todo, outro só da turma da tecnologia.',
     illustration: ['🌡️ IW-500', '🌡️ IW-30', '🌡️ IW-TEC', '🌡️ IW-225'],
-    situation: 'Compare no app Bolsa a variação do IW-TEC com a do IW-30 em um dia de notícias sobre tecnologia.',
+    situation: 'Compare no app IW Investimentos a variação do IW-TEC com a do IW-30 em um dia de notícias sobre tecnologia.',
     question: { q: 'O S&P 500 acompanha…', options: ['500 grandes empresas dos EUA', '30 empresas japonesas', 'Só bancos', 'O preço do ouro'], answer: 0, explanation: 'É um índice amplo de grandes empresas americanas.' },
   },
   {
     id: 'acoes-etfs-bdrs',
-    title: 'Ações, ETFs, BDRs e ADRs',
+    title: 'Ações, ETFs, RSDRs e ADRs',
     icon: '🌎',
     explanation:
-      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar BDRs, que são recibos negociados na bolsa brasileira, em reais, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos EUA que representam ações de empresas de fora dos EUA (inclusive brasileiras). O BDR varia com a ação lá fora E com o câmbio.',
-    analogy: 'O BDR é como um "vale" emitido no Brasil que representa um produto guardado lá fora: você negocia o vale aqui, em reais.',
-    illustration: ['🇺🇸 ação lá fora', '🏦 custódia', '🇧🇷 BDR na B3', '💱 câmbio influencia'],
-    situation: 'Compare no app Bolsa: CloudMax (em US$*, na bolsa dos EUA) e o BDR NUVM34 (em IW$, no Brasil).',
-    question: { q: 'Um BDR é…', options: ['Uma moeda digital', 'Um recibo negociado no Brasil que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'BDRs permitem acessar empresas estrangeiras pela bolsa brasileira.' },
+      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em IW$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos EUA que representam ações de empresas de fora dos EUA (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
+    analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em IW$.',
+    illustration: ['🇺🇸 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
+    situation: 'Compare no app IW Investimentos: CloudMax (em US$*, na bolsa dos EUA) e o RSDR NUVM34 (em IW$, na Bolsa de Solara).',
+    question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
   },
   {
     id: 'titulos-fundos-imoveis',
@@ -384,8 +386,8 @@ export const TOPICS: Topic[] = [
       'Outros países também têm renda fixa: títulos públicos (como os Treasuries dos EUA) e títulos de empresas (bonds). Há fundos internacionais, que investem em ativos de vários países, e investimentos imobiliários internacionais (como os REITs americanos, parecidos com os FIIs). Todos sofrem com os riscos do país e com a variação do câmbio.',
     analogy: 'É o mesmo cardápio de investimentos, mas em restaurantes de outros países — com outra moeda e outras regras.',
     illustration: ['📜 títulos EUA', '🧺 fundos globais', '🏢 imóveis (REITs)', '💱 câmbio'],
-    situation: 'No Tesouro, veja o título fictício dos EUA: rende em dólar. Se o real se valorizar, o ganho em reais diminui.',
-    question: { q: 'Um investimento em dólar pode render menos em reais quando…', options: ['O dólar sobe', 'O real se valoriza frente ao dólar (dólar cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar cai, os mesmos dólares valem menos reais.' },
+    situation: 'No Tesouro, veja o título fictício dos EUA: rende em dólar. Se o Real Solar se valorizar, o ganho em reais diminui.',
+    question: { q: 'Um investimento em dólar pode render menos em reais quando…', options: ['O dólar sobe', 'O Real Solar se valoriza frente ao dólar (dólar cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar cai, os mesmos dólares valem menos reais.' },
   },
   {
     id: 'riscos-internacionais',
@@ -415,7 +417,7 @@ export const TOPICS: Topic[] = [
     title: 'Diversificação entre moedas e ativos',
     icon: '🧺',
     explanation:
-      'Diversificar é combinar ativos que reagem de forma diferente aos acontecimentos: renda fixa e variável, Brasil e exterior, real e outras moedas, vários setores. Isso não garante ganhos — reduz a chance de um único problema destruir todo o patrimônio.',
+      'Diversificar é combinar ativos que reagem de forma diferente aos acontecimentos: renda fixa e variável, Solara e exterior, real e outras moedas, vários setores. Isso não garante ganhos — reduz a chance de um único problema destruir todo o patrimônio.',
     analogy: 'Um time só de atacantes faz gols, mas toma muitos; um time equilibrado tem defesa, meio e ataque.',
     illustration: ['🛡️ renda fixa', '⚔️ ações', '🌍 exterior', '💱 moedas'],
     situation: 'Monte uma carteira internacional simulada e veja como ela reage a diferentes cenários.',
@@ -467,25 +469,19 @@ export const TOPICS: Topic[] = [
   },
 ];
 
+export const TOPICS: Topic[] = [...BASE_TOPICS, ...EXTRA_TOPICS];
+
 export const TOPIC_MAP: Record<string, Topic> = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
 
-export const MODULES: LibraryModule[] = [
-  { id: 'm1', title: 'Educação financeira', icon: '💵', color: '#22c55e', topics: ['dinheiro-economia', 'orcamento', 'consumo-metas', 'inflacao-juros'] },
-  { id: 'm2', title: 'Renda fixa', icon: '🏦', color: '#3b82f6', topics: ['renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'] },
-  { id: 'm3', title: 'Bolsa e fundos', icon: '📊', color: '#a855f7', topics: ['bolsa-b3', 'acoes-dividendos', 'etfs-fiis', 'indices-diversificacao'] },
-  { id: 'm4', title: 'Empreendedorismo', icon: '🏗️', color: '#f97316', topics: ['criacao-empresas', 'produtos-precos', 'custos-lucro', 'capital-social'] },
-  { id: 'm5', title: 'Cotas tokenizadas e blockchain', icon: '🪙', color: '#06b6d4', topics: ['o-que-e-cota', 'tokenizacao', 'representacao-digital', 'blockchain-registros', 'acoes-cotas-tokens', 'emissor-custodia', 'direitos-riscos-tokens'] },
-  { id: 'm6', title: 'Moedas e câmbio', icon: '💱', color: '#eab308', topics: ['moedas', 'cambio-conversao', 'spread-custos', 'comercio-internacional'] },
-  { id: 'm7', title: 'Economia e investimentos globais', icon: '🌐', color: '#14b8a6', topics: ['economia-mundial', 'bolsas-internacionais', 'indices-estrangeiros', 'acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais'] },
-  { id: 'm8', title: 'Segurança e decisões', icon: '🔐', color: '#ef4444', topics: ['perfil-risco', 'diversificacao-segura', 'riscos-tipos', 'custodia-seguranca', 'analise-informacoes', 'tributacao'] },
-];
+/** Módulos da Biblioteca = módulos do curso unificado (aulas + leituras + 6 conteúdos fixos). */
+export const MODULES: LibraryModule[] = COURSE.map((m) => ({ id: m.id, title: m.title, icon: m.icon, color: m.color, topics: m.topics }));
 
 export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'Ação', def: 'Pequena parte do capital de uma empresa negociada em bolsa; dá participação nos resultados conforme as regras aplicáveis.' },
   { term: 'ADR', def: 'Recibo negociado nos EUA que representa ações de empresas de fora dos EUA.' },
   { term: 'Ativo', def: 'Qualquer bem ou direito com valor econômico: dinheiro, ações, imóveis, títulos.' },
   { term: 'Banco Central', def: 'Instituição que cuida da moeda do país, controla a inflação e define a taxa Selic.' },
-  { term: 'BDR', def: 'Recibo negociado na bolsa brasileira, em reais, que representa ações de empresas estrangeiras.' },
+  { term: 'RSDR', def: 'DR da República de Solara: recibo negociado na Bolsa de Solara, em IW$ (Real Solar), que representa ações de empresas estrangeiras.' },
   { term: 'Blockchain', def: 'Registro digital em blocos encadeados por hashes; alterações em blocos antigos ficam evidentes.' },
   { term: 'Câmbio', def: 'Troca de uma moeda por outra e o preço dessa troca.' },
   { term: 'Capital de giro', def: 'Dinheiro necessário para manter a empresa funcionando no dia a dia.' },
@@ -496,7 +492,9 @@ export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'CDI', def: 'Taxa de referência dos empréstimos entre bancos, muito próxima da Selic.' },
   { term: 'Contrato inteligente', def: 'Programa que executa regras automaticamente em uma rede digital; pode ter erros.' },
   { term: 'Cota', def: 'Parte de um conjunto: de um fundo, de uma empresa ou de uma participação.' },
-  { term: 'Cota tokenizada (Invest World)', def: 'Representação digital de uma participação econômica FICTÍCIA definida pelas regras do jogo.' },
+  { term: 'Cota tokenizada', def: 'Cota (parte do capital de uma empresa ou de um fundo) registrada como token em uma blockchain. Muda a forma de registro, não os riscos.' },
+  { term: 'Ação', def: 'Parte do capital de uma sociedade anônima (S.A.). Em companhias abertas, é negociada na bolsa.' },
+  { term: 'Sociedade limitada (Ltda)', def: 'Tipo de empresa cujo capital é dividido em cotas entre os sócios, registradas no contrato social.' },
   { term: 'Cotação', def: 'Preço de um ativo ou moeda em determinado momento.' },
   { term: 'Custódia', def: 'Guarda de ativos (ou de suas chaves de acesso) por uma instituição em nome do investidor.' },
   { term: 'Diversificação', def: 'Distribuir recursos entre diferentes ativos para reduzir riscos concentrados.' },

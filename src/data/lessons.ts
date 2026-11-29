@@ -24,8 +24,14 @@ export const LESSONS: Lesson[] = [
   { id: 'a10', number: 10, title: 'Economia mundial e empresas multinacionais', env: 'global', topics: ['economia-mundial'], activities: ['Explorar o mapa mundial', 'Acompanhar notícias econômicas', 'Observar impactos na cidade'], apps: ['noticias', 'bolsa', 'cambio'], compact: false },
   { id: 'a11', number: 11, title: 'Bolsas e índices internacionais', env: 'global', topics: ['bolsas-internacionais', 'indices-estrangeiros'], activities: ['Visitar bolsas internacionais', 'Consultar índices internacionais', 'Comparar mercados'], apps: ['bolsa'], compact: false },
   { id: 'a12', number: 12, title: 'Tipos de investimentos internacionais', env: 'global', topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais'], activities: ['Explorar ativos internacionais', 'Comparar empresas e fundos', 'Montar uma carteira internacional demonstrativa'], apps: ['bolsa', 'carteira'], compact: true },
-  { id: 'a13', number: 13, title: 'Do Brasil para o mundo: primeiros passos', env: 'global', topics: ['perfil-risco', 'diversificacao-segura', 'tributacao'], activities: ['Escolher um mercado e uma moeda', 'Analisar riscos e custos', 'Montar carteira internacional simulada'], apps: ['cambio', 'bolsa', 'carteira', 'biblioteca'], compact: true },
+  { id: 'a13', number: 13, title: 'De Solara para o mundo: primeiros passos', env: 'global', topics: ['perfil-risco', 'diversificacao-segura', 'tributacao'], activities: ['Escolher um mercado e uma moeda', 'Analisar riscos e custos', 'Montar carteira internacional simulada'], apps: ['cambio', 'bolsa', 'carteira', 'biblioteca'], compact: true },
   { id: 'a14', number: 14, title: 'Cenários econômicos e decisões estratégicas', env: 'conectada', topics: ['riscos-tipos', 'analise-informacoes', 'custodia-seguranca'], activities: ['Receber notícia econômica', 'Avaliar efeitos na sua empresa', 'Comparar decisões e consequências'], apps: ['noticias', 'bolsa', 'carteira', 'empresa'], compact: true },
+  { id: 'a15', number: 15, title: 'Juros compostos e inflação no dia a dia', env: 'banco', topics: ['inflacao-juros', 'juros-compostos-dia'], activities: ['Simular juros compostos', 'Comparar dívida e investimento', 'Calcular o ganho real'], apps: ['banco', 'tesouro', 'carteira'], compact: false },
+  { id: 'a16', number: 16, title: 'Ltda × S.A.: cotas, ações e sócios', env: 'empresarial', topics: ['sociedades-ltda-sa', 'capital-social'], activities: ['Comparar cotas e ações', 'Ver o contrato social da sua empresa', 'Abrir capital na Bolsa'], apps: ['empresa', 'bolsa'], compact: false },
+  { id: 'a17', number: 17, title: 'Registro de propriedade e cotas tokenizadas', env: 'digital', topics: ['registro-propriedade', 'o-que-e-cota', 'tokenizacao'], activities: ['Ver onde cada ativo é registrado', 'Inspecionar o registro em blocos', 'Comprar uma cota tokenizada'], apps: ['cotas', 'carteira'], compact: false },
+  { id: 'a18', number: 18, title: 'Montando sua carteira', env: 'financeiro', topics: ['carteira-investimentos', 'indices-diversificacao', 'perfil-risco'], activities: ['Separar a reserva de emergência', 'Distribuir por objetivos', 'Rebalancear a carteira'], apps: ['carteira', 'bolsa', 'tesouro'], compact: false },
+  { id: 'a19', number: 19, title: 'Offshore: investir fora do país com transparência', env: 'global', topics: ['offshore', 'tributacao', 'riscos-internacionais'], activities: ['Entender o que é offshore', 'Ver obrigações de declaração', 'Comparar custos e riscos'], apps: ['cambio', 'bolsa', 'carteira'], compact: false },
+  { id: 'a20', number: 20, title: 'Básico para sair do país', env: 'cambio', topics: ['sair-documentos', 'sair-dinheiro', 'sair-residencia-fiscal'], activities: ['Montar um checklist de viagem', 'Comparar formas de levar dinheiro', 'Entender a saída definitiva'], apps: ['cambio', 'metas', 'carteira'], compact: false },
 ];
 
 export const LESSON_MAP: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
@@ -83,6 +89,7 @@ const CITY_PLACES: PlaceDef[] = [
   { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
   { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
   { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+  { id: 'casa', env: 'cidade', name: 'Minha Casa', subtitle: 'Seu quarto: descanse, planeje e organize', icon: '🏠', color: '#f59e0b' },
 ];
 
 export const PLACES: PlaceDef[] = [

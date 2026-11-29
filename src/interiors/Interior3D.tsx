@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarConfig } from '../types';
-import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeCharacter, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
+import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
+import { CHARACTERS } from '../art/characters';
 
 export interface InteriorInput {
   joy: { x: number; y: number };
@@ -25,12 +27,18 @@ const ROOM_D = 17;
 const SPEED = 6.5;
 
 /** Posição do ponto de interação (na frente do móvel, voltado para o centro da sala). */
+/** Raio de colisão de cada tipo de estação. */
+export const stationRadius = (s: Station) =>
+  s.model === 'buffet' ? 3.1 : s.model === 'blocks' ? 4.6 : s.model === 'screen' ? 3.4 : s.model === 'table' || s.model === 'bed' ? 2.2 : s.model === 'piggy' || s.model === 'kiosk' ? 1.3 : 2;
+
+/** Ponto onde o jogador fica para interagir (sempre fora da área de colisão). */
 export function interactSpot(s: Station): [number, number] {
   const [x, z] = s.pos;
+  const off = Math.max(2.2, stationRadius(s) + 1);
   if (s.model === 'door') return [x, z - 1.6];
-  if (z < -4) return [x, z + 2.4];
-  if (Math.abs(x) > 8.5) return [x - Math.sign(x) * 2.4, z];
-  return [x, z + 2.2];
+  if (z < -4) return [x, z + Math.max(2.4, off)];
+  if (Math.abs(x) > 8.5) return [x - Math.sign(x) * Math.max(2.4, off), z];
+  return [x, z + off];
 }
 
 function buildStation(s: Station, accent: string): { group: THREE.Group; animate?: (t: number) => void } {
@@ -193,6 +201,55 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
       animate = (t) => ((field.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + Math.sin(t * 3) * 0.4);
       break;
     }
+    case 'boutique': {
+      // loja de marca: fachada estreita com vitrine e letreiro
+      add(rbox(3.8, 3.4, 1.4, facade('#ffffff'), 0.3), 0, 1.7, -0.2);
+      add(rbox(3.9, 0.5, 1.5, mat(c, { roughness: 0.4 }), 0.12), 0, 3.25, -0.2);
+      add(rbox(3.2, 2, 0.08, glass('#e0f2fe'), 0.04), 0, 1.35, 0.52);
+      add(new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.42), new THREE.MeshBasicMaterial({ map: signTexture(s.label, c, '#ffffff', 1024, 120), toneMapped: false })), 0, 3.25, 0.56);
+      for (let k = 0; k < 3; k++) add(rbox(0.55, 0.55 + k * 0.15, 0.35, mat(productColors[(k * 2 + s.label.length) % productColors.length]), 0.12), -0.9 + k * 0.9, 0.6, 0.25);
+      break;
+    }
+    case 'bed': {
+      add(rbox(2.4, 0.5, 3.6, mat('#a16207', { roughness: 0.7 }), 0.12), 0, 0.35, 0);
+      add(rbox(2.3, 0.35, 3.4, mat('#f8fafc', { roughness: 0.9 }), 0.15), 0, 0.75, 0);
+      add(rbox(2.3, 0.2, 2.2, mat(c, { roughness: 0.9 }), 0.1), 0, 0.98, 0.55);
+      add(rbox(1.2, 0.3, 0.6, mat('#ffffff', { roughness: 0.9 }), 0.15), 0, 1.05, -1.3);
+      add(rbox(2.5, 1.6, 0.25, mat('#92400e', { roughness: 0.6 }), 0.1), 0, 0.9, -1.85);
+      break;
+    }
+    case 'wardrobe': {
+      add(rbox(2.6, 3.6, 1.1, mat('#b45309', { roughness: 0.6 }), 0.12), 0, 1.8, 0);
+      add(rbox(0.04, 3.3, 0.04, mat('#78350f'), 0.01), 0, 1.8, 0.57);
+      [-0.25, 0.25].forEach((x) => add(sph(0.07, metal('#facc15'), 10), x, 1.8, 0.6));
+      add(rbox(1, 1.6, 0.05, glass('#e0f2fe'), 0.03), -0.65, 2.2, 0.58);
+      break;
+    }
+    case 'piggy': {
+      add(cylM(0.8, 0.9, 1, facade('#f8fafc'), 24), 0, 0.5, 0);
+      const pig = add(sph(0.7, mat('#f9a8d4', { roughness: 0.4 }), 24), 0, 1.55, 0);
+      pig.scale.set(1.25, 1, 1);
+      add(cylM(0.22, 0.22, 0.25, mat('#f472b6'), 16), 0.85, 1.55, 0).rotation.z = Math.PI / 2;
+      [-0.35, 0.35].forEach((z) => add(sph(0.16, mat('#f472b6'), 10), -0.35, 2.1, z));
+      add(rbox(0.4, 0.05, 0.1, mat('#111827'), 0.02), 0, 2.24, 0);
+      const coin = add(cylM(0.18, 0.18, 0.05, metal('#facc15'), 20), 0, 2.7, 0);
+      coin.rotation.x = Math.PI / 2;
+      animate = (t) => {
+        coin.position.y = 2.3 + ((t * 0.8) % 1) * 0.6;
+        coin.rotation.y = t * 4;
+      };
+      break;
+    }
+    case 'pc': {
+      add(rbox(2.6, 0.12, 1.2, mat('#e7e5e4', { roughness: 0.5 }), 0.05), 0, 1.05, 0);
+      [-1.15, 1.15].forEach((x) => add(rbox(0.1, 1, 1.1, mat('#78716c'), 0.03), x, 0.5, 0));
+      add(rbox(1.5, 0.95, 0.08, mat('#0f172a'), 0.04), 0, 1.75, -0.3);
+      const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.8), new THREE.MeshBasicMaterial({ map: signTexture(s.icon, '#1e3a8a', '#ffffff', 256, 160, false), toneMapped: false })), 0, 1.75, -0.25);
+      add(rbox(0.9, 0.04, 0.3, mat('#334155'), 0.02), 0, 1.13, 0.2);
+      add(rbox(0.7, 0.9, 0.7, mat(c), 0.15), 0, 0.6, 1);
+      animate = (t) => ((scr.material as THREE.MeshBasicMaterial).color.setScalar(0.85 + Math.sin(t * 2) * 0.15));
+      break;
+    }
     case 'door': {
       const fr = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.15, 12, 32, Math.PI), neon(accent, 2));
       add(fr, 0, 0.1, 0);
@@ -220,6 +277,12 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     renderer.toneMappingExposure = 0.95;
     renderer.shadowMap.enabled = !mobile;
     mount.appendChild(renderer.domElement);
+    // se o aparelho perder a placa de vídeo (pouca memória), recria a cena em vez de ficar uma tela vazia
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setTimeout(() => useUI.getState().bumpGl(), 300);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(interior.wall).multiplyScalar(0.55);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -307,7 +370,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       });
       scene.add(group);
       if (animate) animators.push(animate);
-      if (s.model !== 'door') colliders.push({ x, z, r: s.model === 'buffet' ? 3.1 : s.model === 'blocks' ? 4.6 : s.model === 'screen' ? 3.4 : s.model === 'table' ? 2.2 : 2 });
+      if (s.model !== 'door') colliders.push({ x, z, r: stationRadius(s) });
       const [ix, iz] = interactSpot(s);
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.0, 32), new THREE.MeshBasicMaterial({ color: interior.accent, transparent: true, opacity: 0.7, toneMapped: false }));
       ring.rotation.x = -Math.PI / 2;
@@ -331,11 +394,14 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       spots.push({ id: s.id, x: ix, z: iz, ring, beacon, label });
       // atendente
       if (s.staff) {
-        const npc = makeAvatar({ skin: ['#c68642', '#f1c27d', '#8d5524'][spots.length % 3], hairStyle: 'curto', hairColor: '#1f2937', shirt: interior.accent, pants: '#1e293b', shoes: '#0f172a', accessory: 'nenhum' });
-        npc.group.scale.setScalar(0.85);
-        npc.group.position.set(x, 0, z - 1.4);
+        // atendente: um dos personagens ilustrados (em 3D), com a camisa da cor do lugar
+        const base = CHARACTERS[(spots.length * 5 + s.id.length) % CHARACTERS.length].avatar;
+        const npc = makeCharacter({ ...base, shirt: interior.accent }, 2.9);
+        const zz = Math.abs(x) > 8.5 && z > -4 ? z : z - 1.4;
+        const xx = Math.abs(x) > 8.5 && z > -4 ? x + Math.sign(x) * 1.4 : x;
+        npc.group.position.set(xx, 0, zz);
         scene.add(npc.group);
-        animators.push((t) => animateWalk(npc, t, false));
+        animators.push((t) => animateCharacter(npc, t + spots.length, false, 0));
       }
     }
 
@@ -401,6 +467,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const pl = rig.group.position;
     camera.position.set(pl.x, camOffset.y, pl.z + camOffset.z);
     const loop = () => {
+      setCharacterCameraYaw(0);
       raf = requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
@@ -502,7 +569,9 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       pmrem.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
       renderer.dispose();
+      renderer.forceContextLoss();
       mount.removeChild(renderer.domElement);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

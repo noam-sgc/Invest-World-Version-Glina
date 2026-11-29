@@ -1,3 +1,4 @@
+import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
@@ -29,6 +30,14 @@ export function BolsaApp() {
 
   return (
     <>
+      <div className="card-light row" style={{ background: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', color: '#fff', alignItems: 'center' }}>
+        <span style={{ fontSize: 30 }}>💹</span>
+        <div className="grow">
+          <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
+          <div className="tiny" style={{ opacity: 0.85 }}>Sua corretora: leva suas ordens à Bolsa de Solara e às bolsas de outros países. A IW também tem ações na Bolsa: IWIN3.</div>
+        </div>
+        <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
+      </div>
       <div className="tabs">
         {(['BR', 'EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'comparar'] as const).map((t) => (
           <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
@@ -38,7 +47,7 @@ export function BolsaApp() {
       </div>
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'dos EUA' : tab === 'EUROPA' ? 'da Europa' : 'da Ásia'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os BDRs (aba 🇧🇷), negociados em IW$.
+          Ativos {tab === 'EUA' ? 'dos EUA' : tab === 'EUROPA' ? 'da Europa' : 'da Ásia'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba 🇧🇷), negociados em IW$.
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
@@ -129,7 +138,9 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
             <button className="btn xs light" onClick={() => setQty(qty + 1)}>+</button>
           </div>
           <div className="small">
-            Total: <b>{localFmt(a, cost)}</b> · Seu saldo {a.currency === 'BRL' ? 'em IW$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
+            Valor: <b>{localFmt(a, cost)}</b> · Taxa da Bolsa ({(EXCHANGE_FEES.trade * 100).toFixed(2)}%): <b>{localFmt(a, tradeFee(cost))}</b>
+            <br />
+            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'em IW$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
           </div>
           <div className="row">
             <button className="btn green grow" onClick={() => trade('buy')}>

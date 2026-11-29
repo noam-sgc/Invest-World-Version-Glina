@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine, LineChart } from '../components/Charts';
 import { Modal } from '../components/Common';
-import { CONCEPT_KEYWORDS } from '../data/tests';
+import { EXPLAIN_CHOICES } from '../data/tests';
 import { CotaGrid, CotaLegend, TypesComparison } from '../phone/apps/BusinessApps';
 import { fxAsk, useGame } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
-import { money, normalize, pct, pushHistory } from '../utils';
+import { money, pct, pushHistory } from '../utils';
 import { LearningTest, ReportView } from './LearningTest';
 
 const STEPS = ['Início', 'Teste inicial', 'Cota', 'Tokenização', 'Carteira', 'Risco', 'Internacional', 'Comparar', 'Explique', 'Teste final', 'Relatório'];
@@ -116,7 +116,7 @@ export function Intro({ onNext }: { onNext: () => void }) {
     <>
       <Lume>
         Olá! Eu sou o Lume 🌍. Nesta missão (≈15 min) você vai entender, na prática, o que é uma <b>cota tokenizada</b>: o que ela representa, o que <b>não</b> garante e quais
-        riscos e perguntas considerar antes de investir — inclusive fora do Brasil.
+        riscos e perguntas considerar antes de investir — inclusive fora de Solara.
       </Lume>
       <div className="panel col">
         <h3>Os 5 conceitos da missão</h3>
@@ -155,8 +155,8 @@ export function StepCota({ onNext }: { onNext: () => void }) {
   return (
     <>
       <Lume>
-        Esta é a <b>Mundo Tech</b>, uma startup fictícia. Ela foi dividida em <b>100 cotas</b> iguais — cada uma representa <b>1%</b> da participação econômica definida pelas
-        regras do jogo. A dona, Ana, ficou com 60 e ofereceu 40 no mercado, a IW$ {l.price.toFixed(2)} cada.
+        Esta é a <b>Mundo Tech</b>, uma startup (empresa limitada). O capital dela foi dividido em <b>100 cotas</b> iguais: cada uma é <b>1%</b> da empresa e dá direito a 1% dos
+        lucros (e das perdas). A dona, Ana, ficou com 60 e ofereceu 40, a IW$ {l.price.toFixed(2)} cada.
       </Lume>
       <div className="card-light col">
         <CotaGrid total={100} owner={60} mine={mine} others={Math.max(0, 40 - l.available - mine)} />
@@ -432,7 +432,7 @@ const PROFILE_QS = [
 ] as const;
 
 const OPTIONS = [
-  { id: 'reais', label: '🇧🇷 Renda fixa em reais (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
+  { id: 'reais', label: '☀️ Renda fixa em Real Solar (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
   { id: 'etf', label: '🇺🇸 ETF 500 Gigantes EUA (em dólar)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
   { id: 'tbond', label: '🇺🇸 Título do Tesouro dos EUA (em dólar)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
   { id: 'cota', label: '🪙 Cotas da Mundo Tech', ret: { base: 0.15, usdUp: 0.15, usdDown: 0.15, crash: -0.45 } },
@@ -536,10 +536,10 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
         </div>
       )}
       {showModal && (
-        <Modal title="Do Brasil para o mundo: caminhos" onClose={() => setShowModal(false)}>
+        <Modal title="De Solara para o mundo: caminhos" onClose={() => setShowModal(false)}>
           <div className="small col">
-            <div>🇧🇷 <b>BDRs</b>: recibos na bolsa brasileira, em reais, que representam ações estrangeiras.</div>
-            <div>🧺 <b>ETFs brasileiros de índices internacionais</b>: compra-se no Brasil, em reais.</div>
+            <div>☀️ <b>RSDRs</b> (DRs da República de Solara): recibos na Bolsa de Solara, em IW$, que representam ações estrangeiras.</div>
+            <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se em Solara, em reais.</div>
             <div>🏦 <b>Conta em corretora no exterior</b>: compra direta de ações, ETFs e títulos; exige câmbio.</div>
             <div>✅ Use apenas <b>instituições habilitadas</b>; confira custos de câmbio (spread, impostos), corretagem e taxas.</div>
             <div>🧾 Há regras de <b>tributação e declaração</b> específicas — consulte fontes oficiais.</div>
@@ -552,11 +552,11 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
 }
 
 const STATEMENTS = [
-  { t: 'É um valor mobiliário com direitos definidos pela sua classe e por regras do mercado regulado.', a: 'acao' },
-  { t: 'Representa uma participação econômica fictícia definida pelas regras do jogo.', a: 'cota' },
-  { t: 'Unidade digital que pode representar diferentes coisas, dependendo do sistema.', a: 'token' },
-  { t: 'Não tem valor fora do Invest World.', a: 'cota' },
-  { t: 'É negociada em bolsa (como a B3) por meio de corretoras.', a: 'acao' },
+  { t: 'É uma parte do capital de uma sociedade anônima (S.A.).', a: 'acao' },
+  { t: 'É uma parte do capital de uma empresa limitada (Ltda); os sócios ficam no contrato social.', a: 'cota' },
+  { t: 'Unidade digital que pode representar diferentes coisas, dependendo de quem o emitiu.', a: 'token' },
+  { t: 'Para vender, normalmente é preciso alterar o contrato da empresa e combinar com os outros sócios.', a: 'cota' },
+  { t: 'Em empresas de capital aberto, é negociada na bolsa (como a Bolsa de Solara) por meio de corretoras.', a: 'acao' },
   { t: 'Seu significado e seus direitos dependem de quem o emitiu e das regras da rede.', a: 'token' },
 ];
 
@@ -566,12 +566,12 @@ export function StepCompare({ onNext }: { onNext: () => void }) {
   const done = Object.keys(ans).length === STATEMENTS.length;
   return (
     <>
-      <Lume>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota tokenizada do jogo</b> ou <b>Token genérico</b>.</Lume>
+      <Lume>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota</b> ou <b>Token</b>.</Lume>
       {STATEMENTS.map((st, i) => (
         <div key={i} className="card-light col" style={{ gap: 6 }}>
           <div className="small bold">{st.t}</div>
           <div className="row wrap" style={{ gap: 6 }}>
-            {[['acao', '📄 Ação'], ['cota', '🎮 Cota IW'], ['token', '🪙 Token']].map(([id, label]) => (
+            {[['acao', '📄 Ação'], ['cota', '🤝 Cota'], ['token', '🪙 Token']].map(([id, label]) => (
               <button
                 key={id}
                 className={`btn xs ${ans[i] ? (id === st.a ? 'green' : ans[i] === id ? 'red' : 'light') : 'light'}`}
@@ -605,42 +605,42 @@ export function StepCompare({ onNext }: { onNext: () => void }) {
 }
 
 export function StepExplain({ onNext }: { onNext: () => void }) {
-  const [txt, setTxt] = useState<Record<string, string>>({});
-  const [checked, setChecked] = useState(false);
-  const keys = Object.keys(CONCEPT_KEYWORDS);
-  const feedback = (k: string) => {
-    const c = CONCEPT_KEYWORDS[k];
-    const n = normalize(txt[k] ?? '');
-    const hits = c.keywords.filter((w) => n.includes(normalize(w).trim()));
-    return { ok: hits.length >= 1 && n.split(/\s+/).length >= 4, hits };
+  const [pick, setPick] = useState<Record<string, number>>({});
+  const all = EXPLAIN_CHOICES.every((c) => pick[c.key] !== undefined);
+  const right = EXPLAIN_CHOICES.filter((c) => pick[c.key] === c.answer).length;
+  const finish = () => {
+    useGame.getState().setJourney({ explanations: Object.fromEntries(EXPLAIN_CHOICES.map((c) => [c.label, c.options[pick[c.key]]])) });
+    onNext();
   };
-  const allFilled = keys.every((k) => (txt[k] ?? '').trim().split(/\s+/).length >= 3);
   return (
     <>
-      <Lume>Agora é com você: explique os 5 conceitos <b>com suas próprias palavras</b>. Não precisa ser perfeito!</Lume>
-      {keys.map((k) => {
-        const c = CONCEPT_KEYWORDS[k];
-        const f = feedback(k);
+      <Lume>Agora é com você! Para cada conceito, <b>toque na frase que explica melhor</b>. Eu digo na hora se acertou.</Lume>
+      {EXPLAIN_CHOICES.map((c) => {
+        const p = pick[c.key];
         return (
-          <div key={k} className="card-light col">
-            <div className="bold">{c.prompt}</div>
-            <textarea className="input" rows={2} value={txt[k] ?? ''} onChange={(e) => setTxt({ ...txt, [k]: e.target.value })} maxLength={400} aria-label={c.prompt} />
-            {checked && (
-              <div className={`notice ${f.ok ? 'ok' : 'warn'} small`}>
-                {f.ok ? '✅ Boa explicação!' : '🔁 Dá para melhorar.'} Uma forma de dizer: <i>{c.model}</i>
-              </div>
-            )}
+          <div key={c.key} className="card-light col">
+            <div className="bold">{c.q}</div>
+            {c.options.map((o, k) => (
+              <button
+                key={k}
+                className={`quiz-opt ${p === undefined ? '' : k === c.answer ? 'right' : k === p ? 'wrong' : ''}`}
+                disabled={p !== undefined}
+                onClick={() => setPick({ ...pick, [c.key]: k })}
+              >
+                {String.fromCharCode(65 + k)}) {o}
+              </button>
+            ))}
+            {p !== undefined && <div className={`notice ${p === c.answer ? 'ok' : 'warn'} small`}>{p === c.answer ? '✅ Isso mesmo!' : `💡 A melhor frase é: "${c.options[c.answer]}"`}</div>}
           </div>
         );
       })}
-      {!checked ? (
-        <button className="btn green big" disabled={!allFilled} onClick={() => { setChecked(true); useGame.getState().setJourney({ explanations: Object.fromEntries(keys.map((k) => [CONCEPT_KEYWORDS[k].label, txt[k]])) }); }}>
-          Ver feedback do Lume
-        </button>
-      ) : (
-        <button className="btn yellow big" onClick={onNext}>
-          Ir para o teste final →
-        </button>
+      {all && (
+        <>
+          <Lume>Você acertou {right} de {EXPLAIN_CHOICES.length}! Falta só o desafio final.</Lume>
+          <button className="btn yellow big" onClick={finish}>
+            Continuar para o desafio final →
+          </button>
+        </>
       )}
     </>
   );

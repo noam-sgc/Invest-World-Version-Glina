@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Modal } from '../components/Common';
 import { LessonPlayer, TopicCard } from '../components/Lesson';
 import { LumeSVG } from '../components/Characters';
@@ -19,6 +19,11 @@ import { CotasApp, EmpresaApp, TypesComparison } from '../phone/apps/BusinessApp
 import { Joystick } from '../screens/WorldScreen';
 import { QUEST, questStep } from '../journey/quest';
 import QuestPanel from '../journey/QuestPanel';
+import { CompanyCard } from '../components/CityInfo';
+import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
+import { ASSET_MAP } from '../data/assets';
+import { priceBRL } from '../store/game';
+import { StepInternational } from '../screens/JourneyScreen';
 
 const Interior3D = lazy(() => import('./Interior3D'));
 
@@ -73,6 +78,10 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
       return <TopicCard topic={TOPIC_MAP[arg]} />;
     case 'goals':
       return <App><MetasApp /></App>;
+    case 'brand':
+      return <CompanyCard id={arg} onClose={close} />;
+    case 'mycompany':
+      return <App><EmpresaApp /></App>;
     case 'wallet':
       return <App><CarteiraApp /></App>;
     case 'bank':
@@ -107,12 +116,27 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
       return <WorldMapActivity />;
     case 'scenario':
       return <ScenarioActivity />;
+    case 'mission':
+      return <StepInternational onNext={close} />;
   }
   return null;
 }
 
 export default function InteriorScreen({ place }: { place: PlaceId }) {
-  const interior = INTERIORS[place];
+  const baseInterior = INTERIORS[place];
+  const glEpoch = useUI((u) => u.glEpoch);
+  const myCompany = useGame((s) => s.company);
+  const myOthers = useGame((s) => s.otherCompanies);
+  const shopCo = place === 'shopping' ? [myCompany, ...(myOthers ?? [])].find((c) => c && zoneOfLocation(c.location) === 'shopping') : null;
+  const shopKey = shopCo ? `${shopCo.id}|${shopCo.name}|${shopCo.color}` : '';
+  const interior = useMemo(
+    () =>
+      shopCo
+        ? { ...baseInterior, stations: [...baseInterior.stations, { id: 'minhaloja', label: shopCo.name, icon: '⭐', verb: 'Ver a minha loja', hint: 'Sua empresa tem uma loja aqui no shopping!', model: 'boutique' as const, pos: [0, 0.2] as [number, number], panel: 'mycompany', color: shopCo.color }] }
+        : baseInterior,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [baseInterior, shopKey],
+  );
   const def = PLACE_MAP[place];
   const profile = useGame((s) => s.profile);
   const cash = useGame((s) => s.cash);
@@ -144,7 +168,13 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       return;
     }
     if (s.panel === 'friends') return useUI.getState().go('friends');
-    if (s.panel === 'mission') return useUI.getState().go('journey');
+    if (s.panel === 'avatar') return useUI.getState().go('avatar');
+    if (s.panel === 'report') return useUI.getState().go('report');
+    if (s.panel === 'rest') {
+      useGame.getState().tick(7);
+      useUI.getState().toast({ icon: '😴', title: 'Você dormiu bem! Passou 1 semana.', body: 'Confira na carteira como seus investimentos se moveram.', kind: 'info' });
+      return;
+    }
     if (s.panel.startsWith('lib:')) return useUI.getState().openLibrary(null, s.panel.slice(4));
     setOpen(s);
     setUsed((u) => (u.includes(s.id) ? u : [...u, s.id]));
@@ -185,7 +215,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
+        <Interior3D key={glEpoch} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
       </Suspense>
 
       <div className="interior-top">
@@ -246,6 +276,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
             <LumeSVG size={44} talking />
             <div className="speech left small" style={{ flex: 1 }}>{open.hint}</div>
           </div>
+          {ownerOfPanel(place, open.panel) && <OwnerBanner id={ownerOfPanel(place, open.panel)!} />}
           {content}
         </Modal>
       )}
@@ -289,6 +320,32 @@ export function QuestBanner({ here, onDoNow, onGuide }: { here: boolean; onDoNow
           </button>
         )
       )}
+    </div>
+  );
+}
+
+/** Faixa que mostra a empresa dona do lugar e o preço da ação dela. */
+function OwnerBanner({ id }: { id: string }) {
+  const sf = STOREFRONT_MAP[id];
+  const s = useGame();
+  const [more, setMore] = useState(false);
+  if (!sf?.assetId) return null;
+  const a = ASSET_MAP[sf.assetId];
+  const p = priceBRL(s, a.id);
+  const ch = s.market.prices[a.id] / (s.market.open[a.id] ?? a.basePrice) - 1;
+  return (
+    <div className="card-light col mb" style={{ gap: 6, borderLeft: `5px solid ${sf.color}` }}>
+      <div className="row" style={{ alignItems: 'center' }}>
+        <span style={{ fontSize: 22 }}>{sf.icon}</span>
+        <div className="grow small">
+          Este lugar é da empresa <b>{sf.name}</b>, que tem ações na Bolsa: <b>{a.ticker}</b> a <b>{money(p)}</b>{' '}
+          <span style={{ color: ch >= 0 ? '#16a34a' : '#dc2626' }}>{ch >= 0 ? '▲' : '▼'} {(Math.abs(ch) * 100).toFixed(2)}%</span>
+        </div>
+        <button className="btn xs yellow" onClick={() => setMore(!more)}>
+          {more ? 'Fechar' : '📈 Ações'}
+        </button>
+      </div>
+      {more && <CompanyCard id={id} />}
     </div>
   );
 }

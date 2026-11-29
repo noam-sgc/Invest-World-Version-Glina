@@ -1,9 +1,11 @@
+import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
+import { firstSentence } from '../lume/quiz';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
 import { Rich, speak } from './Common';
 import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
-import { defaultChips, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
+import { defaultChips, setLearned, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
 import { nextMission } from '../data/missions';
 import { ENV_MAP } from '../data/lessons';
 import { levelFromXp } from '../utils';
@@ -23,6 +25,7 @@ export function useLumeContext(): () => LumeContext {
     const q = s.mode === 'compacta' && !s.journey.done ? questStep(s.journey.step) : null;
     return {
       playerName: s.profile.name,
+      seenQuestions: s.seenQuestions ?? [],
       cash: s.cash,
       totalWealth: portfolioBreakdown(s, Object.values(useNet.getState().listings)).total,
       level,
@@ -50,11 +53,13 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
   const [chips, setChips] = useState<string[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const getCtx = useLumeContext();
+  const learned = useGame((s) => s.learned);
+  useEffect(() => setLearned(learned ?? []), [learned]);
 
   useEffect(() => {
     if (open && chat.length === 0) {
       const ctx = getCtx();
-      addChat({ from: 'lume', text: `Oi, ${ctx.playerName}! Eu sou o Lume 🌍, seu guia no Invest World. Pode me perguntar qualquer coisa sobre educação financeira ou sobre o jogo — funciono aqui no seu aparelho, sem internet. O que vamos aprender hoje?` });
+      addChat({ from: 'lume', text: `Oi, ${ctx.playerName}! Eu sou o Lume 🌍, seu guia no Invest World. Pode me perguntar qualquer coisa sobre educação financeira ou sobre o jogo — funciono aqui no seu aparelho e, quando você pedir, pesquiso em fontes confiáveis na internet (é só dizer "pesquise sobre…"). O que vamos aprender hoje?` });
       setChips(defaultChips(ctx));
     } else if (open && chips.length === 0) setChips(defaultChips(getCtx()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -79,16 +84,49 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     setTyping(true);
     setChips([]);
     const reply = think(question, getCtx(), memory);
+    if (memory.seen?.length) useGame.getState().markQuestions(memory.seen);
     setTimeout(() => {
       addChat({ from: 'lume', text: reply.text });
       if (useGame.getState().settings.lumeSpeaks) speak(reply.text, true);
       setChips(reply.chips);
       setLastAction(reply.action ?? null);
-      setTyping(false);
+      if (!reply.research) setTyping(false);
+      else runResearch(reply.research);
     }, Math.min(1200, 350 + reply.text.length * 3));
   };
 
   const [lastAction, setLastAction] = useState<LumeAction | null>(null);
+
+  /** Pesquisa em fontes confiáveis e guarda o que aprendeu no jogo. */
+  const runResearch = async (q: string) => {
+    if (q === '__indicadores__') {
+      const d = await realIndicators();
+      addChat({
+        from: 'lume',
+        text: d
+          ? `📊 Indicadores REAIS do Banco Central${d.date ? ` (${d.date})` : ''}:\n• Selic (meta): ${d.selic?.toLocaleString('pt-BR') ?? '—'}% ao ano\n• IPCA acumulado em 12 meses: ${d.ipca12?.toLocaleString('pt-BR') ?? '—'}%\n• Dólar: R$ ${d.dolar?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—'}\n\n🔗 Fonte: Banco Central do Brasil (dados abertos). No jogo, os valores são fictícios e mudam com as notícias.`
+          : 'Não consegui falar com o Banco Central agora (sem internet ou acesso bloqueado). Os indicadores do jogo continuam funcionando normalmente!',
+      });
+      setChips(['O que é Selic?', 'O que é IPCA?']);
+      setTyping(false);
+      return;
+    }
+    const r = await research(q, useGame.getState().day);
+    if (r.ok) {
+      r.facts.forEach((f) => useGame.getState().addLearned(f));
+      setLearned(useGame.getState().learned);
+      const f = r.facts[0];
+      addChat({
+        from: 'lume',
+        text: `📚 Aprendi isto sobre **${f.title}**:\n\n${firstSentence(f.extract)}${r.facts[1] ? `\n\nTambém li sobre **${r.facts[1].title}**.` : ''}\n\n🔗 Fonte: ${f.source} — ${f.url}\n\nGuardei no jogo: vou usar isso nas respostas e nas próximas perguntas. Para se aprofundar, os portais oficiais são ótimos: ${OFFICIAL_SOURCES.slice(0, 2).map((o) => o.name).join(' e ')}.`,
+      });
+      setChips(['Me faz uma pergunta sobre isso', 'Outra pergunta']);
+    } else {
+      addChat({ from: 'lume', text: `🔎 ${r.message}` });
+      setChips(['Me faz uma pergunta', 'O que é inflação?']);
+    }
+    setTyping(false);
+  };
 
   const runAction = (a: LumeAction) => {
     const ui = useUI.getState();

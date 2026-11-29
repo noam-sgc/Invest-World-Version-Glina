@@ -129,8 +129,8 @@ export default function SettingsPanel() {
           <div className="notice dark small">As cotações mudam todo dia e chegam cerca de 3 notícias por mês. O jogo salva automaticamente no seu navegador.</div>
           <div className="row wrap">
             {screen !== 'title' && (
-              <button className="btn" onClick={() => { close(); useUI.getState().home(); }}>
-                🏠 Tela inicial
+              <button className="btn" onClick={() => (started ? useUI.getState().setExit(true) : (close(), useUI.getState().home()))}>
+                🚪 Sair para a tela inicial
               </button>
             )}
             {started && (

@@ -2,23 +2,29 @@ import type { AssetDef, Currency, FixedIncomeDef } from '../types';
 
 // Todas as empresas, fundos e índices são FICTÍCIOS, criados para fins educativos.
 export const ASSETS: AssetDef[] = [
-  // ---------- Brasil: ações ----------
-  { id: 'ENRG3', ticker: 'ENRG3', name: 'Energia Solar Brasil', kind: 'acao', market: 'BR', sector: 'Energia', currency: 'BRL', basePrice: 34.5, volatility: 0.018, drift: 0.0004, dividendYield: 0.06, risk: 'médio', description: 'Gera e distribui energia limpa em várias cidades. Paga dividendos regulares.' },
+  // ---------- Solara: ações ----------
+  { id: 'ENRG3', ticker: 'ENRG3', name: 'Energia Solar Solara', kind: 'acao', market: 'BR', sector: 'Energia', currency: 'BRL', basePrice: 34.5, volatility: 0.018, drift: 0.0004, dividendYield: 0.06, risk: 'médio', description: 'Gera e distribui energia limpa em várias cidades. Paga dividendos regulares.' },
   { id: 'BNCO4', ticker: 'BNCO4', name: 'Banco Horizonte', kind: 'acao', market: 'BR', sector: 'Financeiro', currency: 'BRL', basePrice: 27.8, volatility: 0.016, drift: 0.0003, dividendYield: 0.07, risk: 'médio', description: 'Banco de varejo com contas, cartões e empréstimos. Lucra mais quando os juros sobem.' },
   { id: 'VARJ3', ticker: 'VARJ3', name: 'Varejo Popular', kind: 'acao', market: 'BR', sector: 'Varejo', currency: 'BRL', basePrice: 12.4, volatility: 0.028, drift: 0.0002, dividendYield: 0.02, risk: 'alto', description: 'Rede de lojas de eletrodomésticos. Sensível ao consumo das famílias e aos juros.' },
   { id: 'AGRO3', ticker: 'AGRO3', name: 'AgroVale', kind: 'acao', market: 'BR', sector: 'Agronegócio', currency: 'BRL', basePrice: 45.2, volatility: 0.02, drift: 0.0004, dividendYield: 0.04, risk: 'médio', description: 'Produz e exporta grãos. Ganha com o dólar alto, pois vende para fora.' },
-  { id: 'TECH3', ticker: 'TECH3', name: 'TechNova Brasil', kind: 'acao', market: 'BR', sector: 'Tecnologia', currency: 'BRL', basePrice: 18.9, volatility: 0.032, drift: 0.0006, dividendYield: 0.0, risk: 'alto', description: 'Desenvolve aplicativos e software. Cresce rápido, mas o preço oscila bastante.' },
+  { id: 'TECH3', ticker: 'TECH3', name: 'TechNova Solara', kind: 'acao', market: 'BR', sector: 'Tecnologia', currency: 'BRL', basePrice: 18.9, volatility: 0.032, drift: 0.0006, dividendYield: 0.0, risk: 'alto', description: 'Desenvolve aplicativos e software. Cresce rápido, mas o preço oscila bastante.' },
   { id: 'SAUD3', ticker: 'SAUD3', name: 'Saúde Viva', kind: 'acao', market: 'BR', sector: 'Saúde', currency: 'BRL', basePrice: 22.1, volatility: 0.015, drift: 0.0003, dividendYield: 0.03, risk: 'baixo', description: 'Rede de clínicas e laboratórios. Demanda estável mesmo em crises.' },
   { id: 'MINR3', ticker: 'MINR3', name: 'Mineração Serra Azul', kind: 'acao', market: 'BR', sector: 'Mineração', currency: 'BRL', basePrice: 61.3, volatility: 0.024, drift: 0.0002, dividendYield: 0.09, risk: 'alto', description: 'Extrai minério de ferro e exporta para a Ásia. Depende da economia chinesa fictícia.' },
-  // ---------- Brasil: ETFs, FIIs, índice ----------
-  { id: 'IBOV11', ticker: 'IBOV11', name: 'ETF Índice Brasil', kind: 'etf', market: 'BR', sector: 'Índice', currency: 'BRL', basePrice: 118.0, volatility: 0.011, drift: 0.0003, dividendYield: 0.0, risk: 'médio', description: 'ETF fictício que replica um índice das maiores empresas da bolsa brasileira do jogo. Uma cota = um pedacinho de várias empresas.' },
+  { id: 'IWIN3', ticker: 'IWIN3', name: 'IW Investimentos', kind: 'acao', market: 'BR', sector: 'Financeiro', currency: 'BRL', basePrice: 31.2, volatility: 0.022, drift: 0.0004, dividendYield: 0.025, risk: 'médio', description: 'A corretora do app que você usa para investir. Ganha com taxas e com o número de clientes: sobe quando mais gente investe e a bolsa está animada.' },
+  { id: 'REST3', ticker: 'REST3', name: 'Restaurantes Sabor & Cia', kind: 'acao', market: 'BR', sector: 'Consumo', currency: 'BRL', basePrice: 22.4, volatility: 0.02, drift: 0.0003, dividendYield: 0.03, risk: 'médio', description: 'Dona do Restaurante da Cidade do Dinheiro. Vende mais quando as pessoas têm dinheiro sobrando para comer fora.' },
+  { id: 'MERC3', ticker: 'MERC3', name: 'Supermercados Bom Preço', kind: 'acao', market: 'BR', sector: 'Varejo', currency: 'BRL', basePrice: 16.8, volatility: 0.013, drift: 0.0003, dividendYield: 0.045, risk: 'baixo', description: 'Dona do Mercado. Vende itens essenciais: costuma oscilar menos, mesmo em crises.' },
+  { id: 'MODA3', ticker: 'MODA3', name: 'Moda Urbana', kind: 'acao', market: 'BR', sector: 'Varejo', currency: 'BRL', basePrice: 12.3, volatility: 0.026, drift: 0.0002, dividendYield: 0.02, risk: 'alto', description: 'Rede de roupas e tênis do Shopping. Depende de tendências e da renda das famílias.' },
+  { id: 'BRIQ3', ticker: 'BRIQ3', name: 'Brinquedos Alegria', kind: 'acao', market: 'BR', sector: 'Consumo', currency: 'BRL', basePrice: 9.7, volatility: 0.028, drift: 0.0002, dividendYield: 0.015, risk: 'alto', description: 'Loja de brinquedos do Shopping. Vende muito no Dia das Crianças e no fim do ano (receita sazonal).' },
+  { id: 'CONE3', ticker: 'CONE3', name: 'Conecta Celulares', kind: 'acao', market: 'BR', sector: 'Tecnologia', currency: 'BRL', basePrice: 27.5, volatility: 0.024, drift: 0.0004, dividendYield: 0.01, risk: 'alto', description: 'Loja de celulares do Shopping. Ganha com lançamentos, mas sofre com o dólar alto (aparelhos importados).' },
+  // ---------- Solara: ETFs, FIIs, índice ----------
+  { id: 'IBOV11', ticker: 'IBOV11', name: 'ETF Índice Solara', kind: 'etf', market: 'BR', sector: 'Índice', currency: 'BRL', basePrice: 118.0, volatility: 0.011, drift: 0.0003, dividendYield: 0.0, risk: 'médio', description: 'ETF fictício que replica um índice das maiores empresas da Bolsa de Solara do jogo. Uma cota = um pedacinho de várias empresas.' },
   { id: 'DIVS11', ticker: 'DIVS11', name: 'ETF Dividendos BR', kind: 'etf', market: 'BR', sector: 'Índice', currency: 'BRL', basePrice: 74.0, volatility: 0.009, drift: 0.0003, dividendYield: 0.05, risk: 'médio', description: 'Reúne empresas fictícias que costumam distribuir dividendos.' },
   { id: 'LOGI11', ticker: 'LOGI11', name: 'FII Galpões Logísticos', kind: 'fii', market: 'BR', sector: 'Imobiliário', currency: 'BRL', basePrice: 98.0, volatility: 0.007, drift: 0.0002, dividendYield: 0.1, risk: 'médio', description: 'Fundo imobiliário fictício dono de galpões alugados para empresas de entrega. Distribui aluguéis mensalmente.' },
   { id: 'SHOP11', ticker: 'SHOP11', name: 'FII Shoppings Centro', kind: 'fii', market: 'BR', sector: 'Imobiliário', currency: 'BRL', basePrice: 86.0, volatility: 0.009, drift: 0.0001, dividendYield: 0.09, risk: 'médio', description: 'Fundo imobiliário fictício com participação em shoppings. Sofre quando o consumo cai.' },
-  { id: 'IWBR', ticker: 'IW-BR', name: 'Índice Invest Brasil', kind: 'indice', market: 'BR', sector: 'Índice', currency: 'BRL', basePrice: 128450, volatility: 0.01, drift: 0.0003, dividendYield: 0, risk: 'médio', description: 'Índice fictício inspirado no Ibovespa: mede a média das principais ações brasileiras do jogo. Não se compra um índice diretamente — compra-se um ETF que o acompanha.' },
-  // ---------- BDRs (negociados no Brasil, em IW$) ----------
-  { id: 'NUVM34', ticker: 'NUVM34', name: 'BDR CloudMax', kind: 'bdr', market: 'BR', sector: 'Tecnologia', currency: 'BRL', basePrice: 52.0, volatility: 0.022, drift: 0.0005, dividendYield: 0.005, risk: 'alto', description: 'BDR (recibo negociado no Brasil) que representa ações da CloudMax, empresa fictícia dos EUA. Varia com a ação lá fora E com o dólar.' },
-  { id: 'AUTO34', ticker: 'AUTO34', name: 'BDR Volta Motors', kind: 'bdr', market: 'BR', sector: 'Automotivo', currency: 'BRL', basePrice: 39.0, volatility: 0.03, drift: 0.0003, dividendYield: 0, risk: 'alto', description: 'BDR de uma montadora fictícia de carros elétricos dos EUA.' },
+  { id: 'IWBR', ticker: 'IW-SOL', name: 'Índice Invest Solara', kind: 'indice', market: 'BR', sector: 'Índice', currency: 'BRL', basePrice: 128450, volatility: 0.01, drift: 0.0003, dividendYield: 0, risk: 'médio', description: 'Índice fictício inspirado no Ibovespa: mede a média das principais ações brasileiras do jogo. Não se compra um índice diretamente — compra-se um ETF que o acompanha.' },
+  // ---------- RSDRs (negociados em Solara, em IW$) ----------
+  { id: 'NUVM34', ticker: 'NUVM34', name: 'RSDR CloudMax', kind: 'bdr', market: 'BR', sector: 'Tecnologia', currency: 'BRL', basePrice: 52.0, volatility: 0.022, drift: 0.0005, dividendYield: 0.005, risk: 'alto', description: 'RSDR (recibo negociado no Brasil) que representa ações da CloudMax, empresa fictícia dos EUA. Varia com a ação lá fora E com o dólar.' },
+  { id: 'AUTO34', ticker: 'AUTO34', name: 'RSDR Volta Motors', kind: 'bdr', market: 'BR', sector: 'Automotivo', currency: 'BRL', basePrice: 39.0, volatility: 0.03, drift: 0.0003, dividendYield: 0, risk: 'alto', description: 'RSDR de uma montadora fictícia de carros elétricos dos EUA.' },
   // ---------- EUA ----------
   { id: 'CLDM', ticker: 'CLDM', name: 'CloudMax Inc.', kind: 'acao', market: 'EUA', sector: 'Tecnologia', currency: 'USD', basePrice: 182.0, volatility: 0.02, drift: 0.0005, dividendYield: 0.005, risk: 'alto', description: 'Empresa fictícia de computação em nuvem listada na "Nasdaq do jogo".' },
   { id: 'BURG', ticker: 'BURG', name: 'Burger Planet', kind: 'acao', market: 'EUA', sector: 'Consumo', currency: 'USD', basePrice: 96.0, volatility: 0.012, drift: 0.0003, dividendYield: 0.025, risk: 'médio', description: 'Rede multinacional fictícia de lanchonetes presente em 80 países.' },
@@ -45,12 +51,12 @@ export const KIND_LABEL: Record<string, string> = {
   acao: 'Ação',
   etf: 'ETF',
   fii: 'FII',
-  bdr: 'BDR',
+  bdr: 'RSDR',
   indice: 'Índice',
 };
 
 export const MARKET_LABEL: Record<string, string> = {
-  BR: '🇧🇷 Brasil',
+  BR: '☀️ Solara',
   EUA: '🇺🇸 EUA',
   EUROPA: '🇪🇺 Europa',
   ASIA: '🇯🇵 Ásia',

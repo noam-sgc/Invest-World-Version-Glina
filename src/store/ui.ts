@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import type { AppId, PlaceId } from '../types';
 
@@ -24,12 +25,20 @@ interface UIState {
   chatOpen: boolean;
   mapOpen: boolean;
   settingsOpen: boolean;
+  exitOpen: boolean;
+  setExit: (open: boolean) => void;
   libraryTopic: string | null;
   libraryTab: string;
   toasts: Toast[];
   achievementPopup: string | null;
   levelUp: number | null;
   paused: boolean;
+  /** quantos testes/quizzes estão abertos (o relógio do jogo para) */
+  testing: number;
+  /** muda quando a cena 3D precisa ser recriada */
+  glEpoch: number;
+  bumpGl: () => void;
+  setTesting: (delta: number) => void;
   go: (s: Screen) => void;
   back: () => void;
   home: () => void;
@@ -69,6 +78,10 @@ export const useUI = create<UIState>((set, get) => ({
   achievementPopup: null,
   levelUp: null,
   paused: false,
+  testing: 0,
+  glEpoch: 0,
+  bumpGl: () => set((st) => ({ glEpoch: st.glEpoch + 1 })),
+  setTesting: (delta) => set((st) => ({ testing: Math.max(0, st.testing + delta) })),
   // navegação com histórico: "Voltar" sempre retorna para a tela de origem
   go: (screen) => {
     const cur = get().screen;
@@ -90,6 +103,8 @@ export const useUI = create<UIState>((set, get) => ({
   setChat: (chatOpen) => set({ chatOpen }),
   setMap: (mapOpen) => set({ mapOpen }),
   setSettings: (settingsOpen) => set({ settingsOpen }),
+  exitOpen: false,
+  setExit: (exitOpen) => set({ exitOpen, settingsOpen: false }),
   openLibrary: (topic = null, tab = 'modulos') => {
     const cur = get().screen;
     set({
@@ -112,3 +127,25 @@ export const useUI = create<UIState>((set, get) => ({
 }));
 
 export const toast = (t: Omit<Toast, 'id'>) => useUI.getState().toast(t);
+
+/** Para o relógio do jogo enquanto o componente (teste/quiz) estiver aberto. */
+export function usePauseClock() {
+  useEffect(() => {
+    useUI.getState().setTesting(1);
+    return () => useUI.getState().setTesting(-1);
+  }, []);
+}
+
+/** Ritmo do relógio: normal na cidade, mais lento em prédios e no celular, parado durante testes. */
+export const SLOW_FACTOR = 3;
+export function clockSpeed(ui: { testing: number; building: unknown; phoneOpen: boolean }) {
+  if (ui.testing > 0) return 0;
+  if (ui.building || ui.phoneOpen) return 1 / SLOW_FACTOR;
+  return 1;
+}
+
+/** Rótulo curto do ritmo atual do relógio. */
+export function useClockBadge() {
+  const sp = useUI((u) => clockSpeed(u));
+  return sp === 0 ? '⏸ pausado no teste' : sp < 1 ? `🐢 ${SLOW_FACTOR}× mais lento` : null;
+}

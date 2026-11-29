@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
+import LumeGlobe from '../components/LumeGlobe';
 import { COUNTRIES, COUNTRY_MAP, type Country, type CountryId } from '../data/countries';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
+import { useSaves } from '../store/saves';
 
 function Flag({ c, size = 34 }: { c: Country; size?: number }) {
   return (
@@ -19,10 +21,9 @@ const RISK_CHIP = { baixo: 'green', médio: 'yellow', alto: 'red' } as const;
 /** Mapa-múndi de países fictícios: escolha onde sua jornada de investidor acontece. */
 export default function WorldMapScreen() {
   const current = useGame((s) => s.country);
-  const mode = useGame((s) => s.mode);
-  const preTest = useGame((s) => s.preTest);
   const [sel, setSel] = useState<CountryId>(current ?? 'solara');
   const [travel, setTravel] = useState(false);
+  const [flat, setFlat] = useState(false);
   const c = COUNTRY_MAP[sel];
 
   const go = () => {
@@ -31,8 +32,8 @@ export default function WorldMapScreen() {
       useGame.getState().setCountry(sel);
       const ui = useUI.getState();
       ui.enterBuilding(null);
-      if (mode === 'completa' && !preTest) ui.go('pretest');
-      else ui.go('world');
+      ui.go('world');
+      setTimeout(() => useSaves.getState().checkpoint(), 500);
     }, 1400);
   };
 
@@ -42,68 +43,26 @@ export default function WorldMapScreen() {
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2 className="grow">🌍 Mapa do Mundo — escolha seu destino</h2>
+        <h2 className="grow">🌍 Planeta Lume — escolha sua cidade</h2>
       </div>
       <div className="page-body">
         <div className="container worldmap-grid">
           <div className="worldmap-box">
-            <svg viewBox="0 0 100 80" className="worldmap-svg" role="img" aria-label="Mapa-múndi de países fictícios">
-              <defs>
-                <radialGradient id="ocean" cx="50%" cy="45%" r="75%">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#1e3a8a" />
-                </radialGradient>
-                <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#86efac" />
-                  <stop offset="100%" stopColor="#22c55e" />
-                </linearGradient>
-              </defs>
-              <rect width="100" height="80" fill="url(#ocean)" />
-              {Array.from({ length: 9 }).map((_, i) => (
-                <line key={`h${i}`} x1="0" x2="100" y1={i * 10} y2={i * 10} stroke="#bae6fd" strokeOpacity="0.15" strokeWidth="0.2" />
-              ))}
-              {Array.from({ length: 11 }).map((_, i) => (
-                <line key={`v${i}`} y1="0" y2="80" x1={i * 10} x2={i * 10} stroke="#bae6fd" strokeOpacity="0.15" strokeWidth="0.2" />
-              ))}
-              {/* continentes fictícios */}
-              <path d="M6 22 Q12 12 26 15 Q34 20 30 32 Q24 42 14 40 Q4 34 6 22 Z" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <path d="M22 50 Q32 46 38 54 Q40 66 34 76 Q26 72 24 64 Q20 56 22 50 Z" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <path d="M42 18 Q54 12 62 20 Q60 30 52 34 Q44 32 42 18 Z" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <path d="M52 52 Q64 48 72 56 Q70 70 62 74 Q54 70 52 52 Z" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <path d="M70 20 Q86 14 94 26 Q92 42 82 44 Q72 38 70 20 Z" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <ellipse cx="84" cy="70" rx="7" ry="4" fill="url(#land)" stroke="#166534" strokeWidth="0.4" />
-              <ellipse cx="90" cy="62" rx="2.5" ry="1.6" fill="url(#land)" />
-              {/* rota de viagem */}
-              {current && current !== sel && (
-                <path
-                  d={`M${COUNTRY_MAP[current].map.x} ${COUNTRY_MAP[current].map.y} Q ${(COUNTRY_MAP[current].map.x + c.map.x) / 2} ${Math.min(COUNTRY_MAP[current].map.y, c.map.y) - 14} ${c.map.x} ${c.map.y}`}
-                  fill="none"
-                  stroke="#fde047"
-                  strokeWidth="0.6"
-                  strokeDasharray="1.5 1"
-                />
-              )}
+            <div className="globe-wrap">
+              <LumeGlobe countries={COUNTRIES} selected={sel} current={current} onSelect={setSel} flat={flat} />
+              <button className="btn sm yellow globe-toggle" onClick={() => setFlat(!flat)}>
+                {flat ? '🌍 Ver como globo' : '🗺️ Ver como mapa'}
+              </button>
+              {travel && <div className="globe-travel">✈️ Viajando para {c.city}…</div>}
+            </div>
+            <div className="row wrap" style={{ gap: 6, padding: '8px 10px' }}>
               {COUNTRIES.map((k) => (
-                <g key={k.id} onClick={() => setSel(k.id)} style={{ cursor: 'pointer' }}>
-                  {sel === k.id && (
-                    <circle cx={k.map.x} cy={k.map.y} r="5" fill="#fde047" opacity="0.35">
-                      <animate attributeName="r" values="3.5;6;3.5" dur="1.6s" repeatCount="indefinite" />
-                    </circle>
-                  )}
-                  <circle cx={k.map.x} cy={k.map.y} r="3" fill={k.flag[0]} stroke="#fff" strokeWidth="0.7" />
-                  <circle cx={k.map.x} cy={k.map.y} r="1.2" fill={k.flag[2]} />
-                  <rect x={k.map.x - 9} y={k.map.y + 3.6} width="18" height="4.4" rx="2" fill="#0b1a4a" opacity="0.85" />
-                  <text x={k.map.x} y={k.map.y + 6.8} textAnchor="middle" fontSize="2.6" fontWeight={800} fill="#fff">{k.city}</text>
-                </g>
+                <button key={k.id} className={`btn xs ${k.id === sel ? 'yellow' : 'light'}`} onClick={() => setSel(k.id)}>
+                  <Flag c={k} size={16} /> {k.city}
+                </button>
               ))}
-              {travel && (
-                <text x={c.map.x} y={c.map.y - 5} textAnchor="middle" fontSize="6">
-                  ✈️
-                  <animate attributeName="y" values={`${c.map.y - 14};${c.map.y - 4}`} dur="1.3s" fill="freeze" />
-                </text>
-              )}
-            </svg>
-            <div className="tiny muted" style={{ padding: '6px 10px' }}>Toque em um país. Todos os países, empresas, moedas e números são fictícios.</div>
+            </div>
+            <div className="tiny muted" style={{ padding: '0 10px 8px' }}>Arraste o Lume para girar o planeta e toque em uma cidade. Todos os países, empresas, moedas e números são fictícios.</div>
           </div>
           <div className="panel col country-card">
             <div className="row">

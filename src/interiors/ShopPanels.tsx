@@ -45,7 +45,8 @@ export const useCart = create<CartState>((set, get) => ({
 const unitPrice = (v: Variant) => v.price / v.amount;
 
 function CartSummary({ place }: { place: string }) {
-  const items = useCart((s) => s.items.filter((x) => x.place === place));
+  const allItems = useCart((s) => s.items);
+  const items = allItems.filter((x) => x.place === place);
   const total = items.reduce((a, i) => a + i.price * i.qty, 0);
   if (!items.length) return <div className="notice info small">🛒 Seu carrinho está vazio.</div>;
   return (
@@ -215,7 +216,8 @@ export function MenuPanel() {
 }
 
 export function EatPanel() {
-  const items = useCart((s) => s.items.filter((x) => x.place === 'restaurante'));
+  const allItems = useCart((s) => s.items);
+  const items = allItems.filter((x) => x.place === 'restaurante');
   const ate = useCart((s) => s.ate);
   const hasFood = items.some((i) => i.name.startsWith('Prato'));
   if (!hasFood) return <div className="notice warn">Sua mesa está vazia! Sirva-se no buffet ou peça um prato feito antes de sentar.</div>;
@@ -244,7 +246,8 @@ const METHODS = [
 ];
 
 export function CheckoutPanel({ place, onDone }: { place: 'mercado' | 'restaurante'; onDone?: () => void }) {
-  const items = useCart((s) => s.items.filter((x) => x.place === place));
+  const allItems = useCart((s) => s.items);
+  const items = allItems.filter((x) => x.place === place);
   const cash = useGame((s) => s.cash);
   const budget = useGame((s) => s.budget);
   const [method, setMethod] = useState('pix');

@@ -24,7 +24,7 @@ const PART_COLORS: Record<string, string> = {
 const PART_LABEL: Record<string, string> = {
   caixa: 'Saldo disponível',
   rendaFixa: 'Renda fixa',
-  acoes: 'Ações e BDRs',
+  acoes: 'Ações e RSDRs',
   fundos: 'ETFs e FIIs',
   cotas: 'Cotas tokenizadas',
   moedas: 'Moedas estrangeiras',
@@ -131,8 +131,8 @@ function AssetsList() {
   });
   return (
     <div className="col" style={{ gap: 8 }}>
-      <div className="bold small">Ações, ETFs, FIIs e BDRs</div>
-      {rows.length === 0 && <div className="small muted">Nenhum ativo ainda. Abra o app Bolsa de Valores.</div>}
+      <div className="bold small">Ações, ETFs, FIIs e RSDRs</div>
+      {rows.length === 0 && <div className="small muted">Nenhum ativo ainda. Abra o app IW Investimentos (sua corretora).</div>}
       {rows.map((r) => (
         <button key={r.id} className="list-item" onClick={() => useUI.getState().openPhone('bolsa', { asset: r.id })}>
           <div className="grow">
@@ -464,14 +464,14 @@ export function JornadaApp() {
           <div style={{ width: `${xpInLevel(s.xp)}%` }} />
         </div>
         <div className="small mt">
-          Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · {s.completedLessons.length}/14 aulas · {s.missionsDone.length}/{MISSIONS.length} missões
+          Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · {s.completedLessons.length}/{LESSONS.length} aulas · {s.missionsDone.length}/{MISSIONS.length} missões
         </div>
       </div>
       <div className="row wrap">
         <button className="btn sm" onClick={() => useUI.getState().go('report')}>
           📊 Relatório de aprendizagem
         </button>
-        <button className="btn sm yellow" onClick={() => useUI.getState().go('journey')}>
+        <button className="btn sm yellow" onClick={() => { useUI.getState().closePhone(); useUI.getState().setHint('A missão internacional fica no Centro Global: entre lá e vá ao Portal da missão.'); }}>
           🌍 Missão internacional
         </button>
       </div>

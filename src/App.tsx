@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
+import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
+import { ExitModal } from './components/SavesModal';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
-import { toast, useUI } from './store/ui';
+import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp } from './utils';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
@@ -68,12 +70,21 @@ function useDayClock(active: boolean) {
   const dayLength = useGame((s) => s.settings.dayLength);
   useEffect(() => {
     if (!active) return;
+    const STEP = 100;
+    let acc = 0;
+    let last = performance.now();
     const id = setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(1, (now - last) / 1000);
+      last = now;
       if (document.hidden) return;
+      acc += dt * clockSpeed(useUI.getState());
+      if (acc < Math.min(dayLength, 5)) return;
+      acc = 0;
       const news = useGame.getState().tick(1);
       if (news) toast({ icon: '📰', title: news.title, body: news.sectors.slice(0, 3).join(' · '), kind: 'news' });
       useNet.getState().publishListing();
-    }, Math.min(dayLength, 5) * 1000);
+    }, STEP);
     return () => clearInterval(id);
   }, [active, dayLength]);
 }
@@ -115,6 +126,7 @@ function useProgressWatcher() {
 export default function App() {
   const screen = useUI((s) => s.screen);
   const settingsOpen = useUI((s) => s.settingsOpen);
+  const exitOpen = useUI((s) => s.exitOpen);
   useDayClock(screen === 'world');
   useProgressWatcher();
 
@@ -125,6 +137,7 @@ export default function App() {
 
   return (
     <>
+      <ErrorBoundary resetKey={screen}>
       <Suspense fallback={<Loading />}>
         {screen === 'title' && (
           <>
@@ -142,7 +155,9 @@ export default function App() {
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
       </Suspense>
+      </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}
+      {exitOpen && <ExitModal />}
       <Toasts />
       <AchievementPopup />
       <LevelUpPopup />
