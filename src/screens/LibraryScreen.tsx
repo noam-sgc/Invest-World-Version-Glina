@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine } from '../components/Charts';
 import { NumberInput } from '../components/Common';
@@ -8,7 +8,7 @@ import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
 import { DesafioBasico, TokenLimits } from '../components/Desafio';
 import PhoneGuideLibrary from '../components/PhoneGuideLibrary';
 import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
-import { LESSONS, LESSON_MAP, ENV_MAP, lessonRange } from '../data/lessons';
+import { LESSONS, LESSON_MAP, lessonRange } from '../data/lessons';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { InflationActivity, PortfolioCompare } from '../buildings/Activities';
@@ -31,6 +31,10 @@ export default function LibraryScreen() {
     return l;
   });
   const read = useGame((s) => s.topicsRead);
+  // a aula abre o player na própria biblioteca; sem aula aberta, volta para os cursos e módulos
+  useEffect(() => {
+    if (tab === 'videos' && !video) setTab('modulos');
+  }, [tab, video]);
 
   const leave = () => {
     useUI.setState({ libraryTopic: null });
@@ -50,7 +54,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['modulos', 'nacional', 'internacional', 'celular', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['modulos', 'nacional', 'internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
@@ -61,7 +65,7 @@ export default function LibraryScreen() {
                 setMod(null);
               }}
             >
-              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
+              {(({ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }) as Record<string, string>)[t]}
             </button>
           ))}
         </div>
@@ -113,21 +117,7 @@ export default function LibraryScreen() {
               <div className="panel">
                 <LessonPlayer lessonId={video} onClose={() => setVideo(null)} />
               </div>
-            ) : (
-              <>
-                <div className="notice dark small">🎬 Mini-aulas narradas pelo Lume (ative o som). Cada uma termina com um quiz e conta como aula concluída.</div>
-                {COURSE.map((m) => (
-                  <div key={m.id} className="col" style={{ gap: 8 }}>
-                    <div className="bold">{m.course === 'nacional' ? '🏠 Curso Nacional' : '🌍 Curso Internacional'} · Módulo {COURSE.filter((x) => x.course === m.course).indexOf(m) + 1} · {m.icon} {m.title} · {lessonRange(m.lessons)}</div>
-                    <div className="grid c2">
-                      {m.lessons.map((l) => (
-                        <VideoCard key={l} id={l} onPlay={() => setVideo(l)} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </>
-            )
+            ) : null
           ) : tab === 'glossario' ? (
             <Glossary onTopic={setTopic} />
           ) : tab === 'simuladores' ? (
@@ -162,22 +152,6 @@ function TopicNav({ current, onGo }: { current: string; onGo: (t: string) => voi
       <div className="spacer" />
       {i < mod.topics.length - 1 && <button className="btn sm yellow" onClick={() => onGo(mod.topics[i + 1])}>{TOPIC_MAP[mod.topics[i + 1]].title} →</button>}
     </div>
-  );
-}
-
-function VideoCard({ id, onPlay }: { id: string; onPlay: () => void }) {
-  const l = LESSONS.find((x) => x.id === id)!;
-  const done = useGame((s) => s.completedLessons.includes(id));
-  const env = ENV_MAP[l.env];
-  return (
-    <button className={`activity-card ${done ? 'done' : ''}`} onClick={onPlay}>
-      <div className="ico" style={{ background: env.accent, fontSize: 26 }}>{done ? '✅' : '▶️'}</div>
-      <div className="grow">
-        <div className="tiny bold" style={{ color: env.color }}>CURSO {l.course?.toUpperCase()} · AULA {l.number} · {env.name}</div>
-        <div className="bold">{l.title}</div>
-        <div className="tiny muted">{l.topics.length * 3} cenas · {l.topics.length} perguntas</div>
-      </div>
-    </button>
   );
 }
 
