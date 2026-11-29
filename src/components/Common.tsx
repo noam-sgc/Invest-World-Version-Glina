@@ -1,3 +1,5 @@
+import { ENVS, ENV_MAP } from '../data/lessons';
+import { LEVEL_SPACES, UNLOCKS } from '../data/progression';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useUI } from '../store/ui';
 import { ACH_MAP } from '../data/missions';
@@ -78,7 +80,23 @@ export function LevelUpPopup() {
       <div className="panel modal" style={{ width: 'min(360px, 100%)', textAlign: 'center' }} onClick={(e) => e.stopPropagation()}>
         <div style={{ fontSize: 70 }} className="bob">⭐</div>
         <h2 style={{ fontSize: 30, color: 'var(--yellow)' }}>Nível {lvl}!</h2>
-        <p className="muted">Você subiu de nível. Novos ambientes podem ter sido liberados na cidade!</p>
+        {(() => {
+          const envs = ENVS.filter((e) => UNLOCKS[e.id]?.level === lvl);
+          const spaces = LEVEL_SPACES.filter((x) => x.level === lvl && !envs.some((e) => e.name === x.name));
+          const next = [...ENVS.filter((e) => (UNLOCKS[e.id]?.level ?? 0) > lvl).map((e) => ({ level: UNLOCKS[e.id].level, name: e.name })), ...LEVEL_SPACES.filter((x) => x.level > lvl)].sort((a, b) => a.level - b.level)[0];
+          return (
+            <div className="col" style={{ gap: 6, textAlign: 'left' }}>
+              {envs.length + spaces.length > 0 ? (
+                <div className="notice ok small">
+                  🔓 <b>Liberado agora:</b> {[...envs.map((e) => `${e.icon} ${e.name}${UNLOCKS[e.id].after ? ` (depois de visitar ${ENV_MAP[UNLOCKS[e.id].after!].name})` : ''}`), ...spaces.map((x) => `${x.icon} ${x.name} — ${x.desc}`)].join(' · ')}
+                </div>
+              ) : (
+                <p className="muted small">Você subiu de nível! Continue: cada lugar que você visita libera o próximo.</p>
+              )}
+              {next && <div className="small muted">🔒 Próximo: <b>{next.name}</b> no nível {next.level}.</div>}
+            </div>
+          );
+        })()}
         <button className="btn yellow block" onClick={() => useUI.getState().showLevelUp(null)}>
           Oba!
         </button>

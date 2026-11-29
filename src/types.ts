@@ -17,6 +17,8 @@ export interface AvatarConfig {
   preset?: CharacterPreset;
   /** Cor dos óculos na ilustração ('' = original). */
   glassesColor?: string;
+  /** Personagem montado peça por peça (tem prioridade sobre a ilustração). */
+  look?: import('./art/look').Look;
 }
 
 export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';
@@ -133,17 +135,29 @@ export interface CotaListing {
   troubled?: boolean;
 }
 
-export type Segment = 'alimentacao' | 'tecnologia' | 'moda' | 'servicos' | 'games' | 'sustentavel';
+export type Segment = 'alimentacao' | 'tecnologia' | 'moda' | 'servicos' | 'games' | 'sustentavel' | 'outro';
 
 export interface Product {
+  /** identificador do produto dentro da empresa */
+  id?: string;
   name: string;
   unitCost: number;
   price: number;
   stock: number;
+  /** preço de referência do mercado (produtos criados pelo jogador) */
+  refPrice?: number;
+  /** produto/serviço inventado pelo jogador */
+  custom?: boolean;
   /** como o produto é obtido: fornecedor ou fabricação própria */
   production?: 'fornecedor' | 'propria';
   /** multiplicador de procura do produto escolhido */
   demand?: number;
+  /** fabricação própria: unidades em produção (matéria-prima já paga) */
+  queue?: number;
+  /** fabricação própria: unidades que a fábrica produz por dia */
+  capacity?: number;
+  /** vendas do último dia (para mostrar no app) */
+  lastSales?: number;
 }
 
 export interface CompanyDay {
@@ -160,7 +174,10 @@ export interface Company {
   segment: Segment;
   location: string;
   color: string;
+  /** produto principal (espelho de products[0], mantido por compatibilidade) */
   product: Product;
+  /** todos os produtos que a empresa vende, cada um gerenciado separadamente */
+  products?: Product[];
   cash: number;
   upgrades: string[];
   history: CompanyDay[];
@@ -176,6 +193,8 @@ export interface Company {
   shareholders: Shareholder[];
   /** capital aberto na Bolsa (empresa dividida em ações) */
   ipo?: CompanyIpo;
+  /** ponto comercial: alugado (padrão) ou próprio (comprado ou construído num terreno seu) */
+  point?: { mode: 'aluguel' | 'proprio'; value: number; lotId?: string };
 }
 
 export interface CompanyIpo {

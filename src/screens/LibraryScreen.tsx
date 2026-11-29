@@ -19,7 +19,9 @@ type Tab = 'modulos' | 'nacional' | 'internacional' | 'desafio' | 'videos' | 'gl
 
 export default function LibraryScreen() {
   const ui = useUI();
-  const [tab, setTab] = useState<Tab>((ui.libraryTab as Tab) ?? 'modulos');
+  const tab = ((ui.libraryTab as Tab) || 'modulos') as Tab;
+  // a aba fica no estado global para ter endereço próprio (#/biblioteca/<aba>) e funcionar com o "voltar" do navegador
+  const setTab = (t: Tab) => useUI.setState({ libraryTab: t });
   const [mod, setMod] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(ui.libraryTopic);
   const [video, setVideo] = useState<string | null>(() => {

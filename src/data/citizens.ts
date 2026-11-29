@@ -1,4 +1,5 @@
 import { CHARACTERS } from '../art/characters';
+import { LOOK_PRESETS, randomLook } from '../art/look';
 import type { AvatarConfig } from '../types';
 
 /**
@@ -23,7 +24,11 @@ export interface Citizen {
   lines: string[]; // o que fala pela cidade
 }
 
-const av = (i: number) => CHARACTERS[i % CHARACTERS.length].avatar;
+/** Moradores com estilos variados: alguns personagens prontos, a maioria montada peça por peça. */
+const av = (i: number) =>
+  i % 5 === 0
+    ? CHARACTERS[(i / 5) % CHARACTERS.length].avatar
+    : { ...CHARACTERS[0].avatar, look: i % 3 === 0 ? LOOK_PRESETS[i % LOOK_PRESETS.length].look : randomLook(i * 17 + 3) };
 
 export const CITIZENS: Citizen[] = [
   {

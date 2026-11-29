@@ -84,6 +84,11 @@ export default function TitleScreen() {
             celular virtual para administrar sua vida financeira — com dinheiro <b>fictício</b>.
           </p>
           <p>
+            🎓 <b>O jogo ensina você sobre investimentos nacionais e internacionais:</b> no curso <b>Investimento Nacional</b> você aprende poupança, renda fixa, ações,
+            fundos, cotas e registro aqui dentro do país; no curso <b>Investimento Internacional</b> você aprende câmbio, ações e fundos de fora, BDRs/RSDRs, offshore,
+            tokenização e como investir no exterior com segurança — e pratica tudo viajando pelas cidades do Planeta Lume.
+          </p>
+          <p>
             Você vai aprender sobre orçamento, renda fixa, Bolsa de Valores, fundos, empreendedorismo, <b>cotas tokenizadas</b>, blockchain, câmbio e investimentos
             internacionais. O Lume é seu guia e responde dúvidas com uma IA que roda no seu próprio aparelho.
           </p>

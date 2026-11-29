@@ -19,6 +19,7 @@ const PART_COLORS: Record<string, string> = {
   cotas: '#06b6d4',
   moedas: '#eab308',
   empresa: '#f97316',
+  imoveis: '#84cc16',
   metas: '#ec4899',
 };
 const PART_LABEL: Record<string, string> = {
@@ -29,6 +30,7 @@ const PART_LABEL: Record<string, string> = {
   cotas: 'Cotas tokenizadas',
   moedas: 'Moedas estrangeiras',
   empresa: 'Minha empresa',
+  imoveis: 'Terrenos e imóveis',
   metas: 'Metas',
 };
 

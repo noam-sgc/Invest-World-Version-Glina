@@ -1,4 +1,4 @@
-import type { CotaListing, Segment } from '../types';
+import type { Company, CotaListing, Product, Segment } from '../types';
 
 export interface SegmentDef {
   id: Segment;
@@ -18,6 +18,7 @@ export const SEGMENTS: SegmentDef[] = [
   { id: 'moda', label: 'Moda', icon: '👕', product: 'Camiseta estampada', unitCost: 18, refPrice: 45, baseDemand: 12, rent: 80, audience: 'Jovens que gostam de estilo próprio' },
   { id: 'servicos', label: 'Serviços', icon: '🧰', product: 'Aula de reforço', unitCost: 8, refPrice: 35, baseDemand: 11, rent: 45, audience: 'Famílias com estudantes' },
   { id: 'games', label: 'Games', icon: '🎮', product: 'Jogo indie', unitCost: 4, refPrice: 28, baseDemand: 18, rent: 85, audience: 'Gamers de todas as idades' },
+  { id: 'outro', label: 'Outro (você inventa)', icon: '✨', product: 'Meu produto', unitCost: 8, refPrice: 25, baseDemand: 16, rent: 60, audience: 'Quem você quiser atender: defina o produto ou serviço' },
   { id: 'sustentavel', label: 'Sustentável', icon: '♻️', product: 'Garrafa reutilizável', unitCost: 9, refPrice: 28, baseDemand: 16, rent: 60, audience: 'Pessoas preocupadas com o meio ambiente' },
 ];
 
@@ -53,6 +54,7 @@ export const PRODUCTS: Record<string, { name: string; unitCost: number; refPrice
     { name: 'Campeonato com inscrição', unitCost: 6, refPrice: 20, demand: 0.9 },
     { name: 'Console retrô', unitCost: 90, refPrice: 220, demand: 0.4 },
   ],
+  outro: [],
   sustentavel: [
     { name: 'Garrafa reutilizável', unitCost: 9, refPrice: 28, demand: 1 },
     { name: 'Sabonete natural', unitCost: 3, refPrice: 12, demand: 1.15 },
@@ -61,6 +63,21 @@ export const PRODUCTS: Record<string, { name: string; unitCost: number; refPrice
   ],
 };
 
+export interface CustomProduct {
+  name: string;
+  unitCost: number;
+  refPrice: number;
+}
+
+/** Produto/serviço inventado: a procura cai se a margem pedida for irreal. */
+export function customProductDef(cp: CustomProduct) {
+  const unitCost = Math.max(0.1, cp.unitCost);
+  const refPrice = Math.max(unitCost * 1.05, cp.refPrice);
+  const ratio = refPrice / unitCost;
+  const demand = Math.max(0.35, Math.min(1.1, 1.25 - 0.08 * (ratio - 2)));
+  return { name: cp.name.trim(), unitCost, refPrice, demand };
+}
+
 /** Como o produto é obtido. */
 export const PRODUCTION = {
   fornecedor: { label: 'Comprar de um fornecedor', icon: '🚚', costMult: 1, setup: 0, dailyFixed: 0, desc: 'Sem investimento inicial: você paga o custo do fornecedor por unidade.' },
@@ -68,13 +85,31 @@ export const PRODUCTION = {
 } as const;
 export type ProductionMode = keyof typeof PRODUCTION;
 
+/** Fábrica própria: produz aos poucos (capacidade por dia) e pode ser ampliada. */
+export const FACTORY = { capacity: 20, expandBy: 20, expandCost: 1200, maxProducts: 6 };
+
+/** Lista de produtos da empresa (saves antigos tinham só um). */
+export function productsOf(c: Company): Product[] {
+  if (c.products?.length) return c.products;
+  return [{ ...c.product, id: c.product.id ?? 'p1' }];
+}
+
+/** Atualiza a lista de produtos mantendo `product` como espelho do primeiro. */
+export function withProducts(c: Company, products: Product[]): Company {
+  return { ...c, products, product: products[0] };
+}
+
 export const SEGMENT_MAP = Object.fromEntries(SEGMENTS.map((s) => [s.id, s])) as Record<Segment, SegmentDef>;
 
 export const LOCATIONS = [
-  { id: 'bairro', name: 'Rua do Bairro', icon: '🏘️', rentMult: 0.7, demandMult: 0.85, cost: 500, desc: 'Aluguel barato, menos movimento.' },
-  { id: 'centro', name: 'Avenida Central', icon: '🏙️', rentMult: 1.0, demandMult: 1.15, cost: 1000, desc: 'Equilíbrio entre custo e movimento.' },
-  { id: 'shopping', name: 'Shopping Invest', icon: '🏬', rentMult: 1.7, demandMult: 1.6, cost: 2000, desc: 'Muito movimento, aluguel alto.' },
+  { id: 'bairro', name: 'Rua do Bairro', icon: '🏘️', rentMult: 0.7, demandMult: 0.85, cost: 500, buyPrice: 7000, desc: 'Aluguel barato, menos movimento.' },
+  { id: 'centro', name: 'Avenida Central', icon: '🏙️', rentMult: 1.0, demandMult: 1.15, cost: 1000, buyPrice: 14000, desc: 'Equilíbrio entre custo e movimento.' },
+  { id: 'shopping', name: 'Shopping Invest', icon: '🏬', rentMult: 1.7, demandMult: 1.6, cost: 2000, buyPrice: 26000, desc: 'Muito movimento, aluguel alto.' },
 ];
+
+/** Ponto próprio não paga aluguel, mas tem IPTU e manutenção (fração do aluguel). */
+export const OWN_POINT_UPKEEP = 0.15;
+export type PointMode = 'aluguel' | 'proprio' | 'terreno';
 
 export const UPGRADES = [
   { id: 'vitrine', name: 'Vitrine nova', icon: '🪟', cost: 600, demand: 0.15, costCut: 0, desc: '+15% clientes' },

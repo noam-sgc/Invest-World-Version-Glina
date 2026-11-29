@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react';
 import type { AvatarConfig, CharacterPreset } from '../types';
+import { lookKey, lookUrl, renderLook } from './look';
 
 export type Region = 'skin' | 'hair' | 'shirt' | 'pants' | 'shoes' | 'glasses';
 
@@ -252,6 +253,7 @@ const renderCache = new Map<string, Promise<HTMLCanvasElement>>();
  * - cabelo, roupas, tênis e óculos: troca a cor média preservando o sombreado original.
  */
 export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
+  if (a.look) return renderLook(a.look);
   const p = a.preset ?? 'cacheada';
   const key = avatarKey({ ...a, preset: p });
   if (!renderCache.has(key)) {
@@ -312,11 +314,13 @@ const urlCache = new Map<string, string>();
 
 /** Hook: URL da ilustração do avatar (recolorida quando necessário). */
 export function useCharacterImage(a: AvatarConfig | undefined): string | null {
-  const p = a?.preset;
+  const lk = a?.look ? lookKey(a.look) : '';
+  const p = a?.look ? undefined : a?.preset;
   const key = a && p ? avatarKey(a) : '';
   const plain = !!a && !!p && REGIONS.every((r) => !isHex(regionColor(a, r)));
   const [url, setUrl] = useState<string | null>(() => (p ? (plain ? BASES[p].url : urlCache.get(key) ?? BASES[p].url) : null));
   useEffect(() => {
+    if (a?.look) return setUrl(lookUrl(a.look));
     if (!a || !p) return setUrl(null);
     if (plain) return setUrl(BASES[p].url);
     if (urlCache.has(key)) return setUrl(urlCache.get(key)!);
@@ -330,8 +334,8 @@ export function useCharacterImage(a: AvatarConfig | undefined): string | null {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return url;
+  }, [key, lk]);
+  return a?.look ? lookUrl(a.look) : url;
 }
 
-export const isIllustrated = (a: AvatarConfig | undefined) => !!a?.preset;
+export const isIllustrated = (a: AvatarConfig | undefined) => !!a?.preset || !!a?.look;

@@ -6,6 +6,7 @@ import type { AvatarConfig } from '../types';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
 import { CHARACTERS } from '../art/characters';
+import { randomLook } from '../art/look';
 
 export interface InteriorInput {
   joy: { x: number; y: number };
@@ -13,6 +14,8 @@ export interface InteriorInput {
 }
 
 interface Props {
+  /** visão em primeira pessoa (anda para onde olha) */
+  firstPerson?: boolean;
   interior: Interior;
   avatar: AvatarConfig;
   name: string;
@@ -261,10 +264,10 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
 }
 
 /** Ambiente interno 3D: sala temática com pontos de interação. */
-export default function Interior3D({ interior, avatar, name, input, onNear, paused, highlight }: Props) {
+export default function Interior3D({ interior, avatar, name, input, onNear, paused, highlight, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ onNear, paused, highlight });
-  propsRef.current = { onNear, paused, highlight };
+  const propsRef = useRef({ onNear, paused, highlight, firstPerson });
+  propsRef.current = { onNear, paused, highlight, firstPerson };
 
   useEffect(() => {
     const mount = mountRef.current!;
@@ -394,9 +397,10 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       spots.push({ id: s.id, x: ix, z: iz, ring, beacon, label });
       // atendente
       if (s.staff) {
-        // atendente: um dos personagens ilustrados (em 3D), com a camisa da cor do lugar
-        const base = CHARACTERS[(spots.length * 5 + s.id.length) % CHARACTERS.length].avatar;
-        const npc = makeCharacter({ ...base, shirt: interior.accent }, 2.9);
+        // atendente: cada um com um visual diferente, usando a cor do lugar como uniforme
+        const seed = spots.length * 31 + s.id.length * 7 + interior.accent.charCodeAt(2);
+        const look = randomLook(seed);
+        const npc = makeCharacter({ ...CHARACTERS[0].avatar, look: { ...look, topColor: /^#[0-9a-f]{6}$/i.test(interior.accent) ? interior.accent : look.topColor, top: look.top === 'regata' ? 'polo' : look.top } }, 2.9);
         const zz = Math.abs(x) > 8.5 && z > -4 ? z : z - 1.4;
         const xx = Math.abs(x) > 8.5 && z > -4 ? x + Math.sign(x) * 1.4 : x;
         npc.group.position.set(xx, 0, zz);
@@ -428,8 +432,24 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let down: { x: number; y: number } | null = null;
-    const onDown = (e: PointerEvent) => (down = { x: e.clientX, y: e.clientY });
+    // primeira pessoa: começa olhando para o fundo da loja (onde ficam os balcões)
+    let fpYaw = Math.PI;
+    let fpPitch = -0.08;
+    let lookLast: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY };
+      lookLast = { x: e.clientX, y: e.clientY };
+    };
+    const onLook = (e: PointerEvent) => {
+      if (!lookLast || !propsRef.current.firstPerson || propsRef.current.paused) return;
+      fpYaw -= (e.clientX - lookLast.x) * 0.005;
+      fpPitch = Math.max(-0.5, Math.min(0.35, fpPitch - (e.clientY - lookLast.y) * 0.003));
+      lookLast = { x: e.clientX, y: e.clientY };
+    };
+    renderer.domElement.addEventListener('pointermove', onLook);
+    renderer.domElement.addEventListener('pointerleave', () => (lookLast = null));
     const onUp = (e: PointerEvent) => {
+      lookLast = null;
       if (!down || propsRef.current.paused) return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
       down = null;
@@ -474,15 +494,39 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       const p = propsRef.current;
       let mx = 0;
       let mz = 0;
-      if (!p.paused) {
-        if (keys.has('w') || keys.has('arrowup')) mz -= 1;
-        if (keys.has('s') || keys.has('arrowdown')) mz += 1;
-        if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
-        if (keys.has('d') || keys.has('arrowright')) mx += 1;
+      if (!p.paused && p.firstPerson) {
+        // primeira pessoa: anda para onde olha (W/S frente/trás, A/D de lado, ←/→ ou arrastar para virar)
+        let fwd = 0;
+        let side = 0;
+        let turn = 0;
+        if (keys.has('w') || keys.has('arrowup')) fwd += 1;
+        if (keys.has('s') || keys.has('arrowdown')) fwd -= 1;
+        if (keys.has('a')) side -= 1;
+        if (keys.has('d')) side += 1;
+        if (keys.has('arrowleft')) turn += 1;
+        if (keys.has('arrowright')) turn -= 1;
         const j = input.current.joy;
         if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
-          mx += j.x;
-          mz += j.y;
+          fwd += -j.y;
+          turn += -j.x * 0.9;
+        }
+        fpYaw += turn * dt * 2.2;
+        if (Math.abs(fwd) > 0.05 || Math.abs(side) > 0.05) {
+          mx = Math.sin(fpYaw) * fwd - Math.cos(fpYaw) * side;
+          mz = Math.cos(fpYaw) * fwd + Math.sin(fpYaw) * side;
+        }
+      }
+      if (!p.paused) {
+        if (!p.firstPerson) {
+          if (keys.has('w') || keys.has('arrowup')) mz -= 1;
+          if (keys.has('s') || keys.has('arrowdown')) mz += 1;
+          if (keys.has('a') || keys.has('arrowleft')) mx -= 1;
+          if (keys.has('d') || keys.has('arrowright')) mx += 1;
+          const j = input.current.joy;
+          if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
+            mx += j.x;
+            mz += j.y;
+          }
         }
         if (input.current.walkTo) {
           const sp = spots.find((s) => s.id === input.current.walkTo);
@@ -554,9 +598,28 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         p.onNear(near);
       }
       animators.forEach((a) => a(t));
-      const desired = new THREE.Vector3(pl.x * 0.6, camOffset.y, pl.z * 0.5 + camOffset.z);
-      camera.position.lerp(desired, Math.min(1, dt * 4));
-      camera.lookAt(pl.x * 0.6, 1, pl.z * 0.5 - 1.5);
+      if (p.firstPerson) {
+        // indo sozinho até um balcão: a visão vira para o caminho
+        if (target && moving) {
+          const want = Math.atan2(mx, mz);
+          let diff = want - fpYaw;
+          diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+          fpYaw += diff * Math.min(1, dt * 6);
+        }
+        rig.group.visible = false;
+        camera.position.lerp(new THREE.Vector3(pl.x, 2.3, pl.z), Math.min(1, dt * 12));
+        camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.3 + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
+        if (camera.fov !== 72) {
+          camera.fov = 72;
+          camera.updateProjectionMatrix();
+        }
+      } else {
+        rig.group.visible = true;
+        const desired = new THREE.Vector3(pl.x * 0.6, camOffset.y, pl.z * 0.5 + camOffset.z);
+        camera.position.lerp(desired, Math.min(1, dt * 4));
+        camera.lookAt(pl.x * 0.6, 1, pl.z * 0.5 - 1.5);
+        if (camera.fov === 72) onResize();
+      }
       renderer.render(scene, camera);
     };
     loop();
