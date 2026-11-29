@@ -132,7 +132,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
           <div className="slide" key={i} style={{ animation: 'rise 0.35s' }}>
             <div className="row" style={{ alignSelf: 'stretch' }}>
               <LumeSVG size={56} talking={narration} />
-              <div className="tiny bold" style={{ opacity: 0.8 }}>▶ Mini-aula narrada pelo Lume · {i + 1}/{slides.length}</div>
+              <div className="tiny bold" style={{ opacity: 0.8 }}>▶ Mini-aula narrada pelo Lume · {i + 1}/{slides.length} · 📝 o texto abaixo é a transcrição (o áudio é opcional)</div>
             </div>
             <div className="big">{slide.icon}</div>
             <h2 style={{ fontSize: 24 }}>{slide.title}</h2>

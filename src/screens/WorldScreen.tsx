@@ -453,13 +453,13 @@ export default function WorldScreen() {
             const g = useGame.getState();
             if (qStep.id === 'pretest') {
               g.savePreTest(r);
-              g.setJourney({ step: 1, started: true });
+              g.setJourney({ step: 1, started: true, startedAtMs: Date.now() });
               const ns = QUEST[1];
               useUI.getState().toast({ icon: '⭐', title: `Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
               useUI.getState().setHint(ns.lume);
             } else {
               g.savePostTest(r);
-              g.setJourney({ done: true, step: QUEST.length });
+              g.setJourney({ done: true, step: QUEST.length, endedAtMs: Date.now() });
               g.award('investidor-global');
             }
           }}

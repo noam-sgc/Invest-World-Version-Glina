@@ -5,6 +5,7 @@ import { NumberInput } from '../components/Common';
 import { LessonPlayer, QuestionCard, TopicCard } from '../components/Lesson';
 import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
+import Desafio from '../components/Desafio';
 import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
 import { LESSONS, LESSON_MAP, ENV_MAP, lessonRange } from '../data/lessons';
 import { useGame } from '../store/game';
@@ -14,7 +15,7 @@ import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApp
 import { money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
-type Tab = 'modulos' | 'nacional' | 'internacional' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'modulos' | 'nacional' | 'internacional' | 'desafio' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
@@ -46,7 +47,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['modulos', 'nacional', 'internacional', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['modulos', 'nacional', 'internacional', 'desafio', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
@@ -57,7 +58,7 @@ export default function LibraryScreen() {
                 setMod(null);
               }}
             >
-              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
+              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', desafio: '🎯 Desafio 01', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
             </button>
           ))}
         </div>
@@ -102,6 +103,8 @@ export default function LibraryScreen() {
             ) : (
               <CoursePage course={tab} onModule={setMod} />
             )
+          ) : tab === 'desafio' ? (
+            <Desafio />
           ) : tab === 'videos' ? (
             video ? (
               <div className="panel">

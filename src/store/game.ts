@@ -59,6 +59,11 @@ export interface JourneyState {
   tamperTried?: boolean;
   compareCorrect?: number;
   endSeen?: boolean;
+  /** horário real de início e fim (para medir o tempo do percurso) */
+  startedAtMs?: number;
+  endedAtMs?: number;
+  /** pergunta-chave: respostas e explicação com as próprias palavras */
+  keyAnswers?: { q1: boolean; q2: boolean; explanation: string };
 }
 
 export interface BudgetPlan {
