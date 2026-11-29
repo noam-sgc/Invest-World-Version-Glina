@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
 import { LOCATIONS, SEGMENTS, SEGMENT_MAP, UPGRADES } from '../../data/company';
+import { EXCHANGE_FEES, ipoFees } from '../../data/exchange';
 import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
@@ -37,7 +38,7 @@ export function CotaLegend() {
   );
 }
 
-function CreateCompany() {
+function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: () => void } = {}) {
   const cash = useGame((s) => s.cash);
   const [name, setName] = useState('');
   const [segment, setSegment] = useState<Segment>('alimentacao');
@@ -93,10 +94,16 @@ function CreateCompany() {
           onClick={() => {
             const r = useGame.getState().createCompany(name, segment, loc, capital, color);
             toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+            if (r.ok) onDone?.();
           }}
         >
           Criar empresa
         </button>
+        {onCancel && (
+          <button className="btn ghost" onClick={onCancel}>
+            Voltar
+          </button>
+        )}
       </div>
     </>
   );
@@ -105,10 +112,12 @@ function CreateCompany() {
 export function EmpresaApp() {
   const c = useGame((s) => s.company);
   const cash = useGame((s) => s.cash);
-  const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'historico'>('loja');
+  const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'bolsa' | 'historico'>('loja');
   const [restockQty, setRestockQty] = useState(30);
   const [transfer, setTransfer] = useState(500);
-  if (!c) return <CreateCompany />;
+  const others = useGame((s) => s.otherCompanies);
+  const [creating, setCreating] = useState(false);
+  if (!c || creating) return <CreateCompany onDone={() => setCreating(false)} onCancel={c ? () => setCreating(false) : undefined} />;
   const seg = SEGMENT_MAP[c.segment];
   const last = c.history.slice(-14);
   const last7 = c.history.slice(-7);
@@ -135,10 +144,22 @@ export function EmpresaApp() {
           </div>
         </div>
       </div>
+      <div className="row wrap" style={{ gap: 6 }}>
+        <span className="tiny bold muted">Minhas empresas:</span>
+        <span className="chip" style={{ background: c.color, color: '#fff' }}>⭐ {c.name}</span>
+        {(others ?? []).map((o) => (
+          <button key={o.id} className="btn xs light" onClick={() => useGame.getState().switchCompany(o.id)} title="Gerenciar esta empresa">
+            {o.name}
+          </button>
+        ))}
+        <button className="btn xs green" onClick={() => setCreating(true)}>
+          ＋ Nova empresa
+        </button>
+      </div>
       <div className="tabs">
-        {(['loja', 'resultados', 'cotas', 'historico'] as const).map((t) => (
+        {(['loja', 'resultados', 'cotas', 'bolsa', 'historico'] as const).map((t) => (
           <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {{ loja: '🏪 Loja', resultados: '📊 Resultados', cotas: '🪙 Cotas', historico: '📜 Decisões' }[t]}
+            {{ loja: '🏪 Loja', resultados: '📊 Resultados', cotas: '🪙 Cotas', bolsa: '📈 Ações na Bolsa', historico: '📜 Decisões' }[t]}
           </button>
         ))}
       </div>
@@ -252,6 +273,7 @@ export function EmpresaApp() {
         </>
       )}
       {tab === 'cotas' && <CompanyCotas />}
+      {tab === 'bolsa' && <CompanyIpo />}
       {tab === 'historico' && (
         <div className="col" style={{ gap: 6 }}>
           {[...c.decisions].reverse().map((d, i) => (
@@ -571,6 +593,91 @@ export function TypesComparison() {
         </tbody>
       </table>
       <div className="notice warn small mt">Registrar algo em uma rede não garante, por si só, propriedade, rentabilidade, liquidez ou recuperação de valores.</div>
+    </div>
+  );
+}
+
+/** Abrir capital: dividir a empresa em ações e vender parte delas na Bolsa, pagando as taxas. */
+function CompanyIpo() {
+  const c = useGame((s) => s.company)!;
+  const valuation = companyValuation(c);
+  const [ticker, setTicker] = useState(() => c.name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase() + '3');
+  const [total, setTotal] = useState(1000);
+  const [sellPct, setSellPct] = useState(30);
+  const [price, setPrice] = useState(() => Math.max(1, Math.round((valuation / 1000) * 100) / 100));
+  if (c.ipo) {
+    const ipo = c.ipo;
+    const mv = ipo.price * ipo.totalShares;
+    return (
+      <div className="col">
+        <div className="card-light col">
+          <div className="row">
+            <div className="grow">
+              <div className="tiny muted">Código na Bolsa</div>
+              <div className="bold" style={{ fontSize: 20 }}>{ipo.ticker}</div>
+            </div>
+            <div className="right">
+              <div className="tiny muted">Cotação</div>
+              <div className="bold" style={{ fontSize: 20 }}>{money(ipo.price)}</div>
+            </div>
+          </div>
+          <LineChart data={ipo.history} height={110} />
+          <div className="small">
+            {ipo.totalShares} ações · você tem <b>{ipo.ownerShares}</b> ({((ipo.ownerShares / ipo.totalShares) * 100).toFixed(0)}%) · valor de mercado {money(mv)}
+          </div>
+          <div className="small">Sua parte vale <b>{money(ipo.ownerShares * ipo.price)}</b>.</div>
+        </div>
+        <div className="card-light col">
+          <div className="bold small">🧾 Taxas já pagas à Bolsa e ao coordenador</div>
+          <div className="big-number" style={{ fontSize: 22 }}>{money(ipo.feesPaid)}</div>
+          <div className="tiny muted">Inclui a abertura de capital e a anuidade de manutenção ({(EXCHANGE_FEES.annualRate * 100).toFixed(1)}% do valor de mercado ao ano, mínimo {money(EXCHANGE_FEES.annualMin, false)}), descontada do caixa da empresa aos poucos.</div>
+        </div>
+        <div className="notice info small">Empresa de capital aberto precisa prestar contas aos acionistas e pagar taxas todo ano. Em troca, consegue dinheiro para crescer sem pegar empréstimo.</div>
+      </div>
+    );
+  }
+  const sell = Math.round((total * sellPct) / 100);
+  const offer = sell * price;
+  const fees = ipoFees(offer);
+  const net = offer - fees.total;
+  return (
+    <div className="col">
+      <div className="notice info small">📈 Abrir capital (IPO) é dividir a empresa em <b>ações</b> e vender uma parte na Bolsa. A empresa recebe o dinheiro da venda, mas paga taxas à Bolsa e ao banco que organiza a oferta.</div>
+      {c.cotasEnabled && <div className="notice warn small">Esta empresa já foi dividida em cotas tokenizadas. Para abrir capital na Bolsa, crie outra empresa (botão “＋ Nova empresa”).</div>}
+      <div className="card-light col">
+        <label className="field">
+          Código na Bolsa (ticker)
+          <input className="input" value={ticker} maxLength={6} onChange={(e) => setTicker(e.target.value.toUpperCase())} />
+        </label>
+        <label className="field">
+          Dividir a empresa em quantas ações?
+          <NumberInput value={total} onChange={(v) => setTotal(Math.max(100, Math.round(v)))} />
+        </label>
+        <label className="field">
+          Vender na Bolsa: {sellPct}% ({sell} ações) · você fica com {total - sell}
+          <input type="range" min={5} max={49} value={sellPct} onChange={(e) => setSellPct(+e.target.value)} />
+        </label>
+        <label className="field">
+          Preço por ação
+          <NumberInput value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
+        </label>
+        <div className="tiny muted">Valor estimado da empresa hoje: {money(valuation)} → cerca de {money(valuation / total)} por ação.</div>
+      </div>
+      <div className="card-light col" style={{ gap: 4 }}>
+        <div className="bold small">🧾 Taxas cobradas na abertura de capital</div>
+        <div className="row small"><span className="grow">Valor da oferta ({sell} × {money(price)})</span><b>{money(offer)}</b></div>
+        <div className="row small"><span className="grow">Taxa de listagem da Bolsa (fixa)</span><b className="down">− {money(fees.listing)}</b></div>
+        <div className="row small"><span className="grow">Comissão do coordenador ({(EXCHANGE_FEES.underwriting * 100).toFixed(0)}%)</span><b className="down">− {money(fees.underwriting)}</b></div>
+        <div className="row small"><span className="grow">Registro e análise ({(EXCHANGE_FEES.registration * 100).toFixed(1)}%)</span><b className="down">− {money(fees.registration)}</b></div>
+        <div className="row"><span className="grow bold">A empresa recebe</span><b className={net > 0 ? 'up' : 'down'}>{money(net)}</b></div>
+        <div className="tiny muted">
+          Depois, todo ano: anuidade de {(EXCHANGE_FEES.annualRate * 100).toFixed(1)}% do valor de mercado (mínimo {money(EXCHANGE_FEES.annualMin, false)}). E cada compra ou venda de ações paga {(EXCHANGE_FEES.trade * 100).toFixed(2)}% de taxa de negociação.
+        </div>
+        {net <= 0 && <div className="notice err small">As taxas são maiores que a oferta: venda mais ações ou aumente o preço.</div>}
+      </div>
+      <button className="btn green big" disabled={c.cotasEnabled || net <= 0} onClick={() => toastR(useGame.getState().ipoCompany(ticker, total, sell, price))}>
+        🔔 Abrir capital na Bolsa
+      </button>
     </div>
   );
 }

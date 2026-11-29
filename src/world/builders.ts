@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { AvatarConfig } from '../types';
-import { renderCharacter } from '../art/characters';
+import { DEFAULT_CHARACTER, renderCharacter } from '../art/characters';
 
 // ------------------------------------------------------------------
 // Materiais (estilo futurista: vidro refletivo, fachadas claras, neon)
@@ -892,13 +892,103 @@ export function makeFlyingCar(color: string) {
 // ------------------------------------------------------------------
 
 export interface CharacterRig extends AvatarRig {
-  sprite: THREE.Sprite | null;
+  sprite: THREE.Object3D | null;
   facing: number; // 1 = olhando para a direita da tela, -1 = esquerda
 }
 
+/** Direção (yaw) da câmera atual, para o personagem 3D ficar de frente para ela. */
+let cameraYaw = 0;
+export const setCharacterCameraYaw = (y: number) => (cameraYaw = y);
+
 /**
- * Cria o personagem do jogador: se ele escolheu um personagem ilustrado, usa a própria arte
- * (sprite sempre voltado para a câmera); caso contrário, usa o modelo 3D personalizável.
+ * "Infla" a ilustração: cria uma malha 3D com o formato exato da silhueta do desenho,
+ * mais grossa no meio e fina nas bordas (como um boneco de pelúcia), com a própria arte como textura.
+ */
+const inflateCache = new WeakMap<HTMLCanvasElement, THREE.BufferGeometry>();
+function inflateGeometry(art: HTMLCanvasElement): THREE.BufferGeometry {
+  const cached0 = inflateCache.get(art);
+  if (cached0) return cached0;
+  const W = 60;
+  const H = Math.round((W * art.height) / art.width);
+  const c = document.createElement('canvas');
+  c.width = W + 1;
+  c.height = H + 1;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(art, 0, 0, W + 1, H + 1);
+  const data = ctx.getImageData(0, 0, W + 1, H + 1).data;
+  const N = (W + 1) * (H + 1);
+  const inside = new Uint8Array(N);
+  for (let i = 0; i < N; i++) inside[i] = data[i * 4 + 3] > 90 ? 1 : 0;
+  // distância até a borda (chanfro 3-4)
+  const dist = new Float32Array(N);
+  const BIG = 1e6;
+  for (let i = 0; i < N; i++) dist[i] = inside[i] ? BIG : 0;
+  const idx = (x: number, y: number) => y * (W + 1) + x;
+  for (let y = 0; y <= H; y++)
+    for (let x = 0; x <= W; x++) {
+      const i = idx(x, y);
+      if (!dist[i]) continue;
+      let d = dist[i];
+      if (x > 0) d = Math.min(d, dist[idx(x - 1, y)] + 3);
+      if (y > 0) d = Math.min(d, dist[idx(x, y - 1)] + 3);
+      if (x > 0 && y > 0) d = Math.min(d, dist[idx(x - 1, y - 1)] + 4);
+      if (x < W && y > 0) d = Math.min(d, dist[idx(x + 1, y - 1)] + 4);
+      if (x === 0 || y === 0 || x === W) d = Math.min(d, 3);
+      dist[i] = d;
+    }
+  for (let y = H; y >= 0; y--)
+    for (let x = W; x >= 0; x--) {
+      const i = idx(x, y);
+      if (!dist[i]) continue;
+      let d = dist[i];
+      if (x < W) d = Math.min(d, dist[idx(x + 1, y)] + 3);
+      if (y < H) d = Math.min(d, dist[idx(x, y + 1)] + 3);
+      if (x < W && y < H) d = Math.min(d, dist[idx(x + 1, y + 1)] + 4);
+      if (x > 0 && y < H) d = Math.min(d, dist[idx(x - 1, y + 1)] + 4);
+      if (y === H) d = Math.min(d, 3);
+      dist[i] = d;
+    }
+  // perfil arredondado: sobe rápido perto da borda e fica cheio no meio
+  const R = 3 * 9; // ~9 células até ficar "cheio"
+  const cell = 1 / H; // altura total = 1
+  const depth = cell * 10;
+  const pos = new Float32Array(N * 2 * 3);
+  const uv = new Float32Array(N * 2 * 2);
+  for (let y = 0; y <= H; y++)
+    for (let x = 0; x <= W; x++) {
+      const i = idx(x, y);
+      const t = Math.min(1, dist[i] / R);
+      const h = depth * Math.sqrt(1 - (1 - t) * (1 - t)) + (dist[i] > R ? cell * Math.min(4, (dist[i] - R) / 9) : 0);
+      const px = (x - W / 2) * cell;
+      const py = (H - y) * cell;
+      pos.set([px, py, h], i * 3);
+      pos.set([px, py, -h], (N + i) * 3);
+      uv.set([x / W, 1 - y / H], i * 2);
+      uv.set([x / W, 1 - y / H], (N + i) * 2);
+    }
+  const indices: number[] = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const a = idx(x, y);
+      const b = idx(x + 1, y);
+      const c2 = idx(x, y + 1);
+      const d = idx(x + 1, y + 1);
+      if (!(inside[a] || inside[b] || inside[c2] || inside[d])) continue;
+      indices.push(a, c2, b, b, c2, d); // frente (+z)
+      indices.push(N + a, N + b, N + c2, N + b, N + d, N + c2); // costas (-z)
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  inflateCache.set(art, g);
+  return g;
+}
+
+/**
+ * Cria o personagem: a ilustração escolhida, inflada em 3D (com volume, luz e sombra),
+ * sempre de frente para a câmera e girando levemente ao andar.
  */
 export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
   const root = new THREE.Group();
@@ -911,38 +1001,29 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
     inner.clear();
     model = null;
     rig.sprite = null;
-    if (c.preset) {
-      // textura começa vazia e recebe a ilustração (já recolorida) assim que fica pronta
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 4;
-      const tex = new THREE.CanvasTexture(canvas);
+    const preset = c.preset ? c : { ...DEFAULT_CHARACTER, ...c, preset: DEFAULT_CHARACTER.preset };
+    const holder = new THREE.Group();
+    holder.visible = false;
+    inner.add(holder);
+    rig.sprite = holder;
+    renderCharacter(preset).then((art) => {
+      const tex = new THREE.CanvasTexture(art);
       tex.colorSpace = THREE.SRGBColorSpace;
-      const m = new THREE.SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.2, depthWrite: true, toneMapped: false, opacity: 0 });
-      const sp = new THREE.Sprite(m);
-      sp.center.set(0.5, 0.02);
-      sp.scale.set(height * 0.4, height, 1);
-      renderCharacter(c).then((art) => {
-        tex.image = art;
-        tex.anisotropy = 8;
-        tex.needsUpdate = true;
-        m.opacity = 1;
-        sp.scale.set((height * art.width) / art.height, height, 1);
-      });
-      inner.add(sp);
-      rig.sprite = sp;
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25 }));
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.scale.set(1, 0.55, 1);
-      shadow.position.y = 0.03;
-      inner.add(shadow);
-    } else {
-      model = makeAvatar(c);
-      inner.add(model.group);
-      rig.legL = model.legL;
-      rig.legR = model.legR;
-      rig.armL = model.armL;
-      rig.armR = model.armR;
-    }
+      tex.anisotropy = 8;
+      const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.6, metalness: 0, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.38, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(inflateGeometry(art), m);
+      mesh.scale.setScalar(height);
+      mesh.castShadow = true;
+      mesh.receiveShadow = false;
+      mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+      holder.add(mesh);
+      holder.visible = true;
+    });
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22 }));
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(1, 0.55, 1);
+    shadow.position.y = 0.03;
+    inner.add(shadow);
   };
   build(cfg);
   rig.update = (c) => build(c);
@@ -950,22 +1031,20 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
   return rig;
 }
 
-/** Anima o personagem (sprite ou 3D). `screenDx` = direção horizontal na tela, para espelhar a arte. */
+/** Anima o personagem 3D inflado. `screenDx` = direção horizontal na tela (para virar para o lado certo). */
 export function animateCharacter(rig: CharacterRig, t: number, moving: boolean, screenDx = 0) {
-  if (rig.sprite) {
-    const sp = rig.sprite;
+  const h = rig.sprite;
+  if (h) {
     if (Math.abs(screenDx) > 0.15) rig.facing = screenDx > 0 ? 1 : -1;
-    const map = (sp.material as THREE.SpriteMaterial).map!;
-    // a arte original olha levemente para a direita; espelha ao andar para a esquerda
-    if (map.repeat.x !== rig.facing) {
-      map.repeat.x = rig.facing;
-      map.offset.x = rig.facing === 1 ? 0 : 1;
-      map.wrapS = THREE.RepeatWrapping;
-      map.needsUpdate = true;
-    }
+    // de frente para a câmera; ao andar, vira ~35° para o lado do movimento (e de costas = espelho)
+    const sway = moving ? 0.6 : 0.22 + Math.sin(t * 0.7) * 0.12;
+    const want = cameraYaw - rig.group.rotation.y + rig.facing * sway + (rig.facing === 1 ? 0 : 0);
+    let diff = want - h.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    h.rotation.y += diff * 0.18;
     const bob = moving ? Math.abs(Math.sin(t * 9)) * 0.12 : Math.sin(t * 2) * 0.02;
-    sp.position.y = bob;
-    (sp.material as THREE.SpriteMaterial).rotation = moving ? Math.sin(t * 9) * 0.05 : 0;
+    h.position.y = bob;
+    h.rotation.z = moving ? Math.sin(t * 9) * 0.05 : 0;
     return;
   }
   const m = (rig as unknown as { model: () => AvatarRig | null }).model();

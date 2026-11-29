@@ -83,6 +83,7 @@ const CITY_PLACES: PlaceDef[] = [
   { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
   { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
   { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+  { id: 'casa', env: 'cidade', name: 'Minha Casa', subtitle: 'Seu quarto: descanse, planeje e organize', icon: '🏠', color: '#f59e0b' },
 ];
 
 export const PLACES: PlaceDef[] = [

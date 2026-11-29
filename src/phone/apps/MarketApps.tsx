@@ -1,3 +1,4 @@
+import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
@@ -129,7 +130,9 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
             <button className="btn xs light" onClick={() => setQty(qty + 1)}>+</button>
           </div>
           <div className="small">
-            Total: <b>{localFmt(a, cost)}</b> · Seu saldo {a.currency === 'BRL' ? 'em IW$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
+            Valor: <b>{localFmt(a, cost)}</b> · Taxa da Bolsa ({(EXCHANGE_FEES.trade * 100).toFixed(2)}%): <b>{localFmt(a, tradeFee(cost))}</b>
+            <br />
+            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'em IW$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
           </div>
           <div className="row">
             <button className="btn green grow" onClick={() => trade('buy')}>
