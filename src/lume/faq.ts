@@ -1,6 +1,8 @@
 // Base de perguntas e respostas do Lume (além dos conteúdos da Biblioteca e do Glossário).
 // Cada entrada tem variações de pergunta para melhorar a busca local.
 
+import { MINIS } from '../data/minis';
+
 export interface FaqEntry {
   id: string;
   q: string[];
@@ -99,3 +101,25 @@ export const FAQ: FaqEntry[] = [
   { id: 'rebalancear', q: ['o que é rebalancear', 'rebalanceamento'], a: 'Rebalancear é ajustar a carteira de volta às proporções planejadas. Se as ações subiram muito e passaram a pesar 60% (quando o plano era 40%), você vende um pouco e compra o que ficou para trás.', topic: 'diversificacao-segura', follow: ['O que é diversificação?'] },
   { id: 'emocoes', q: ['medo de perder', 'a ação caiu o que faço', 'devo vender na queda', 'entrei em pânico'], a: 'Quedas fazem parte da renda variável. Antes de agir, pergunte: o motivo da compra mudou? Meu objetivo e prazo continuam os mesmos? Eu estava diversificado? Decisões por pânico ou euforia costumam ser ruins. No jogo, experimente diferentes decisões e observe as consequências.', topic: 'riscos-tipos', follow: ['O que é diversificação?', 'O que é horizonte de investimento?'] },
 ];
+
+// ---------- Mini-aulas do celular (iniciantes): o Lume explica de forma simples, com os mesmos textos do celular ----------
+const MINI_Q: Record<string, { q: string[]; topic?: string; follow: string[] }> = {
+  mercado: { q: ['como funciona o mercado', 'como funciona o mercado de acoes', 'como funciona a bolsa', 'o que é bolsa de valores', 'como funciona o mercado financeiro', 'para que serve a bolsa'], topic: 'bolsa-b3', follow: ['Como comprar uma ação?', 'O que é spread?'] },
+  comprar: { q: ['como comprar uma acao', 'como comprar acoes', 'como vender uma acao', 'como vender acoes', 'como comprar e vender acoes', 'como comprar cotas'], topic: 'acoes-dividendos', follow: ['Como funciona o mercado?', 'O que são dividendos?'] },
+  cotas: { q: ['como funcionam as cotas', 'como funciona uma cota', 'como comprar cotas de uma empresa', 'como funciona o mercado de cotas'], topic: 'o-que-e-cota', follow: ['Cota é igual a ação?', 'O que é tokenização?'] },
+  cambio: { q: ['como funciona o cambio', 'como fazer cambio', 'como trocar moeda', 'como converter moeda', 'como trocar dinheiro'], topic: 'cambio-conversao', follow: ['O que é spread?', 'O que é risco cambial?'] },
+  internacional: { q: ['como investir internacionalmente', 'como investir no exterior passo a passo', 'como investir fora do pais', 'como investir em outra moeda', 'como funciona o investimento internacional'], topic: 'intl-primeiros-passos', follow: ['O que é a Bolsa Mundial?', 'Como funciona o câmbio?'] },
+  bolsamundial: { q: ['como funciona uma bolsa mundial', 'o que é bolsa mundial', 'como funciona a nasdaq', 'como funciona a nyse', 'bolsa de tecnologia', 'o que é uma bolsa internacional', 'como funciona uma bolsa de valores internacional'], topic: 'bolsas-internacionais', follow: ['Como investir no exterior?', 'O que é um índice?'] },
+  cotasint: { q: ['como funcionam as cotas internacionais', 'o que é o mercado de cotas mundial', 'cotas mundiais', 'como comprar cotas de empresas de outros paises'], topic: 'acoes-cotas-tokens', follow: ['Como funciona o câmbio?', 'O que é risco cambial?'] },
+};
+for (const [id, m] of Object.entries(MINIS)) {
+  const cfg = MINI_Q[id];
+  if (!cfg) continue;
+  FAQ.push({
+    id: `mini-${id}`,
+    q: cfg.q,
+    a: `${m.icon} **${m.title}**\n${m.simple}\n\n${m.points.map((p) => `• ${p}`).join('\n')}${m.example ? `\n\n💡 ${m.example}` : ''}\n\nQuer praticar? Peça "me guia no celular" que eu mostro o próximo passo. As bolsas e moedas do jogo são fictícias.`,
+    topic: cfg.topic,
+    follow: cfg.follow,
+  });
+}

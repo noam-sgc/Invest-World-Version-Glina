@@ -89,7 +89,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
       {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'de Techvânia' : tab === 'EUROPA' ? 'de Valorum' : 'de Zefíria'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba ☀️), negociados em SR$.
+          Ativos {tab === 'EUA' ? 'de Techvânia' : tab === 'EUROPA' ? 'de Valorum' : 'de Zefíria'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
@@ -422,7 +422,7 @@ export function CambioApp() {
     <>
       <div className="notice info small">
         📍 Você está em <b>{country.city}</b>: a moeda local é o <b>{country.currency}</b>.
-        {s.country !== 'solara' && <> Hoje, 1 {sym} = SR$ {num(rate, dec(rate))} (a cotação muda todo dia).</>} As cotações abaixo estão em {sym}.
+        {s.country !== 'solara' && <> Seu saldo e seu patrimônio em {sym} ficam fixos (a moeda da casa foi fixada na chegada, a {num(rate, dec(rate))} SR$ por {sym}); o que muda todo dia é o câmbio com as outras moedas.</>} As cotações abaixo estão em {sym}.
       </div>
       {s.country !== 'solara' && <HomeCurrency />}
       <div className="col" style={{ gap: 6 }}>

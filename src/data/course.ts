@@ -18,7 +18,7 @@ export type CourseId = 'nacional' | 'internacional';
 
 export const COURSES: { id: CourseId; title: string; icon: string; color: string; intro: string }[] = [
   { id: 'nacional', title: 'Curso de Investimento Nacional', icon: '🏠', color: '#2563eb', intro: 'Do orçamento à empresa própria: tudo o que dá para fazer e investir no seu país, na sua moeda.' },
-  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Câmbio, economia mundial, bolsas e ativos de outros países, offshore e o básico para investimento internacional.' },
+  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Comece pelo Básico para Investimento Internacional e depois aprofunde: câmbio, economia mundial, bolsas e ativos de outros países e offshore.' },
 ];
 
 export interface CourseModule {
@@ -197,12 +197,30 @@ export const COURSE: CourseModule[] = [
     },
   },
   {
+    id: 'm10d',
+    course: 'internacional',
+    title: 'Básico para Investimento Internacional',
+    icon: '🌍',
+    color: '#0369a1',
+    intro: 'Comece por aqui: tudo o que você precisa para dar o primeiro passo no exterior (moeda da casa e câmbio, corretora e custódia, bolsas mundiais, cotas internacionais, risco, custos e impostos), praticado no celular. Os demais módulos complementam este.',
+    lessons: ['a20', 'a21'],
+    topics: ['intl-primeiros-passos', 'intl-cambio-basico', 'intl-corretora-custodia', 'intl-bolsas-cotas', 'intl-risco-diversificacao', 'intl-custos-impostos', 'intl-checklist-pratico'],
+    lenses: {
+      cotas: 'Cotas internacionais são de empresas fechadas de outros países, pagas em moeda estrangeira: o risco é a empresa e a moeda, e a liquidez é menor.',
+      registro: 'Seus ativos de fora ficam registrados em seu nome na custódia da corretora ou da bolsa do país de origem; confira onde.',
+      blockchain: 'Tokens e cotas registrados em blockchain podem ser comprados de qualquer lugar, mas cada país tem regras próprias para eles.',
+      tokenizacao: 'Tokenizar uma empresa estrangeira facilita dividir e negociar, mas não elimina o risco do negócio nem do câmbio.',
+      carteira: 'Veja o patrimônio em várias moedas: na moeda da casa ele é fixo; nas outras, muda com o câmbio.',
+      offshore: 'Conta ou empresa no exterior é legal se declarada; é um jeito de organizar investimentos lá fora, com custos e obrigações.',
+    },
+  },
+  {
     id: 'm8',
     course: 'internacional',
     title: 'Moedas e câmbio',
     icon: '💱',
     color: '#eab308',
-    intro: 'Como as moedas se comparam, o que move o câmbio, quanto custa trocar dinheiro e como isso afeta preços e empresas.',
+    intro: 'Complementa o Básico: como as moedas se comparam, o que move o câmbio, quanto custa trocar dinheiro e como isso afeta preços e empresas.',
     lessons: ['a9'],
     topics: ['moedas', 'cambio-conversao', 'spread-custos', 'comercio-internacional'],
     lenses: {
@@ -220,7 +238,7 @@ export const COURSE: CourseModule[] = [
     title: 'Economia mundial e cenários',
     icon: '📡',
     color: '#db2777',
-    intro: 'Como notícias, juros, crises e empresas multinacionais mexem com os preços, e como decidir com calma.',
+    intro: 'Complementa o Básico: como notícias, juros, crises e empresas multinacionais mexem com os preços, e como decidir com calma.',
     lessons: ['a10', 'a14'],
     topics: ['economia-mundial', 'riscos-tipos', 'analise-informacoes', 'tributacao'],
     lenses: {
@@ -238,7 +256,7 @@ export const COURSE: CourseModule[] = [
     title: 'Bolsas e índices internacionais',
     icon: '🌐',
     color: '#14b8a6',
-    intro: 'As bolsas de outros países, seus horários e moedas, e os índices que medem esses mercados.',
+    intro: 'Complementa o Básico: as bolsas de outros países, seus horários e moedas, e os índices que medem esses mercados.',
     lessons: ['a11'],
     topics: ['bolsas-internacionais', 'indices-estrangeiros'],
     lenses: {
@@ -256,7 +274,7 @@ export const COURSE: CourseModule[] = [
     title: 'Ativos internacionais',
     icon: '🧭',
     color: '#0d9488',
-    intro: 'Os caminhos para investir lá fora: RSDRs, ETFs globais, títulos e imóveis de outros países, e como montar uma carteira internacional.',
+    intro: 'Complementa o Básico: os caminhos para investir lá fora: RSDRs, ETFs globais, títulos e imóveis de outros países, e como montar uma carteira internacional.',
     lessons: ['a12', 'a13'],
     topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais', 'perfil-risco'],
     lenses: {
@@ -274,7 +292,7 @@ export const COURSE: CourseModule[] = [
     title: 'Offshore e impostos',
     icon: '🏝️',
     color: '#0891b2',
-    intro: 'Contas, investimentos e empresas fora do país: o que é legal, como declarar e como funcionam os impostos.',
+    intro: 'Complementa o Básico: contas, investimentos e empresas fora do país: o que é legal, como declarar e como funcionam os impostos.',
     lessons: ['a19'],
     topics: ['offshore', 'tributacao'],
     lenses: {
@@ -284,24 +302,6 @@ export const COURSE: CourseModule[] = [
       tokenizacao: 'Tokens emitidos por empresas de outros países seguem as leis de lá; verifique a regulação antes de comprar.',
       carteira: 'A offshore é uma “gaveta” da carteira em outro país: útil para diversificar, mas com custos e obrigações.',
       offshore: 'Ter é legal; esconder não é. No Solara, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
-    },
-  },
-  {
-    id: 'm10d',
-    course: 'internacional',
-    title: 'Básico para Investimento Internacional',
-    icon: '🌍',
-    color: '#0369a1',
-    intro: 'Os primeiros passos para investir fora: câmbio, corretora e custódia, bolsas mundiais, cotas internacionais, custos e impostos. Tudo praticado no celular.',
-    lessons: ['a20'],
-    topics: ['intl-primeiros-passos', 'intl-corretora-custodia', 'intl-custos-impostos'],
-    lenses: {
-      cotas: 'Cotas internacionais são de empresas fechadas de outros países, pagas em moeda estrangeira: o risco é a empresa e a moeda, e a liquidez é menor.',
-      registro: 'Seus ativos de fora ficam registrados em seu nome na custódia da corretora ou da bolsa do país de origem; confira onde.',
-      blockchain: 'Tokens e cotas registrados em blockchain podem ser comprados de qualquer lugar, mas cada país tem regras próprias para eles.',
-      tokenizacao: 'Tokenizar uma empresa estrangeira facilita dividir e negociar, mas não elimina o risco do negócio nem do câmbio.',
-      carteira: 'Veja o patrimônio em várias moedas: na moeda da casa ele é fixo; nas outras, muda com o câmbio.',
-      offshore: 'Conta ou empresa no exterior é legal se declarada; é um jeito de organizar investimentos lá fora, com custos e obrigações.',
     },
   },
 ];

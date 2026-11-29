@@ -101,4 +101,48 @@ export const EXTRA_TOPICS: Topic[] = [
     situation: 'No Câmbio do jogo, converta uma quantia e depois reconverta na hora: quanto sobrou? Esse é o custo do spread ida e volta.',
     question: { q: 'Para comparar duas formas de investir fora, o que somar?', options: ['Câmbio, spread, taxas e impostos', 'Só o preço do ativo', 'Só a taxa da corretora', 'Nada'], answer: 0, explanation: 'O custo real soma várias partes.' },
   },
+  {
+    id: 'intl-cambio-basico',
+    title: 'Moeda da casa e câmbio: o primeiro passo',
+    icon: '💱',
+    explanation:
+      'Câmbio é trocar uma moeda por outra, e a cotação é o preço de uma moeda em outra (muda todo dia). A sua moeda da casa é a da cidade onde você está: o seu saldo e o seu patrimônio nela não mudam com a cotação; o que muda é o valor das outras moedas que você tem. Para comprar qualquer coisa em outra moeda (um ativo de fora, por exemplo) você troca antes. Toda troca tem spread: você compra um pouco mais caro e vende um pouco mais barato. Trocar ida e volta paga duas vezes. Se a moeda estrangeira sobe, o que você tem nela vale mais na sua moeda; se desce, vale menos (risco cambial).',
+    analogy: 'É como trocar fichas de um parque de diversões por fichas de outro: a casa de câmbio fica com uma pequena diferença em cada troca, e o valor das fichas muda de dia para dia.',
+    illustration: ['🏠 moeda da casa (fixa)', '💱 cotação do dia', '📉 spread', '🌍 moedas estrangeiras'],
+    situation: 'No celular, abra o Câmbio: troque uma parte pequena do saldo por outra moeda, depois reconverta e veja quanto o spread custou.',
+    question: { q: 'Por que antes de comprar uma ação estrangeira você troca a sua moeda?', options: ['Porque a ação é paga na moeda da bolsa dela', 'Porque é obrigatório pagar imposto', 'Porque a ação só existe em dinheiro vivo', 'Não precisa trocar'], answer: 0, explanation: 'Cada bolsa negocia na sua própria moeda.' },
+  },
+  {
+    id: 'intl-bolsas-cotas',
+    title: 'Bolsas mundiais e cotas internacionais',
+    icon: '🏛️',
+    explanation:
+      'Uma bolsa é o mercado organizado onde compradores e vendedores se encontram. Na bolsa de tecnologia de Techvânia (BTT), parecida com as grandes bolsas eletrônicas de empresas de tecnologia, as negociações são 100% eletrônicas e há muitas empresas jovens. Na Bolsa Central de Nova Silício (BCN), parecida com as bolsas tradicionais de grandes empresas, há um especialista por ativo e empresas consolidadas. Há ainda a bolsa de Valorum e a de Neo Zéfiro. Uma empresa entra na bolsa por uma oferta inicial (IPO), tem preço dado pelo livro de ofertas, e os ativos ficam guardados em custódia em nome do investidor. Já o Mercado de Cotas Mundial negocia cotas de empresas fechadas de outros países, com menos liquidez e menos informação.',
+    analogy: 'A bolsa é uma grande feira organizada: cada uma tem suas regras, horário e moeda. O mercado de cotas é a feirinha do bairro, com menos gente e menos garantias.',
+    illustration: ['🏛️ BTT e BCN', '📖 livro de ofertas', '🔔 IPO', '🌐 cotas mundiais'],
+    situation: 'Abra a Bolsa Mundial, compare um ativo da BTT com um da BCN e depois uma cota no Mercado de Cotas Mundial: o que muda em preço, moeda e risco?',
+    question: { q: 'O que é o livro de ofertas?', options: ['A lista de quem quer comprar e vender e por quanto', 'Um livro de receitas', 'O contrato da corretora', 'Um imposto'], answer: 0, explanation: 'O negócio acontece quando os preços de compra e venda se encontram.' },
+  },
+  {
+    id: 'intl-risco-diversificacao',
+    title: 'Risco cambial, diversificação e quanto investir fora',
+    icon: '⚖️',
+    explanation:
+      'Investir fora traz riscos extras: o cambial (a moeda pode se desvalorizar), o político e econômico do outro país e o de liquidez. Também traz vantagens: diversificar países e moedas reduz o risco de depender de uma só economia. Comece pequeno, defina um teto da carteira para o exterior de acordo com o seu perfil, compre aos poucos (preço médio) e mantenha a reserva de emergência no seu país e na sua moeda. Quem precisa do dinheiro em pouco tempo deve evitar ativos que oscilam muito.',
+    analogy: 'É como plantar em dois terrenos: se chover demais em um, o outro pode salvar a colheita, mas você precisa cuidar dos dois.',
+    illustration: ['⚠️ risco cambial', '🧺 diversificação', '📏 teto para o exterior', '🛟 reserva no seu país'],
+    situation: 'Na Carteira, veja o patrimônio em várias moedas e responda: se a moeda estrangeira cair 10%, quanto você perde na sua moeda?',
+    question: { q: 'Qual medida ajuda a diversificar com segurança ao investir fora?', options: ['Começar pequeno e definir um teto para o exterior', 'Colocar tudo em um só país', 'Usar a reserva de emergência', 'Apostar em promessas de lucro garantido'], answer: 0, explanation: 'Diversificar não é concentrar: aos poucos e com limite.' },
+  },
+  {
+    id: 'intl-checklist-pratico',
+    title: 'Checklist prático: do saldo ao patrimônio em várias moedas',
+    icon: '✅',
+    explanation:
+      'Passo a passo no celular: 1) Banco: tenha saldo. 2) Câmbio: compre a moeda do ativo. 3) Bolsa Mundial: abra a aba Como funciona, escolha uma ação ou ETF e compre 1 unidade. 4) Cotas Mundiais: compre 1 cota de uma empresa fechada. 5) Carteira: veja o patrimônio em várias moedas. 6) Para trazer o dinheiro de volta, venda o ativo e reconverta no Câmbio. 7) Se tiver empresa, você pode listar as ações dela numa bolsa estrangeira. Em cada passo confira custos (spread e taxas) e lembre que nada é garantido.',
+    analogy: 'É a receita do bolo: cada passo prepara o próximo, e pular um passo (como o câmbio) faz o bolo desandar.',
+    illustration: ['🏦 saldo', '💱 câmbio', '🌐 bolsa mundial', '🧾 custos'],
+    situation: 'Siga o Guia do Lume no celular: cada passo se completa sozinho quando você faz a ação.',
+    question: { q: 'Qual é a ordem correta para comprar uma ação estrangeira?', options: ['Ter saldo, trocar a moeda no Câmbio e então comprar', 'Comprar primeiro e trocar depois', 'Só comprar, a bolsa converte de graça', 'Vender antes de comprar'], answer: 0, explanation: 'O ativo é pago na moeda dele: o câmbio vem antes.' },
+  },
 ];

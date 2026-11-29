@@ -66,8 +66,8 @@ export default function NewWorldScreen() {
               <h3 style={{ fontSize: 24, color: 'var(--yellow)' }}>Jornada Curta</h3>
               <div className="chip" style={{ alignSelf: 'flex-start', background: '#b45309' }}>≈ 15 minutos · avaliadores</div>
               <p className="muted">
-                Missão guiada <b>"Meu Primeiro Investimento Internacional"</b>: teste inicial, cotas, tokenização e registro digital, carteira, riscos, comparação entre ativos
-                e teste final com relatório de aprendizagem.
+                Missão guiada <b>"Meu Primeiro Investimento {track === 'internacional' ? 'Internacional' : 'Nacional'}"</b>: teste inicial, cotas, tokenização e registro digital, carteira, riscos,
+                {track === 'internacional' ? ' câmbio e investimento no exterior,' : ' Tesouro e a primeira ação do mercado local,'} comparação entre ativos e teste final com relatório de aprendizagem.
               </p>
               <button className="btn yellow big block" onClick={() => start('compacta')}>
                 Começar jornada curta
@@ -79,7 +79,7 @@ export default function NewWorldScreen() {
               <h3 style={{ fontSize: 24 }}>Jornada Completa</h3>
               <div className="chip" style={{ alignSelf: 'flex-start', background: '#1d4ed8' }}>sem limite de tempo · experiência completa</div>
               <p className="muted">
-                Explore livremente a cidade com 9 ambientes, 20 aulas em 10 módulos, missões, conquistas, sua própria empresa, cotas tokenizadas, bolsa, câmbio, notícias diárias e multiplayer
+                Explore livremente a cidade com 9 ambientes, 21 aulas em 15 módulos, missões, conquistas, sua própria empresa, cotas tokenizadas, bolsa, câmbio, notícias diárias e multiplayer
                 com amigos. Ambientes são liberados conforme você sobe de nível.
               </p>
               <button className="btn green big block" onClick={() => start('completa')}>

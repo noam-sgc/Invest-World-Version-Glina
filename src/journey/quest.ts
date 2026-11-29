@@ -25,4 +25,16 @@ export const QUEST: QuestStep[] = [
   { id: 'final', title: 'Desafio final e conquista', instruction: 'Toque em "Fazer agora": o Lume faz o desafio final aqui mesmo na cidade, só com múltipla escolha.', place: null, station: null, lume: 'Último passo! Toque em "Fazer agora" e responda ao desafio final comigo, aqui na cidade.' },
 ];
 
+const INTL_STEPS: QuestStep[] = [QUEST[5], QUEST[6]];
+const NAT_STEPS: QuestStep[] = [
+  { id: 'natinv', title: 'Seu primeiro investimento nacional', instruction: 'Toque em "Fazer agora": o Lume te guia pelo celular para aplicar no Tesouro Selic e comprar uma ação do mercado local.', place: null, station: null, lume: 'Hora de investir no seu país! Toque em "Fazer agora": eu te guio, pelo celular, no Tesouro Selic e na primeira ação.' },
+  { id: 'compare', title: 'Compare ação, cota e token', instruction: 'Toque em "Fazer agora" e classifique frases como ação, cota ou token.', place: null, station: null, lume: 'Vamos comparar! Toque em "Fazer agora" e classifique cada frase como ação, cota ou token.' },
+];
+/** Na modalidade Nacional a jornada curta não passa pelo Centro Global: os passos 6 e 7 são feitos no celular. */
+export function setQuestTrack(track: string | undefined) {
+  const nat = track === 'nacional';
+  QUEST[5] = nat ? NAT_STEPS[0] : INTL_STEPS[0];
+  QUEST[6] = nat ? NAT_STEPS[1] : INTL_STEPS[1];
+}
+
 export const questStep = (i: number) => QUEST[Math.min(i, QUEST.length - 1)];

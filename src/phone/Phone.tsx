@@ -5,6 +5,8 @@ import type { AppId } from '../types';
 import { ENTRY_TIPS } from '../lume/brain';
 import { dateLabel } from '../utils';
 import LibraryHelp, { APP_TOPIC } from '../components/LibraryHelp';
+import GuideCard from './GuideCard';
+import { currentStep } from './guide';
 import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
 import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
 import { EmpresaApp, CotasApp } from './apps/BusinessApps';
@@ -43,8 +45,10 @@ export default function Phone() {
       return;
     }
     const tip = ENTRY_TIPS[app === 'cambio' ? 'cambio_app' : app];
-    // o Lume sempre explica como o app funciona ao abrir
-    if (tip) useUI.getState().setHint(first ? tip : `${tip}`);
+    // o Lume sempre explica como o app funciona ao abrir; se o passo da trilha é deste app, ele guia o que tocar
+    const cur = currentStep(useGame.getState());
+    if (cur && cur.step.app === app) useUI.getState().setHint(`🧭 ${cur.step.title}. ${cur.step.lume} 👉 ${cur.step.todo}`);
+    else if (tip) useUI.getState().setHint(first ? tip : `${tip}`);
   }, [app]);
 
   useEffect(() => {
@@ -73,6 +77,7 @@ export default function Phone() {
                   ✕
                 </button>
               </div>
+              <GuideCard app={null} />
               <div className="phone-home">
                 {apps.map((a) => (
                   <button key={a.id} className="app-icon" onClick={() => useUI.getState().openPhone(a.id)}>
@@ -101,6 +106,7 @@ export default function Phone() {
                 </button>
               </div>
               <div className="app-body">
+                <GuideCard app={app} />
                 {app === 'carteira' && <CarteiraApp />}
                 {app === 'banco' && <BancoApp />}
                 {app === 'bolsa' && <BolsaApp scope="local" />}

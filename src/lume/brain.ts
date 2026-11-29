@@ -51,6 +51,10 @@ export interface LumeContext {
   /** pontos de interação do prédio em que o jogador está */
   stations?: { id: string; label: string; verb: string }[];
   screen?: string;
+  /** modalidade escolhida */
+  track?: 'nacional' | 'internacional';
+  /** passo atual da trilha do celular */
+  guide?: { title: string; lume: string; todo: string; app: string; index: number; total: number; warn?: string } | null;
 }
 
 // ---------------- Processamento de linguagem ----------------
@@ -446,6 +450,17 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   }
   if (has(t, 'quem e voce', 'quem e vc', 'seu nome', 'o que voce faz', 'voce e uma ia', 'voce e um robo')) {
     return { text: 'Eu sou o Lume, um globinho curioso e o guia do Invest World! 🌍 Sou uma inteligência local: funciono aqui no seu aparelho, sem enviar suas perguntas para servidores. Conheço os conteúdos da Biblioteca Financeira, faço cálculos e acompanho seu progresso no jogo. Não recomendo investimentos — te ajudo a entender e decidir melhor.', chips: defaultChips(ctx) };
+  }
+
+  // Guia do celular: "me guia no celular", "qual o próximo passo no celular", "tutorial"
+  if (/\b(tutorial|guia|passo a passo|me ensina a usar|como uso o celular|me ajuda no celular|proximo passo)\b/.test(t) && /\b(celular|app|apps|aplicativo|tutorial|guia)\b/.test(t)) {
+    const g = ctx.guide;
+    if (!g) return { text: '🎉 Você já concluiu toda a trilha do celular! Se quiser rever algum assunto, pergunte (ex.: "como funciona o câmbio?") ou abra o Guia do celular na Biblioteca.', chips: defaultChips(ctx), action: { label: 'Abrir o Guia na Biblioteca', kind: 'library', target: 'tab:celular' } };
+    return {
+      text: `🧭 Guia do celular (${ctx.track === 'internacional' ? 'Investimento Internacional' : 'Investimento Nacional'}) — passo ${g.index + 1} de ${g.total}: **${g.title}**\n${g.lume}\n\n👉 ${g.todo}${g.warn ? `\n\n⚠️ ${g.warn}` : ''}`,
+      chips: ['Explique de outro jeito', 'Como funciona o mercado?', 'Como comprar uma ação?'],
+      action: { label: 'Abrir no celular', kind: 'app', target: g.app },
+    };
   }
 
   // Videoaulas: "quero ver a aula de offshore"

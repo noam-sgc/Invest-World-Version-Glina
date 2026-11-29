@@ -650,12 +650,12 @@ export const useGame = create<GameState & GameActions>()(
         if (amount < d.minAmount) return fail(`Aplicação mínima: ${d.minAmount}.`);
         if (d.currency && s.track !== 'internacional') return fail('Títulos em moeda estrangeira fazem parte do Investimento Internacional.');
         if (d.currency) {
-          if (s.fxBalance[d.currency] < amount) return fail(`Saldo insuficiente em ${d.currency}. Converta no Câmbio primeiro.`);
+          if (s.fxBalance[d.currency] < amount) return fail(`Saldo insuficiente em ${CURRENCY_SYMBOL[d.currency]}. Converta no Câmbio primeiro.`);
           set({
             fxBalance: { ...s.fxBalance, [d.currency]: s.fxBalance[d.currency] - amount },
             fixedIncome: [...s.fixedIncome, { id: uid(), defId, principal: amount, value: amount, startDay: s.day }],
           });
-          get().tx(`Aplicação em ${d.name} (${amount.toFixed(2)} ${d.currency})`, 0, 'investimento');
+          get().tx(`Aplicação em ${d.name} (${amount.toFixed(2)} ${CURRENCY_SYMBOL[d.currency]})`, 0, 'investimento');
           return ok('Aplicação realizada!');
         }
         if (s.cash < amount) return fail('Saldo insuficiente.');
@@ -679,7 +679,7 @@ export const useGame = create<GameState & GameActions>()(
         const net = h.value - tax;
         if (d.currency) {
           set({ fxBalance: { ...s.fxBalance, [d.currency]: s.fxBalance[d.currency] + net }, fixedIncome: s.fixedIncome.filter((x) => x.id !== holdingId) });
-          get().tx(`Resgate de ${d.name} (${net.toFixed(2)} ${d.currency})`, 0, 'resgate');
+          get().tx(`Resgate de ${d.name} (${net.toFixed(2)} ${CURRENCY_SYMBOL[d.currency]})`, 0, 'resgate');
         } else {
           set({ cash: s.cash + net, fixedIncome: s.fixedIncome.filter((x) => x.id !== holdingId) });
           get().tx(`Resgate de ${d.name}${tax > 0 ? ` (IR simulado: ${tax.toFixed(2)})` : ''}`, net, 'resgate');
@@ -697,14 +697,14 @@ export const useGame = create<GameState & GameActions>()(
         const fee = tradeFee(local * qty); // taxa de negociação da Bolsa (emolumentos)
         if (a.currency !== 'BRL') {
           const cost = local * qty + fee;
-          if (s.fxBalance[a.currency] < cost) return fail(`Você precisa de ${cost.toFixed(2)} em ${a.currency} fictícios. Converta no Centro de Câmbio.`);
+          if (s.fxBalance[a.currency] < cost) return fail(`Você precisa de ${cost.toFixed(2)} em ${CURRENCY_SYMBOL[a.currency]} fictícios. Converta no Centro de Câmbio.`);
           const pos = s.positions[id] ?? { qty: 0, avgPrice: 0 };
           const brlPrice = priceBRL(s, id);
           set({
             fxBalance: { ...s.fxBalance, [a.currency]: s.fxBalance[a.currency] - cost },
             positions: { ...s.positions, [id]: { qty: pos.qty + qty, avgPrice: (pos.avgPrice * pos.qty + brlPrice * qty) / (pos.qty + qty) } },
           });
-          get().tx(`Compra de ${qty} ${a.ticker} (${cost.toFixed(2)} ${a.currency})`, 0, 'investimento');
+          get().tx(`Compra de ${qty} ${a.ticker} (${cost.toFixed(2)} ${CURRENCY_SYMBOL[a.currency]})`, 0, 'investimento');
           return ok(`Compra de ${qty} ${a.ticker} realizada!`);
         }
         const cost = local * qty + fee;
@@ -729,7 +729,7 @@ export const useGame = create<GameState & GameActions>()(
         const net = local * qty - tradeFee(local * qty); // desconta a taxa de negociação da Bolsa
         if (a.currency !== 'BRL') {
           set({ positions, fxBalance: { ...s.fxBalance, [a.currency]: s.fxBalance[a.currency] + net } });
-          get().tx(`Venda de ${qty} ${a.ticker} (${net.toFixed(2)} ${a.currency}, já sem a taxa da Bolsa)`, 0, 'resgate');
+          get().tx(`Venda de ${qty} ${a.ticker} (${net.toFixed(2)} ${CURRENCY_SYMBOL[a.currency]}, já sem a taxa da Bolsa)`, 0, 'resgate');
         } else {
           set({ positions, cash: s.cash + net });
           get().tx(`Venda de ${qty} ${a.ticker} (já sem a taxa da Bolsa)`, net, 'resgate');
@@ -745,14 +745,14 @@ export const useGame = create<GameState & GameActions>()(
           if (s.cash < amount) return fail('Saldo insuficiente.');
           const got = amount / fxAsk(s, to);
           set({ cash: s.cash - amount, fxBalance: { ...s.fxBalance, [to]: s.fxBalance[to] + got } });
-          get().tx(`Câmbio: comprou ${got.toFixed(2)} ${to} a ${fxAsk(s, to).toFixed(4)}`, -amount, 'cambio');
-          return ok(`Você recebeu ${got.toFixed(2)} ${to} fictícios.`);
+          get().tx(`Câmbio: comprou ${got.toFixed(2)} ${CURRENCY_SYMBOL[to]} a ${fxAsk(s, to).toFixed(4)}`, -amount, 'cambio');
+          return ok(`Você recebeu ${got.toFixed(2)} ${CURRENCY_SYMBOL[to]} fictícios.`);
         }
         if (from !== 'BRL' && to === 'BRL') {
           if (s.fxBalance[from] < amount) return fail('Saldo insuficiente nessa moeda.');
           const got = amount * fxBid(s, from);
           set({ cash: s.cash + got, fxBalance: { ...s.fxBalance, [from]: s.fxBalance[from] - amount } });
-          get().tx(`Câmbio: vendeu ${amount.toFixed(2)} ${from} a ${fxBid(s, from).toFixed(4)}`, got, 'cambio');
+          get().tx(`Câmbio: vendeu ${amount.toFixed(2)} ${CURRENCY_SYMBOL[from]} a ${fxBid(s, from).toFixed(4)}`, got, 'cambio');
           return ok(`Você recebeu SR$ ${got.toFixed(2)}.`);
         }
         // moeda estrangeira -> moeda estrangeira (passa pelo real, paga spread duas vezes)
@@ -762,7 +762,7 @@ export const useGame = create<GameState & GameActions>()(
         const brl = amount * fxBid(s, f);
         const got = brl / fxAsk(s, t);
         set({ fxBalance: { ...s.fxBalance, [f]: s.fxBalance[f] - amount, [t]: s.fxBalance[t] + got } });
-        get().tx(`Câmbio: ${amount.toFixed(2)} ${f} → ${got.toFixed(2)} ${t}`, 0, 'cambio');
+        get().tx(`Câmbio: ${amount.toFixed(2)} ${CURRENCY_SYMBOL[f]} → ${got.toFixed(2)} ${CURRENCY_SYMBOL[t]}`, 0, 'cambio');
         return ok(`Você recebeu ${got.toFixed(2)} ${t}. Note: o spread foi cobrado duas vezes.`);
       },
 
