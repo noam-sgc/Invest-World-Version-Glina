@@ -6,7 +6,7 @@ import { NEWS_POOL } from '../data/news';
 import { useGame, type BudgetPlan } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
-import { money, pct, randn, shuffle } from '../utils';
+import { dateLabel, money, pct, randn, shuffle } from '../utils';
 import type { Market } from '../types';
 
 // ================= Cidade do Dinheiro =================
@@ -198,7 +198,7 @@ export function TradingFloor() {
       <div className="card-light" style={{ background: '#0f172a', color: '#e2e8f0' }}>
         <div className="row">
           <div className="grow">
-            <div className="tiny bold" style={{ color: '#4ade80' }}>● PREGÃO AO VIVO · DIA {day}</div>
+            <div className="tiny bold" style={{ color: '#4ade80' }}>● PREGÃO AO VIVO · {dateLabel(day).toUpperCase()}</div>
             <div className="bold" style={{ fontSize: 18 }}>{ASSET_MAP[idx].name}</div>
           </div>
           <div className="right">
@@ -309,7 +309,7 @@ export function BlockchainExplorer() {
             <div key={b.index} className="row" style={{ alignItems: 'stretch', gap: 6 }}>
               {i > 0 && <div className="block-link">🔗</div>}
               <div className={`block ${broken ? 'bad' : ''}`}>
-                <div className="row"><b className="grow">Bloco #{b.index}</b><span className="tiny muted">dia {b.day}</span></div>
+                <div className="row"><b className="grow">Bloco #{b.index}</b><span className="tiny muted">{dateLabel(b.day)}</span></div>
                 <div className="small" style={{ margin: '4px 0', minHeight: 34 }}>{b.data}</div>
                 <div className="hash">anterior: {b.prevHash.slice(0, 16)}…</div>
                 <div className="hash">hash: <b>{b.hash.slice(0, 16)}…</b></div>

@@ -25,6 +25,7 @@ import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS } from '../data/co
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
 import { DEFAULT_CHARACTER } from '../art/characters';
+import { DEFAULT_COUNTRY, type CountryId } from '../data/countries';
 import { clamp, levelFromXp, pushHistory, randn, uid } from '../utils';
 
 export const DEFAULT_AVATAR: AvatarConfig = { ...DEFAULT_CHARACTER };
@@ -66,6 +67,7 @@ export interface GameState {
   started: boolean;
   profile: Profile;
   mode: JourneyMode;
+  country: CountryId;
   day: number;
   cash: number;
   fxBalance: Record<Currency, number>;
@@ -154,6 +156,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   started: true,
   profile,
   mode,
+  country: DEFAULT_COUNTRY,
   day: 1,
   cash: 5000,
   fxBalance: { USD: 0, EUR: 0, GBP: 0, JPY: 0 },
@@ -177,7 +180,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   simulatorsUsed: [],
   market: initialMarket(),
   news: [
-    { id: uid(), day: 1, title: 'Bem-vindo ao Invest World!', body: 'Todos os valores e ativos são fictícios, parte de uma simulação educacional. Nenhuma operação aqui é um investimento real. A cada dia do jogo chega uma notícia que mexe com as cotações.', sectors: [], effect: {}, tone: 'neutro' },
+    { id: uid(), day: 1, title: 'Bem-vindo ao Invest World!', body: 'Todos os valores e ativos são fictícios, parte de uma simulação educacional. Nenhuma operação aqui é um investimento real. O tempo passa rápido: cada dia dura cerca de 1 segundo, as cotações mudam todo dia e chegam cerca de 3 notícias por mês.', sectors: [], effect: {}, tone: 'neutro' },
   ],
   usedNews: [],
   ledger: [genesis()],
@@ -188,7 +191,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   scenarioDecisions: [],
   securityAnswers: {},
   lumeChat: [],
-  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 20, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: false },
+  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 1, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: false },
   lastSaved: Date.now(),
 });
 
@@ -265,6 +268,7 @@ export interface GameActions {
   newWorld: (mode: JourneyMode) => void;
   setProfile: (p: Profile) => void;
   setMode: (m: JourneyMode) => void;
+  setCountry: (c: CountryId) => void;
   tick: (days?: number) => NewsItem | null;
   addXp: (n: number) => void;
   award: (id: string) => boolean;
@@ -336,6 +340,7 @@ export const useGame = create<GameState & GameActions>()(
       },
       setProfile: (p) => set({ profile: p }),
       setMode: (m) => set({ mode: m }),
+      setCountry: (country) => set({ country }),
 
       tick: (days = 1) => {
         let lastNews: NewsItem | null = null;
@@ -803,7 +808,12 @@ export const useGame = create<GameState & GameActions>()(
     }),
     {
       name: 'invest-world-save-v1',
-      version: 1,
+      version: 2,
+      migrate: (persisted) => {
+        const p = persisted as GameState;
+        if (p?.settings && p.settings.dayLength > 5) p.settings.dayLength = 1;
+        return p as unknown as GameState & GameActions;
+      },
       partialize: (s) => {
         // não persiste funções
         const out: Record<string, unknown> = {};
@@ -955,12 +965,13 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     return { ...l, price, lastProfit, valuation: price * l.totalCotas, history: pushHistory(l.history, price, 60), troubled: l.troubled && Math.random() > 0.08 };
   });
 
-  // 8) uma notícia nova por dia, sem repetir na partida; ela move as cotações do dia
-  const t = drawNews(s.usedNews);
-  const { key, ...rest } = t;
-  const news: NewsItem = { ...rest, id: uid(), day };
-  const market = applyNewsEffect({ prices, open: m.prices, history, fx, fxOpen: m.fx, fxHistory, selic, inflation, demandMod }, t);
-  const nextCota = applyCotaEffect(cotaMarket, t);
+  // 8) uma notícia nova a cada ~10 dias (3 por mês), sem repetir na partida; ela move as cotações
+  const hasNews = day % 10 === 0;
+  const t = hasNews ? drawNews(s.usedNews) : null;
+  const base: MarketState = { prices, open: m.prices, history, fx, fxOpen: m.fx, fxHistory, selic, inflation, demandMod };
+  const news: NewsItem | null = t ? (({ key: _k, ...rest }) => ({ ...rest, id: uid(), day }))(t) : null;
+  const market = t ? applyNewsEffect(base, t) : base;
+  const nextCota = t ? applyCotaEffect(cotaMarket, t) : cotaMarket;
   // registra o preço final do dia (pós-notícia) no histórico
   for (const a of ASSETS) market.history[a.id] = [...market.history[a.id].slice(0, -1), market.prices[a.id]];
   (Object.keys(fx) as Currency[]).forEach((c) => (market.fxHistory[c] = [...market.fxHistory[c].slice(0, -1), market.fx[c]]));
@@ -972,8 +983,8 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     fixedIncome,
     company,
     cotaMarket: nextCota,
-    news: [news, ...s.news].slice(0, 60),
-    usedNews: s.usedNews.length >= 170 ? [key] : [...s.usedNews, key],
+    news: news ? [news, ...s.news].slice(0, 60) : s.news,
+    usedNews: !t ? s.usedNews : s.usedNews.length >= 170 ? [t.key] : [...s.usedNews, t.key],
     transactions: newTx.length ? [...newTx, ...s.transactions].slice(0, 300) : s.transactions,
     lastSaved: Date.now(),
   });

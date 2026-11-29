@@ -6,7 +6,7 @@ import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { CotaListing, Segment } from '../../types';
-import { money, pct } from '../../utils';
+import { dateLabel, money, pct } from '../../utils';
 
 const COLORS = ['#f97316', '#2563eb', '#16a34a', '#a855f7', '#dc2626', '#0891b2', '#eab308', '#ec4899'];
 
@@ -256,7 +256,7 @@ export function EmpresaApp() {
         <div className="col" style={{ gap: 6 }}>
           {[...c.decisions].reverse().map((d, i) => (
             <div key={i} className="list-item small" style={{ padding: 8 }}>
-              <span className="chip blue">Dia {d.day}</span> {d.text}
+              <span className="chip blue">{dateLabel(d.day)}</span> {d.text}
             </div>
           ))}
         </div>

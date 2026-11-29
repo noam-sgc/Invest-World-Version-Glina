@@ -5,7 +5,7 @@ import { ASSETS, ASSET_MAP, FIXED_INCOME, FI_MAP, KIND_LABEL, MARKET_LABEL } fro
 import { fxAsk, fxBid, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { AssetDef, Currency, Market } from '../../types';
-import { CURRENCY_FLAG, CURRENCY_NAME, fxMoney, money, num, pct } from '../../utils';
+import { CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, money, num, pct } from '../../utils';
 
 const MARKET_COLOR: Record<Market, string> = { BR: '#16a34a', EUA: '#2563eb', EUROPA: '#7c3aed', ASIA: '#dc2626' };
 
@@ -323,7 +323,7 @@ export function TesouroApp() {
                 <div className="small">
                   Aplicado: {f.currency ? fxMoney(h.principal, f.currency) : money(h.principal)} → hoje: <b>{f.currency ? fxMoney(h.value, f.currency) : money(h.value)}</b>
                 </div>
-                <div className="tiny muted">Dia {h.startDay} · {elapsed} dias {f.graceDays > elapsed ? `· carência até o dia ${h.startDay + f.graceDays}` : ''}</div>
+                <div className="tiny muted">{dateLabel(h.startDay)} · {elapsed} dias {f.graceDays > elapsed ? `· carência até ${dateLabel(h.startDay + f.graceDays)}` : ''}</div>
                 <button
                   className="btn xs light"
                   onClick={() => {

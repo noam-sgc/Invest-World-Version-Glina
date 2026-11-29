@@ -59,3 +59,13 @@ export function shuffle<T>(arr: T[], seed = Math.random()): T[] {
 
 export const levelFromXp = (xp: number) => Math.floor(xp / 100) + 1;
 export const xpInLevel = (xp: number) => xp % 100;
+
+/** Calendário do jogo: 30 dias por mês, 12 meses por ano. Cada dia dura ~1 segundo. */
+export const monthOf = (day: number) => Math.floor((day - 1) / 30) + 1;
+export const dayOfMonth = (day: number) => ((day - 1) % 30) + 1;
+export const monthLabel = (day: number) => {
+  const m = monthOf(day);
+  const y = Math.floor((m - 1) / 12) + 1;
+  return y > 1 ? `Mês ${((m - 1) % 12) + 1} · Ano ${y}` : `Mês ${m}`;
+};
+export const dateLabel = (day: number) => `${monthLabel(day)}, dia ${dayOfMonth(day)}`;

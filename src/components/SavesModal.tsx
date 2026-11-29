@@ -4,6 +4,7 @@ import { Portrait } from './Characters';
 import { useSaves } from '../store/saves';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
+import { monthLabel } from '../utils';
 
 const fmtDate = (t: number) => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -54,7 +55,7 @@ export default function SavesModal({ onClose }: { onClose: () => void }) {
                   </div>
                 )}
                 <div className="small muted">
-                  {s.playerName} · Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · Dia {s.day} · Nível {s.level}
+                  {s.playerName} · Jornada {s.mode === 'compacta' ? 'curta' : 'completa'} · {monthLabel(s.day)} · Nível {s.level}
                 </div>
                 <div className="tiny muted">Salvo em {fmtDate(s.savedAt)}</div>
               </div>

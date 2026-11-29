@@ -640,3 +640,11 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
   .interact-prompt { bottom: calc(150px + var(--safe-b)); }
   .interior .quest-banner { bottom: auto; top: calc(62px + var(--safe-t)); }
 }
+
+.city-pill { color: #fff; cursor: pointer; }
+@media (max-width: 640px) { .city-pill { display: none; } }
+.worldmap-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: start; }
+.worldmap-box { border-radius: 20px; overflow: hidden; background: #0b1a4a; border: 3px solid #5b84ee; box-shadow: var(--shadow); }
+.worldmap-svg { display: block; width: 100%; height: auto; }
+.country-card { gap: 10px; }
+@media (max-width: 900px) { .worldmap-grid { grid-template-columns: 1fr; } }

@@ -16,6 +16,7 @@ import { useNet } from './net/multiplayer';
 const WorldScreen = lazy(() => import('./screens/WorldScreen'));
 const LibraryScreen = lazy(() => import('./screens/LibraryScreen'));
 const JourneyScreen = lazy(() => import('./screens/JourneyScreen'));
+const WorldMapScreen = lazy(() => import('./screens/WorldMapScreen'));
 
 function Loading() {
   return (
@@ -72,7 +73,7 @@ function useDayClock(active: boolean) {
       const news = useGame.getState().tick(1);
       if (news) toast({ icon: '📰', title: news.title, body: news.sectors.slice(0, 3).join(' · '), kind: 'news' });
       useNet.getState().publishListing();
-    }, dayLength * 1000);
+    }, Math.min(dayLength, 5) * 1000);
     return () => clearInterval(id);
   }, [active, dayLength]);
 }
@@ -135,6 +136,7 @@ export default function App() {
         {screen === 'newworld' && <NewWorldScreen />}
         {screen === 'friends' && <FriendsScreen />}
         {screen === 'pretest' && <PreTestScreen />}
+        {screen === 'worldmap' && <WorldMapScreen />}
         {screen === 'world' && <WorldScreen />}
         {screen === 'library' && <LibraryScreen />}
         {screen === 'journey' && <JourneyScreen />}

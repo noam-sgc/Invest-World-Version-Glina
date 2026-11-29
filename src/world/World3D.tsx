@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENVS, PLACE_MAP } from '../data/lessons';
 import type { AvatarConfig, EnvId, PlaceId } from '../types';
+import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries';
 import { useNet } from '../net/multiplayer';
 import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
@@ -23,6 +24,7 @@ interface Props {
   lowQuality?: boolean;
   /** destino do próximo passo (farol amarelo) */
   beacon?: PlaceId | 'cidade' | null;
+  theme?: CityTheme;
 }
 
 interface Collider {
@@ -42,7 +44,7 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null }: Props) {
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon });
   propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon };
@@ -63,13 +65,13 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = theme.exposure;
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color('#9bd8ff');
-    scene.fog = new THREE.Fog('#b9e3ff', 110, 260);
+    scene.background = new THREE.Color(theme.skyBottom);
+    scene.fog = new THREE.Fog(theme.fog, 110, 260);
     // mapa de ambiente para reflexos realistas no vidro
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -80,7 +82,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: { top: { value: new THREE.Color('#3b82f6') }, bottom: { value: new THREE.Color('#dbeafe') } },
+      uniforms: { top: { value: new THREE.Color(theme.skyTop) }, bottom: { value: new THREE.Color(theme.skyBottom) } },
       vertexShader: 'varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }',
       fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 1.6, 0.0, 1.0); gl_FragColor = vec4(mix(bottom, top, h), 1.0); }',
     });
@@ -89,8 +91,8 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 0.1, 300);
 
     // luzes
-    scene.add(new THREE.HemisphereLight('#e0f2fe', '#4d7c0f', 0.75));
-    const sun = new THREE.DirectionalLight('#fff7ed', 2.4);
+    scene.add(new THREE.HemisphereLight(theme.night ? '#c4b5fd' : '#e0f2fe', '#4d7c0f', theme.hemi));
+    const sun = new THREE.DirectionalLight(theme.sun, theme.sunIntensity);
     sun.position.set(30, 50, 20);
     sun.castShadow = quality === 'high';
     sun.shadow.mapSize.set(2048, 2048);
@@ -102,12 +104,12 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     scene.add(sun);
 
     // chão
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: '#5fbf4a', roughness: 1 }));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     ground.name = 'ground';
     scene.add(ground);
-    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 64), new THREE.MeshStandardMaterial({ map: pavingTexture(), roughness: 0.7 }));
+    const plaza = new THREE.Mesh(new THREE.CircleGeometry(10, 64), new THREE.MeshStandardMaterial({ map: pavingTexture(theme.plaza), roughness: 0.7 }));
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.y = 0.02;
     plaza.receiveShadow = true;
@@ -212,7 +214,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         const uz = -dz;
         const cx0 = x + ux * 9;
         const cz0 = z + uz * 9;
-        const pl2 = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshStandardMaterial({ map: pavingTexture(), roughness: 0.7 }));
+        const pl2 = new THREE.Mesh(new THREE.CircleGeometry(7.5, 48), new THREE.MeshStandardMaterial({ map: pavingTexture(theme.plaza), roughness: 0.7 }));
         pl2.rotation.x = -Math.PI / 2;
         pl2.position.set(cx0, 0.03, cz0);
         pl2.receiveShadow = true;
@@ -280,13 +282,13 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     for (let i = 0; i < 70; i++) {
       const a = rnd() * Math.PI * 2;
       const r = 38 + rnd() * 40;
-      const t = makeTree(0.8 + rnd() * 0.8);
+      const t = makeTree(0.8 + rnd() * 0.8, theme.trees);
       t.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
       scene.add(t);
     }
     RING_ORDER.forEach((_, i) => {
       const a = Math.PI + ((i + 0.5) / RING_ORDER.length) * Math.PI * 2;
-      const t = makeTree(1.1);
+      const t = makeTree(1.1, theme.trees);
       t.position.set(Math.sin(a) * 24, 0, Math.cos(a) * 24);
       scene.add(t);
       colliders.push({ pos: new THREE.Vector2(Math.sin(a) * 24, Math.cos(a) * 24), rot: 0, minX: -0.6, maxX: 0.6, minZ: -0.6, maxZ: 0.6 });
@@ -329,10 +331,10 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
 
     // megacidade ao fundo
     const srnd = mulberry(7);
-    for (let i = 0; i < 46; i++) {
-      const a = (i / 46) * Math.PI * 2 + srnd() * 0.08;
+    for (let i = 0; i < theme.towerCount; i++) {
+      const a = (i / theme.towerCount) * Math.PI * 2 + srnd() * 0.08;
       const r = 92 + srnd() * 45;
-      const tw = makeSkylineTower(srnd);
+      const tw = makeSkylineTower(srnd, { tints: theme.towerTints, neon: theme.neon, height: theme.towerHeight, night: theme.night });
       tw.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
       scene.add(tw);
     }
@@ -814,12 +816,12 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
 }
 
 /** Textura de piso da praça (placas claras com detalhes). */
-function pavingTexture() {
+function pavingTexture(base = '#e8e2d6') {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#e8e2d6';
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 16; y++)
     for (let x = 0; x < 16; x++) {

@@ -7,13 +7,14 @@ import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
 import QuestComplete from '../journey/QuestComplete';
 import { questStep } from '../journey/quest';
+import { COUNTRY_MAP, DEFAULT_COUNTRY } from '../data/countries';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
-import { levelFromXp, money, xpInLevel } from '../utils';
+import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
 import type { WorldInput } from '../world/World3D';
 import Phone from '../phone/Phone';
@@ -117,6 +118,7 @@ export default function WorldScreen() {
   const cash = useGame((s) => s.cash);
   const day = useGame((s) => s.day);
   const mode = useGame((s) => s.mode);
+  const country = useGame((s) => s.country) ?? DEFAULT_COUNTRY;
   const state = useGame();
   const level = levelFromXp(xp);
   const ui = useUI();
@@ -161,7 +163,10 @@ export default function WorldScreen() {
 
   useEffect(() => {
     if (questActive) useUI.getState().setHint(qStep.lume);
-    else if (!state.visited.length && !ui.lumeHint) useUI.getState().setHint('Bem-vindo à cidade! Use o joystick, as setas ou toque no chão para andar. Toque em mim se precisar de ajuda!');
+    else {
+      const c = COUNTRY_MAP[country];
+      useUI.getState().setHint(`Bem-vindo a ${c.city} (${c.name})! Aqui os investidores são ${c.profile}s e os destaques são ${c.sectors.slice(0, 2).join(' e ')}. Siga o farol amarelo para o próximo passo.`);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -205,7 +210,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country} />
       </Suspense>
 
       <Ticker />
@@ -225,7 +230,10 @@ export default function WorldScreen() {
           </div>
         </button>
         <div className="spacer" />
-        <div className="hud-day" title="Dia do jogo: as cotações mudam e chega uma notícia nova a cada dia">📅 <span className="lbl">Dia </span>{day}</div>
+        <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {COUNTRY_MAP[country].city}</button>
+        <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo; as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
+          📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
+        </div>
         <div className="hud-money">
           <span className="coin">$</span>
           <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace('IW$ ', '')}</button>

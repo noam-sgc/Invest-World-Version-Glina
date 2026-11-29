@@ -3,6 +3,7 @@ import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
 import type { AppId } from '../types';
 import { ENTRY_TIPS } from '../lume/brain';
+import { dateLabel } from '../utils';
 import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
 import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
 import { EmpresaApp, CotasApp } from './apps/BusinessApps';
@@ -25,7 +26,7 @@ export default function Phone() {
   const app = useUI((s) => s.phoneApp);
   const close = useUI((s) => s.closePhone);
   const day = useGame((s) => s.day);
-  const unreadNews = useGame((s) => s.news.filter((n) => n.day === s.day).length);
+  const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
 
   useEffect(() => {
     if (!app) return;
@@ -55,7 +56,7 @@ export default function Phone() {
           <div className="phone-notch" />
           <div className="phone-status">
             <span>{time}</span>
-            <span>Dia {day} · 📶 🔋</span>
+            <span>{dateLabel(day)} · 📶 🔋</span>
           </div>
           {!app || app === 'biblioteca' ? (
             <>

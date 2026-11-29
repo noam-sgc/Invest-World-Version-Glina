@@ -9,7 +9,7 @@ import { useNet } from '../../net/multiplayer';
 import { cotaPriceFor, fxBid, portfolioBreakdown, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { Currency } from '../../types';
-import { CURRENCY_FLAG, fxMoney, levelFromXp, money, pct, xpInLevel } from '../../utils';
+import { CURRENCY_FLAG, dateLabel, fxMoney, levelFromXp, money, pct, xpInLevel } from '../../utils';
 
 const PART_COLORS: Record<string, string> = {
   caixa: '#3b82f6',
@@ -102,7 +102,7 @@ export function CarteiraApp() {
             <div key={t.id} className="list-item" style={{ padding: 8 }}>
               <div className="grow">
                 <div className="small bold">{t.description}</div>
-                <div className="tiny muted">Dia {t.day} · {t.category}</div>
+                <div className="tiny muted">{dateLabel(t.day)} · {t.category}</div>
               </div>
               {t.amount !== 0 && <div className={`small bold ${t.amount > 0 ? 'up' : 'down'}`}>{t.amount > 0 ? '+' : ''}{money(t.amount)}</div>}
             </div>
@@ -153,7 +153,7 @@ function AssetsList() {
           <div key={h.id} className="list-item">
             <div className="grow">
               <div className="bold small">{d.name}</div>
-              <div className="tiny muted">Desde o dia {h.startDay} · {d.rateLabel}</div>
+              <div className="tiny muted">Desde {dateLabel(h.startDay)} · {d.rateLabel}</div>
             </div>
             <div className="right">
               <div className="small bold">{d.currency ? fxMoney(h.value, d.currency) : money(h.value)}</div>
@@ -260,7 +260,7 @@ export function BancoApp() {
         </div>
         {poup.map((h) => (
           <div key={h.id} className="row small">
-            <span className="grow">Depósito do dia {h.startDay}: {money(h.value)}</span>
+            <span className="grow">Depósito de {dateLabel(h.startDay)}: {money(h.value)}</span>
             <button
               className="btn xs light"
               onClick={() => {
@@ -344,7 +344,7 @@ export function MetasApp() {
           onClick={() => {
             useGame.getState().addGoal(name.trim(), target, icon);
             setName('');
-            toast({ icon: '🎯', title: 'Meta criada!', body: 'Guarde um pouco a cada dia para alcançá-la.', kind: 'success' });
+            toast({ icon: '🎯', title: 'Meta criada!', body: 'Guarde um pouco todo mês para alcançá-la.', kind: 'success' });
           }}
         >
           Criar meta
@@ -416,11 +416,11 @@ export function NoticiasApp() {
           <div className="bold">{usd.toFixed(2)}</div>
         </div>
       </div>
-      <div className="notice info small">Uma notícia fictícia chega a cada dia de jogo e mexe nas cotações. Identifique os setores afetados antes de decidir!</div>
+      <div className="notice info small">As cotações mudam todo dia (cada dia dura ~1 segundo) e chegam cerca de 3 notícias fictícias por mês que mexem com os preços. Identifique os setores afetados antes de decidir!</div>
       {news.map((n) => (
         <div key={n.id} className="card-light col" style={{ gap: 6, borderLeft: `5px solid ${n.tone === 'positivo' ? '#16a34a' : n.tone === 'negativo' ? '#dc2626' : '#64748b'}` }}>
           <div className="row">
-            <span className="tiny muted bold grow">DIA {n.day}</span>
+            <span className="tiny muted bold grow">{dateLabel(n.day).toUpperCase()}</span>
             <span className={`chip ${n.tone === 'positivo' ? 'green' : n.tone === 'negativo' ? 'red' : 'blue'}`}>{n.tone}</span>
           </div>
           <div className="bold">{n.title}</div>

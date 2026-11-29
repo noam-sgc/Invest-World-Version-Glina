@@ -13,8 +13,7 @@ export default function NewWorldScreen() {
     newWorld(mode);
     useGame.getState().award('primeiro-passo');
     useUI.getState().setHint(null);
-    if (mode === 'compacta') go('world');
-    else go('pretest');
+    go('worldmap');
   };
 
   return (

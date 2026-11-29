@@ -123,14 +123,19 @@ export default function SettingsPanel() {
       ) : (
         <div className="col">
           <label className="field">
-            Duração de um dia de jogo: {settings.dayLength}s
-            <input type="range" min={8} max={60} step={2} value={settings.dayLength} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
+            Duração de um dia de jogo: {Math.min(settings.dayLength, 5)} s (1 mês ≈ {Math.round(Math.min(settings.dayLength, 5) * 30)} s)
+            <input type="range" min={0.5} max={5} step={0.5} value={Math.min(settings.dayLength, 5)} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
           </label>
-          <div className="notice dark small">A cada dia as cotações mudam e chega uma notícia nova. O jogo salva automaticamente no seu navegador.</div>
+          <div className="notice dark small">As cotações mudam todo dia e chegam cerca de 3 notícias por mês. O jogo salva automaticamente no seu navegador.</div>
           <div className="row wrap">
             {screen !== 'title' && (
               <button className="btn" onClick={() => { close(); useUI.getState().home(); }}>
                 🏠 Tela inicial
+              </button>
+            )}
+            {started && (
+              <button className="btn" onClick={() => { close(); go('worldmap'); }}>
+                🌍 Trocar de país
               </button>
             )}
             <button className="btn" onClick={() => { close(); go('avatar'); }}>

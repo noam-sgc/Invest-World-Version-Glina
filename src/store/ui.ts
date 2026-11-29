@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { AppId, PlaceId } from '../types';
 
-export type Screen = 'title' | 'avatar' | 'newworld' | 'world' | 'library' | 'friends' | 'journey' | 'pretest' | 'report';
+export type Screen = 'title' | 'avatar' | 'newworld' | 'worldmap' | 'world' | 'library' | 'friends' | 'journey' | 'pretest' | 'report';
 
 export interface Toast {
   id: number;

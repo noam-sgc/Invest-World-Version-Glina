@@ -733,12 +733,43 @@ export function animateWalk(rig: AvatarRig, t: number, moving: boolean) {
 // Natureza e mobiliário urbano futurista
 // ------------------------------------------------------------------
 
-export function makeTree(scale = 1) {
+export function makeTree(scale = 1, kind: 'round' | 'palm' | 'sakura' | 'pine' = 'round') {
   const g = new THREE.Group();
+  if (kind === 'palm') {
+    const segs = 6;
+    for (let i = 0; i < segs; i++) {
+      const seg = cylM(0.16 * scale, 0.2 * scale, 0.6 * scale, mat('#a16207', { roughness: 0.9 }), 8);
+      seg.position.set(Math.sin(i * 0.25) * 0.25 * scale, (0.3 + i * 0.55) * scale, 0);
+      seg.rotation.z = -0.08 * i;
+      g.add(seg);
+    }
+    const top = new THREE.Vector3(Math.sin(segs * 0.25) * 0.25 * scale, (0.3 + segs * 0.55) * scale, 0);
+    for (let k = 0; k < 7; k++) {
+      const leaf = sph(0.6 * scale, mat(k % 2 ? '#16a34a' : '#22c55e', { roughness: 0.8 }), 10);
+      const a = (k / 7) * Math.PI * 2;
+      leaf.scale.set(1.9, 0.18, 0.55);
+      leaf.position.set(top.x + Math.cos(a) * 0.9 * scale, top.y - 0.15 * scale, Math.sin(a) * 0.9 * scale);
+      leaf.rotation.y = -a;
+      leaf.rotation.z = -0.35;
+      g.add(leaf);
+    }
+    return g;
+  }
+  if (kind === 'pine') {
+    const trunk = cylM(0.16 * scale, 0.22 * scale, 1.2 * scale, mat('#7c4a21'), 8);
+    trunk.position.y = 0.6 * scale;
+    g.add(trunk);
+    for (let k = 0; k < 3; k++) {
+      const cone = mesh(new THREE.ConeGeometry((1.3 - k * 0.3) * scale, 1.5 * scale, 14), mat(k % 2 ? '#15803d' : '#166534', { roughness: 0.85 }));
+      cone.position.y = (1.5 + k * 0.85) * scale;
+      g.add(cone);
+    }
+    return g;
+  }
   const trunk = cylM(0.14 * scale, 0.22 * scale, 1.6 * scale, mat('#7c4a21'), 10);
   trunk.position.y = 0.8 * scale;
   g.add(trunk);
-  const greens = ['#16a34a', '#22c55e', '#15803d'];
+  const greens = kind === 'sakura' ? ['#f9a8d4', '#fbcfe8', '#f472b6'] : ['#16a34a', '#22c55e', '#15803d'];
   const n = 4;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
@@ -747,7 +778,7 @@ export function makeTree(scale = 1) {
     blob.position.set(Math.cos(a) * 0.45 * scale, (2 + Math.random() * 0.4) * scale, Math.sin(a) * 0.45 * scale);
     g.add(blob);
   }
-  const top = sph(0.75 * scale, mat('#22c55e', { roughness: 0.85 }), 16);
+  const top = sph(0.75 * scale, mat(kind === 'sakura' ? '#fbcfe8' : '#22c55e', { roughness: 0.85 }), 16);
   top.position.y = 2.7 * scale;
   g.add(top);
   return g;
@@ -786,10 +817,11 @@ export function makeBench() {
 }
 
 /** Arranha-céus futuristas ao fundo (megacidade). */
-export function makeSkylineTower(rnd: () => number) {
+export function makeSkylineTower(rnd: () => number, opts: { tints?: string[]; neon?: string[]; height?: number; night?: boolean } = {}) {
   const g = new THREE.Group();
-  const tints = ['#93c5fd', '#60a5fa', '#a5b4fc', '#7dd3fc', '#bae6fd', '#c4b5fd'];
-  const h = 18 + rnd() * 38;
+  const tints = opts.tints ?? ['#93c5fd', '#60a5fa', '#a5b4fc', '#7dd3fc', '#bae6fd', '#c4b5fd'];
+  const neons = opts.neon ?? ['#38bdf8', '#a78bfa'];
+  const h = (18 + rnd() * 38) * (opts.height ?? 1);
   const r = 2.4 + rnd() * 2.6;
   const kind = Math.floor(rnd() * 3);
   const tint = tints[Math.floor(rnd() * tints.length)];
@@ -817,10 +849,21 @@ export function makeSkylineTower(rnd: () => number) {
   }
   const ringN = 1 + Math.floor(rnd() * 3);
   for (let i = 0; i < ringN; i++) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * (kind === 1 ? 1.25 : 0.95), 0.08, 6, 40), neon(rnd() > 0.5 ? '#38bdf8' : '#a78bfa', 1.5));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r * (kind === 1 ? 1.25 : 0.95), 0.08, 6, 40), neon(neons[Math.floor(rnd() * neons.length)], opts.night ? 2.6 : 1.5));
     ring.rotation.x = Math.PI / 2;
     ring.position.y = h * (0.3 + i * 0.25);
     g.add(ring);
+  }
+  if (opts.night) {
+    // janelas acesas à noite
+    const lit = new THREE.MeshBasicMaterial({ color: '#fef3c7', toneMapped: false });
+    for (let i = 0; i < 8; i++) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.35), lit);
+      const a = rnd() * Math.PI * 2;
+      w.position.set(Math.sin(a) * (r * 0.98), 2 + rnd() * h * 0.85, Math.cos(a) * (r * 0.98));
+      w.rotation.y = a;
+      g.add(w);
+    }
   }
   g.traverse((o) => ((o as THREE.Mesh).castShadow = false));
   return g;
