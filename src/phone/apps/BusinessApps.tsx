@@ -54,6 +54,8 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
   };
   const [pick, setPick] = useState<PickedProduct>(() => firstOf('alimentacao'));
   const [production, setProduction] = useState<ProductionMode>('fornecedor');
+  // produtos extras: nenhuma empresa vive de um produto só (cada um com o seu modo de produção)
+  const [extras, setExtras] = useState<{ pick: PickedProduct; production: ProductionMode }[]>([]);
   const [pointMode, setPointMode] = useState<PointMode>(initialLot ? 'terreno' : 'aluguel');
   const ownedRaw = useGame((s) => s.ownedLots);
   const ownedLots = ownedRaw ?? [];
@@ -66,7 +68,8 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
   const location = LOCATIONS.find((l) => l.id === (pointMode === 'terreno' ? 'bairro' : loc))!;
   const unit = pick.unitCost * PRODUCTION[production].costMult;
   const pointCost = pointMode === 'aluguel' ? location.cost : pointMode === 'proprio' ? location.buyPrice : 2500;
-  const total = capital + pointCost + PRODUCTION[production].setup;
+  const extraSetup = extras.reduce((a, x) => a + PRODUCTION[x.production].setup, 0);
+  const total = capital + pointCost + PRODUCTION[production].setup + extraSetup;
   return (
     <>
       <div className="notice info small">🏗️ Na prática (Empresas e sociedades): escolha um segmento, dê nome e identidade, escolha o ponto e invista o capital social inicial.</div>
@@ -85,7 +88,7 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
         </div>
         <div className="bold small">O que sua empresa vai vender (escolha ou invente)</div>
         <ProductPicker segment={segment} value={pick} onChange={setPick} />
-        <div className="bold small">Como você vai obter o produto</div>
+        <div className="bold small">Como você vai obter {extras.length ? 'o 1º produto' : 'o produto'}</div>
         {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
           <button key={k} className={`opt ${production === k ? 'sel' : ''}`} onClick={() => setProduction(k)} aria-pressed={production === k} style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
             <span style={{ fontSize: 20 }}>{PRODUCTION[k].icon}</span>
@@ -97,6 +100,30 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
             </span>
           </button>
         ))}
+        <div className="bold small">Mais produtos ou serviços ({1 + extras.length}/{FACTORY.maxProducts})</div>
+        <div className="tiny muted">Quase nenhuma empresa vende uma coisa só: adicione outros produtos agora (dá para mudar depois no catálogo). Cada um tem o seu preço, estoque e modo de produção.</div>
+        {extras.map((x, i) => (
+          <section key={i} className="card-light col" aria-label={`Produto ${i + 2}`} style={{ gap: 6 }}>
+            <div className="row">
+              <b className="grow">Produto {i + 2}</b>
+              <button className="btn xs ghost" onClick={() => setExtras(extras.filter((_, k) => k !== i))}>Remover</button>
+            </div>
+            <ProductPicker segment={segment} value={x.pick} onChange={(v) => setExtras(extras.map((e, k) => (k === i ? { ...e, pick: v } : e)))} />
+            <div className="row wrap" role="radiogroup" aria-label="Como obter este produto">
+              {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
+                <button key={k} role="radio" aria-checked={x.production === k} className={`btn xs ${x.production === k ? 'yellow' : 'light'}`} onClick={() => setExtras(extras.map((e, j) => (j === i ? { ...e, production: k } : e)))}>
+                  {PRODUCTION[k].icon} {PRODUCTION[k].label}
+                </button>
+              ))}
+            </div>
+            <div className="tiny muted">Custo por unidade: {money(x.pick.unitCost * PRODUCTION[x.production].costMult)}{x.production === 'propria' && ` · fábrica ${money(PRODUCTION.propria.setup, false)}`}</div>
+          </section>
+        ))}
+        {1 + extras.length < FACTORY.maxProducts && (
+          <button className="btn xs green" onClick={() => setExtras([...extras, { pick: { custom: true, name: '', unitCost: 8, refPrice: 25 }, production: 'fornecedor' }])}>
+            ＋ Adicionar outro produto ou serviço
+          </button>
+        )}
         <div className="small">
           Custo por unidade: <b>{money(unit)}</b> · preço de referência {money(pick.refPrice)}
           <br />
@@ -145,11 +172,11 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
             <button key={c} className={`swatch ${color === c ? 'sel' : ''}`} style={{ background: c, width: 28, height: 28 }} onClick={() => setColor(c)} aria-label={`Cor ${c}`} />
           ))}
         </div>
-        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + {pointMode === 'aluguel' ? 'luvas do ponto' : pointMode === 'proprio' ? 'compra do ponto' : 'obra'}{PRODUCTION[production].setup ? ' + equipamentos' : ''}). Seu saldo: {money(cash)}.</div>
+        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + {pointMode === 'aluguel' ? 'luvas do ponto' : pointMode === 'proprio' ? 'compra do ponto' : 'obra'}{PRODUCTION[production].setup + extraSetup ? ' + equipamentos' : ''}). Seu saldo: {money(cash)}.</div>
         <button
           className="btn green big"
           onClick={() => {
-            const r = useGame.getState().createCompany(name, segment, loc, capital, color, pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined, { mode: pointMode, lotId });
+            const r = useGame.getState().createCompany(name, segment, loc, capital, color, pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined, { mode: pointMode, lotId }, extras.map((x) => ({ name: x.pick.name, production: x.production, custom: x.pick.custom ? { name: x.pick.name, unitCost: x.pick.unitCost, refPrice: x.pick.refPrice } : undefined })));
             toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
             if (r.ok) onDone?.();
           }}
@@ -953,6 +980,10 @@ function ProductCard({ p, canRemove }: { p: Product; canRemove: boolean }) {
   const seg = SEGMENT_MAP[c.segment];
   const [qty, setQty] = useState(30);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [eName, setEName] = useState(p.name);
+  const [eCost, setECost] = useState(() => Math.round((p.production === 'propria' ? p.unitCost / PRODUCTION.propria.costMult : p.unitCost) * 100) / 100);
+  const [eRef, setERef] = useState(p.refPrice ?? 25);
   const g = useGame.getState;
   const own = p.production === 'propria';
   const ref = p.refPrice ?? PRODUCTS[c.segment]?.find((x) => x.name === p.name)?.refPrice ?? seg.refPrice;
@@ -1009,6 +1040,7 @@ function ProductCard({ p, canRemove }: { p: Product; canRemove: boolean }) {
             🏭 Montar fábrica própria ({money(PRODUCTION.propria.setup, false)})
           </button>
         )}
+        <button className="btn xs light" aria-expanded={editing} onClick={() => setEditing(!editing)}>✏️ Personalizar</button>
         {canRemove && !confirmRemove && (
           <button className="btn xs ghost" onClick={() => setConfirmRemove(true)}>🗑️ Tirar do catálogo</button>
         )}
@@ -1019,6 +1051,28 @@ function ProductCard({ p, canRemove }: { p: Product; canRemove: boolean }) {
           </>
         )}
       </div>
+      {editing && (
+        <div className="card-light col" style={{ gap: 6 }}>
+          <label className="field">
+            Nome do produto ou serviço
+            <input className="input" value={eName} maxLength={32} onChange={(e) => setEName(e.target.value)} />
+          </label>
+          <div className="row">
+            <label className="field grow">
+              Custo do fornecedor por unidade
+              <NumberInput money value={eCost} onChange={setECost} />
+            </label>
+            <label className="field grow">
+              Preço que o mercado paga
+              <NumberInput money value={eRef} onChange={setERef} />
+            </label>
+          </div>
+          <div className="tiny muted">O preço do mercado define a procura: quanto mais acima dele você vende, menos gente compra.</div>
+          <button className="btn sm yellow" onClick={() => { const r = g().updateProduct(p.id!, { name: eName, baseCost: eCost, refPrice: eRef }); toastR(r); if (r.ok) setEditing(false); }}>
+            Salvar alterações
+          </button>
+        </div>
+      )}
     </section>
   );
 }

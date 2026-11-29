@@ -16,11 +16,15 @@ import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApp
 import { money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
-type Tab = 'modulos' | 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
-  const tab = ((ui.libraryTab as Tab) || 'modulos') as Tab;
+  const homeTrack = useGame((st) => st.track);
+  const home: Tab = homeTrack === 'internacional' ? 'internacional' : 'nacional';
+  // não há mais aba "Cursos e módulos": o atalho antigo abre o curso da sua modalidade
+  const rawTab = (ui.libraryTab as string) || 'modulos';
+  const tab = (rawTab === 'modulos' ? home : rawTab) as Tab;
   // a aba fica no estado global para ter endereço próprio (#/biblioteca/<aba>) e funcionar com o "voltar" do navegador
   const setTab = (t: Tab) => useUI.setState({ libraryTab: t });
   const [mod, setMod] = useState<string | null>(null);
@@ -33,8 +37,8 @@ export default function LibraryScreen() {
   const read = useGame((s) => s.topicsRead);
   // a aula abre o player na própria biblioteca; sem aula aberta, volta para os cursos e módulos
   useEffect(() => {
-    if (tab === 'videos' && !video) setTab('modulos');
-  }, [tab, video]);
+    if (tab === 'videos' && !video) setTab(home);
+  }, [tab, video, home]);
 
   const leave = () => {
     useUI.setState({ libraryTopic: null });
@@ -54,7 +58,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['modulos', 'nacional', 'internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['nacional', 'internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
@@ -65,7 +69,7 @@ export default function LibraryScreen() {
                 setMod(null);
               }}
             >
-              {(({ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }) as Record<string, string>)[t]}
+              {(({ nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }) as Record<string, string>)[t]}
             </button>
           ))}
         </div>
@@ -80,25 +84,6 @@ export default function LibraryScreen() {
               <TopicCard topic={TOPIC_MAP[topic]} />
               <TopicNav current={topic} onGo={setTopic} />
             </>
-          ) : tab === 'modulos' ? (
-            module ? (
-              <>
-                <button className="btn sm ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setMod(null)}>
-                  ← Módulos
-                </button>
-                <ModulePage id={module.id} onTopic={setTopic} onLesson={(l) => { setTab('videos'); setVideo(l); }} />
-              </>
-            ) : (
-              <>
-                <div className="row" style={{ alignItems: 'flex-end' }}>
-                  <LumeSVG size={70} talking />
-                  <div className="speech left" style={{ marginBottom: 20 }}>Cada módulo junta as aulas do tema e sempre tem os mesmos 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore.</div>
-                </div>
-                {COURSES.map((c) => (
-                  <CoursePage key={c.id} course={c.id} onModule={setMod} compact />
-                ))}
-              </>
-            )
           ) : tab === 'nacional' || tab === 'internacional' ? (
             module ? (
               <>
