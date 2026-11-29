@@ -1,3 +1,4 @@
+import { create } from 'zustand';
 import { fromLocal, toLocal } from '../utils';
 import { ENVS, ENV_MAP } from '../data/lessons';
 import { LEVEL_SPACES, UNLOCKS } from '../data/progression';
@@ -171,6 +172,9 @@ export function speak(text: string, enabled = true) {
     .replace(/\s+/g, ' ')
     .trim();
   const u = new SpeechSynthesisUtterance(clean);
+  u.onstart = () => useSpeech.setState({ speaking: true, paused: false });
+  u.onend = () => useSpeech.setState({ speaking: false, paused: false });
+  u.onerror = () => useSpeech.setState({ speaking: false, paused: false });
   u.lang = st.voiceLang;
   u.volume = st.voiceVolume;
   u.rate = st.voiceRate;
@@ -179,7 +183,45 @@ export function speak(text: string, enabled = true) {
   if (voice) u.voice = voice;
   window.speechSynthesis.speak(u);
 }
-export const stopSpeaking = () => typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.cancel();
+export const stopSpeaking = () => {
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  useSpeech.setState({ speaking: false, paused: false });
+};
+
+/** Estado da fala do Lume (para o botão de pausar/continuar em aulas, leituras e chat). */
+export const useSpeech = create<{ speaking: boolean; paused: boolean }>(() => ({ speaking: false, paused: false }));
+export function pauseSpeaking() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.pause();
+  useSpeech.setState({ paused: true });
+}
+export function resumeSpeaking() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.resume();
+  useSpeech.setState({ paused: false });
+}
+
+/** Controles de voz: pausar, continuar e parar o que o Lume está falando. */
+export function SpeechControls({ compact = false }: { compact?: boolean }) {
+  const { speaking, paused } = useSpeech();
+  if (!speaking && !paused) return null;
+  return (
+    <span className="row" role="group" aria-label="Controles da voz do Lume" style={{ gap: 4 }}>
+      {paused ? (
+        <button className="btn xs yellow" onClick={resumeSpeaking} aria-label="Continuar a fala do Lume">
+          ▶ {compact ? '' : 'Continuar'}
+        </button>
+      ) : (
+        <button className="btn xs yellow" onClick={pauseSpeaking} aria-label="Pausar a fala do Lume">
+          ⏸ {compact ? '' : 'Pausar'}
+        </button>
+      )}
+      <button className="btn xs light" onClick={stopSpeaking} aria-label="Parar a fala do Lume">
+        ⏹
+      </button>
+    </span>
+  );
+}
 
 /** Renderiza **negrito** e _itálico_ simples. */
 export function Rich({ text }: { text: string }) {

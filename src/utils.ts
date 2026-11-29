@@ -13,13 +13,65 @@ const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 let LOCAL_SYMBOL = 'SR$';
 let LOCAL_RATE = 1; // quantos SR$ vale 1 unidade da moeda local
 let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR em Valorum)
+let LOCAL_NAME = 'Real Solario (SR$)'; // nome completo da moeda da casa
 export const localSymbol = () => LOCAL_SYMBOL;
 export const localRate = () => LOCAL_RATE;
 export const localTie = () => LOCAL_TIE;
-export function setLocalCurrency(sym: string, rate = 1, tie: string | null = null) {
+export function setLocalCurrency(sym: string, rate = 1, tie: string | null = null, name?: string) {
+  const changed = sym !== LOCAL_SYMBOL;
   LOCAL_SYMBOL = sym;
   LOCAL_RATE = rate > 0 ? rate : 1;
   LOCAL_TIE = tie;
+  if (name) LOCAL_NAME = name;
+  if (changed) relocalizeAll();
+}
+
+/**
+ * Deixa TODO texto de exemplo na moeda local da cidade (perguntas, aulas, notícias, respostas do Lume):
+ * os textos são escritos em Real Solario (SR$) e aqui trocamos símbolo e nome pela moeda da casa.
+ */
+export function localize(s: string): string {
+  if (!s || LOCAL_SYMBOL === 'SR$') return s;
+  return s
+    .replace(/Real Solario \(SR\$\)/g, LOCAL_NAME)
+    .replace(/(\d[\d.,]*)\s+reais solarios/g, `${LOCAL_SYMBOL} $1`)
+    .replace(/SR\$/g, LOCAL_SYMBOL)
+    .replace(/\b([Oo]) [Rr]eal [Ss]olario\b/g, (_m, a) => (a === 'O' ? 'A' : 'a') + ' moeda local')
+    .replace(/\bdo [Rr]eal [Ss]olario\b/g, 'da moeda local')
+    .replace(/\bao [Rr]eal [Ss]olario\b/g, 'à moeda local')
+    .replace(/\bno [Rr]eal [Ss]olario\b/g, 'na moeda local')
+    .replace(/\b[Rr]eais [Ss]olarios\b/g, 'moeda local')
+    .replace(/\b[Rr]eal [Ss]olario\b/g, 'moeda local');
+}
+
+const REGISTRY: { target: unknown; orig: unknown }[] = [];
+/** Registra dados de texto (perguntas, aulas…) para serem reescritos na moeda local quando a cidade muda. */
+export function registerLocalizable<T>(target: T): T {
+  try {
+    REGISTRY.push({ target, orig: JSON.parse(JSON.stringify(target)) });
+  } catch {
+    /* ignora estruturas que não são só dados */
+  }
+  return target;
+}
+function walkLocalize(t: unknown, o: unknown) {
+  if (Array.isArray(t)) {
+    t.forEach((v, i) => {
+      const ov = (o as unknown[])?.[i];
+      if (typeof ov === 'string') t[i] = localize(ov);
+      else if (v && typeof v === 'object') walkLocalize(v, ov);
+    });
+  } else if (t && typeof t === 'object') {
+    const obj = t as Record<string, unknown>;
+    for (const k of Object.keys(obj)) {
+      const ov = (o as Record<string, unknown> | undefined)?.[k];
+      if (typeof ov === 'string') obj[k] = localize(ov);
+      else if (obj[k] && typeof obj[k] === 'object') walkLocalize(obj[k], ov);
+    }
+  }
+}
+function relocalizeAll() {
+  for (const r of REGISTRY) walkLocalize(r.target, r.orig);
 }
 /** @deprecated use setLocalCurrency */
 export const setLocalSymbol = (sym: string) => setLocalCurrency(sym, LOCAL_RATE, LOCAL_TIE);

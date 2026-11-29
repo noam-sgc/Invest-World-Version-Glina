@@ -21,7 +21,7 @@ export interface AvatarConfig {
   look?: import('./art/look').Look;
 }
 
-export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';
+export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado' | 'cruzado';
 
 export interface Profile {
   name: string;

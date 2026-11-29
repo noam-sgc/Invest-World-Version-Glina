@@ -1,3 +1,4 @@
+import { registerLocalizable } from '../utils';
 /**
  * Curso unificado: as aulas são divididas em módulos e TODO módulo tem os mesmos
  * seis conteúdos (um de cada), aplicados ao tema do módulo:
@@ -114,7 +115,7 @@ export const COURSE: CourseModule[] = [
     color: '#a855f7',
     intro: 'Investir em cestas: fundos de investimento, ETFs que seguem índices e fundos imobiliários que distribuem aluguéis.',
     lessons: ['a4'],
-    topics: ['etfs-fiis', 'indices-diversificacao'],
+    topics: ['etfs-fiis'],
     lenses: {
       cotas: 'Todo fundo é dividido em cotas: ao comprar uma cota de ETF ou FII, você participa de toda a cesta.',
       registro: 'O administrador do fundo registra quantas cotas cada cotista tem; ETFs e FIIs ficam na custódia da bolsa.',
@@ -348,7 +349,7 @@ export const COURSE: CourseModule[] = [
     color: '#0e7490',
     intro: 'Cotas de empresas fechadas de outros países: como funcionam, o que você ganha e os riscos de moeda e liquidez.',
     lessons: ['i3'],
-    topics: ['o-que-e-cota', 'tokenizacao', 'intl-cotas-tokenizadas', 'emissor-custodia', 'direitos-riscos-tokens', 'acoes-cotas-tokens'],
+    topics: ['o-que-e-cota', 'intl-cotas-tokenizadas', 'emissor-custodia', 'direitos-riscos-tokens', 'acoes-cotas-tokens'],
     lenses: {
       cotas: 'Cada cota é uma fatia da empresa, paga em moeda estrangeira.',
       registro: 'O registro mostra a posse das cotas, mas não a qualidade da empresa.',
@@ -437,8 +438,8 @@ export const COURSE: CourseModule[] = [
     icon: '🧭',
     color: '#0d9488',
     intro: 'Complementa o Básico: os caminhos para investir lá fora: RSDRs, ETFs globais, títulos e imóveis de outros países, e como montar uma carteira internacional.',
-    lessons: ['a12', 'a13'],
-    topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais', 'perfil-risco'],
+    lessons: ['a12'],
+    topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais'],
     lenses: {
       cotas: 'Fundos globais e ETFs internacionais vendem cotas que representam empresas, títulos ou imóveis de vários países.',
       registro: 'Um RSDR é registrado na bolsa local e lastreado em ações guardadas por um custodiante no exterior.',
@@ -456,7 +457,7 @@ export const COURSE: CourseModule[] = [
     color: '#db2777',
     intro: 'Complementa o Básico: como notícias, juros, crises e empresas multinacionais mexem com os preços, e como decidir com calma.',
     lessons: ['a10', 'a14'],
-    topics: ['economia-mundial', 'riscos-tipos', 'analise-informacoes', 'tributacao'],
+    topics: ['economia-mundial', 'riscos-tipos', 'analise-informacoes'],
     lenses: {
       cotas: 'Em crises, as cotas de fundos e empresas podem cair juntas: diversificar entre classes ajuda.',
       registro: 'Notícias confiáveis, balanços e comunicados oficiais são o registro dos fatos; boatos não são.',
@@ -488,3 +489,6 @@ export const COURSE: CourseModule[] = [
 
 export const COURSE_MAP = Object.fromEntries(COURSE.map((m) => [m.id, m])) as Record<string, CourseModule>;
 export const moduleOfLesson = (lessonId: string) => COURSE.find((m) => m.lessons.includes(lessonId));
+
+registerLocalizable(COURSE);
+registerLocalizable(COURSES);

@@ -1,3 +1,4 @@
+import { registerLocalizable } from '../utils';
 /**
  * Material do desafio 01 · "Meu primeiro investimento internacional".
  * Transformar cinco conceitos (cota, tokenização, carteira, registro e risco) em decisões
@@ -89,3 +90,8 @@ export const REFERENCES = [
   { name: 'CVM · Cuidados ao investir', lang: 'Português', url: 'https://www.gov.br/investidor/pt-br/investir/cuidados-ao-investir/evitando-problemas', note: 'Riscos e cuidados do investidor. Base para as perguntas a fazer antes de investir; diversificar não elimina todos os riscos.' },
   { name: 'W3C WAI · Estrutura de páginas', lang: 'Inglês', url: 'https://www.w3.org/WAI/tutorials/page-structure/', note: 'Organização por títulos e regiões, aplicada às telas e à sequência de aprendizagem para leitura com tecnologias assistivas.' },
 ];
+
+registerLocalizable(TARGET_SENTENCES);
+registerLocalizable(GLOSSARY_PLUS);
+registerLocalizable(SCENARIOS);
+registerLocalizable(KEY_QUESTION);

@@ -1,3 +1,4 @@
+import { registerLocalizable } from '../utils';
 import { localSymbol } from '../utils';
 import { ASSETS, KIND_LABEL } from '../data/assets';
 import { EXCHANGE_FEES } from '../data/exchange';
@@ -277,3 +278,5 @@ export const bankProgress = (seen: string[]) => {
   const done = BANK.filter((q) => s.has(q.id)).length;
   return { done, total: BANK.length };
 };
+
+registerLocalizable(BANK);

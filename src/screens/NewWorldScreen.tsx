@@ -63,14 +63,14 @@ export default function NewWorldScreen() {
           <div className="grid c2">
             <div className="panel col" style={{ borderColor: '#fbbf24' }}>
               <div style={{ fontSize: 44 }}>⏱️</div>
-              <h3 style={{ fontSize: 24, color: 'var(--yellow)' }}>Jornada Curta</h3>
+              <h3 style={{ fontSize: 24, color: 'var(--yellow)' }}>Jornada de Aprendizado Rápido</h3>
               <div className="chip" style={{ alignSelf: 'flex-start', background: '#b45309' }}>≈ 15 minutos · avaliadores</div>
               <p className="muted">
-                Missão guiada <b>"Meu Primeiro Investimento {track === 'internacional' ? 'Internacional' : 'Nacional'}"</b>: teste inicial, cotas, tokenização e registro digital, carteira, riscos,
-                {track === 'internacional' ? ' câmbio e investimento no exterior,' : ' Tesouro e a primeira ação do mercado local,'} comparação entre ativos e teste final com relatório de aprendizagem.
+                Depois de um tutorial rápido dos controles, o Lume pergunta “vamos começar?” e te leva, edifício por edifício, com setas mostrando o que fazer: cotas, tokenização e registro digital, carteira, riscos,
+                {track === 'internacional' ? ' câmbio e investimento no exterior,' : ' Tesouro e a primeira ação do mercado local,'} comparação entre ativos, com testes no começo e no fim.
               </p>
               <button className="btn yellow big block" onClick={() => start('compacta')}>
-                Começar jornada curta
+                Começar a Jornada de Aprendizado Rápido
               </button>
               <p className="tiny muted">Depois você pode continuar explorando a cidade inteira.</p>
             </div>
@@ -79,7 +79,7 @@ export default function NewWorldScreen() {
               <h3 style={{ fontSize: 24 }}>Jornada Completa</h3>
               <div className="chip" style={{ alignSelf: 'flex-start', background: '#1d4ed8' }}>sem limite de tempo · experiência completa</div>
               <p className="muted">
-                Explore livremente a cidade com 9 ambientes, 31 aulas em 25 módulos, missões, conquistas, sua própria empresa, cotas tokenizadas, bolsa, câmbio, notícias diárias e multiplayer
+                Explore livremente a cidade com 9 ambientes, 30 aulas em 25 módulos, missões, conquistas, sua própria empresa, cotas tokenizadas, bolsa, câmbio, notícias diárias e multiplayer
                 com amigos. Ambientes são liberados conforme você sobe de nível.
               </p>
               <button className="btn green big block" onClick={() => start('completa')}>

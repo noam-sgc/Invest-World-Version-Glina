@@ -3,10 +3,12 @@ import { Portrait } from '../components/Characters';
 import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
-import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
+import InteriorScreen from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
 import CityTutorial from '../components/CityTutorial';
+import { currentTarget } from '../journey/target';
+import MissionLume from '../journey/MissionLume';
 import { LotCard } from '../components/LotCard';
 import { envUnlocked, lockText } from '../data/progression';
 import ErrorBoundary from '../components/ErrorBoundary';
@@ -165,7 +167,15 @@ export default function WorldScreen() {
   const qStep = questStep(state.journey.step);
   // destino do farol: passo da missão (jornada curta) ou próxima missão (jornada completa)
   const guideGoal = useUI((u) => u.guideGoal);
-  const beacon: PlaceId | 'cidade' | null = guideGoal ? (guideGoal.place as PlaceId) : questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
+  const target = currentTarget(state, unlocked);
+  const beacon: PlaceId | 'cidade' | null = guideGoal ? (guideGoal.place as PlaceId) : target ? target.place : null;
+  const goMission = () => {
+    if (qStep.id === 'pretest' || qStep.id === 'final') setQuizOpen(true);
+    else if (qStep.place) {
+      input.current.walkTo = qStep.place;
+      useUI.getState().toast({ icon: '🧭', title: 'Vamos lá!', body: `Estou te levando até ${PLACE_MAP[qStep.place]?.name}. Siga o farol amarelo.`, kind: 'info' });
+    } else setQuestOpen(true);
+  };
   const guide = () => {
     if (beacon) {
       input.current.walkTo = beacon;
@@ -190,7 +200,7 @@ export default function WorldScreen() {
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
-    if (!state.preTest && (!questActive || state.journey.step === 0)) setQuizOpen(true);
+    if (!state.preTest && !questActive) setQuizOpen(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -332,7 +342,7 @@ export default function WorldScreen() {
       )}
       {/* próximo passo, sempre visível */}
       {guideGoal ? null : questActive ? (
-        !quizOpen && <QuestBanner here={false} onDoNow={() => (qStep.id === 'pretest' || qStep.id === 'final' ? setQuizOpen(true) : setQuestOpen(true))} onGuide={guide} />
+        tutorialDone && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && <MissionLume resetKey="rua" onGo={goMission} />
       ) : (
         mission && (
           <div className="mission-card" role="status">
@@ -497,6 +507,8 @@ export default function WorldScreen() {
               const ns = QUEST[1];
               useUI.getState().toast({ icon: '⭐', title: `Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
               useUI.getState().setHint(ns.lume);
+              // já leva até o primeiro lugar da missão
+              if (ns.place) input.current.walkTo = ns.place;
             } else {
               g.savePostTest(r);
               g.setJourney({ done: true, step: QUEST.length, endedAtMs: Date.now() });

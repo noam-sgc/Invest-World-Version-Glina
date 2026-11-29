@@ -21,6 +21,9 @@ import { QUEST, questStep } from '../journey/quest';
 import QuestPanel from '../journey/QuestPanel';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { storeInterior, storeName } from './store';
+import { currentTarget } from '../journey/target';
+import { envUnlocked } from '../data/progression';
+import { levelFromXp } from '../utils';
 import LibraryHelp, { PANEL_TOPIC } from '../components/LibraryHelp';
 import { GenericShopPanel, OwnShelfPanel } from './StoreParts';
 import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
@@ -182,6 +185,14 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const questActive = mode === 'compacta' && !journey.done;
   const step = questStep(journey.step);
   const questHere = questActive && !store && step.place === place ? step.station : null;
+  // onde fazer a próxima tarefa: aqui (seta no ponto certo) ou em outro lugar (seta na saída)
+  const gs = useGame();
+  const tgtLevel = levelFromXp(gs.xp);
+  const tgt = store ? null : currentTarget(gs, (env) => gs.mode === 'compacta' || gs.journey.done || envUnlocked(env, tgtLevel, gs.visited));
+  const tgtHere = !!tgt && tgt.place === place;
+  const exitNext = !store && ((!!tgt && !tgtHere) || (!tgt && questActive));
+  const highlight = store ? null : tgtHere ? tgt!.station : exitNext ? 'saida' : null;
+  const tgtKey = tgt ? `${tgt.place}/${tgt.station}` : questActive ? `q${journey.step}` : '';
   const nearStation = interior.stations.find((s) => s.id === near) ?? null;
 
   const exit = () => {
@@ -225,15 +236,19 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   useEffect(() => {
     useGame.getState().markVisit(def.env);
     const opts = interior.stations.filter((x) => x.panel !== 'exit');
+    const stLabel = (id: string | null | undefined) => interior.stations.find((x) => x.id === id)?.label;
     useUI.getState().setHint(
-      questHere
-        ? `${step.lume} Toque em "📍 ${interior.stations.find((x) => x.id === questHere)?.label}" que eu te levo.`
-        : `${interior.intro} Onde você quer ir? Toque em um lugar que eu te levo até lá.`,
+      tgt && tgtHere && tgt.station
+        ? `${questHere ? step.title + '. ' : ''}Siga a seta amarela até 📍 ${stLabel(tgt.station)} (ou toque no botão abaixo que eu te levo) e aperte Espaço.`
+        : exitNext
+          ? `✅ Por aqui está tudo certo! Siga a seta amarela até a 🚪 Saída para encontrar o próximo pedido${tgt ? `: ${tgt.title} (${PLACE_MAP[tgt.place]?.name})` : ''}.`
+          : `${interior.intro} Onde você quer ir? Toque em um lugar que eu te levo até lá.`,
     );
-    useUI.getState().setHintChips((questHere ? [interior.stations.find((x) => x.id === questHere)!, ...opts.filter((x) => x.id !== questHere)] : opts).slice(0, 6).map((x) => `Quero ir: ${x.label}`));
+    const first = tgtHere && tgt?.station ? interior.stations.find((x) => x.id === tgt.station) : exitNext ? interior.stations.find((x) => x.panel === 'exit') : null;
+    useUI.getState().setHintChips((first ? [first, ...interior.stations.filter((x) => x.id !== first.id && x.panel !== 'exit')] : opts).slice(0, 6).map((x) => `Quero ir: ${x.label}`));
     return () => useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place, store?.id]);
+  }, [place, store?.id, tgtKey]);
 
   // Espaço / E / Enter interagem
   useEffect(() => {
@@ -265,7 +280,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} firstPerson={firstPerson} />
+        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={highlight} firstPerson={firstPerson} />
       </Suspense>
 
       <div className="interior-top" role="banner" aria-label="Topo do prédio">
@@ -296,7 +311,20 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         </button>
       </div>
 
-      {questActive && <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} />}
+      {questActive ? (
+        <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} exitNext={exitNext} />
+      ) : (
+        tgt && (
+          <div className="quest-banner" role="status">
+            <LumeSVG size={46} talking />
+            <div className="grow" style={{ minWidth: 0 }}>
+              <div className="tiny bold" style={{ color: 'var(--yellow)' }}>🎯 PRÓXIMO PEDIDO</div>
+              <div className="bold">{tgt.title}</div>
+              <div className="small">{tgtHere ? `Siga a seta amarela até 📍 ${interior.stations.find((x) => x.id === tgt.station)?.label ?? 'o ponto indicado'}.` : `Terminou aqui? Siga a seta amarela até a 🚪 Saída: o pedido está em ${PLACE_MAP[tgt.place]?.name}.`}</div>
+            </div>
+          </div>
+        )
+      )}
 
       <nav className="todo-card" aria-label="O que fazer aqui">
         <div className="bold" style={{ color: 'var(--yellow)' }}>📋 O que fazer aqui</div>
@@ -344,56 +372,32 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   );
 }
 
-/** Faixa fixa da missão: passo atual, instrução e botão de ação. */
-export function QuestBanner({ here, onDoNow, onGuide }: { here: boolean; onDoNow: () => void; onGuide?: () => void }) {
+/** Faixa da missão (Jornada de Aprendizado Rápido): curta, com a seta indicando o próximo ponto. */
+export function QuestBanner({ here, onDoNow, exitNext = false }: { here: boolean; onDoNow: () => void; exitNext?: boolean }) {
   const j = useGame((s) => s.journey);
-  const building = useUI((u) => u.building);
   const step = questStep(j.step);
-  const placeName = step.place ? PLACE_MAP[step.place]?.name : null;
   const stationLabel = step.place && step.station ? INTERIORS[step.place]?.stations.find((x) => x.id === step.station)?.label : null;
-  const inside = !!step.place && building === step.place;
-  // passo a passo em linguagem simples, marcando o que já foi feito
-  const subs: { text: string; done: boolean; now: boolean }[] = step.place
-    ? [
-        { text: `Vá até o ${placeName} (siga o farol amarelo 🧭)`, done: inside, now: !inside },
-        { text: `Lá dentro, vá até “${stationLabel}” (toque no 📍 ou no balão do Lume)`, done: false, now: inside },
-        { text: 'Aperte Espaço ou o botão “Fazer a missão”', done: false, now: false },
-      ]
-    : [
-        { text: 'Toque em “Fazer agora”', done: false, now: true },
-        { text: 'Siga as instruções do Lume na tela', done: false, now: false },
-      ];
   return (
     <div className="quest-banner" role="status">
       <LumeSVG size={46} talking />
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="tiny bold" style={{ color: 'var(--yellow)' }}>
-          MISSÃO · PASSO {Math.min(j.step + 1, QUEST.length)} DE {QUEST.length}
+          JORNADA DE APRENDIZADO RÁPIDO · PASSO {Math.min(j.step + 1, QUEST.length)} DE {QUEST.length}
         </div>
         <div className="bold">{step.title}</div>
-        <ol className="quest-subs">
-          {subs.map((x, i) => (
-            <li key={i} className={x.done ? 'done' : x.now ? 'now' : ''}>
-              <span className="qs-n">{x.done ? '✓' : i + 1}</span> {x.text}
-            </li>
-          ))}
-        </ol>
+        <div className="small">
+          {exitNext ? '✅ Feito aqui! Siga a seta amarela até a 🚪 Saída para ir ao próximo pedido.' : here && stationLabel ? `Siga a seta amarela até 📍 ${stationLabel} e aperte Espaço.` : step.instruction}
+        </div>
         <div className="quest-progress">
           {QUEST.map((_, k) => (
             <div key={k} className={k < j.step ? 'done' : k === j.step ? 'on' : ''} />
           ))}
         </div>
       </div>
-      {!step.place || here ? (
+      {here && !exitNext && (
         <button className="btn green" onClick={onDoNow}>
-          {step.place ? 'Fazer a missão' : 'Fazer agora'}
+          Fazer a missão
         </button>
-      ) : (
-        onGuide && (
-          <button className="btn yellow" onClick={onGuide}>
-            🧭 Me leve até lá
-          </button>
-        )
       )}
     </div>
   );

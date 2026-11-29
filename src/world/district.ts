@@ -90,7 +90,7 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
       const rz = z - az;
       const f = rx * ux + rz * uz;
       const l = rx * px + rz * pz;
-      return f > -3 && f < RUA_NOVA_F + 11 && Math.abs(l) < 47;
+      return f > -3 && f < RUA_NOVA_F + 11 && Math.abs(l) < 52;
     },
   };
 

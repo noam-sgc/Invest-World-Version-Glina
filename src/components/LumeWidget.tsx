@@ -4,12 +4,12 @@ import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
 import { firstSentence } from '../lume/quiz';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { Rich, speak } from './Common';
+import { Rich, SpeechControls, speak } from './Common';
 import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
 import { defaultChips, setLearned, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
 import { nextMission } from '../data/missions';
-import { levelFromXp } from '../utils';
+import { levelFromXp, localize } from '../utils';
 import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
 import { questStep } from '../journey/quest';
@@ -109,10 +109,11 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     setTyping(true);
     setChips([]);
     const reply = think(question, getCtx(), memory);
+    reply.text = localize(reply.text); // todos os valores na moeda local da cidade
     if (memory.seen?.length) useGame.getState().markQuestions(memory.seen);
     setTimeout(() => {
       addChat({ from: 'lume', text: reply.text });
-      if (useGame.getState().settings.lumeSpeaks) speak(reply.text, true);
+      if (useGame.getState().settings.lumeSpeaks !== false) speak(reply.text, true);
       setChips(reply.chips);
       setLastAction(reply.action ?? null);
       if (reply.action && (reply.action.kind === 'goto' || reply.action.kind === 'station')) runAction(reply.action);
@@ -218,6 +219,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
               <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Chat do Lume</div>
               <div className="tiny" style={{ opacity: 0.85 }}>Guia, professor e IA · aprende pesquisando</div>
             </div>
+            <SpeechControls compact />
             <button className="btn xs ghost" onClick={() => useUI.getState().setSettings(true)} title="Voz, volume e idioma" aria-label="Configurações de voz">
               ⚙️
             </button>

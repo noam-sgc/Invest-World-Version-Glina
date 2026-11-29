@@ -1,3 +1,4 @@
+import { localize } from '../utils';
 import type { Currency, Market, NewsEffect, NewsItem } from '../types';
 
 export type NewsTemplate = Omit<NewsItem, 'id' | 'day'> & { key: string };
@@ -273,5 +274,7 @@ export const NEWS_BY_KEY: Record<string, NewsTemplate> = Object.fromEntries(NEWS
 export function drawNews(used: string[]): NewsTemplate {
   const fresh = NEWS_POOL.filter((n) => !used.includes(n.key));
   const pool = fresh.length ? fresh : NEWS_POOL;
-  return pool[Math.floor(Math.random() * pool.length)];
+  const t = pool[Math.floor(Math.random() * pool.length)];
+  // notícias também na moeda local da cidade
+  return { ...t, title: localize(t.title), body: localize(t.body) };
 }

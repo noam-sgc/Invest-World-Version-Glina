@@ -1,3 +1,4 @@
+import { registerLocalizable } from '../utils';
 import { EXTRA_TOPICS } from './libraryExtra';
 import { COURSE } from './course';
 // Biblioteca Financeira: cada conteúdo traz explicação simples, analogia,
@@ -528,3 +529,6 @@ export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'Tesouro Direto', def: 'Programa para pessoas comprarem títulos públicos federais pela internet.' },
   { term: 'Vencimento', def: 'Data em que um título termina e o dinheiro é devolvido.' },
 ];
+
+registerLocalizable(TOPICS);
+registerLocalizable(GLOSSARY);
