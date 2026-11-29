@@ -131,7 +131,7 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
     scene.add(sun);
 
     // chão
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 72), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(240, 72), new THREE.MeshStandardMaterial({ color: theme.ground, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     ground.name = 'ground';
@@ -559,7 +559,7 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
         }
       }
       const r = Math.hypot(x, z);
-      const lim = district?.inside(x, z) ? 120 : 70;
+      const lim = district?.inside(x, z) ? 180 : 70;
       if (r > lim) {
         x *= lim / r;
         z *= lim / r;

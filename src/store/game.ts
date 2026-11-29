@@ -151,6 +151,10 @@ export interface GameState {
     voiceLang?: string;
     voiceName?: string;
     lumeSpeaks?: boolean;
+    /** o Lume lê as leituras da Biblioteca em voz alta (ligado por padrão) */
+    lumeReads?: boolean;
+    /** migração: voz e leitura passam a vir ligadas */
+    voiceOnV2?: boolean;
     /** tamanho do texto da interface (1 = normal) */
     textScale?: number;
   };
@@ -177,6 +181,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (!Array.isArray(p.ownedLots)) (p as Partial<GameState>).ownedLots = [];
   if (!(p as Partial<GameState>).track) (p as Partial<GameState>).track = 'internacional'; // saves antigos tinham tudo liberado
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
+  // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
+  if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
   if (!p.homeRate && p.market && p.country) p.homeRate = localRateOf(p as GameState, p.country);
   if (Array.isArray(p.cotaMarket) && !p.cotaMarket.some((l) => l.currency)) p.cotaMarket = [...p.cotaMarket, ...INTL_COTA_COMPANIES.map((c) => ({ ...c, history: [c.price], shareholders: [...c.shareholders] }))];
   // saves antigos: empresa com um só produto vira catálogo
@@ -270,7 +276,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'naciona
   scenarioDecisions: [],
   securityAnswers: {},
   lumeChat: [],
-  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 1, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: false },
+  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 1, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: true, lumeReads: true, voiceOnV2: true },
   lastSaved: Date.now(),
 });
 
@@ -557,7 +563,7 @@ export const useGame = create<GameState & GameActions>()(
         // a moeda da casa vira a da cidade: a cotação é travada na chegada, então o seu saldo e o seu patrimônio
         // na moeda local ficam fixos; o que oscila é o câmbio com as outras moedas
         if (s.country !== country || !g.homeRate) set({ homeRate: localRateOf(g, country) });
-        setLocalCurrency(COUNTRY_MAP[country].symbol, get().homeRate ?? 1, COUNTRY_MAP[country].fx.tie ?? null);
+        setLocalCurrency(COUNTRY_MAP[country].symbol, get().homeRate ?? 1, COUNTRY_MAP[country].fx.tie ?? null, COUNTRY_MAP[country].currency);
       },
 
       tick: (days = 1) => {

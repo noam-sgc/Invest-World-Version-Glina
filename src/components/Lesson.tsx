@@ -2,7 +2,7 @@ import { moduleOfLesson } from '../data/course';
 import { askLumeAbout } from './LumeWidget';
 import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { speak, stopSpeaking } from './Common';
+import { SpeechControls, speak, stopSpeaking } from './Common';
 import { TOPIC_MAP, type Question, type Topic } from '../data/library';
 import { LESSON_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
@@ -11,16 +11,24 @@ import { toast } from '../store/ui';
 /** Conteúdo completo de um tópico: explicação, analogia, ilustração, situação e pergunta. */
 export function TopicCard({ topic, onAnswered }: { topic: Topic; onAnswered?: (correct: boolean) => void }) {
   const narration = useGame((s) => s.settings.narration);
+  const lumeReads = useGame((s) => s.settings.lumeReads !== false);
   useEffect(() => {
     useGame.getState().markTopic(topic.id);
   }, [topic.id]);
+  // o Lume lê a leitura em voz alta (ligado por padrão; dá para desligar nas configurações)
+  useEffect(() => {
+    if (lumeReads) speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}. ${topic.situation}`, true);
+    return () => stopSpeaking();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic.id, lumeReads]);
   return (
     <div className="col" style={{ gap: 10 }}>
       <div className="card-light col">
         <div className="row">
           <span style={{ fontSize: 30 }}>{topic.icon}</span>
           <h3 className="grow">{topic.title}</h3>
-          <button className="btn xs light" onClick={() => speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}`, true)} aria-label="Ouvir">
+          <SpeechControls />
+          <button className="btn xs light" onClick={() => speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}. ${topic.situation}`, true)} aria-label="Ouvir de novo">
             🔊
           </button>
         </div>
@@ -65,7 +73,7 @@ export function QuestionCard({ q, onAnswered, narration = false }: { q: Question
           {String.fromCharCode(65 + i)}) {o}
         </button>
       ))}
-      {answered && <div className={`notice ${sel === q.answer ? 'ok' : 'warn'}`}>{sel === q.answer ? '✅ Correto! ' : '❌ Não foi dessa vez. '}{q.explanation}</div>}
+      {answered && <div className={`notice ${sel === q.answer ? 'ok' : 'warn'}`} role="status">{sel === q.answer ? <>🎉 <b>Parabéns, correto!</b> </> : <>❌ <b>Não foi dessa vez.</b> A resposta certa é <b>{String.fromCharCode(65 + q.answer)}) {q.options[q.answer]}</b>. </>}{q.explanation}</div>}
     </div>
   );
 }
@@ -101,6 +109,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
   const [qi, setQi] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [answered, setAnswered] = useState(false);
+  const [results, setResults] = useState<boolean[]>([]);
   const slide = slides[i];
 
   useEffect(() => {
@@ -123,6 +132,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
           <div className="tiny bold" style={{ color: 'var(--yellow)' }}>CURSO {lesson.course?.toUpperCase()} · AULA {lesson.number}</div>
           <h3>{lesson.title}</h3>
         </div>
+        <SpeechControls />
         <button className="btn sm ghost" onClick={() => { stopSpeaking(); onClose(); }}>
           ✕
         </button>
@@ -171,11 +181,17 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
       {phase === 'quiz' && (
         <>
           <div className="tiny bold">Pergunta {qi + 1} de {topics.length}</div>
+          <div className="quest-progress" aria-label="Acertos e erros" style={{ background: 'rgba(15,23,42,0.35)', padding: 3, borderRadius: 6 }}>
+            {topics.map((_, k) => (
+              <div key={k} className={k < results.length ? (results[k] ? 'ok' : 'bad') : k === qi ? 'on' : ''} />
+            ))}
+          </div>
           <QuestionCard
             q={topics[qi].question}
             narration={narration}
             onAnswered={(ok) => {
               setAnswered(true);
+              setResults((r) => [...r.slice(0, qi), ok]);
               if (ok) setCorrect((c) => c + 1);
             }}
           />
@@ -196,7 +212,21 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
         <div className="panel col" style={{ alignItems: 'center', textAlign: 'center' }}>
           <LumeSVG size={100} mood="wow" />
           <h2>Aula concluída!</h2>
-          <p>Você acertou {correct} de {topics.length}. {correct < topics.length ? 'Revise na Biblioteca os pontos que ficaram difíceis.' : 'Mandou muito bem!'}</p>
+          <p>Você acertou {correct} de {topics.length}. {correct < topics.length ? 'Veja abaixo o que errou e por quê.' : '🎉 Parabéns, você acertou tudo! Mandou muito bem!'}</p>
+          <div className="quest-progress" style={{ alignSelf: 'stretch', background: 'rgba(15,23,42,0.35)', padding: 3, borderRadius: 6 }}>
+            {results.map((r, k) => (
+              <div key={k} className={r ? 'ok' : 'bad'} />
+            ))}
+          </div>
+          {results.map((r, k) =>
+            r ? null : (
+              <div key={k} className="notice warn small" style={{ textAlign: 'left', alignSelf: 'stretch' }}>
+                <b>✗ {topics[k].question.q}</b>
+                <br />
+                Certo: <b>{topics[k].question.options[topics[k].question.answer]}</b>. {topics[k].question.explanation}
+              </div>
+            ),
+          )}
           <div className="small muted">Agora pratique: {lesson.activities.slice(0, 3).join(' · ')}</div>
           <button className="btn yellow" onClick={onClose}>
             Praticar no ambiente

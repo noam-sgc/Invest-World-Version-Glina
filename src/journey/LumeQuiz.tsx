@@ -53,7 +53,7 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
   const [keyDone, setKeyDone] = useState(false);
   const [test] = useState<QuizItem[]>(() => drawTest(useGame.getState().seenQuestions ?? [], useGame.getState().learned ?? []));
   const q = test[i];
-  const reveal = kind === 'post' && sel !== null;
+  const reveal = sel !== null; // feedback imediato em todos os testes: acertou ou errou, o Lume explica
 
   const next = () => {
     if (sel === null) return;
@@ -77,10 +77,30 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
         <div className="grow col" style={{ gap: 8 }}>
           <div className="lq-title">{'⭐'.repeat(stars)} {result.correct} de {result.total}!</div>
           <div className="lq-bubble">
-            {kind === 'pre'
-              ? 'Guardei seu resultado. No fim da missão você responde de novo e vê o quanto evoluiu. Agora siga o farol amarelo pela cidade!'
-              : 'Mandou bem! Compare com o começo no relatório final.'}
+            {result.correct === result.total
+              ? `🎉 Parabéns! Você acertou todas as ${result.total}! Mandou muito bem.`
+              : kind === 'pre'
+                ? 'Guardei seu resultado. No fim da missão você responde de novo e vê o quanto evoluiu. Abaixo, o que errou e por quê.'
+                : 'Mandou bem! Compare com o começo no relatório final. Abaixo, o que ainda vale revisar.'}
           </div>
+          <div className="quest-progress" aria-label="Resultado por pergunta">
+            {test.map((t, k) => (
+              <div key={t.id} className={answers[k] === t.answer ? 'ok' : 'bad'} />
+            ))}
+          </div>
+          {result.correct < result.total && (
+            <div className="col" style={{ gap: 6, maxHeight: 230, overflow: 'auto' }}>
+              {test.map((t, k) =>
+                answers[k] === t.answer ? null : (
+                  <div key={t.id} className="lq-feedback no" style={{ textAlign: 'left' }}>
+                    <b>✗ {t.q}</b>
+                    <br />
+                    Você marcou: {t.options[answers[k]]}. <b>Certo: {t.options[t.answer]}.</b> {t.explanation}
+                  </div>
+                ),
+              )}
+            </div>
+          )}
           <button className="btn yellow" onClick={() => onDone(result)}>
             {kind === 'pre' ? '🧭 Explorar a cidade' : '🏆 Ver minha conquista'}
           </button>
@@ -100,8 +120,8 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
           </button>
         </div>
         <div className="quest-progress">
-          {test.map((_, k) => (
-            <div key={k} className={k < i ? 'done' : k === i ? 'on' : ''} />
+          {test.map((t, k) => (
+            <div key={k} className={k < i ? (answers[k] === t.answer ? 'ok' : 'bad') : k === i ? (sel !== null ? (sel === t.answer ? 'ok' : 'bad') : 'on') : ''} />
           ))}
         </div>
         <div className="lq-q">{q.q}</div>
@@ -118,7 +138,15 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
             );
           })}
         </div>
-        {reveal && <div className={`lq-feedback ${sel === q.answer ? 'ok' : 'no'}`}>{sel === q.answer ? '✅ Isso mesmo! ' : '💡 Quase! '}{q.explanation}</div>}
+        {reveal && (
+          <div className={`lq-feedback ${sel === q.answer ? 'ok' : 'no'}`} role="status">
+            {sel === q.answer ? (
+              <>✅ <b>Parabéns, resposta certa!</b> {q.explanation}</>
+            ) : (
+              <>💡 <b>Quase!</b> A resposta certa é <b>{String.fromCharCode(65 + q.answer)}) {q.options[q.answer]}</b>. {q.explanation}</>
+            )}
+          </div>
+        )}
         <div className="lq-hint">{sel === null ? '👆 Toque em uma resposta.' : '👉 Agora toque em Próxima.'}</div>
         <button className="btn green block" disabled={sel === null} onClick={next}>
           {i + 1 < test.length ? 'Próxima ➜' : 'Concluir ✓'}

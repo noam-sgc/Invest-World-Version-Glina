@@ -22,6 +22,7 @@ export const BASES: Record<CharacterPreset, BaseDef> = {
   cacheada: { url: '/art/char-cacheada.webp', label: 'Cacheado Grande', face: [0.28, 0.7, 0.1, 0.26] },
   trancas: { url: '/art/char-trancas.webp', label: 'Tranças', face: [0.2, 0.86, 0.08, 0.245] },
   cacheado: { url: '/art/char-cacheado.webp', label: 'Cacheado', face: [0.14, 0.74, 0.1, 0.27] },
+  cruzado: { url: '/art/char-cruzado.webp', label: 'Braços cruzados', face: [0.22, 0.63, 0.1, 0.27] },
 };
 
 /** '' = cor original da ilustração. */
@@ -70,6 +71,9 @@ export const CHARACTERS: CharacterDef[] = [
   mk('cg-rosa', 'Cacheado Grande Rosa', 'cacheada', { hair: '#db2777', shirt: '#1f2937', pants: '#9ca3af', shoes: '#ec4899', glasses: '#ec4899' }),
   mk('tr-azul', 'Tranças Azuis', 'trancas', { skin: '#d49a6a', hair: '#2563eb', shirt: '#ffffff', pants: '#0f172a', glasses: '#111827' }),
   mk('cc-grafite', 'Cacheado Grafite', 'cacheado', { skin: '#b97a4c', hair: '#3b2314', shirt: '#1f2937', pants: '#9ca3af', shoes: '#facc15' }),
+  mk('cz', 'Braços Cruzados', 'cruzado'),
+  mk('cz-sol', 'Braços Cruzados Sol', 'cruzado', { skin: '#e9b48f', hair: '#7a4a24', shirt: '#facc15', pants: '#334155', shoes: '#ef4444' }),
+  mk('cz-verde', 'Braços Cruzados Verde', 'cruzado', { skin: '#f6d2b8', hair: '#1a120d', shirt: '#16a34a', pants: '#0f172a', shoes: '#ffffff' }),
 ];
 
 export const DEFAULT_CHARACTER = CHARACTERS[0].avatar;

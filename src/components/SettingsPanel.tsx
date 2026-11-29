@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, VOICE_DEFAULTS, pickVoice, speak } from './Common';
+import { Modal, SpeechControls, VOICE_DEFAULTS, pickVoice, speak } from './Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { SaveControls } from './SavesModal';
@@ -27,7 +27,7 @@ function useVoices() {
 export function VoiceSettings() {
   const raw = useGame((s) => s.settings);
   const setSettings = useGame((s) => s.setSettings);
-  const st = { ...VOICE_DEFAULTS, lumeSpeaks: false, ...raw };
+  const st = { ...VOICE_DEFAULTS, lumeSpeaks: true, lumeReads: true, ...raw };
   const voices = useVoices();
   const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
   const langVoices = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(st.voiceLang.slice(0, 2).toLowerCase()));
@@ -76,8 +76,15 @@ export function VoiceSettings() {
         <input type="checkbox" checked={raw.narration} onChange={(e) => setSettings({ narration: e.target.checked })} /> Narração nas mini-aulas
       </label>
       <label className="row small">
-        <input type="checkbox" checked={!!st.lumeSpeaks} onChange={(e) => setSettings({ lumeSpeaks: e.target.checked })} /> Lume lê em voz alta as respostas do chat
+        <input type="checkbox" checked={st.lumeSpeaks !== false} onChange={(e) => setSettings({ lumeSpeaks: e.target.checked })} /> Lume lê em voz alta as respostas do chat
       </label>
+      <label className="row small">
+        <input type="checkbox" checked={st.lumeReads !== false} onChange={(e) => setSettings({ lumeReads: e.target.checked })} /> Lume lê as leituras da Biblioteca por mim
+      </label>
+      <div className="row small">
+        <SpeechControls />
+        <span className="muted">Dá para pausar a fala a qualquer momento (aulas, leituras e chat).</span>
+      </div>
       <div className="row">
         <button className="btn yellow grow" onClick={() => speak(sample, true)}>
           ▶ Testar voz
