@@ -19,7 +19,9 @@ import { CotasApp, EmpresaApp, TypesComparison } from '../phone/apps/BusinessApp
 import { Joystick } from '../screens/WorldScreen';
 import { QUEST, questStep } from '../journey/quest';
 import QuestPanel from '../journey/QuestPanel';
-import { CompanyCard } from '../components/CityInfo';
+import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
+import { storeInterior, storeName } from './store';
+import { GenericShopPanel, OwnShelfPanel } from './StoreParts';
 import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import { ASSET_MAP } from '../data/assets';
 import { priceBRL } from '../store/game';
@@ -82,6 +84,16 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
       return <CompanyCard id={arg} onClose={close} />;
     case 'mycompany':
       return <App><EmpresaApp /></App>;
+    case 'myshelf':
+      return <OwnShelfPanel companyId={arg} />;
+    case 'myresults':
+      return <MyCompanyCard companyId={arg} onClose={close} />;
+    case 'storeinfo':
+      return <CompanyCard id={arg} onClose={close} />;
+    case 'shopbuy':
+      return <GenericShopPanel storeId={arg} />;
+    case 'citizen':
+      return <CitizenCard id={arg} />;
     case 'wallet':
       return <App><CarteiraApp /></App>;
     case 'bank':
@@ -123,14 +135,17 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
 }
 
 export default function InteriorScreen({ place }: { place: PlaceId }) {
+  const store = useUI((u) => u.store);
   const baseInterior = INTERIORS[place];
   const glEpoch = useUI((u) => u.glEpoch);
   const myCompany = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
   // suas empresas no shopping ganham lojas (ocupando o lugar das marcas, se precisar)
-  const shopCos = place === 'shopping' ? [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && zoneOfLocation(c.location) === 'shopping') : [];
+  const allCos = [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c);
+  const shopCos = place === 'shopping' && !store ? [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && zoneOfLocation(c.location) === 'shopping') : [];
   const shopKey = shopCos.map((c) => `${c.id}|${c.name}|${c.color}`).join(',');
   const interior = useMemo(() => {
+    if (store) return storeInterior(store, allCos);
     if (!shopCos.length) return baseInterior;
     const slots: [number, number][] = [[0, 0.2], [10, 0.2], [-10, 0.2], [5, 0.2], [-5, 0.2]];
     const used = shopCos.slice(0, slots.length).map((c, i) => ({ c, pos: slots[i] }));
@@ -140,12 +155,14 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       ...baseInterior,
       stations: [
         ...stations,
-        ...used.map(({ c, pos }) => ({ id: `minhaloja-${c.id}`, label: c.name, icon: '⭐', verb: 'Ver a minha loja', hint: 'Sua empresa tem uma loja aqui no shopping!', model: 'boutique' as const, pos, panel: `mycompany:${c.id}`, color: c.color })),
+        ...used.map(({ c, pos }) => ({ id: `minhaloja-${c.id}`, label: c.name, icon: '⭐', verb: 'Entrar na minha loja', hint: 'Sua empresa tem uma loja aqui no shopping!', model: 'boutique' as const, pos, panel: `enter:my:${c.id}`, color: c.color })),
       ],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseInterior, shopKey]);
-  const def = PLACE_MAP[place];
+  }, [baseInterior, shopKey, store?.id]);
+  const placeDef = PLACE_MAP[place];
+  const sn = store ? storeName(store, allCos) : null;
+  const def = sn ? { ...placeDef, name: sn.name, icon: sn.icon, color: sn.color, env: interior.env } : placeDef;
   const profile = useGame((s) => s.profile);
   const cash = useGame((s) => s.cash);
   const mode = useGame((s) => s.mode);
@@ -162,11 +179,12 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 
   const questActive = mode === 'compacta' && !journey.done;
   const step = questStep(journey.step);
-  const questHere = questActive && step.place === place ? step.station : null;
+  const questHere = questActive && !store && step.place === place ? step.station : null;
   const nearStation = interior.stations.find((s) => s.id === near) ?? null;
 
   const exit = () => {
-    useUI.getState().enterBuilding(null);
+    if (useUI.getState().store) useUI.getState().leaveStore();
+    else useUI.getState().enterBuilding(null);
   };
 
   const interact = (s: Station) => {
@@ -176,8 +194,12 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       return;
     }
     if (s.panel === 'friends') return useUI.getState().go('friends');
-    if (s.panel.startsWith('mycompany:')) {
-      const cid = s.panel.slice(10);
+    // entrar numa loja (do shopping ou sua)
+    if (s.panel.startsWith('enter:')) return useUI.getState().enterStore(s.panel.slice(6), place);
+    if (s.panel.startsWith('brand:')) return useUI.getState().enterStore(s.panel.slice(6), place);
+    if (s.panel.startsWith('store:') && !store) return useUI.getState().enterStore(`${s.panel.slice(6)}-co`, place);
+    if (s.panel.startsWith('mycompany:') || s.panel.startsWith('myresults:') || s.panel.startsWith('myshelf:')) {
+      const cid = s.panel.split(':')[1];
       if (useGame.getState().company?.id !== cid) useGame.getState().switchCompany(cid);
     }
     if (s.panel === 'avatar') return useUI.getState().go('avatar');
@@ -209,7 +231,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     useUI.getState().setHintChips((questHere ? [interior.stations.find((x) => x.id === questHere)!, ...opts.filter((x) => x.id !== questHere)] : opts).slice(0, 6).map((x) => `Quero ir: ${x.label}`));
     return () => useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place]);
+  }, [place, store?.id]);
 
   // Espaço / E / Enter interagem
   useEffect(() => {
@@ -240,7 +262,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D key={glEpoch} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
+        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
       </Suspense>
 
       <div className="interior-top" role="banner" aria-label="Topo do prédio">

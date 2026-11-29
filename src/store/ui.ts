@@ -17,6 +17,8 @@ interface UIState {
   prevScreen: Screen;
   history: Screen[];
   building: PlaceId | null;
+  /** loja/empresa visitada por dentro (empresa da cidade, do shopping ou sua) */
+  store: { id: string; from: PlaceId | null } | null;
   phoneOpen: boolean;
   phoneApp: AppId | null;
   phoneParams: Record<string, string>;
@@ -57,6 +59,8 @@ interface UIState {
   back: () => void;
   home: () => void;
   enterBuilding: (e: PlaceId | null) => void;
+  enterStore: (id: string, from?: PlaceId | null) => void;
+  leaveStore: () => void;
   openPhone: (app?: AppId | null, params?: Record<string, string>) => void;
   closePhone: () => void;
   setLume: (open: boolean, hint?: string | null) => void;
@@ -78,6 +82,7 @@ export const useUI = create<UIState>((set, get) => ({
   prevScreen: 'title',
   history: [],
   building: null,
+  store: null,
   phoneOpen: false,
   phoneApp: null,
   phoneParams: {},
@@ -100,7 +105,7 @@ export const useUI = create<UIState>((set, get) => ({
   go: (screen) => {
     const cur = get().screen;
     if (cur === screen) return;
-    set({ prevScreen: cur, history: [...get().history, cur].slice(-20), screen, phoneOpen: false, mapOpen: false, building: null });
+    set({ prevScreen: cur, history: [...get().history, cur].slice(-20), screen, phoneOpen: false, mapOpen: false, building: null, store: null });
   },
   back: () => {
     const h = [...get().history];
@@ -108,8 +113,10 @@ export const useUI = create<UIState>((set, get) => ({
     while (prev === get().screen && h.length) prev = h.pop()!;
     set({ screen: prev, prevScreen: h[h.length - 1] ?? 'title', history: h, phoneOpen: false, mapOpen: false });
   },
-  home: () => set({ screen: 'title', prevScreen: 'title', history: [], phoneOpen: false, mapOpen: false, building: null }),
-  enterBuilding: (building) => set((st) => ({ building, phoneOpen: false, mapOpen: false, guideGoal: building && st.guideGoal?.place === building ? null : st.guideGoal })),
+  home: () => set({ screen: 'title', prevScreen: 'title', history: [], phoneOpen: false, mapOpen: false, building: null, store: null }),
+  enterStore: (id, from = null) => set({ store: { id, from }, building: from ?? 'shopping', phoneOpen: false, mapOpen: false }),
+  leaveStore: () => set((st) => ({ store: null, building: st.store?.from ?? null })),
+  enterBuilding: (building) => set((st) => ({ building, store: null, phoneOpen: false, mapOpen: false, guideGoal: building && st.guideGoal?.place === building ? null : st.guideGoal })),
   openPhone: (app = null, params = {}) => set({ phoneOpen: true, phoneApp: app, phoneParams: params }),
   closePhone: () => set({ phoneOpen: false, phoneApp: null }),
   setLume: (lumeOpen, hint) => set({ lumeOpen, ...(hint !== undefined ? { lumeHint: hint } : {}) }),

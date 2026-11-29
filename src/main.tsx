@@ -1,3 +1,4 @@
+import { startRouter } from './router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -11,6 +12,7 @@ import './styles.css';
 (window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves };
 startAutosave();
 
+startRouter();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

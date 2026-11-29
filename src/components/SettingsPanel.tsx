@@ -138,6 +138,11 @@ export default function SettingsPanel() {
               </button>
             )}
             {started && (
+              <button className="btn" onClick={() => { close(); useGame.getState().setTutorialDone(false); useUI.getState().enterBuilding(null); go('world'); }}>
+                🎓 Rever o tutorial
+              </button>
+            )}
+            {started && (
               <button className="btn" onClick={() => { close(); go('worldmap'); }}>
                 🌍 Trocar de país
               </button>

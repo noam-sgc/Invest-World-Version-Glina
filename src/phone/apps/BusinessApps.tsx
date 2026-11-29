@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
-import { LOCATIONS, PRODUCTION, PRODUCTS, SEGMENTS, SEGMENT_MAP, UPGRADES, type ProductionMode } from '../../data/company';
+import { customProductDef, FACTORY, LOCATIONS, PRODUCTION, PRODUCTS, productsOf, SEGMENTS, SEGMENT_MAP, UPGRADES, type ProductionMode } from '../../data/company';
 import { EXCHANGE_FEES, ipoFees, tradeFee } from '../../data/exchange';
 import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
-import type { CotaListing, Segment } from '../../types';
+import type { CotaListing, Product, Segment } from '../../types';
 import { dateLabel, money, pct } from '../../utils';
 
 const COLORS = ['#f97316', '#2563eb', '#16a34a', '#a855f7', '#dc2626', '#0891b2', '#eab308', '#ec4899'];
@@ -45,13 +45,15 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
   const [loc, setLoc] = useState('centro');
   const [capital, setCapital] = useState(1500);
   const [color, setColor] = useState(COLORS[0]);
-  const [product, setProduct] = useState('');
+  const firstOf = (sg: Segment): PickedProduct => {
+    const p0 = (PRODUCTS[sg] ?? [])[0];
+    return p0 ? { custom: false, name: p0.name, unitCost: p0.unitCost, refPrice: p0.refPrice } : { custom: true, name: '', unitCost: 8, refPrice: 25 };
+  };
+  const [pick, setPick] = useState<PickedProduct>(() => firstOf('alimentacao'));
   const [production, setProduction] = useState<ProductionMode>('fornecedor');
   const seg = SEGMENT_MAP[segment];
   const location = LOCATIONS.find((l) => l.id === loc)!;
-  const prods = PRODUCTS[segment] ?? [];
-  const chosen = prods.find((p) => p.name === product) ?? prods[0];
-  const unit = (chosen?.unitCost ?? seg.unitCost) * PRODUCTION[production].costMult;
+  const unit = pick.unitCost * PRODUCTION[production].costMult;
   const total = capital + location.cost + PRODUCTION[production].setup;
   return (
     <>
@@ -64,20 +66,13 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
         <div className="bold small">Segmento</div>
         <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
           {SEGMENTS.map((s) => (
-            <button key={s.id} className={`opt ${segment === s.id ? 'sel' : ''}`} onClick={() => setSegment(s.id)} style={{ flexDirection: 'row', justifyContent: 'flex-start' }}>
+            <button key={s.id} className={`opt ${segment === s.id ? 'sel' : ''}`} onClick={() => { setSegment(s.id); setPick(firstOf(s.id)); }} style={{ flexDirection: 'row', justifyContent: 'flex-start' }}>
               <span style={{ fontSize: 22 }}>{s.icon}</span> {s.label}
             </button>
           ))}
         </div>
-        <div className="bold small">O que sua empresa vai vender</div>
-        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-          {prods.map((p) => (
-            <button key={p.name} className={`opt ${(chosen?.name ?? '') === p.name ? 'sel' : ''}`} onClick={() => setProduct(p.name)} aria-pressed={(chosen?.name ?? '') === p.name} style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-              <b>{p.name}</b>
-              <span className="tiny">custo {money(p.unitCost)} · preço de ref. {money(p.refPrice)}</span>
-            </button>
-          ))}
-        </div>
+        <div className="bold small">O que sua empresa vai vender (escolha ou invente)</div>
+        <ProductPicker segment={segment} value={pick} onChange={setPick} />
         <div className="bold small">Como você vai obter o produto</div>
         {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
           <button key={k} className={`opt ${production === k ? 'sel' : ''}`} onClick={() => setProduction(k)} aria-pressed={production === k} style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
@@ -91,7 +86,7 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
           </button>
         ))}
         <div className="small">
-          Custo por unidade: <b>{money(unit)}</b> · preço de referência {money(chosen?.refPrice ?? seg.refPrice)}
+          Custo por unidade: <b>{money(unit)}</b> · preço de referência {money(pick.refPrice)}
           <br />
           Público-alvo: <i>{seg.audience}</i>
         </div>
@@ -119,7 +114,7 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
         <button
           className="btn green big"
           onClick={() => {
-            const r = useGame.getState().createCompany(name, segment, loc, capital, color, chosen?.name, production);
+            const r = useGame.getState().createCompany(name, segment, loc, capital, color, pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined);
             toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
             if (r.ok) onDone?.();
           }}
@@ -140,12 +135,13 @@ export function EmpresaApp() {
   const c = useGame((s) => s.company);
   const cash = useGame((s) => s.cash);
   const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'bolsa' | 'gestao' | 'historico'>('loja');
-  const [restockQty, setRestockQty] = useState(30);
   const [transfer, setTransfer] = useState(500);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const others = useGame((s) => s.otherCompanies);
   const [creating, setCreating] = useState(false);
   if (!c || creating) return <CreateCompany onDone={() => setCreating(false)} onCancel={c ? () => setCreating(false) : undefined} />;
   const seg = SEGMENT_MAP[c.segment];
+  const hasPartners = (c.cotasEnabled && c.shareholders.length > 0) || (!!c.ipo && c.ipo.ownerShares < c.ipo.totalShares);
   const last = c.history.slice(-14);
   const last7 = c.history.slice(-7);
   const sum = (k: 'revenue' | 'costs' | 'profit' | 'sales') => last7.reduce((a, d) => a + d[k], 0);
@@ -192,39 +188,7 @@ export function EmpresaApp() {
       </div>
       {tab === 'loja' && (
         <>
-          <ProductSetup />
-          <div className="card-light col">
-            <div className="bold">🏷️ Preço de venda — {c.product.name}</div>
-            <div className="row">
-              <button className="btn xs light" onClick={() => useGame.getState().setProductPrice(Math.max(0.5, +(c.product.price - 1).toFixed(2)))}>−1</button>
-              <div className="big-number grow center" style={{ fontSize: 26 }}>{money(c.product.price)}</div>
-              <button className="btn xs light" onClick={() => useGame.getState().setProductPrice(+(c.product.price + 1).toFixed(2))}>+1</button>
-            </div>
-            <div className="small">
-              Custo por unidade: <b>{money(c.product.unitCost)}</b> · Margem: <b className={c.product.price > c.product.unitCost ? 'up' : 'down'}>{money(c.product.price - c.product.unitCost)}</b> · Preço de referência do mercado: {money(seg.refPrice)}
-            </div>
-            {c.product.price < c.product.unitCost && <div className="notice err small">Preço abaixo do custo: cada venda dá prejuízo!</div>}
-            {c.product.price > seg.refPrice * 1.6 && <div className="notice warn small">Preço bem acima do mercado: os clientes podem sumir.</div>}
-          </div>
-          <div className="card-light col">
-            <div className="row">
-              <div className="bold grow">📦 Estoque: {c.product.stock} unidades</div>
-              {c.product.stock === 0 && <span className="chip red">Sem estoque!</span>}
-            </div>
-            <div className="row">
-              <NumberInput value={restockQty} onChange={(v) => setRestockQty(Math.max(1, Math.round(v)))} />
-              <button
-                className="btn sm"
-                onClick={() => {
-                  const r = useGame.getState().restock(restockQty);
-                  toast({ icon: r.ok ? '📦' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
-                }}
-              >
-                Abastecer ({money(restockQty * c.product.unitCost)})
-              </button>
-            </div>
-            <div className="tiny muted">Os clientes (controlados pelo jogo) compram a cada dia. Demanda depende do preço, do ponto, das melhorias e das notícias.</div>
-          </div>
+          <ProductCatalog />
           <div className="card-light col">
             <div className="bold">✨ Melhorias</div>
             {UPGRADES.map((u) => {
@@ -259,10 +223,24 @@ export function EmpresaApp() {
               <button className="btn sm grow" onClick={() => toastR(useGame.getState().moveToCompany(transfer))}>
                 Aportar na empresa
               </button>
-              <button className="btn sm light grow" onClick={() => toastR(useGame.getState().withdrawFromCompany(transfer))}>
+              <button className="btn sm light grow" onClick={() => setConfirmWithdraw(true)}>
                 Retirar para mim
               </button>
             </div>
+            {confirmWithdraw && (
+              <div className="notice warn small col" role="alertdialog" aria-label="Aviso sobre retirada">
+                <div>
+                  ⚠️ <b>Atenção:</b> retirar {money(transfer)} do caixa só para você
+                  {hasPartners ? ' deixa os sócios sem a parte deles: o valor da empresa e das cotas/ações deles cai. O justo seria "Distribuir resultados", proporcional às cotas.' : ' reduz o capital de giro: pode faltar dinheiro para estoque e aluguel.'}
+                </div>
+                <div className="row">
+                  <button className="btn xs yellow" onClick={() => { toastR(useGame.getState().withdrawFromCompany(transfer)); setConfirmWithdraw(false); }}>
+                    Entendi, retirar mesmo assim
+                  </button>
+                  <button className="btn xs light" onClick={() => setConfirmWithdraw(false)}>Cancelar</button>
+                </div>
+              </div>
+            )}
             <div className="tiny muted">Seu saldo pessoal: {money(cash)}. Separar o dinheiro da empresa do dinheiro pessoal é uma boa prática!</div>
           </div>
         </>
@@ -809,28 +787,162 @@ function OwnerSharesControl() {
 }
 
 /** Trocar o produto e o modo de produção (fornecedor × fabricação própria). */
-function ProductSetup() {
+/** Catálogo: cada produto/serviço tem preço, estoque e modo de produção próprios. */
+function ProductCatalog() {
   const c = useGame((s) => s.company)!;
-  const prods = PRODUCTS[c.segment] ?? [];
-  const [product, setProduct] = useState(c.product.name);
-  const [production, setProduction] = useState<ProductionMode>(c.product.production ?? 'fornecedor');
-  const chosen = prods.find((p) => p.name === product);
-  const unit = (chosen?.unitCost ?? c.product.unitCost) * PRODUCTION[production].costMult;
-  const changed = product !== c.product.name || production !== (c.product.production ?? 'fornecedor');
+  const list = productsOf(c);
+  const [adding, setAdding] = useState(false);
   return (
-    <div className="card-light col">
-      <div className="bold">📦 Produto e produção</div>
-      <label className="field">
-        Produto
-        <select className="input" value={product} onChange={(e) => setProduct(e.target.value)}>
-          {prods.map((p) => (
-            <option key={p.name} value={p.name}>
-              {p.name} (custo {p.unitCost.toFixed(2)} · ref. {p.refPrice.toFixed(2)})
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="row wrap" role="radiogroup" aria-label="Modo de produção">
+    <div className="col" style={{ gap: 10 }}>
+      <div className="row">
+        <h3 className="bold grow" style={{ margin: 0, fontSize: 16 }}>📦 Produtos e serviços ({list.length}/{FACTORY.maxProducts})</h3>
+        {list.length < FACTORY.maxProducts && (
+          <button className="btn xs green" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
+            {adding ? 'Fechar' : '＋ Novo produto'}
+          </button>
+        )}
+      </div>
+      {adding && <NewProduct onDone={() => setAdding(false)} />}
+      {list.map((p) => (
+        <ProductCard key={p.id} p={p} canRemove={list.length > 1} />
+      ))}
+      <div className="tiny muted">
+        Cada produto disputa os mesmos clientes: mais produtos trazem mais vendas no total, mas cada um vende um pouco menos. O aluguel é pago uma vez; cada fábrica tem seu custo fixo diário.
+      </div>
+    </div>
+  );
+}
+
+function ProductCard({ p, canRemove }: { p: Product; canRemove: boolean }) {
+  const c = useGame((s) => s.company)!;
+  const seg = SEGMENT_MAP[c.segment];
+  const [qty, setQty] = useState(30);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const g = useGame.getState;
+  const own = p.production === 'propria';
+  const ref = p.refPrice ?? PRODUCTS[c.segment]?.find((x) => x.name === p.name)?.refPrice ?? seg.refPrice;
+  const cap = p.capacity ?? FACTORY.capacity;
+  const queue = p.queue ?? 0;
+  const supplierCost = own ? p.unitCost / PRODUCTION.propria.costMult : p.unitCost;
+  return (
+    <section className="card-light col" aria-label={`Produto ${p.name}`}>
+      <div className="row">
+        <div className="grow">
+          <div className="bold">{p.name}{p.custom && <span className="chip" style={{ marginLeft: 6 }}>✨ criado por você</span>}</div>
+          <div className="tiny muted">{PRODUCTION[own ? 'propria' : 'fornecedor'].icon} {own ? `Fabricação própria · fábrica produz ${cap}/dia` : 'Comprado de fornecedor · entrega na hora'}</div>
+        </div>
+        {p.stock === 0 && <span className="chip red">Sem estoque</span>}
+      </div>
+      <div className="row">
+        <span className="small bold">Preço:</span>
+        <button className="btn xs light" aria-label="Diminuir preço" onClick={() => g().setProductPrice(+(p.price - 1).toFixed(2), p.id)}>−1</button>
+        <div className="big-number center" style={{ fontSize: 22, minWidth: 90 }}>{money(p.price)}</div>
+        <button className="btn xs light" aria-label="Aumentar preço" onClick={() => g().setProductPrice(+(p.price + 1).toFixed(2), p.id)}>+1</button>
+      </div>
+      <div className="small">
+        Custo/un.: <b>{money(p.unitCost)}</b> · Margem: <b className={p.price > p.unitCost ? 'up' : 'down'}>{money(p.price - p.unitCost)}</b> · Ref. do mercado: {money(ref)}
+        <br />
+        📦 Pronto para vender: <b>{p.stock}</b>
+        {own && <> · 🏭 Em produção: <b>{queue}</b>{queue > 0 && <> (≈ {Math.ceil(queue / cap)} dia(s))</>}</>}
+        {p.lastSales !== undefined && <> · Vendeu ontem: <b>{p.lastSales}</b></>}
+      </div>
+      {p.price < p.unitCost && <div className="notice err small">Preço abaixo do custo: cada venda dá prejuízo!</div>}
+      {p.price > ref * 1.6 && <div className="notice warn small">Preço bem acima do mercado: os clientes podem sumir.</div>}
+      <div className="row wrap">
+        <NumberInput value={qty} onChange={(v) => setQty(Math.max(1, Math.round(v)))} />
+        <button className="btn sm" onClick={() => toastR(g().restock(qty, p.id))}>
+          {own ? `🏭 Comprar matéria-prima e fabricar (${money(qty * p.unitCost)})` : `🚚 Comprar do fornecedor (${money(qty * p.unitCost)})`}
+        </button>
+      </div>
+      <div className="tiny muted">
+        {own
+          ? `Você paga só a matéria-prima (${money(p.unitCost)}/un. em vez de ${money(supplierCost)} do fornecedor), mas a fábrica entrega ${cap} por dia e custa ${money(PRODUCTION.propria.dailyFixed)}/dia mesmo parada.`
+          : `O fornecedor entrega tudo na hora, sem custo fixo, mas cobra ${money(p.unitCost)} por unidade. Fabricando, sairia por ${money(p.unitCost * PRODUCTION.propria.costMult)}.`}
+      </div>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {own ? (
+          <>
+            <button className="btn xs light" onClick={() => toastR(g().expandFactory(p.id!))}>
+              ⬆️ Ampliar fábrica +{FACTORY.expandBy}/dia ({money(FACTORY.expandCost, false)})
+            </button>
+            <button className="btn xs light" onClick={() => toastR(g().setProductSetup(p.name, 'fornecedor', p.id))}>
+              🚚 Passar a comprar de fornecedor
+            </button>
+          </>
+        ) : (
+          <button className="btn xs light" onClick={() => toastR(g().setProductSetup(p.name, 'propria', p.id))}>
+            🏭 Montar fábrica própria ({money(PRODUCTION.propria.setup, false)})
+          </button>
+        )}
+        {canRemove && !confirmRemove && (
+          <button className="btn xs ghost" onClick={() => setConfirmRemove(true)}>🗑️ Tirar do catálogo</button>
+        )}
+        {confirmRemove && (
+          <>
+            <button className="btn xs red" onClick={() => toastR(g().removeProduct(p.id!))}>Confirmar: liquidar pela metade do custo</button>
+            <button className="btn xs light" onClick={() => setConfirmRemove(false)}>Cancelar</button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Escolher um produto da lista do segmento ou inventar qualquer produto/serviço. */
+function ProductPicker({ segment, value, onChange }: { segment: Segment; value: PickedProduct; onChange: (v: PickedProduct) => void }) {
+  const prods = PRODUCTS[segment] ?? [];
+  const isCustom = value.custom || prods.length === 0;
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        {prods.map((p) => (
+          <button key={p.name} className={`opt ${!isCustom && value.name === p.name ? 'sel' : ''}`} aria-pressed={!isCustom && value.name === p.name} onClick={() => onChange({ custom: false, name: p.name, unitCost: p.unitCost, refPrice: p.refPrice })} style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+            <b>{p.name}</b>
+            <span className="tiny">custo {money(p.unitCost)} · ref. {money(p.refPrice)}</span>
+          </button>
+        ))}
+        <button className={`opt ${isCustom ? 'sel' : ''}`} aria-pressed={isCustom} onClick={() => onChange({ custom: true, name: value.custom ? value.name : '', unitCost: value.unitCost || 8, refPrice: value.refPrice || 25 })} style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+          <b>✏️ Criar o meu</b>
+          <span className="tiny">qualquer produto ou serviço</span>
+        </button>
+      </div>
+      {isCustom && (
+        <div className="col" style={{ gap: 6 }}>
+          <label className="field">
+            Nome do produto ou serviço
+            <input className="input" value={value.name} maxLength={32} placeholder="Ex.: Aula de violão, brigadeiro gourmet, conserto de bike…" onChange={(e) => onChange({ ...value, custom: true, name: e.target.value })} />
+          </label>
+          <div className="row">
+            <label className="field grow">
+              Custo por unidade (fornecedor)
+              <NumberInput value={value.unitCost} onChange={(v) => onChange({ ...value, custom: true, unitCost: Math.max(0.1, v) })} />
+            </label>
+            <label className="field grow">
+              Preço que o mercado paga
+              <NumberInput value={value.refPrice} onChange={(v) => onChange({ ...value, custom: true, refPrice: Math.max(0.2, v) })} />
+            </label>
+          </div>
+          <div className="tiny muted">
+            Seja realista: se o preço for muitas vezes o custo, menos gente compra. Margem atual: {(value.refPrice / Math.max(0.1, value.unitCost)).toFixed(1)}× o custo · procura estimada {Math.round(customProductDef({ name: 'x', unitCost: value.unitCost, refPrice: value.refPrice }).demand * 100)}%.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type PickedProduct = { custom: boolean; name: string; unitCost: number; refPrice: number };
+
+function NewProduct({ onDone }: { onDone: () => void }) {
+  const c = useGame((s) => s.company)!;
+  const first = (PRODUCTS[c.segment] ?? []).find((p) => !productsOf(c).some((x) => x.name === p.name));
+  const [pick, setPick] = useState<PickedProduct>(first ? { custom: false, name: first.name, unitCost: first.unitCost, refPrice: first.refPrice } : { custom: true, name: '', unitCost: 8, refPrice: 25 });
+  const [production, setProduction] = useState<ProductionMode>('fornecedor');
+  return (
+    <section className="card-light col" aria-label="Novo produto">
+      <div className="bold">＋ Novo produto ou serviço</div>
+      <ProductPicker segment={c.segment} value={pick} onChange={setPick} />
+      <div className="row wrap" role="radiogroup" aria-label="Como obter">
         {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
           <button key={k} role="radio" aria-checked={production === k} className={`btn sm ${production === k ? 'yellow' : 'light'}`} onClick={() => setProduction(k)}>
             {PRODUCTION[k].icon} {PRODUCTION[k].label}
@@ -838,13 +950,19 @@ function ProductSetup() {
         ))}
       </div>
       <div className="small">
-        Custo por unidade: <b>{money(unit)}</b>
-        {production === 'propria' && <> · custo fixo de produção {money(PRODUCTION.propria.dailyFixed)}/dia{(c.product.production !== 'propria' || product !== c.product.name) && <> · equipamentos {money(PRODUCTION.propria.setup)} (pagos com o caixa da empresa)</>}</>}
+        Custo por unidade: <b>{money(pick.unitCost * PRODUCTION[production].costMult)}</b>
+        {production === 'propria' && <> · fábrica {money(PRODUCTION.propria.setup)} (do caixa) + {money(PRODUCTION.propria.dailyFixed)}/dia · produz {FACTORY.capacity}/dia</>}
       </div>
-      <div className="tiny muted">Fabricar barateia cada unidade, mas cria custos fixos: compensa quando você vende bastante. Trocar de produto zera o estoque.</div>
-      <button className="btn sm yellow" disabled={!changed} onClick={() => toastR(useGame.getState().setProductSetup(product, production))}>
-        Aplicar mudança
+      <button
+        className="btn green"
+        onClick={() => {
+          const r = useGame.getState().addProduct(pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined);
+          toastR(r);
+          if (r.ok) onDone();
+        }}
+      >
+        Adicionar ao catálogo
       </button>
-    </div>
+    </section>
   );
 }

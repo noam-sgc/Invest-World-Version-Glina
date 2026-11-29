@@ -6,6 +6,7 @@ import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
+import CityTutorial from '../components/CityTutorial';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
@@ -133,6 +134,7 @@ export default function WorldScreen() {
   const [near, setNear] = useState<PlaceId | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
+  const tutorialDone = useGame((s) => s.tutorialDone ?? false);
   const [spot, setSpot] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
   const [spotOpen, setSpotOpen] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
   const myCompany = useGame((s) => s.company);
@@ -214,7 +216,8 @@ export default function WorldScreen() {
         enter(near);
       } else if ((e.key === 'e' || e.key === 'Enter' || e.key === ' ') && spot) {
         e.preventDefault();
-        setSpotOpen(spot);
+        if (spot.kind === 'shop') u.enterStore(spot.id);
+        else setSpotOpen(spot);
       }
       if (e.key === 'c') u.openPhone();
       if (e.key === 'v') u.toggleFirstPerson();
@@ -281,6 +284,9 @@ export default function WorldScreen() {
         </div>
         <button className="icon-btn" onClick={() => ui.openPhone()} aria-label="Abrir celular" title="Celular (C)">
           📱
+        </button>
+        <button className="icon-btn" onClick={() => useGame.getState().setTutorialDone(false)} aria-label="Rever o tutorial" title="Rever o tutorial">
+          🎓
         </button>
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
@@ -359,8 +365,13 @@ export default function WorldScreen() {
             <div className="enter-title">{spot.name}</div>
             <div className="tiny">{spot.kind === 'npc' ? 'Morador da cidade: pergunte sobre a estratégia e o patrimônio.' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
           </div>
-          <button className="btn yellow" onClick={() => setSpotOpen(spot)}>
-            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : 'Ver empresa'}
+          {spot.kind === 'shop' && (
+            <button className="btn light sm" onClick={() => setSpotOpen(spot)}>
+              ℹ️ Detalhes
+            </button>
+          )}
+          <button className="btn yellow" onClick={() => (spot.kind === 'shop' ? ui.enterStore(spot.id) : setSpotOpen(spot))}>
+            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : '🚪 Entrar'}
           </button>
         </div>
       )}
@@ -441,7 +452,10 @@ export default function WorldScreen() {
       )}
 
 
-      {quizOpen && !questActive && !state.preTest && (
+      {!tutorialDone && !ui.phoneOpen && (
+        <CityTutorial onClose={() => useGame.getState().setTutorialDone(true)} />
+      )}
+      {tutorialDone && quizOpen && !questActive && !state.preTest && (
         <LumeQuiz
           kind="pre"
           onLater={() => setQuizOpen(false)}
@@ -451,7 +465,7 @@ export default function WorldScreen() {
           }}
         />
       )}
-      {quizOpen && questActive && (qStep.id === 'pretest' || qStep.id === 'final') && (
+      {tutorialDone && quizOpen && questActive && (qStep.id === 'pretest' || qStep.id === 'final') && (
         <LumeQuiz
           key={qStep.id}
           kind={qStep.id === 'pretest' ? 'pre' : 'post'}
