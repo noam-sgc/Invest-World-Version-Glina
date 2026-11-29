@@ -41,7 +41,7 @@ export const CONCEPT_LABEL: Record<Concept, string> = {
   internacional: 'Investimento internacional',
   offshore: 'Offshore',
   nacional: 'Investimento nacional',
-  sairpais: 'Básico para sair do país',
+  intlbasico: 'Básico para investimento internacional',
 };
 
 /** Assuntos medidos no teste inicial e no final (para comparar a evolução por assunto). */
@@ -125,7 +125,7 @@ const CONCEPT_WORDS: Record<Concept, string[]> = {
   internacional: ['exterior', 'internacional', 'export', 'import', 'pais'],
   offshore: ['offshore', 'paraiso fiscal', 'conta no exterior', 'holding'],
   nacional: ['nacional', 'tesouro', 'cdb', 'lci', 'lca', 'fgc'],
-  sairpais: ['passaporte', 'visto', 'saida definitiva', 'residencia fiscal', 'bitributac', 'viagem', 'remessa'],
+  intlbasico: ['corretora', 'custodia', 'bolsa mundial', 'spread', 'cambio', 'risco cambial', 'exterior', 'cotas mundiais', 'bitributac'],
 };
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export const conceptOf = (text: string): Concept | null => {

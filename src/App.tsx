@@ -7,6 +7,7 @@ import SettingsPanel from './components/SettingsPanel';
 import { ExitModal } from './components/SavesModal';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { localRateOf, useGame } from './store/game';
+import { GuideWatcher } from './phone/GuideCard';
 import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp, setLocalCurrency } from './utils';
 import { COUNTRY_MAP } from './data/countries';
@@ -127,7 +128,7 @@ function useProgressWatcher() {
 
 export default function App() {
   const country = useGame((s) => s.country);
-  const fxKey = useGame((s) => (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
+  const fxKey = useGame((s) => s.homeRate ?? (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
   // antes de desenhar: valores convertidos para a moeda da cidade pela cotação do dia
   setLocalCurrency(COUNTRY_MAP[country]?.symbol ?? 'SR$', fxKey, COUNTRY_MAP[country]?.fx.tie ?? null);
   const textScale = useGame((s) => s.settings.textScale ?? 1);
@@ -157,6 +158,7 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#conteudo" onClick={(e) => { const el = document.getElementById('conteudo'); if (el) { e.preventDefault(); el.focus(); } }}>Pular para o conteúdo</a>
+      <GuideWatcher />
       <ErrorBoundary resetKey={screen}>
       <Suspense fallback={<Loading />}>
         {screen === 'title' && (

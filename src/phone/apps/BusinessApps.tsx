@@ -8,7 +8,9 @@ import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { CotaListing, Product, Segment } from '../../types';
-import { dateLabel, money, pct } from '../../utils';
+import { CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, money, pct, priceMoney } from '../../utils';
+import { MiniCard } from './Explainers';
+import type { Currency } from '../../types';
 
 const COLORS = ['#f97316', '#2563eb', '#16a34a', '#a855f7', '#dc2626', '#0891b2', '#eab308', '#ec4899'];
 
@@ -382,7 +384,8 @@ function CompanyControls() {
   const [withdraw, setWithdraw] = useState(0);
   const [confirmSell, setConfirmSell] = useState(false);
   const sold = c.shareholders.reduce((a, h) => a + h.qty, 0);
-  const mineValue = c.ipo ? c.ipo.ownerShares * c.ipo.price : c.cotasEnabled ? c.ownerCotas * c.cotaPrice + (c.ownerCotas / c.totalCotas) * c.cash : companyValuation(c);
+  const ipoFxNow = useGame((s) => (c.ipo?.currency ? s.market.fx[c.ipo.currency] : 1));
+  const mineValue = c.ipo ? c.ipo.ownerShares * c.ipo.price * ipoFxNow : c.cotasEnabled ? c.ownerCotas * c.cotaPrice + (c.ownerCotas / c.totalCotas) * c.cash : companyValuation(c);
   return (
     <div className="col">
       <PointCard />
@@ -531,18 +534,19 @@ function CompanyCotas() {
 
 // ------------------------------------------------------------------
 
-export function CotasApp() {
+export function CotasApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {}) {
   const params = useUI((s) => s.phoneParams);
+  const global = scope === 'global';
   const s = useGame();
   const net = useNet();
   const [sel, setSel] = useState<string | null>(params.company ?? null);
-  const [tab, setTab] = useState<'mercado' | 'comparar' | 'tipos'>('mercado');
+  const [tab, setTab] = useState<'mercado' | 'comparar' | 'tipos' | 'ensina'>('mercado');
   const remote = Object.values(net.listings);
   // todas as suas empresas divididas em cotas aparecem aqui (não só a que você está gerenciando)
   const own: CotaListing[] = [s.company, ...(s.otherCompanies ?? [])]
     .filter((c): c is NonNullable<typeof c> => !!c && c.cotasEnabled)
     .map((c) => ({ id: c.id, name: c.name, segment: SEGMENT_MAP[c.segment].label, ownerName: `${s.profile.name} (você)`, totalCotas: c.totalCotas, ownerCotas: c.ownerCotas, available: c.offered, price: c.cotaPrice, history: c.cotaHistory, shareholders: [{ id: 'owner', name: s.profile.name, qty: c.ownerCotas }, ...c.shareholders], description: 'Sua empresa tokenizada.', valuation: c.cotaPrice * c.totalCotas, lastProfit: c.history.at(-1)?.profit ?? 0, npc: false }));
-  const all = [...remote, ...s.cotaMarket, ...own];
+  const all = global ? s.cotaMarket.filter((l) => l.currency) : [...remote, ...s.cotaMarket.filter((l) => !l.currency), ...own];
   const listing = all.find((l) => l.id === sel);
 
   if (listing) return <CotaDetail l={listing} isRemote={remote.includes(listing)} isOwn={own.includes(listing)} onBack={() => setSel(null)} />;
@@ -550,15 +554,27 @@ export function CotasApp() {
   return (
     <>
       <div className="tabs" role="tablist" aria-label="Seções">
-        {(['mercado', 'comparar', 'tipos'] as const).map((t) => (
+        {(['mercado', 'comparar', 'tipos', 'ensina'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {{ mercado: '🪙 Empresas', comparar: '⚖️ Comparar', tipos: '🔀 Ação × Cota × Token' }[t]}
+            {{ mercado: '🪙 Empresas', comparar: '⚖️ Comparar', tipos: '🔀 Ação × Cota × Token', ensina: '🎓 Como funciona' }[t]}
           </button>
         ))}
       </div>
       {tab === 'mercado' && (
         <>
-          {net.status === 'online' ? (
+          {global && (
+            <div className="card-light col" style={{ gap: 6 }}>
+              <div className="bold">🌐 Mercado de Cotas Mundial</div>
+              <div className="small">Cotas de empresas de outros países, em moeda estrangeira. Compre a moeda no Câmbio antes de comprar.</div>
+              <div className="row wrap" style={{ gap: 6 }}>
+                {(Object.keys(s.fxBalance) as Currency[]).map((c) => (
+                  <span key={c} className="chip">{CURRENCY_FLAG[c]} {fxMoney(s.fxBalance[c] ?? 0, c)}</span>
+                ))}
+                <button className="btn xs yellow" onClick={() => useUI.getState().openPhone('cambio')}>💱 Ir ao Câmbio</button>
+              </div>
+            </div>
+          )}
+          {global ? null : net.status === 'online' ? (
             <div className="notice ok small">🌐 Conectado à sala {net.room}: empresas de outros jogadores aparecem com o selo P2P.</div>
           ) : (
             <div className="notice info small">Jogue com amigos (Chamar Amigos) para negociar cotas das empresas deles!</div>
@@ -576,7 +592,7 @@ export function CotasApp() {
                   <div className="tiny muted">{l.segment} · {l.available}/{l.totalCotas} disponíveis · {l.ownerName}</div>
                 </div>
                 <div className="right">
-                  <div className="small bold">{money(l.price)}</div>
+                  <div className="small bold">{l.currency ? fxMoney(l.price, l.currency) : money(l.price)}</div>
                   <div className={`tiny bold ${ch >= 0 ? 'up' : 'down'}`}>{pct(ch)}</div>
                 </div>
               </button>
@@ -586,6 +602,13 @@ export function CotasApp() {
       )}
       {tab === 'comparar' && <CompareCotas all={all} />}
       {tab === 'tipos' && <TypesComparison />}
+      {tab === 'ensina' && (
+        <div className="col" style={{ gap: 10 }}>
+          <MiniCard id="cotas" open />
+          {global && <MiniCard id="cotasint" open />}
+          {global && <MiniCard id="cambio" />}
+        </div>
+      )}
     </>
   );
 }
@@ -597,6 +620,8 @@ function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: 
   const holding = s.cotaHoldings.find((h) => h.companyId === l.id);
   const othersQty = l.shareholders.filter((h) => h.id !== 'owner' && h.id !== 'me' && h.id !== useNet.getState().myId).reduce((a, h) => a + h.qty, 0);
   const mine = holding?.qty ?? 0;
+  const fm = (v: number) => (l.currency ? fxMoney(v, l.currency) : money(v));
+  const balance = l.currency ? s.fxBalance[l.currency] ?? 0 : s.cash;
 
   const buy = async () => {
     setBusy(true);
@@ -623,7 +648,7 @@ function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: 
             <div className="tiny muted">{l.segment} · emissor: {l.ownerName}</div>
           </div>
           <div className="right">
-            <div className="big-number" style={{ fontSize: 24 }}>{money(l.price)}</div>
+            <div className="big-number" style={{ fontSize: 24 }}>{fm(l.price)}</div>
             <div className="tiny muted">por cota</div>
           </div>
         </div>
@@ -637,7 +662,7 @@ function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: 
         </div>
         {mine > 0 && (
           <div className="notice ok small">
-            Você tem <b>{mine}</b> cotas = <b>{((mine / l.totalCotas) * 100).toFixed(1)}%</b> da participação. Valor simulado: {money(mine * l.price)} ({pct(l.price / holding!.avgPrice - 1)})
+            Você tem <b>{mine}</b> cotas = <b>{((mine / l.totalCotas) * 100).toFixed(1)}%</b> da participação. Valor simulado: {fm(mine * l.price)} ({pct(l.price / holding!.avgPrice - 1)})
           </div>
         )}
       </div>
@@ -649,8 +674,11 @@ function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: 
             <button className="btn xs light" onClick={() => setQty(qty + 1)}>+</button>
           </div>
           <div className="small">
-            {qty} cota(s) = {((qty / l.totalCotas) * 100).toFixed(2)}% · total ≈ <b>{money(qty * l.price)}</b> · seu saldo {money(s.cash)}
+            {qty} cota(s) = {((qty / l.totalCotas) * 100).toFixed(2)}% · total ≈ <b>{fm(qty * l.price)}</b> · seu saldo {fm(balance)}
           </div>
+          {l.currency && balance < qty * l.price && (
+            <button className="btn sm yellow" onClick={() => useUI.getState().openPhone('cambio')}>💱 Converter moeda no Câmbio</button>
+          )}
           <div className="row">
             <button className="btn green grow" disabled={busy} onClick={buy}>
               {busy ? '…' : 'Comprar cotas'}
@@ -754,8 +782,15 @@ function CompanyIpo() {
   const [total, setTotal] = useState(1000);
   const [sellPct, setSellPct] = useState(30);
   const [price, setPrice] = useState(() => Math.max(1, Math.round((valuation / 1000) * 100) / 100));
+  const track = useGame((s) => s.track ?? 'internacional');
+  const fxAll = useGame((s) => s.market.fx);
+  const [listCur, setListCur] = useState<Currency | 'local'>('local');
+  const cur = listCur === 'local' ? undefined : listCur;
+  const r = cur ? fxAll[cur] : 1;
+  const fp = (v: number) => (cur ? fxMoney(v, cur) : money(v));
   if (c.ipo) {
     const ipo = c.ipo;
+    const ir = ipo.currency ? fxAll[ipo.currency] : 1;
     const mv = ipo.price * ipo.totalShares;
     return (
       <div className="col">
@@ -767,14 +802,15 @@ function CompanyIpo() {
             </div>
             <div className="right">
               <div className="tiny muted">Cotação</div>
-              <div className="bold" style={{ fontSize: 20 }}>{money(ipo.price)}</div>
+              <div className="bold" style={{ fontSize: 20 }}>{priceMoney(ipo, ipo.price)}</div>
             </div>
           </div>
+          {ipo.currency && <div className="notice info small">🌐 Listada na <b>Bolsa Mundial</b> em {CURRENCY_NAME[ipo.currency]}: o preço é em moeda estrangeira, então o valor na sua moeda muda com o câmbio (≈ {money(ipo.price * ir)} por ação).</div>}
           <LineChart data={ipo.history} height={110} />
           <div className="small">
-            {ipo.totalShares} ações · você tem <b>{ipo.ownerShares}</b> ({((ipo.ownerShares / ipo.totalShares) * 100).toFixed(0)}%) · valor de mercado {money(mv)}
+            {ipo.totalShares} ações · você tem <b>{ipo.ownerShares}</b> ({((ipo.ownerShares / ipo.totalShares) * 100).toFixed(0)}%) · valor de mercado {priceMoney(ipo, mv)}
           </div>
-          <div className="small">Sua parte vale <b>{money(ipo.ownerShares * ipo.price)}</b>.</div>
+          <div className="small">Sua parte vale <b>{priceMoney(ipo, ipo.ownerShares * ipo.price)}</b>{ipo.currency && <> (≈ {money(ipo.ownerShares * ipo.price * ir)})</>}.</div>
         </div>
         <div className="card-light col">
           <div className="bold small">🧾 Taxas já pagas à Bolsa e ao coordenador</div>
@@ -790,9 +826,9 @@ function CompanyIpo() {
     );
   }
   const sell = Math.round((total * sellPct) / 100);
-  const offer = sell * price;
-  const fees = ipoFees(offer);
-  const net = offer - fees.total;
+  const offerLocal = sell * price * r; // na moeda interna (para taxas e saldo)
+  const fees = ipoFees(offerLocal);
+  const net = offerLocal - fees.total;
   return (
     <div className="col">
       <div className="notice info small">📈 Abrir capital (IPO) é dividir a empresa em <b>ações</b> e vender uma parte na Bolsa. A empresa recebe o dinheiro da venda, mas paga taxas à Bolsa e ao banco que organiza a oferta.</div>
@@ -811,15 +847,29 @@ function CompanyIpo() {
           <input type="range" min={5} max={95} value={sellPct} onChange={(e) => setSellPct(+e.target.value)} />
         </label>
         {sellPct > 50 && <div className="notice warn small">Ficando com menos de 50% das ações, você pode perder o controle da empresa: outros acionistas, juntos, passam a ter mais votos.</div>}
+        {track === 'internacional' && (
+          <div className="col" style={{ gap: 4 }}>
+            <div className="bold small">Em qual bolsa listar?</div>
+            <div className="row wrap" role="radiogroup" aria-label="Bolsa da listagem" style={{ gap: 4 }}>
+              <button role="radio" aria-checked={listCur === 'local'} className={`btn xs ${listCur === 'local' ? 'yellow' : 'light'}`} onClick={() => { setListCur('local'); setPrice(Math.max(1, Math.round((valuation / total) * 100) / 100)); }}>🏠 Bolsa local</button>
+              {(['USD', 'EUR', 'GBP', 'JPY'] as Currency[]).map((k) => (
+                <button key={k} role="radio" aria-checked={listCur === k} className={`btn xs ${listCur === k ? 'yellow' : 'light'}`} onClick={() => { setListCur(k); setPrice(Math.max(0.1, Math.round((valuation / total / fxAll[k]) * 100) / 100)); }}>
+                  {CURRENCY_FLAG[k]} {fxMoney(0, k).split(' ')[0]}
+                </button>
+              ))}
+            </div>
+            {cur && <div className="tiny muted">Listar numa bolsa estrangeira atrai investidores de fora, mas o preço da ação passa a depender do câmbio.</div>}
+          </div>
+        )}
         <label className="field">
-          Preço por ação
-          <NumberInput money value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
+          Preço por ação {cur ? `(em ${CURRENCY_NAME[cur]})` : ''}
+          <NumberInput money={!cur} value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
         </label>
-        <div className="tiny muted">Valor estimado da empresa hoje: {money(valuation)} → cerca de {money(valuation / total)} por ação.</div>
+        <div className="tiny muted">Valor estimado da empresa hoje: {money(valuation)} → cerca de {fp(valuation / total / r)} por ação.</div>
       </div>
       <div className="card-light col" style={{ gap: 4 }}>
         <div className="bold small">🧾 Taxas cobradas na abertura de capital</div>
-        <div className="row small"><span className="grow">Valor da oferta ({sell} × {money(price)})</span><b>{money(offer)}</b></div>
+        <div className="row small"><span className="grow">Valor da oferta ({sell} × {fp(price)})</span><b>{money(offerLocal)}</b></div>
         <div className="row small"><span className="grow">Taxa de listagem da Bolsa (fixa)</span><b className="down">− {money(fees.listing)}</b></div>
         <div className="row small"><span className="grow">Comissão do coordenador ({(EXCHANGE_FEES.underwriting * 100).toFixed(0)}%)</span><b className="down">− {money(fees.underwriting)}</b></div>
         <div className="row small"><span className="grow">Registro e análise ({(EXCHANGE_FEES.registration * 100).toFixed(1)}%)</span><b className="down">− {money(fees.registration)}</b></div>
@@ -829,7 +879,7 @@ function CompanyIpo() {
         </div>
         {net <= 0 && <div className="notice err small">As taxas são maiores que a oferta: venda mais ações ou aumente o preço.</div>}
       </div>
-      <button className="btn green big" disabled={c.cotasEnabled || net <= 0} onClick={() => toastR(useGame.getState().ipoCompany(ticker, total, sell, price))}>
+      <button className="btn green big" disabled={c.cotasEnabled || net <= 0} onClick={() => toastR(useGame.getState().ipoCompany(ticker, total, sell, price, cur))}>
         🔔 Abrir capital na Bolsa
       </button>
     </div>
@@ -844,7 +894,8 @@ function OwnerSharesControl() {
   const ownerPct = Math.round((ipo.ownerShares / ipo.totalShares) * 100);
   const [target, setTarget] = useState(ownerPct);
   const delta = Math.round(((target - ownerPct) / 100) * ipo.totalShares);
-  const value = Math.abs(delta) * ipo.price;
+  const ir = useGame((s) => (ipo.currency ? s.market.fx[ipo.currency] : 1));
+  const value = Math.abs(delta) * ipo.price * ir;
   const fee = tradeFee(value);
   return (
     <div className="card-light col">

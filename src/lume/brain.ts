@@ -51,6 +51,10 @@ export interface LumeContext {
   /** pontos de interação do prédio em que o jogador está */
   stations?: { id: string; label: string; verb: string }[];
   screen?: string;
+  /** modalidade escolhida */
+  track?: 'nacional' | 'internacional';
+  /** passo atual da trilha do celular */
+  guide?: { title: string; lume: string; todo: string; app: string; index: number; total: number; warn?: string } | null;
 }
 
 // ---------------- Processamento de linguagem ----------------
@@ -448,6 +452,17 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     return { text: 'Eu sou o Lume, um globinho curioso e o guia do Invest World! 🌍 Sou uma inteligência local: funciono aqui no seu aparelho, sem enviar suas perguntas para servidores. Conheço os conteúdos da Biblioteca Financeira, faço cálculos e acompanho seu progresso no jogo. Não recomendo investimentos — te ajudo a entender e decidir melhor.', chips: defaultChips(ctx) };
   }
 
+  // Guia do celular: "me guia no celular", "qual o próximo passo no celular", "tutorial"
+  if (/\b(tutorial|guia|passo a passo|me ensina a usar|como uso o celular|me ajuda no celular|proximo passo)\b/.test(t) && /\b(celular|app|apps|aplicativo|tutorial|guia)\b/.test(t)) {
+    const g = ctx.guide;
+    if (!g) return { text: '🎉 Você já concluiu toda a trilha do celular! Se quiser rever algum assunto, pergunte (ex.: "como funciona o câmbio?") ou abra o Guia do celular na Biblioteca.', chips: defaultChips(ctx), action: { label: 'Abrir o Guia na Biblioteca', kind: 'library', target: 'tab:celular' } };
+    return {
+      text: `🧭 Guia do celular (${ctx.track === 'internacional' ? 'Investimento Internacional' : 'Investimento Nacional'}) — passo ${g.index + 1} de ${g.total}: **${g.title}**\n${g.lume}\n\n👉 ${g.todo}${g.warn ? `\n\n⚠️ ${g.warn}` : ''}`,
+      chips: ['Explique de outro jeito', 'Como funciona o mercado?', 'Como comprar uma ação?'],
+      action: { label: 'Abrir no celular', kind: 'app', target: g.app },
+    };
+  }
+
   // Videoaulas: "quero ver a aula de offshore"
   const les = lessonIntent(t);
   if (les) {
@@ -638,7 +653,7 @@ export const SCREEN_TIPS: Record<string, string> = {
   avatar: 'Aqui você monta seu personagem: escolha um dos desenhos e troque pele, cabelo, roupa e tênis. Toque em “Salvar” quando gostar do resultado.',
   newworld: 'Escolha a jornada: a curta (cerca de 15 minutos, com passo a passo guiado) ou a completa (cidade livre com cursos, missões e empresas).',
   worldmap: 'Este planeta sou eu! 🌍 Arraste para girar, toque em uma cidade para ver a economia e as empresas dela e depois em “Viajar”. O botão “Ver como mapa” desdobra o planeta.',
-  library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. Em “Desafio 01” estão os cenários e as fichas de teste.',
+  library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. No módulo Básico para Investimento Internacional estão a prática guiada, os cenários e as fichas de teste.',
   friends: 'Aqui você joga com amigos: crie uma sala e compartilhe o código, ou entre na sala de alguém. Vocês se veem na cidade, conversam e negociam cotas.',
   report: 'Este é o seu relatório: compara o teste do começo com o do final, por conceito, e mostra o que vale revisar.',
   pretest: 'Responda ao teste inicial para medirmos o que você já sabe. Não tem problema errar!',
@@ -661,4 +676,6 @@ export const ENTRY_TIPS: Record<string, string> = {
   cambio_app: 'Converter ida e volta custa o spread duas vezes!',
   empresa: 'Defina um preço que cubra o custo e o aluguel diário. Acompanhe o lucro no gráfico.',
   cotas: 'Compare empresas: preço, participação disponível, histórico e se são de outros jogadores (P2P).',
+  bolsaint: 'Esta é a Bolsa Mundial: ações e ETFs de bolsas de outros países. Para comprar, você precisa da moeda da bolsa: compre antes no Câmbio. A aba 🎓 Como funciona explica tudo, passo a passo.',
+  cotasint: 'Aqui ficam as cotas de empresas de outros países, em moeda estrangeira. Compre a moeda no Câmbio primeiro e lembre: o risco é duplo (empresa e moeda).',
 };

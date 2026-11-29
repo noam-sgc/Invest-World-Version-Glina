@@ -6,10 +6,11 @@ import { ACHIEVEMENTS, MISSIONS } from '../../data/missions';
 import { LESSONS, ENV_MAP } from '../../data/lessons';
 import { TOPIC_MAP } from '../../data/library';
 import { useNet } from '../../net/multiplayer';
-import { cotaPriceFor, fxBid, portfolioBreakdown, priceBRL, useGame } from '../../store/game';
+import { cotaFx, cotaPriceFor, fxBid, portfolioBreakdown, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { Currency } from '../../types';
-import { CURRENCY_FLAG, dateLabel, fxMoney, levelFromXp, money, pct, xpInLevel } from '../../utils';
+import { CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, levelFromXp, localRate, localSymbol, localTie, money, num, pct, xpInLevel } from '../../utils';
+import { COUNTRY_MAP } from '../../data/countries';
 
 const PART_COLORS: Record<string, string> = {
   caixa: '#3b82f6',
@@ -60,6 +61,7 @@ export function CarteiraApp() {
           <span>Investido: <b>{money(invested)}</b></span>
         </div>
       </div>
+      {s.track === 'internacional' && <MultiCurrencyWealth total={b.total} />}
       <div className="tabs" role="tablist" aria-label="Seções">
         {(['resumo', 'ativos', 'cotas', 'historico'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
@@ -188,16 +190,19 @@ function CotasList() {
       {s.cotaHoldings.length === 0 && <div className="small muted">Você ainda não tem cotas tokenizadas. Abra o Mercado de Cotas.</div>}
       {s.cotaHoldings.map((h) => {
         const price = cotaPriceFor(s, h, listings);
+        const cur = h.currency ?? s.cotaMarket.find((l) => l.id === h.companyId)?.currency;
+        const fmt = (v: number) => (cur ? fxMoney(v, cur) : money(v));
         const total = h.remote ? listings.find((l) => l.id === h.companyId)?.totalCotas : s.cotaMarket.find((l) => l.id === h.companyId)?.totalCotas;
         return (
           <button key={h.companyId} className="list-item" onClick={() => useUI.getState().openPhone('cotas', { company: h.companyId })}>
             <div className="asset-logo" style={{ background: h.remote ? '#7c3aed' : '#0891b2' }}>🪙</div>
             <div className="grow">
               <div className="bold small">{h.companyName} {h.remote && <span className="chip purple">P2P</span>}</div>
-              <div className="tiny muted">{h.qty} cotas{total ? ` · ${((h.qty / total) * 100).toFixed(1)}% de participação` : ''} · médio {money(h.avgPrice)}</div>
+              <div className="tiny muted">{h.qty} cotas{total ? ` · ${((h.qty / total) * 100).toFixed(1)}% de participação` : ''} · médio {fmt(h.avgPrice)}</div>
             </div>
             <div className="right">
-              <div className="small bold">{money(h.qty * price)}</div>
+              <div className="small bold">{money(h.qty * price * cotaFx(s, h))}</div>
+              {cur && <div className="tiny muted">{fxMoney(h.qty * price, cur)}</div>}
               <div className={`tiny bold ${price >= h.avgPrice ? 'up' : 'down'}`}>{pct(price / h.avgPrice - 1)}</div>
             </div>
           </button>
@@ -527,5 +532,36 @@ export function JornadaApp() {
         </div>
       )}
     </>
+  );
+}
+
+/** Patrimônio em várias moedas: o valor na moeda da casa é fixo; o das outras oscila com o câmbio. */
+function MultiCurrencyWealth({ total }: { total: number }) {
+  const fx = useGame((s) => s.market.fx);
+  const country = useGame((s) => s.country);
+  const sym = localSymbol();
+  const rate = localRate();
+  const tie = localTie();
+  const [view, setView] = useState<string>('local');
+  const rows: { key: string; label: string; flag: string; value: number; fmt: (v: number) => string }[] = [
+    { key: 'local', label: `${COUNTRY_MAP[country].currency} (moeda da casa)`, flag: '🏠', value: total / rate, fmt: (v) => `${sym} ${num(v, 2)}` },
+    ...(country !== 'solara' ? [{ key: 'BRL', label: 'Real Solario (SR$)', flag: CURRENCY_FLAG.BRL, value: total, fmt: (v: number) => fxMoney(v, 'BRL') }] : []),
+    ...(Object.keys(fx) as Currency[]).filter((c) => c !== tie).map((c) => ({ key: c, label: CURRENCY_NAME[c], flag: CURRENCY_FLAG[c], value: total / fx[c], fmt: (v: number) => fxMoney(v, c) })),
+  ];
+  const shown = rows.find((r) => r.key === view) ?? rows[0];
+  return (
+    <section className="card-light col" aria-label="Patrimônio em várias moedas" style={{ gap: 6 }}>
+      <div className="bold small">🌍 Seu patrimônio em várias moedas</div>
+      <div className="row wrap" role="radiogroup" aria-label="Ver patrimônio em" style={{ gap: 4 }}>
+        {rows.map((r) => (
+          <button key={r.key} role="radio" aria-checked={view === r.key} className={`btn xs ${shown.key === r.key ? 'yellow' : 'light'}`} onClick={() => setView(r.key)}>
+            {r.flag} {r.key === 'local' ? sym : r.key === 'BRL' ? 'SR$' : fxMoney(0, r.key as Currency).split(' ')[0]}
+          </button>
+        ))}
+      </div>
+      <div className="big-number" style={{ fontSize: 22 }}>{shown.fmt(shown.value)}</div>
+      <div className="tiny muted">{shown.label}</div>
+      <div className="tiny muted">Na moeda da casa o seu patrimônio fica fixo; nas outras moedas ele muda quando o câmbio muda.</div>
+    </section>
   );
 }

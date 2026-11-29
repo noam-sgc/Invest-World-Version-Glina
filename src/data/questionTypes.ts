@@ -2,7 +2,7 @@
 export type Concept =
   | 'cota' | 'acao' | 'tokenizacao' | 'registro' | 'carteira' | 'risco' | 'golpes' | 'diversificacao' | 'papeis' | 'fundos'
   | 'cambio' | 'juros' | 'inflacao' | 'rendafixa' | 'bolsa' | 'orcamento' | 'credito' | 'empreender' | 'perfil' | 'internacional'
-  | 'offshore' | 'nacional' | 'sairpais';
+  | 'offshore' | 'nacional' | 'intlbasico';
 
 export interface BankQuestion {
   id: string;

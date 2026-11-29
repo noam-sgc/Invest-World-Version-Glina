@@ -119,6 +119,14 @@ export const UPGRADES = [
   { id: 'app', name: 'App próprio', icon: '📱', cost: 2500, demand: 0.4, costCut: 0, desc: '+40% clientes' },
 ];
 
+/** Mercado de Cotas Internacional: empresas fictícias de outros países, com cotas em moeda estrangeira. */
+export const INTL_COTA_COMPANIES: CotaListing[] = [
+  { id: 'i-nimbus', name: 'Nimbus Cloud Labs', segment: 'Tecnologia (Techvânia)', ownerName: 'Maya Chen (NPC)', totalCotas: 200, ownerCotas: 120, available: 80, price: 24, currency: 'USD', history: [24], shareholders: [{ id: 'owner', name: 'Maya Chen (NPC)', qty: 120 }], description: 'Startup de nuvem de Nova Silício. Cotas em Dólar Siliciano: o resultado depende da empresa E do câmbio.', valuation: 4800, lastProfit: 20, npc: true },
+  { id: 'i-vinhedo', name: 'Vinhedos do Vale Real', segment: 'Alimentos (Valorum)', ownerName: 'Luc Armand (NPC)', totalCotas: 150, ownerCotas: 90, available: 60, price: 18, currency: 'EUR', history: [18], shareholders: [{ id: 'owner', name: 'Luc Armand (NPC)', qty: 90 }], description: 'Vinícola familiar de Valorum, cotas em Euro Valoriano. Receita estável, mas sofre com clima e câmbio.', valuation: 2700, lastProfit: 14, npc: true },
+  { id: 'i-fiorde', name: 'Fiorde Energia Verde', segment: 'Energia (Aurora)', ownerName: 'Ingrid Sol (NPC)', totalCotas: 300, ownerCotas: 180, available: 120, price: 9, currency: 'GBP', history: [9], shareholders: [{ id: 'owner', name: 'Ingrid Sol (NPC)', qty: 180 }], description: 'Parques de energia limpa de Aurora, cotas em Libra Boreal. Crescimento lento e constante.', valuation: 2700, lastProfit: 9, npc: true },
+  { id: 'i-lotus', name: 'Lótus Robótica', segment: 'Tecnologia (Zefíria)', ownerName: 'Haru Ito (NPC)', totalCotas: 100, ownerCotas: 60, available: 40, price: 1800, currency: 'JPY', history: [1800], shareholders: [{ id: 'owner', name: 'Haru Ito (NPC)', qty: 60 }], description: 'Robôs de Zefíria, cotas em Iene Zefírio (números grandes: a moeda vale pouco por unidade).', valuation: 180000, lastProfit: 11, npc: true },
+];
+
 /** Empresas fictícias do Mercado de Cotas controladas pelo jogo. */
 export const NPC_COTA_COMPANIES: CotaListing[] = [
   { id: 'mundotech', name: 'Mundo Tech', segment: 'Tecnologia', ownerName: 'Ana Souza (NPC)', totalCotas: 100, ownerCotas: 60, available: 40, price: 10, history: [10], shareholders: [{ id: 'owner', name: 'Ana Souza (NPC)', qty: 60 }], description: 'Startup fictícia que cria aplicativos para pequenos comércios. Exemplo clássico: 100 cotas, dona mantém 60 e oferece 40.', valuation: 1000, lastProfit: 12, npc: true },

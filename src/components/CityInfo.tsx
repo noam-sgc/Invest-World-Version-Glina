@@ -4,7 +4,7 @@ import { CITIZENS, CITIZEN_MAP, PROFILE_LABEL, type Citizen } from '../data/citi
 import { STOREFRONT_MAP } from '../data/storefronts';
 import { priceBRL, useGame, type GameState } from '../store/game';
 import { useUI } from '../store/ui';
-import { money, pct } from '../utils';
+import { money, pct, priceMoney } from '../utils';
 import { Portrait } from './Characters';
 
 /** Patrimônio de um morador, calculado com as cotações do dia. */
@@ -145,7 +145,7 @@ export function MyCompanyCard({ companyId, onClose }: { companyId?: string; onCl
         {c.ipo && (
           <div>
             <div className="tiny muted">Ação {c.ipo.ticker}</div>
-            <div className="bold">{money(c.ipo.price)}</div>
+            <div className="bold">{priceMoney(c.ipo, c.ipo.price)}</div>
           </div>
         )}
       </div>

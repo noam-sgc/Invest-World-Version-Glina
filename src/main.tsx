@@ -1,3 +1,4 @@
+import { setQuestTrack } from './journey/quest';
 import { startRouter } from './router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -13,6 +14,8 @@ import './styles.css';
 startAutosave();
 
 startRouter();
+setQuestTrack(useGame.getState().track);
+useGame.subscribe((s) => setQuestTrack(s.track));
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

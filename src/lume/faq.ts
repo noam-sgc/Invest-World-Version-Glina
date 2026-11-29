@@ -1,6 +1,8 @@
 // Base de perguntas e respostas do Lume (além dos conteúdos da Biblioteca e do Glossário).
 // Cada entrada tem variações de pergunta para melhorar a busca local.
 
+import { MINIS } from '../data/minis';
+
 export interface FaqEntry {
   id: string;
   q: string[];
@@ -88,7 +90,7 @@ export const FAQ: FaqEntry[] = [
   { id: 'iw-investimentos', q: ['o que é iw investimentos', 'iw investimentos', 'o que é corretora', 'para que serve a corretora', 'app iw'], a: 'A IW Investimentos é a corretora do seu celular no jogo: é por ela que você envia ordens de compra e venda para a Bolsa de Solara e para bolsas de outros países. A corretora é só a intermediária — suas ações ficam registradas em seu nome na custódia. Curiosidade: a própria IW Investimentos é uma empresa de capital aberto, com ações na Bolsa (IWIN3). Ela ganha com taxas e com o número de clientes.', topic: 'bolsa-b3', follow: ['O que é custódia?', 'Quais taxas a Bolsa cobra?'] },
   { id: 'offshore', q: ['o que é offshore', 'offshore', 'empresa offshore', 'conta no exterior', 'paraiso fiscal', 'o que é paraíso fiscal'], a: 'Offshore é ter conta, investimento ou empresa fora do país ("fora da costa"). É LEGAL, desde que tudo seja declarado e os impostos pagos — ilegal é esconder. No Solara (vida real), desde 2024 os rendimentos de aplicações e de empresas offshore de pessoas físicas são tributados anualmente, em geral a 15%, e quem tem mais de SD$ 1 milhão lá fora também informa o Banco Central (CBE). Usos legítimos: diversificar moedas e países e organizar patrimônio.', topic: 'offshore', follow: ['O que é risco cambial?', 'Como investir no exterior?'] },
   { id: 'investimento-nacional', q: ['investimento nacional', 'investir no brasil', 'investir no proprio pais', 'o que tem para investir no pais', 'onde investir no pais'], a: 'Investimento nacional é tudo o que você investe no próprio país e na própria moeda: Tesouro (títulos públicos), CDB, LCI e LCA (bancos, com FGC até o limite), debêntures (dívida de empresas), ações e ETFs da bolsa local, fundos imobiliários e cotas de empresas. A vantagem é não ter risco de câmbio; cada opção tem rentabilidade, liquidez, risco e impostos diferentes. Veja a aba 🏠 Investimento Nacional da Biblioteca.', topic: 'investimento-nacional', follow: ['O que é renda fixa?', 'O que é FGC?'] },
-  { id: 'sair-do-pais', q: ['sair do pais', 'morar fora', 'morar no exterior', 'viajar para fora', 'mudar de pais', 'saida definitiva', 'levar dinheiro para viagem'], a: 'Básico para sair do país: 1) documentos (passaporte, visto, seguro de saúde, vacinas); 2) dinheiro (compare cartão internacional, conta global/pré-pago, espécie e remessas pelo custo total — câmbio, spread, IOF e tarifas; espécie acima de SD$ 10 mil precisa ser declarada); 3) se for de vez, faça a Comunicação e a Declaração de Saída Definitiva à Receita, avise bancos e corretoras e veja acordos contra bitributação. Tenha uma reserva na moeda do novo país.', topic: 'sair-documentos', follow: ['O que é spread?', 'O que é offshore?'] },
+  { id: 'basico-intl', q: ['basico para investimento internacional', 'como começar a investir no exterior', 'primeiros passos no exterior', 'o que preciso para investir fora', 'como comecar a investir fora do pais'], a: 'Básico para investimento internacional: 1) tenha reserva de emergência no seu país; 2) defina objetivo, prazo e quanto risco aceita; 3) entenda o risco cambial; 4) use uma corretora regulada (no jogo, a Bolsa Mundial); 5) troque a sua moeda pela do ativo no Câmbio; 6) compre aos poucos e diversifique; 7) some custos (spread, taxas) e impostos e acompanhe o patrimônio em várias moedas na Carteira. Tudo isso dá para praticar no celular.', topic: 'intl-primeiros-passos', follow: ['O que é spread?', 'O que é custódia?', 'O que é risco cambial?'] },
   { id: 'ltda-sa', q: ['ltda e sa', 'diferença entre ltda e sa', 'sociedade limitada', 'sociedade anonima', 'o que é ltda', 'o que é s.a.'], a: 'Sociedade limitada (Ltda): capital dividido em COTAS entre os sócios, registradas no contrato social na Junta Comercial; vender cotas exige alterar o contrato. Sociedade anônima (S.A.): capital dividido em AÇÕES; se for de capital aberto, as ações são negociadas na bolsa e a empresa segue as regras da CVM.', topic: 'sociedades-ltda-sa', follow: ['Qual a diferença entre cota e ação?', 'O que é abrir capital?'] },
   { id: 'registro', q: ['o que é registro', 'registro de propriedade', 'como provar que sou dono', 'onde fica registrado'], a: 'Todo ativo tem um registro que prova quem é o dono: imóveis no cartório, cotas de Ltda no contrato social (Junta Comercial), ações e títulos na custódia em seu nome, e tokens em blockchain. O registro protege a posse, mas não garante que o ativo vá valorizar.', topic: 'registro-propriedade', follow: ['O que a blockchain garante?', 'O que é custódia?'] },
   { id: 'adr', q: ['o que é adr', 'adr'], a: 'ADR é um recibo negociado em Techvânia que representa ações de empresas de fora de Techvânia — inclusive solarenses. É o "caminho inverso" do RSDR.', topic: 'acoes-etfs-bdrs', follow: ['O que é RSDR?'] },
@@ -99,3 +101,25 @@ export const FAQ: FaqEntry[] = [
   { id: 'rebalancear', q: ['o que é rebalancear', 'rebalanceamento'], a: 'Rebalancear é ajustar a carteira de volta às proporções planejadas. Se as ações subiram muito e passaram a pesar 60% (quando o plano era 40%), você vende um pouco e compra o que ficou para trás.', topic: 'diversificacao-segura', follow: ['O que é diversificação?'] },
   { id: 'emocoes', q: ['medo de perder', 'a ação caiu o que faço', 'devo vender na queda', 'entrei em pânico'], a: 'Quedas fazem parte da renda variável. Antes de agir, pergunte: o motivo da compra mudou? Meu objetivo e prazo continuam os mesmos? Eu estava diversificado? Decisões por pânico ou euforia costumam ser ruins. No jogo, experimente diferentes decisões e observe as consequências.', topic: 'riscos-tipos', follow: ['O que é diversificação?', 'O que é horizonte de investimento?'] },
 ];
+
+// ---------- Mini-aulas do celular (iniciantes): o Lume explica de forma simples, com os mesmos textos do celular ----------
+const MINI_Q: Record<string, { q: string[]; topic?: string; follow: string[] }> = {
+  mercado: { q: ['como funciona o mercado', 'como funciona o mercado de acoes', 'como funciona a bolsa', 'o que é bolsa de valores', 'como funciona o mercado financeiro', 'para que serve a bolsa'], topic: 'bolsa-b3', follow: ['Como comprar uma ação?', 'O que é spread?'] },
+  comprar: { q: ['como comprar uma acao', 'como comprar acoes', 'como vender uma acao', 'como vender acoes', 'como comprar e vender acoes', 'como comprar cotas'], topic: 'acoes-dividendos', follow: ['Como funciona o mercado?', 'O que são dividendos?'] },
+  cotas: { q: ['como funcionam as cotas', 'como funciona uma cota', 'como comprar cotas de uma empresa', 'como funciona o mercado de cotas'], topic: 'o-que-e-cota', follow: ['Cota é igual a ação?', 'O que é tokenização?'] },
+  cambio: { q: ['como funciona o cambio', 'como fazer cambio', 'como trocar moeda', 'como converter moeda', 'como trocar dinheiro'], topic: 'cambio-conversao', follow: ['O que é spread?', 'O que é risco cambial?'] },
+  internacional: { q: ['como investir internacionalmente', 'como investir no exterior passo a passo', 'como investir fora do pais', 'como investir em outra moeda', 'como funciona o investimento internacional'], topic: 'intl-primeiros-passos', follow: ['O que é a Bolsa Mundial?', 'Como funciona o câmbio?'] },
+  bolsamundial: { q: ['como funciona uma bolsa mundial', 'o que é bolsa mundial', 'como funciona a nasdaq', 'como funciona a nyse', 'bolsa de tecnologia', 'o que é uma bolsa internacional', 'como funciona uma bolsa de valores internacional'], topic: 'bolsas-internacionais', follow: ['Como investir no exterior?', 'O que é um índice?'] },
+  cotasint: { q: ['como funcionam as cotas internacionais', 'o que é o mercado de cotas mundial', 'cotas mundiais', 'como comprar cotas de empresas de outros paises'], topic: 'acoes-cotas-tokens', follow: ['Como funciona o câmbio?', 'O que é risco cambial?'] },
+};
+for (const [id, m] of Object.entries(MINIS)) {
+  const cfg = MINI_Q[id];
+  if (!cfg) continue;
+  FAQ.push({
+    id: `mini-${id}`,
+    q: cfg.q,
+    a: `${m.icon} **${m.title}**\n${m.simple}\n\n${m.points.map((p) => `• ${p}`).join('\n')}${m.example ? `\n\n💡 ${m.example}` : ''}\n\nQuer praticar? Peça "me guia no celular" que eu mostro o próximo passo. As bolsas e moedas do jogo são fictícias.`,
+    topic: cfg.topic,
+    follow: cfg.follow,
+  });
+}

@@ -21,6 +21,7 @@ import { QUEST, questStep } from '../journey/quest';
 import QuestPanel from '../journey/QuestPanel';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { storeInterior, storeName } from './store';
+import LibraryHelp, { PANEL_TOPIC } from '../components/LibraryHelp';
 import { GenericShopPanel, OwnShelfPanel } from './StoreParts';
 import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import { ASSET_MAP } from '../data/assets';
@@ -330,6 +331,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           </div>
           {ownerOfPanel(place, open.panel) && <OwnerBanner id={ownerOfPanel(place, open.panel)!} />}
           {content}
+          {PANEL_TOPIC[open.panel.split(':')[0]] && <LibraryHelp topic={PANEL_TOPIC[open.panel.split(':')[0]]} />}
         </Modal>
       )}
       {questOpen && (

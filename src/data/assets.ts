@@ -103,3 +103,15 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'almoco', name: 'Prato feito', icon: '🍛', store: 'restaurante', essential: true, prices: [{ store: 'Restaurante da Vila', price: 22.0 }, { store: 'Bistrô Shopping', price: 48.0 }] },
   { id: 'lanche', name: 'Lanche + milk-shake', icon: '🍔', store: 'restaurante', essential: false, prices: [{ store: 'Burger Planet', price: 42.0 }, { store: 'Lanchonete Esquina', price: 29.0 }] },
 ];
+
+/** Bolsas fictícias do Planeta Lume (funcionam como as grandes bolsas do mundo real, sem relação com elas). */
+export const EXCHANGES: Record<string, { code: string; name: string; kind: string; country: string; desc: string }> = {
+  BTT: { code: 'BTT', name: 'Bolsa de Tecnologia de Techvânia', kind: 'Bolsa eletrônica de empresas de tecnologia e crescimento', country: 'Techvânia', desc: 'Negociação 100% eletrônica, com vários formadores de mercado. Concentra empresas jovens e de tecnologia: sobe e desce com mais força.' },
+  BCN: { code: 'BCN', name: 'Bolsa Central de Nova Silício', kind: 'Bolsa tradicional de grandes empresas', country: 'Techvânia', desc: 'Pregão com um especialista por ativo. Concentra grandes empresas consolidadas, em geral com dividendos e menos oscilação.' },
+  BVL: { code: 'BVL', name: 'Bolsa de Valorum', kind: 'Bolsa de empresas de Valorum e Aurora', country: 'Valorum', desc: 'Negocia em Euro Valoriano e Libra Boreal. Forte em luxo, energia e bancos.' },
+  BNZ: { code: 'BNZ', name: 'Bolsa de Neo Zéfiro', kind: 'Bolsa de empresas de Zefíria', country: 'Zefíria', desc: 'Negocia em Iene Zefírio. Forte em robótica e indústria; abre quando a de Techvânia já fechou.' },
+};
+export const EXCHANGE_OF: Record<string, string> = {
+  CLDM: 'BTT', NQTX: 'BTT', IDNQ: 'BTT', BURG: 'BCN', SP5X: 'BCN', IDSP: 'BCN', IDDJ: 'BCN',
+  LUXE: 'BVL', GRNE: 'BVL', UKBK: 'BVL', EU50: 'BVL', ROBO: 'BNZ', KAZE: 'BNZ', ASIA: 'BNZ', IDJP: 'BNZ',
+};
