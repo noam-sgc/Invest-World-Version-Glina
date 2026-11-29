@@ -571,22 +571,28 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       let mx = 0;
       let mz = 0;
       if (!p.paused && p.firstPerson) {
-        // primeira pessoa: W/S andam para frente/trás, A/D (ou o joystick) viram o corpo
+        // primeira pessoa: sempre anda para onde você está olhando.
+        // W/S ou ↑/↓ = frente/trás · A/D = passo para o lado · ←/→ = virar · arrastar a tela/mouse = olhar
         let fwd = 0;
+        let side = 0;
         let turn = 0;
         if (keys.has('w') || keys.has('arrowup')) fwd += 1;
         if (keys.has('s') || keys.has('arrowdown')) fwd -= 1;
-        if (keys.has('a') || keys.has('arrowleft')) turn += 1;
-        if (keys.has('d') || keys.has('arrowright')) turn -= 1;
+        if (keys.has('a')) side -= 1;
+        if (keys.has('d')) side += 1;
+        if (keys.has('arrowleft')) turn += 1;
+        if (keys.has('arrowright')) turn -= 1;
         const j = input.current.joy;
         if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
           fwd += -j.y;
-          turn += -j.x;
+          // no celular o joystick para os lados vira o corpo suavemente (e anda junto)
+          turn += -j.x * 0.9;
         }
         fpYaw += turn * dt * 2.2;
-        if (Math.abs(fwd) > 0.05) {
-          mx = Math.sin(fpYaw) * fwd;
-          mz = Math.cos(fpYaw) * fwd;
+        if (Math.abs(fwd) > 0.05 || Math.abs(side) > 0.05) {
+          // frente = (sin yaw, cos yaw); direita = (-cos yaw, sin yaw)
+          mx = Math.sin(fpYaw) * fwd - Math.cos(fpYaw) * side;
+          mz = Math.cos(fpYaw) * fwd + Math.sin(fpYaw) * side;
           target = null;
         }
       }
@@ -658,9 +664,17 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         pl.x = cx;
         pl.z = cz;
         const want = Math.atan2(mx, mz);
-        let diff = want - rig.group.rotation.y;
-        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-        rig.group.rotation.y += diff * Math.min(1, dt * 12);
+        if (p.firstPerson && !target) {
+          // a câmera manda: o corpo acompanha o olhar (andar de lado não gira a visão)
+          rig.group.rotation.y = fpYaw;
+        } else {
+          let diff = want - rig.group.rotation.y;
+          diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+          rig.group.rotation.y += diff * Math.min(1, dt * 12);
+          if (p.firstPerson) fpYaw = rig.group.rotation.y; // indo sozinho até um lugar: olha para o caminho
+        }
+      } else if (p.firstPerson) {
+        rig.group.rotation.y = fpYaw;
       }
       const yawC = Math.atan2(camOffset.x, camOffset.z);
       animateCharacter(rig, t, moving, moving ? (mx * Math.cos(yawC) - mz * Math.sin(yawC)) / (len || 1) : 0);
@@ -725,7 +739,6 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
 
       // câmera: vista de cima (isométrica) ou primeira pessoa
       if (p.firstPerson) {
-        if (moving) fpYaw = rig.group.rotation.y;
         rig.group.visible = false;
         const eye = new THREE.Vector3(pl.x, 2.5, pl.z);
         camera.position.lerp(eye, Math.min(1, dt * 10));

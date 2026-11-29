@@ -169,6 +169,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const journey = useGame((s) => s.journey);
   const lumeOpen = useUI((s) => s.lumeOpen);
   const phoneOpen = useUI((s) => s.phoneOpen);
+  const firstPerson = useUI((s) => s.firstPerson);
   const [near, setNear] = useState<string | null>(null);
   const [open, setOpen] = useState<Station | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
@@ -251,6 +252,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         interact(nearStation);
       }
       if (e.key === 'Escape') exit();
+      if (e.key === 'v' || e.key === 'V') useUI.getState().toggleFirstPerson();
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
@@ -262,7 +264,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
+        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} firstPerson={firstPerson} />
       </Suspense>
 
       <div className="interior-top" role="banner" aria-label="Topo do prédio">
@@ -282,6 +284,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           <span className="coin">$</span>
           <span>{money(cash, false).replace(/^\S+ /, '')}</span>
         </div>
+        <button className="icon-btn" onClick={() => useUI.getState().toggleFirstPerson()} aria-pressed={firstPerson} aria-label={firstPerson ? 'Voltar para a vista de cima' : 'Ver em primeira pessoa'} title={firstPerson ? 'Vista de cima (V)' : 'Primeira pessoa (V)'}>
+          {firstPerson ? '🗺️' : '👁️'}
+        </button>
         <button className="icon-btn" onClick={() => useUI.getState().openPhone()} aria-label="Celular">
           📱
         </button>
