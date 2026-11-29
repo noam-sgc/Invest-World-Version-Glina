@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
 import { LOCATIONS, SEGMENTS, SEGMENT_MAP, UPGRADES } from '../../data/company';
-import { EXCHANGE_FEES, ipoFees } from '../../data/exchange';
+import { EXCHANGE_FEES, ipoFees, tradeFee } from '../../data/exchange';
 import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
@@ -632,6 +632,7 @@ function CompanyIpo() {
           <div className="big-number" style={{ fontSize: 22 }}>{money(ipo.feesPaid)}</div>
           <div className="tiny muted">Inclui a abertura de capital e a anuidade de manutenção ({(EXCHANGE_FEES.annualRate * 100).toFixed(1)}% do valor de mercado ao ano, mínimo {money(EXCHANGE_FEES.annualMin, false)}), descontada do caixa da empresa aos poucos.</div>
         </div>
+        <OwnerSharesControl />
         <div className="notice info small">Empresa de capital aberto precisa prestar contas aos acionistas e pagar taxas todo ano. Em troca, consegue dinheiro para crescer sem pegar empréstimo.</div>
       </div>
     );
@@ -655,8 +656,9 @@ function CompanyIpo() {
         </label>
         <label className="field">
           Vender na Bolsa: {sellPct}% ({sell} ações) · você fica com {total - sell}
-          <input type="range" min={5} max={49} value={sellPct} onChange={(e) => setSellPct(+e.target.value)} />
+          <input type="range" min={5} max={95} value={sellPct} onChange={(e) => setSellPct(+e.target.value)} />
         </label>
+        {sellPct > 50 && <div className="notice warn small">Ficando com menos de 50% das ações, você pode perder o controle da empresa: outros acionistas, juntos, passam a ter mais votos.</div>}
         <label className="field">
           Preço por ação
           <NumberInput value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
@@ -677,6 +679,40 @@ function CompanyIpo() {
       </div>
       <button className="btn green big" disabled={c.cotasEnabled || net <= 0} onClick={() => toastR(useGame.getState().ipoCompany(ticker, total, sell, price))}>
         🔔 Abrir capital na Bolsa
+      </button>
+    </div>
+  );
+}
+
+/** Muda a porcentagem de ações que o dono mantém (vendendo na Bolsa ou recomprando), com a taxa da Bolsa. */
+function OwnerSharesControl() {
+  const c = useGame((s) => s.company)!;
+  const cash = useGame((s) => s.cash);
+  const ipo = c.ipo!;
+  const ownerPct = Math.round((ipo.ownerShares / ipo.totalShares) * 100);
+  const [target, setTarget] = useState(ownerPct);
+  const delta = Math.round(((target - ownerPct) / 100) * ipo.totalShares);
+  const value = Math.abs(delta) * ipo.price;
+  const fee = tradeFee(value);
+  return (
+    <div className="card-light col">
+      <div className="bold small">🎚️ Quanto da empresa você quer manter?</div>
+      <label className="field">
+        Ficar com {target}% das ações (hoje: {ownerPct}%)
+        <input type="range" min={1} max={100} value={target} onChange={(e) => setTarget(+e.target.value)} />
+      </label>
+      {delta !== 0 && (
+        <div className="small">
+          {delta < 0 ? (
+            <>Vender <b>{-delta}</b> ações na Bolsa: você recebe <b>{money(value - fee)}</b> (taxa da Bolsa {money(fee)}).</>
+          ) : (
+            <>Recomprar <b>{delta}</b> ações: custa <b>{money(value + fee)}</b> (taxa da Bolsa {money(fee)}). Seu saldo: {money(cash)}.</>
+          )}
+        </div>
+      )}
+      {target < 50 && <div className="notice warn small">Com menos de 50%, você deixa de ter o controle sozinho(a): os outros acionistas juntos têm mais votos.</div>}
+      <button className="btn yellow" disabled={delta === 0} onClick={() => toastR(useGame.getState().adjustOwnerShares(-delta))}>
+        {delta < 0 ? '📤 Vender ações' : delta > 0 ? '📥 Recomprar ações' : 'Escolha uma nova porcentagem'}
       </button>
     </div>
   );

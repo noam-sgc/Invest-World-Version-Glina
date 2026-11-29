@@ -241,7 +241,7 @@ export function TradingFloor() {
           </tbody>
         </table>
       </div>
-      <div className="notice info small">Os preços mudam todo dia pela oferta e demanda simuladas e pelas notícias. Compre e venda pelo app Bolsa de Valores — tudo fictício.</div>
+      <div className="notice info small">Os preços mudam todo dia pela oferta e demanda simuladas e pelas notícias. Compre e venda pelo app IW Investimentos — tudo fictício.</div>
     </div>
   );
 }

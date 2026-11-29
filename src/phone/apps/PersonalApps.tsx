@@ -132,7 +132,7 @@ function AssetsList() {
   return (
     <div className="col" style={{ gap: 8 }}>
       <div className="bold small">Ações, ETFs, FIIs e RSDRs</div>
-      {rows.length === 0 && <div className="small muted">Nenhum ativo ainda. Abra o app Bolsa de Valores.</div>}
+      {rows.length === 0 && <div className="small muted">Nenhum ativo ainda. Abra o app IW Investimentos (sua corretora).</div>}
       {rows.map((r) => (
         <button key={r.id} className="list-item" onClick={() => useUI.getState().openPhone('bolsa', { asset: r.id })}>
           <div className="grow">

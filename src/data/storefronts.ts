@@ -24,6 +24,7 @@ export interface Storefront {
 
 export const STOREFRONTS: Storefront[] = [
   // ---------------- Avenida principal (empresas da Bolsa) ----------------
+  { id: 'iwinvest', name: 'IW Investimentos', sign: 'IW INVESTIMENTOS', icon: '💹', color: '#6d28d9', zone: 'avenida', sector: 'Financeiro (corretora)', assetId: 'IWIN3', country: 'República de Solara', desc: 'A corretora do seu celular: ela leva suas ordens de compra e venda até a Bolsa de Solara e às bolsas de outros países. Ela mesma é uma empresa de capital aberto, com ações na Bolsa (IWIN3).' },
   { id: 'horizonte', name: 'Banco Horizonte', sign: 'BANCO HORIZONTE', icon: '🏦', color: '#1d4ed8', zone: 'avenida', sector: 'Financeiro', assetId: 'BNCO4', country: 'República de Solara', desc: 'Banco que paga dividendos e oferece CDB e poupança fictícios.' },
   { id: 'energia', name: 'Energia Solar Solara', sign: 'ENERGIA SOLAR', icon: '☀️', color: '#f59e0b', zone: 'avenida', sector: 'Energia', assetId: 'ENRG3', country: 'República de Solara', desc: 'Usinas solares. Notícias sobre energia limpa mexem com a ação.' },
   { id: 'agrovale', name: 'AgroVale', sign: 'AGROVALE', icon: '🌾', color: '#65a30d', zone: 'avenida', sector: 'Agronegócio', assetId: 'AGRO3', country: 'República de Solara', desc: 'Exportadora de grãos: ganha com o dólar alto.' },

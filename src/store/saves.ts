@@ -54,6 +54,10 @@ interface SavesState {
   lastSaved: number;
   /** Salva a partida atual no slot ativo (cria um se não houver). */
   saveNow: (name?: string) => string | null;
+  /** guarda um ponto de salvamento (início da sessão ou salvamento manual) */
+  checkpoint: () => void;
+  /** descarta o progresso desde o último ponto de salvamento */
+  discardToCheckpoint: () => boolean;
   /** Salva a partida atual como uma nova jornada separada. */
   saveAsNew: (name: string) => string | null;
   load: (id: string) => boolean;
@@ -125,6 +129,29 @@ export const useSaves = create<SavesState>((set, get) => {
         if (get().active && get().active !== id) get().saveNow();
         useGame.setState(repairState(data));
         persist(get().slots, id);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    checkpoint: () => {
+      const id = get().saveNow();
+      if (!id) return;
+      try {
+        const raw = localStorage.getItem(slotKey(id));
+        if (raw) localStorage.setItem(slotKey(id) + '-cp', raw);
+      } catch {
+        /* sem espaço: ignora */
+      }
+    },
+    discardToCheckpoint: () => {
+      const id = get().active;
+      if (!id) return false;
+      try {
+        const raw = localStorage.getItem(slotKey(id) + '-cp');
+        if (!raw) return false;
+        localStorage.setItem(slotKey(id), raw);
+        useGame.setState(repairState(JSON.parse(raw)));
         return true;
       } catch {
         return false;

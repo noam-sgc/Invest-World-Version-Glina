@@ -30,6 +30,14 @@ export function BolsaApp() {
 
   return (
     <>
+      <div className="card-light row" style={{ background: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', color: '#fff', alignItems: 'center' }}>
+        <span style={{ fontSize: 30 }}>💹</span>
+        <div className="grow">
+          <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
+          <div className="tiny" style={{ opacity: 0.85 }}>Sua corretora: leva suas ordens à Bolsa de Solara e às bolsas de outros países. A IW também tem ações na Bolsa: IWIN3.</div>
+        </div>
+        <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
+      </div>
       <div className="tabs">
         {(['BR', 'EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'comparar'] as const).map((t) => (
           <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>

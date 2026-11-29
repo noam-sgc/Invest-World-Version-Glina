@@ -346,6 +346,8 @@ export interface GameActions {
   markQuestions: (ids: string[]) => void;
   addLearned: (f: LearnedFact) => void;
   ipoCompany: (ticker: string, totalShares: number, sellShares: number, price: number) => Result;
+  /** muda quantas ações o dono mantém: qty > 0 vende na Bolsa, qty < 0 recompra */
+  adjustOwnerShares: (qty: number) => Result;
   sellNpcCota: (companyId: string, qty: number) => Result;
   canAfford: (amount: number) => boolean;
   addBlock: (data: string) => void;
@@ -802,6 +804,32 @@ export const useGame = create<GameState & GameActions>()(
         get().tx(`Taxas de abertura de capital (${t}) pagas pela empresa`, 0, 'empresa');
         get().addBlock(`IPO ${c.name} ${t} acoes=${totalShares} oferta=${sellShares}@${price.toFixed(2)} taxas=${fees.total.toFixed(2)}`);
         return ok(`${c.name} agora está na Bolsa como ${t}! A empresa recebeu ${raised.toFixed(2)} (já descontadas as taxas de ${fees.total.toFixed(2)}).`);
+      },
+      adjustOwnerShares: (qty) => {
+        const s = get();
+        const c = s.company;
+        if (!c?.ipo) return fail('Abra o capital da empresa primeiro.');
+        const ipo = c.ipo;
+        const n = Math.round(Math.abs(qty));
+        if (!n) return fail('Quantidade inválida.');
+        const value = n * ipo.price;
+        const fee = tradeFee(value);
+        if (qty > 0) {
+          if (n > ipo.ownerShares) return fail('Você não tem todas essas ações.');
+          const owner = ipo.ownerShares - n;
+          const price = Math.max(0.05, Math.round(ipo.price * (1 - Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100);
+          set({ cash: s.cash + value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Vendeu ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
+          get().tx(`Venda de ${n} ações da própria empresa (${ipo.ticker}), já sem a taxa da Bolsa`, value - fee, 'resgate');
+          return ok(`Você vendeu ${n} ações e recebeu ${(value - fee).toFixed(2)} (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
+        }
+        const free = ipo.totalShares - ipo.ownerShares;
+        if (n > free) return fail(`Só há ${free} ações nas mãos de outros investidores.`);
+        if (s.cash < value + fee) return fail('Saldo insuficiente.');
+        const owner = ipo.ownerShares + n;
+        const price = Math.round(ipo.price * (1 + Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100;
+        set({ cash: s.cash - value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Recomprou ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
+        get().tx(`Recompra de ${n} ações da própria empresa (${ipo.ticker}) + taxa da Bolsa`, -(value + fee), 'investimento');
+        return ok(`Você recomprou ${n} ações (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
       },
       buyNpcCota: (companyId, qty) => {
         const s = get();

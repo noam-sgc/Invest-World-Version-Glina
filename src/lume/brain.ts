@@ -10,8 +10,10 @@
  *  5. Consciência do estado do jogo (missões, saldo, empresa, ambiente atual)
  */
 import { FAQ } from './faq';
-import { GLOSSARY, TOPICS, TOPIC_MAP, type Topic } from '../data/library';
+import { GLOSSARY, TOPICS, TOPIC_MAP } from '../data/library';
 import { normalize } from '../utils';
+import type { LearnedFact } from '../store/game';
+import { CONCEPT_LABEL, conceptOf, drawOne, firstSentence, type QuizItem } from './quiz';
 
 export interface LumeAction {
   label: string;
@@ -24,10 +26,13 @@ export interface LumeReply {
   chips: string[];
   action?: LumeAction;
   topicId?: string;
+  /** pedir ao chat que pesquise isto na internet (fontes confiáveis) */
+  research?: string;
 }
 
 export interface LumeContext {
   playerName: string;
+  seenQuestions?: string[];
   cash: number;
   totalWealth: number;
   level: number;
@@ -90,7 +95,7 @@ export function tokenize(text: string): string[] {
 
 interface Doc {
   id: string;
-  kind: 'faq' | 'topic' | 'gloss';
+  kind: 'faq' | 'topic' | 'gloss' | 'web';
   text: string;
   answer: string;
   chips: string[];
@@ -119,6 +124,9 @@ function buildDocs(): Doc[] {
   for (const g of GLOSSARY) {
     docs.push({ id: `gloss:${g.term}`, kind: 'gloss', text: `${g.term} . ${g.term} . o que e ${g.term} . ${g.def}`, answer: `**${g.term}**: ${g.def}`, chips: [] });
   }
+  for (const f of LEARNED) {
+    docs.push({ id: `web:${f.title}`, kind: 'web', text: `${f.title} . ${f.title} . o que e ${f.title} . ${f.extract}`, answer: `**${f.title}** (pesquisei na ${f.source}): ${firstSentence(f.extract)}\n\n🔗 Fonte: ${f.url}`, chips: ['Me faz uma pergunta sobre isso'] });
+  }
   return docs.map((d) => {
     const tokens = tokenize(d.text);
     const tf = new Map<string, number>();
@@ -128,6 +136,12 @@ function buildDocs(): Doc[] {
 }
 
 let INDEX: { docs: Doc[]; df: Map<string, number>; avgLen: number } | null = null;
+let LEARNED: LearnedFact[] = [];
+/** Atualiza o que o Lume aprendeu pesquisando (refaz o índice de busca). */
+export function setLearned(facts: LearnedFact[]) {
+  LEARNED = facts ?? [];
+  INDEX = null;
+}
 
 function index() {
   if (INDEX) return INDEX;
@@ -233,24 +247,40 @@ function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
 
 const has = (t: string, ...words: string[]) => words.some((w) => t.includes(w));
 
-function pickTopicQuestion(topic: Topic): LumeReply {
-  const q = topic.question;
-  return {
-    text: `Pergunta rápida sobre **${topic.title}**: ${q.q}\n\n${q.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n')}\n\nResponda com a letra!`,
-    chips: q.options.map((_, i) => String.fromCharCode(65 + i)),
-    topicId: topic.id,
-  };
-}
 
 export interface LumeMemory {
   lastTopic?: string;
   pendingQuiz?: string; // topicId
+  pendingItem?: QuizItem; // questão do banco aguardando resposta
+  seen?: string[];
 }
 
 export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeReply {
   const raw = input.trim();
   const t = normalize(raw).replace(/\s+/g, ' ').trim();
   if (!t) return { text: 'Pode perguntar! Estou aqui para ajudar com educação financeira e com o jogo. 🌍', chips: defaultChips(ctx) };
+
+  // Resposta a uma questão do banco
+  if (mem.pendingItem && /^[a-d]\)?$/i.test(raw.trim())) {
+    const it = mem.pendingItem;
+    const idx = raw.trim().toUpperCase().charCodeAt(0) - 65;
+    mem.pendingItem = undefined;
+    mem.seen = [...(mem.seen ?? []), it.id];
+    const right = idx === it.answer;
+    return {
+      text: `${right ? '✅ Isso mesmo!' : `❌ Quase! A resposta certa é ${String.fromCharCode(65 + it.answer)}) ${it.options[it.answer]}.`} ${it.explanation}${it.sourceUrl ? `\n\n🔗 Fonte: ${it.sourceUrl}` : ''}`,
+      chips: ['Outra pergunta', `Pergunta sobre ${CONCEPT_LABEL[it.concept].toLowerCase()}`],
+    };
+  }
+
+  // Pesquisa na internet (fontes confiáveis)
+  const rs = t.match(/^(?:🔎\s*)?(?:pesquis\w*|procur\w*|busc\w*|consult\w*)(?:\s+(?:na|pela)\s+(?:internet|web|net|wikipedia|rede))?\s*:?\s*(?:sobre|por|o que e|a respeito de)?\s*(.+)$/);
+  if (rs && rs[1] && rs[1].length > 2) {
+    return { text: `🔎 Vou pesquisar "${rs[1]}" em fontes confiáveis…`, chips: [], research: rs[1] };
+  }
+  if (has(t, 'dados reais', 'selic real', 'selic de verdade', 'dolar de verdade', 'dolar real hoje', 'inflacao real', 'indicadores reais', 'banco central hoje')) {
+    return { text: '🔎 Vou buscar os indicadores reais no Banco Central…', chips: [], research: '__indicadores__' };
+  }
 
   // Resposta a um quiz pendente
   if (mem.pendingQuiz && /^[a-d]\)?$/i.test(raw.trim())) {
@@ -300,11 +330,16 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   }
 
   // Quiz
-  if (has(t, 'me faz uma pergunta', 'me testa', 'quiz', 'pergunta pra mim', 'outra pergunta', 'me pergunta', 'desafio')) {
-    const base = mem.lastTopic && !has(t, 'outra') ? TOPIC_MAP[mem.lastTopic] : TOPICS[Math.floor(Math.random() * TOPICS.length)];
-    mem.pendingQuiz = base.id;
-    mem.lastTopic = base.id;
-    return pickTopicQuestion(base);
+  if (has(t, 'me faz uma pergunta', 'me testa', 'quiz', 'pergunta pra mim', 'outra pergunta', 'me pergunta', 'desafio', 'pergunta sobre')) {
+    const ask = t.replace(/.*pergunta sobre/, '');
+    const concept = conceptOf(ask) ?? (mem.lastTopic && !has(t, 'outra') ? conceptOf(TOPIC_MAP[mem.lastTopic]?.title ?? '') : null);
+    const it = drawOne([...(ctx.seenQuestions ?? []), ...(mem.seen ?? [])], LEARNED, concept);
+    mem.pendingItem = it;
+    mem.pendingQuiz = undefined;
+    return {
+      text: `${it.generated ? '✨ Criei uma pergunta nova' : '❓ Pergunta'} sobre **${CONCEPT_LABEL[it.concept]}**: ${it.q}\n\n${it.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n')}\n\nResponda com a letra!`,
+      chips: ['A', 'B', 'C', 'D'],
+    };
   }
 
   // Seguimento de contexto
@@ -364,7 +399,7 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     text: suggestions.length
       ? `Hmm, não tenho certeza se entendi. 🤔 Você quis dizer algo sobre: ${suggestions.join(', ')}? Tente perguntar de outro jeito, por exemplo "o que é ${suggestions[0].toLowerCase()}?"`
       : 'Hmm, essa eu não sei responder. 🤔 Sou especialista em educação financeira e no Invest World. Tente perguntar sobre orçamento, juros, renda fixa, ações, cotas tokenizadas, blockchain, câmbio ou investimentos internacionais!',
-    chips: suggestions.length ? suggestions.slice(0, 3).map((s) => `O que é ${s.toLowerCase()}?`) : defaultChips(ctx),
+    chips: [...(suggestions.length ? suggestions.slice(0, 2).map((s) => `O que é ${s.toLowerCase()}?`) : defaultChips(ctx).slice(0, 2)), `🔎 Pesquisar: ${raw.slice(0, 50)}`],
   };
 }
 

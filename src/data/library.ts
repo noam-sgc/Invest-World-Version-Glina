@@ -351,7 +351,7 @@ export const TOPICS: Topic[] = [
       'Além da Bolsa de Solara, cada país do jogo tem a sua: a Techvânia Exchange, a Bolsa Real de Valorum, a Bolsa de Ferrovale, a Bolsa Coral e a Bolsa de Neo Kaze. Elas funcionam em fusos horários e moedas diferentes. A Techvânia Exchange concentra muitas empresas de tecnologia.',
     analogy: 'São como grandes feiras em cidades diferentes do mundo: cada uma tem seu horário de funcionamento e suas barracas típicas.',
     illustration: ['🗽 Nova York', '💻 Nasdaq', '🎡 Londres', '🗼 Tóquio'],
-    situation: 'No app Bolsa, alterne entre os mercados EUA, Europa e Ásia e compare as empresas fictícias.',
+    situation: 'No app IW Investimentos, alterne entre os mercados EUA, Europa e Ásia e compare as empresas fictícias.',
     question: { q: 'Qual bolsa é conhecida por concentrar empresas de tecnologia?', options: ['Nasdaq', 'Bolsa de Tóquio apenas', 'Nenhuma', 'Banco Central'], answer: 0, explanation: 'A Nasdaq reúne muitas grandes empresas de tecnologia.' },
   },
   {
@@ -362,7 +362,7 @@ export const TOPICS: Topic[] = [
       'S&P 500: 500 grandes empresas dos EUA. Dow Jones: 30 empresas tradicionais americanas. Nasdaq Composite: empresas listadas na Nasdaq, com peso forte de tecnologia. Também existem índices como o Nikkei (Japão) e o FTSE (Reino Unido). No jogo, usamos índices fictícios inspirados neles (IW-500, IW-30, IW-TEC, IW-225).',
     analogy: 'Cada índice é um termômetro diferente: um mede a febre do mercado todo, outro só da turma da tecnologia.',
     illustration: ['🌡️ IW-500', '🌡️ IW-30', '🌡️ IW-TEC', '🌡️ IW-225'],
-    situation: 'Compare no app Bolsa a variação do IW-TEC com a do IW-30 em um dia de notícias sobre tecnologia.',
+    situation: 'Compare no app IW Investimentos a variação do IW-TEC com a do IW-30 em um dia de notícias sobre tecnologia.',
     question: { q: 'O S&P 500 acompanha…', options: ['500 grandes empresas dos EUA', '30 empresas japonesas', 'Só bancos', 'O preço do ouro'], answer: 0, explanation: 'É um índice amplo de grandes empresas americanas.' },
   },
   {
@@ -373,7 +373,7 @@ export const TOPICS: Topic[] = [
       'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em IW$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos EUA que representam ações de empresas de fora dos EUA (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
     analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em IW$.',
     illustration: ['🇺🇸 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
-    situation: 'Compare no app Bolsa: CloudMax (em US$*, na bolsa dos EUA) e o RSDR NUVM34 (em IW$, na Bolsa de Solara).',
+    situation: 'Compare no app IW Investimentos: CloudMax (em US$*, na bolsa dos EUA) e o RSDR NUVM34 (em IW$, na Bolsa de Solara).',
     question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
   },
   {

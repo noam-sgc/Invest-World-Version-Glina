@@ -11,7 +11,7 @@ import { EmpresaApp, CotasApp } from './apps/BusinessApps';
 export const APPS: { id: AppId; name: string; icon: string; color: string }[] = [
   { id: 'carteira', name: 'Minha Carteira', icon: '👛', color: 'linear-gradient(135deg,#22c55e,#15803d)' },
   { id: 'banco', name: 'Banco', icon: '🏦', color: 'linear-gradient(135deg,#3b82f6,#1d4ed8)' },
-  { id: 'bolsa', name: 'Bolsa de Valores', icon: '📈', color: 'linear-gradient(135deg,#a855f7,#6d28d9)' },
+  { id: 'bolsa', name: 'IW Investimentos', icon: '💹', color: 'linear-gradient(135deg,#a855f7,#6d28d9)' },
   { id: 'tesouro', name: 'Tesouro', icon: '📜', color: 'linear-gradient(135deg,#14b8a6,#0f766e)' },
   { id: 'cambio', name: 'Câmbio', icon: '💱', color: 'linear-gradient(135deg,#facc15,#ca8a04)' },
   { id: 'empresa', name: 'Minha Empresa', icon: '🏢', color: 'linear-gradient(135deg,#fb923c,#c2410c)' },
@@ -110,7 +110,7 @@ export default function Phone() {
                 <button onClick={() => useUI.getState().openPhone(null)}>
                   <span className="i">🏠</span>Início
                 </button>
-                {([['carteira', '👛', 'Carteira'], ['bolsa', '📈', 'Bolsa'], ['cotas', '🪙', 'Cotas'], ['jornada', '🧭', 'Jornada']] as [AppId, string, string][]).map(([id, icon, label]) => (
+                {([['carteira', '👛', 'Carteira'], ['bolsa', '💹', 'IW Invest'], ['cotas', '🪙', 'Cotas'], ['jornada', '🧭', 'Jornada']] as [AppId, string, string][]).map(([id, icon, label]) => (
                   <button key={id} className={app === id ? 'on' : ''} onClick={() => useUI.getState().openPhone(id)}>
                     <span className="i">{icon}</span>
                     {label}

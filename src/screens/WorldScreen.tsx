@@ -272,6 +272,9 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>
+        <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
+          🚪
+        </button>
       </div>
 
       {/* próximo passo, sempre visível */}
@@ -362,7 +365,7 @@ export default function WorldScreen() {
           <span className="ico">👛</span>Minha Carteira
         </button>
         <button className="hud-btn" onClick={() => ui.openPhone('bolsa')} style={{ borderColor: '#c4b5fd' }}>
-          <span className="ico">📈</span>Bolsa
+          <span className="ico">💹</span>IW Invest
         </button>
         <button className="hud-btn" onClick={() => ui.openPhone('metas')}>
           <span className="ico">🎯</span>Metas

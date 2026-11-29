@@ -3,6 +3,7 @@ import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
 import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
+import { ExitModal } from './components/SavesModal';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
 import { clockSpeed, toast, useUI } from './store/ui';
@@ -125,6 +126,7 @@ function useProgressWatcher() {
 export default function App() {
   const screen = useUI((s) => s.screen);
   const settingsOpen = useUI((s) => s.settingsOpen);
+  const exitOpen = useUI((s) => s.exitOpen);
   useDayClock(screen === 'world');
   useProgressWatcher();
 
@@ -155,6 +157,7 @@ export default function App() {
       </Suspense>
       </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}
+      {exitOpen && <ExitModal />}
       <Toasts />
       <AchievementPopup />
       <LevelUpPopup />

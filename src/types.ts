@@ -234,6 +234,8 @@ export interface TestResult {
   correct: number;
   total: number;
   day: number;
+  /** questões respondidas (id, assunto e se acertou) — testes sorteados do banco */
+  items?: { id: string; concept: string; ok: boolean }[];
 }
 
 export interface ChatMessage {

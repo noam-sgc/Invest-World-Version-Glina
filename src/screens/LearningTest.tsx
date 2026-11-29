@@ -1,7 +1,7 @@
 import { usePauseClock } from '../store/ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import { LEARNING_TEST, CONCEPT_LABEL } from '../data/tests';
+import { bankProgress, CONCEPT_LABEL, CORE, drawTest, type QuizItem } from '../lume/quiz';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import type { TestResult } from '../types';
@@ -12,19 +12,21 @@ export function LearningTest({ kind, onDone }: { kind: 'pre' | 'post'; onDone: (
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
-  const q = LEARNING_TEST[i];
+  const [test] = useState<QuizItem[]>(() => drawTest(useGame.getState().seenQuestions ?? [], useGame.getState().learned ?? []));
+  const q = test[i];
   const day = useGame((s) => s.day);
-  const order = useMemo(() => q.options.map((_, k) => k), [q]);
+  const order = q.options.map((_, k) => k);
 
   const next = () => {
     if (sel === null) return;
     const a = [...answers, sel];
     setAnswers(a);
     setSel(null);
-    if (i + 1 < LEARNING_TEST.length) setI(i + 1);
+    if (i + 1 < test.length) setI(i + 1);
     else {
-      const correct = a.filter((x, k) => x === LEARNING_TEST[k].answer).length;
-      onDone({ answers: a, correct, total: LEARNING_TEST.length, day });
+      const items = test.map((t, k) => ({ id: t.id, concept: t.concept, ok: a[k] === t.answer }));
+      useGame.getState().markQuestions(test.map((t) => t.id));
+      onDone({ answers: a, correct: items.filter((x) => x.ok).length, total: test.length, day, items });
     }
   };
 
@@ -40,13 +42,13 @@ export function LearningTest({ kind, onDone }: { kind: 'pre' | 'post'; onDone: (
         </div>
       </div>
       <div className="journey-steps">
-        {LEARNING_TEST.map((_, k) => (
+        {test.map((_, k) => (
           <div key={k} className={k < i ? 'done' : k === i ? 'on' : ''} />
         ))}
       </div>
       <div className="card-light col">
         <div className="chip blue" style={{ alignSelf: 'flex-start' }}>
-          {i + 1}/{LEARNING_TEST.length} · {CONCEPT_LABEL[q.concept]}
+          {i + 1}/{test.length} · {CONCEPT_LABEL[q.concept]}
         </div>
         <div className="bold" style={{ fontSize: 17 }}>{q.q}</div>
         {order.map((k) => (
@@ -55,7 +57,7 @@ export function LearningTest({ kind, onDone }: { kind: 'pre' | 'post'; onDone: (
           </button>
         ))}
         <button className="btn green block" disabled={sel === null} onClick={next}>
-          {i + 1 < LEARNING_TEST.length ? 'Próxima' : 'Concluir'}
+          {i + 1 < test.length ? 'Próxima' : 'Concluir'}
         </button>
       </div>
     </div>
@@ -104,16 +106,17 @@ export function ReportView() {
   const post = s.postTest;
   const byConcept = (r: TestResult | null) => {
     const out: Record<string, { c: number; t: number }> = {};
-    LEARNING_TEST.forEach((q, k) => {
-      out[q.concept] ??= { c: 0, t: 0 };
-      out[q.concept].t++;
-      if (r && r.answers[k] === q.answer) out[q.concept].c++;
+    CORE.forEach((c) => (out[c] = { c: 0, t: 0 }));
+    (r?.items ?? []).forEach((it) => {
+      out[it.concept] ??= { c: 0, t: 0 };
+      out[it.concept].t++;
+      if (it.ok) out[it.concept].c++;
     });
     return out;
   };
   const preC = byConcept(pre);
   const postC = byConcept(post);
-  const review = Object.keys(postC).filter((k) => post && postC[k].c < postC[k].t);
+  const review = Object.keys(postC).filter((k) => post && postC[k].t > 0 && postC[k].c < postC[k].t);
   const weakLessons = Object.entries(s.quizResults).filter(([, r]) => r.correct / r.total < 0.67).map(([id]) => id);
 
   return (
@@ -145,15 +148,32 @@ export function ReportView() {
             </tr>
           </thead>
           <tbody>
-            {Object.keys(preC).map((k) => (
+            {[...new Set([...Object.keys(preC), ...Object.keys(postC)])].map((k) => (
               <tr key={k}>
-                <td className="bold">{CONCEPT_LABEL[k as keyof typeof CONCEPT_LABEL]}</td>
-                <td>{pre ? `${preC[k].c}/${preC[k].t}` : '—'}</td>
-                <td>{post ? `${postC[k].c}/${postC[k].t} ${postC[k].c === postC[k].t ? '✅' : '🔁'}` : '—'}</td>
+                <td className="bold">{((CONCEPT_LABEL as Record<string, string>)[k] ?? k)}</td>
+                <td>{pre && preC[k]?.t ? `${preC[k].c}/${preC[k].t}` : '—'}</td>
+                <td>{post && postC[k]?.t ? `${postC[k].c}/${postC[k].t} ${postC[k].c === postC[k].t ? '✅' : '🔁'}` : '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="card-light col" style={{ gap: 6 }}>
+        <h3>🧠 Banco de questões do Lume</h3>
+        <div className="small">
+          Você já respondeu <b>{bankProgress(s.seenQuestions ?? []).done}</b> de <b>{bankProgress(s.seenQuestions ?? []).total}</b> questões do banco
+          {(s.seenQuestions ?? []).filter((x) => x.startsWith('gen-')).length > 0 && <> e <b>{(s.seenQuestions ?? []).filter((x) => x.startsWith('gen-')).length}</b> criadas pelo Lume</>}. Quando um assunto acaba, o Lume cria perguntas novas.
+        </div>
+        {(s.learned ?? []).length > 0 && (
+          <>
+            <div className="bold small mt">🔎 O que o Lume aprendeu pesquisando para você</div>
+            {(s.learned ?? []).slice(0, 8).map((f) => (
+              <div key={f.title} className="small">
+                • <b>{f.title}</b> — <a href={f.url} target="_blank" rel="noreferrer">{f.source}</a>
+              </div>
+            ))}
+          </>
+        )}
       </div>
       <div className="grid c2">
         <div className="card-light">
@@ -179,7 +199,7 @@ export function ReportView() {
       </div>
       {(review.length > 0 || weakLessons.length > 0) && (
         <div className="notice warn">
-          <b>Recomendado revisar:</b> {[...review.map((k) => CONCEPT_LABEL[k as keyof typeof CONCEPT_LABEL]), ...weakLessons.map((l) => `Aula ${l.slice(1)}`)].join(', ')}. Abra a
+          <b>Recomendado revisar:</b> {[...review.map((k) => ((CONCEPT_LABEL as Record<string, string>)[k] ?? k)), ...weakLessons.map((l) => `Aula ${l.slice(1)}`)].join(', ')}. Abra a
           Biblioteca Financeira e refaça os quizzes!
         </div>
       )}

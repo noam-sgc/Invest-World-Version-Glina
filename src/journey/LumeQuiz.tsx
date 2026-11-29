@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import { CONCEPT_LABEL, LEARNING_TEST } from '../data/tests';
+import { CONCEPT_LABEL, drawTest, type QuizItem } from '../lume/quiz';
 import { useGame } from '../store/game';
 import { usePauseClock } from '../store/ui';
 import type { TestResult } from '../types';
@@ -19,9 +19,9 @@ export default function LumeQuiz({ kind, onDone, onLater }: { kind: 'pre' | 'pos
           <div className="lq-title">{kind === 'pre' ? '⚡ Desafio relâmpago!' : '🏆 Desafio final!'}</div>
           <div className="lq-bubble">
             {kind === 'pre' ? (
-              <>Oi! Antes de explorar, quero ver o que você já sabe: <b>{LEARNING_TEST.length} perguntas rapidinhas</b>. Não tem problema errar!</>
+              <>Oi! Antes de explorar, quero ver o que você já sabe: <b>10 perguntas rapidinhas</b>, cada vez sorteadas de um banco com mais de 200. Não tem problema errar!</>
             ) : (
-              <>Você chegou ao fim da missão! Vamos repetir as <b>{LEARNING_TEST.length} perguntas</b> do começo para ver quanto você evoluiu.</>
+              <>Você chegou ao fim da missão! Vou sortear <b>10 perguntas novas</b> sobre os mesmos assuntos do começo para ver quanto você evoluiu.</>
             )}
             <div className="lq-how">
               👆 <b>Como jogar:</b> toque na resposta que achar certa e depois em <b>Próxima ➜</b>. O tempo do jogo fica pausado.
@@ -49,7 +49,8 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
   const [answers, setAnswers] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [result, setResult] = useState<TestResult | null>(null);
-  const q = LEARNING_TEST[i];
+  const [test] = useState<QuizItem[]>(() => drawTest(useGame.getState().seenQuestions ?? [], useGame.getState().learned ?? []));
+  const q = test[i];
   const reveal = kind === 'post' && sel !== null;
 
   const next = () => {
@@ -57,8 +58,12 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
     const a = [...answers, sel];
     setAnswers(a);
     setSel(null);
-    if (i + 1 < LEARNING_TEST.length) setI(i + 1);
-    else setResult({ answers: a, correct: a.filter((x, k) => x === LEARNING_TEST[k].answer).length, total: LEARNING_TEST.length, day });
+    if (i + 1 < test.length) setI(i + 1);
+    else {
+      const items = test.map((t, k) => ({ id: t.id, concept: t.concept, ok: a[k] === t.answer }));
+      useGame.getState().markQuestions(test.map((t) => t.id));
+      setResult({ answers: a, correct: items.filter((x) => x.ok).length, total: test.length, day, items });
+    }
   };
 
   if (result) {
@@ -82,21 +87,22 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
   }
 
   return (
-    <div className="lume-quiz" role="dialog" aria-label={`Pergunta ${i + 1} de ${LEARNING_TEST.length}`}>
+    <div className="lume-quiz" role="dialog" aria-label={`Pergunta ${i + 1} de ${test.length}`}>
       <LumeSVG size={64} mood="think" talking />
       <div className="grow col" style={{ gap: 8, minWidth: 0 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="chip blue">{i + 1}/{LEARNING_TEST.length} · {CONCEPT_LABEL[q.concept]}</span>
+          <span className="chip blue">{i + 1}/{test.length} · {CONCEPT_LABEL[q.concept]}</span>
           <button className="btn xs ghost" onClick={onLater} title="Fechar: o desafio recomeça quando você voltar">
             ✕ Depois
           </button>
         </div>
         <div className="quest-progress">
-          {LEARNING_TEST.map((_, k) => (
+          {test.map((_, k) => (
             <div key={k} className={k < i ? 'done' : k === i ? 'on' : ''} />
           ))}
         </div>
         <div className="lq-q">{q.q}</div>
+        {q.generated && <div className="tiny" style={{ opacity: 0.8 }}>✨ Questão criada pelo Lume{q.source === 'web' ? ' a partir de uma pesquisa na internet' : ''}</div>}
         <div className="lq-opts">
           {q.options.map((o, k) => {
             const cls = reveal ? (k === q.answer ? 'right' : k === sel ? 'wrong' : '') : sel === k ? 'sel' : '';
@@ -110,7 +116,7 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
         {reveal && <div className={`lq-feedback ${sel === q.answer ? 'ok' : 'no'}`}>{sel === q.answer ? '✅ Isso mesmo! ' : '💡 Quase! '}{q.explanation}</div>}
         <div className="lq-hint">{sel === null ? '👆 Toque em uma resposta.' : '👉 Agora toque em Próxima.'}</div>
         <button className="btn green block" disabled={sel === null} onClick={next}>
-          {i + 1 < LEARNING_TEST.length ? 'Próxima ➜' : 'Concluir ✓'}
+          {i + 1 < test.length ? 'Próxima ➜' : 'Concluir ✓'}
         </button>
       </div>
     </div>

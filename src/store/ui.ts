@@ -25,6 +25,8 @@ interface UIState {
   chatOpen: boolean;
   mapOpen: boolean;
   settingsOpen: boolean;
+  exitOpen: boolean;
+  setExit: (open: boolean) => void;
   libraryTopic: string | null;
   libraryTab: string;
   toasts: Toast[];
@@ -101,6 +103,8 @@ export const useUI = create<UIState>((set, get) => ({
   setChat: (chatOpen) => set({ chatOpen }),
   setMap: (mapOpen) => set({ mapOpen }),
   setSettings: (settingsOpen) => set({ settingsOpen }),
+  exitOpen: false,
+  setExit: (exitOpen) => set({ exitOpen, settingsOpen: false }),
   openLibrary: (topic = null, tab = 'modulos') => {
     const cur = get().screen;
     set({

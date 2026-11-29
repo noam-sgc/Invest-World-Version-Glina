@@ -677,3 +677,11 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .lume-quiz .lq-opt.sel { background: var(--yellow); color: #0f172a; border-color: #fff; box-shadow: 0 0 0 3px rgba(250,204,21,0.35); }
 .lume-quiz .lq-opt.right { background: #22c55e; color: #fff; }
 .lume-quiz .lq-opt.wrong { background: #ef4444; color: #fff; }
+
+/* Globo do Lume (mapa-múndi) */
+.globe-wrap { position: relative; width: 100%; aspect-ratio: 1.25 / 1; background: radial-gradient(circle at 50% 45%, #1e3a8a 0%, #0b1a4a 60%, #050b2a 100%); }
+.lume-globe { position: absolute; inset: 0; }
+.lume-globe canvas { display: block; width: 100% !important; height: 100% !important; }
+.globe-toggle { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.globe-travel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(11,26,74,0.85); color: #fff; padding: 6px 14px; border-radius: 999px; font-weight: 800; animation: lq-pop .3s ease-out; }
+@media (max-width: 900px) { .globe-wrap { aspect-ratio: 1 / 1; } }
