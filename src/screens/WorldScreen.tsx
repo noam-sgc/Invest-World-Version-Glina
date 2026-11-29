@@ -155,13 +155,20 @@ export default function WorldScreen() {
   const questActive = mode === 'compacta' && !state.journey.done;
   const qStep = questStep(state.journey.step);
   // destino do farol: passo da missão (jornada curta) ou próxima missão (jornada completa)
-  const beacon: PlaceId | 'cidade' | null = questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
+  const guideGoal = useUI((u) => u.guideGoal);
+  const beacon: PlaceId | 'cidade' | null = guideGoal ? (guideGoal.place as PlaceId) : questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
   const guide = () => {
     if (beacon) {
       input.current.walkTo = beacon;
       useUI.getState().toast({ icon: '🧭', title: 'Siga o farol amarelo!', body: 'Seu personagem está indo até lá.', kind: 'info' });
     }
   };
+
+  // o Lume pediu para andar até um lugar
+  const walkReq = useUI((u) => u.walkRequest);
+  useEffect(() => {
+    if (walkReq?.place) input.current.walkTo = walkReq.place as PlaceId;
+  }, [walkReq]);
 
   const enter = (id: PlaceId) => {
     const env = PLACE_MAP[id].env;
@@ -242,7 +249,8 @@ export default function WorldScreen() {
       <Ticker />
 
       {/* HUD superior */}
-      <div className="hud-top">
+      <div className="hud-top" role="banner" aria-label="Painel do jogador">
+        <h1 className="sr-only">Cidade de {COUNTRY_MAP[country].city}</h1>
         <button className="hud-player" onClick={() => ui.openPhone('jornada')} style={{ border: '2px solid #5b84ee', color: '#fff' }} aria-label="Minha jornada">
           <div className="hud-portrait">
             <Portrait a={profile.avatar} size={46} />
@@ -263,7 +271,7 @@ export default function WorldScreen() {
         </div>
         <div className="hud-money">
           <span className="coin">$</span>
-          <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace('IW$ ', '')}</button>
+          <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace(/^\S+ /, '')}</button>
           <button className="plus" onClick={() => ui.openPhone('banco')} aria-label="Banco">+</button>
         </div>
         <button className="icon-btn" onClick={() => ui.openPhone()} aria-label="Abrir celular" title="Celular (C)">
@@ -277,8 +285,23 @@ export default function WorldScreen() {
         </button>
       </div>
 
+      {/* guia escolhido conversando com o Lume */}
+      {guideGoal && !quizOpen && (
+        <div className="mission-card" role="status" style={{ borderColor: '#22c55e' }}>
+          <div className="bulb">🧭</div>
+          <div className="grow">
+            <h4>Guia do Lume:</h4>
+            <div className="bold">Indo para {PLACE_MAP[guideGoal.place]?.name ?? guideGoal.label}</div>
+            <div className="small" style={{ opacity: 0.85 }}>Você pediu ao Lume. Siga o farol amarelo e entre quando chegar.</div>
+            <div className="row" style={{ gap: 6 }}>
+              <button className="btn xs yellow mt" onClick={guide}>🧭 Me leve até lá</button>
+              <button className="btn xs ghost mt" onClick={() => ui.setGuideGoal(null)}>Voltar para a missão</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* próximo passo, sempre visível */}
-      {questActive ? (
+      {guideGoal ? null : questActive ? (
         !quizOpen && <QuestBanner here={false} onDoNow={() => (qStep.id === 'pretest' || qStep.id === 'final' ? setQuizOpen(true) : setQuestOpen(true))} onGuide={guide} />
       ) : (
         mission && (
@@ -360,7 +383,7 @@ export default function WorldScreen() {
       )}
 
       {/* botões inferiores */}
-      <div className="hud-bottom">
+      <nav className="hud-bottom" aria-label="Atalhos do jogo">
         <button className="hud-btn" onClick={() => ui.openPhone('carteira')}>
           <span className="ico">👛</span>Minha Carteira
         </button>
@@ -382,7 +405,7 @@ export default function WorldScreen() {
             {unread > 0 && !ui.chatOpen && <span className="badge">{unread}</span>}
           </button>
         )}
-      </div>
+      </nav>
 
       {ui.chatOpen && netStatus === 'online' && (
         <div className="mp-chat">

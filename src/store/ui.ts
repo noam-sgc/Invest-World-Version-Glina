@@ -26,6 +26,17 @@ interface UIState {
   mapOpen: boolean;
   settingsOpen: boolean;
   exitOpen: boolean;
+  /** destino escolhido conversando com o Lume (substitui o farol da missão até chegar) */
+  guideGoal: { place: string; label: string } | null;
+  /** pedido para o personagem andar até um lugar (cidade) ou ponto (dentro do prédio) */
+  walkRequest: { place?: string; station?: string; n: number } | null;
+  /** botões rápidos no balão do Lume */
+  hintChips: string[];
+  /** aula a abrir na Biblioteca */
+  libraryLesson: string | null;
+  setGuideGoal: (g: { place: string; label: string } | null) => void;
+  requestWalk: (w: { place?: string; station?: string }) => void;
+  setHintChips: (c: string[]) => void;
   setExit: (open: boolean) => void;
   libraryTopic: string | null;
   libraryTab: string;
@@ -95,7 +106,7 @@ export const useUI = create<UIState>((set, get) => ({
     set({ screen: prev, prevScreen: h[h.length - 1] ?? 'title', history: h, phoneOpen: false, mapOpen: false });
   },
   home: () => set({ screen: 'title', prevScreen: 'title', history: [], phoneOpen: false, mapOpen: false, building: null }),
-  enterBuilding: (building) => set({ building, phoneOpen: false, mapOpen: false }),
+  enterBuilding: (building) => set((st) => ({ building, phoneOpen: false, mapOpen: false, guideGoal: building && st.guideGoal?.place === building ? null : st.guideGoal })),
   openPhone: (app = null, params = {}) => set({ phoneOpen: true, phoneApp: app, phoneParams: params }),
   closePhone: () => set({ phoneOpen: false, phoneApp: null }),
   setLume: (lumeOpen, hint) => set({ lumeOpen, ...(hint !== undefined ? { lumeHint: hint } : {}) }),
@@ -104,6 +115,13 @@ export const useUI = create<UIState>((set, get) => ({
   setMap: (mapOpen) => set({ mapOpen }),
   setSettings: (settingsOpen) => set({ settingsOpen }),
   exitOpen: false,
+  guideGoal: null,
+  walkRequest: null,
+  hintChips: [],
+  libraryLesson: null,
+  setGuideGoal: (guideGoal) => set({ guideGoal }),
+  requestWalk: (w) => set((st) => ({ walkRequest: { ...w, n: (st.walkRequest?.n ?? 0) + 1 } })),
+  setHintChips: (hintChips) => set({ hintChips }),
   setExit: (exitOpen) => set({ exitOpen, settingsOpen: false }),
   openLibrary: (topic = null, tab = 'modulos') => {
     const cur = get().screen;

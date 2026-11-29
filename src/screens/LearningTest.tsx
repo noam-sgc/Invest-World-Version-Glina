@@ -71,10 +71,10 @@ export function PreTestScreen() {
   const [done, setDone] = useState<TestResult | null>(null);
   return (
     <div className="page">
-      <div className="page-head">
-        <h2>Antes de começar…</h2>
+      <div className="page-head" role="banner">
+        <h1>Antes de começar…</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container" style={{ maxWidth: 640 }}>
           {!done ? (
             <LearningTest

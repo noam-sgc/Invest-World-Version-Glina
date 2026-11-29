@@ -39,6 +39,8 @@ export interface Country {
   capital: string; // descrição da economia
   gdp: string;
   currency: string;
+  /** símbolo da moeda local mostrado nos preços e no saldo */
+  symbol: string;
   risk: 'baixo' | 'médio' | 'alto';
   sectors: string[];
   companies: { name: string; ticker?: string; sector: string }[];
@@ -59,7 +61,8 @@ export const COUNTRIES: Country[] = [
     profile: 'moderado',
     capital: 'Economia diversificada: agronegócio, energia limpa e bancos. Moeda volátil frente ao dólar fictício.',
     gdp: 'PIB fictício médio · crescimento de 2,5% ao ano',
-    currency: 'Real Solar (IW$)',
+    currency: 'Real Solar (RS$)',
+    symbol: 'RS$',
     risk: 'médio',
     sectors: ['Agronegócio', 'Energia limpa', 'Bancos', 'Varejo'],
     companies: [
@@ -84,6 +87,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Polo mundial de tecnologia, startups e capital de risco. Empresas crescem rápido — e caem rápido.',
     gdp: 'PIB fictício alto · crescimento de 4% ao ano',
     currency: 'Dólar Digital (US$*)',
+    symbol: 'D$',
     risk: 'alto',
     sectors: ['Tecnologia', 'Inteligência artificial', 'Games', 'Cripto e tokens'],
     companies: [
@@ -108,6 +112,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Centro financeiro tradicional: bancos, seguradoras e títulos públicos de baixo risco. Juros baixos e estáveis.',
     gdp: 'PIB fictício muito alto · crescimento de 1,2% ao ano',
     currency: 'Euro Valor (€*)',
+    symbol: '€V',
     risk: 'baixo',
     sectors: ['Bancos', 'Seguros', 'Luxo', 'Títulos públicos'],
     companies: [
@@ -132,6 +137,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Economia baseada em mineração, indústria e exportação. Depende muito dos preços das commodities e da demanda da Ásia.',
     gdp: 'PIB fictício médio · crescimento de 3% ao ano',
     currency: 'Peso Montês',
+    symbol: '$M',
     risk: 'médio',
     sectors: ['Mineração', 'Indústria', 'Automotivo', 'Infraestrutura'],
     companies: [
@@ -155,6 +161,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Turismo, imóveis e serviços. Receita sazonal: forte nas férias, fraca na baixa temporada.',
     gdp: 'PIB fictício médio-alto · crescimento de 2% ao ano',
     currency: 'Dólar Coral',
+    symbol: 'C$',
     risk: 'médio',
     sectors: ['Turismo', 'Imobiliário', 'Restaurantes', 'Serviços'],
     companies: [
@@ -178,6 +185,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Potência em robótica, automóveis e eletrônicos. Juros muito baixos, população que poupa muito e investe no longo prazo.',
     gdp: 'PIB fictício alto · crescimento de 1% ao ano',
     currency: 'Iene Kaze (¥*)',
+    symbol: '¥K',
     risk: 'médio',
     sectors: ['Robótica', 'Automóveis', 'Eletrônicos', 'Exportação'],
     companies: [
@@ -201,6 +209,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Energia renovável (hidrelétricas e vento) e um grande fundo soberano que investe o dinheiro do país no mundo todo, pensando nas próximas gerações.',
     gdp: 'PIB fictício muito alto · crescimento de 1,5% ao ano',
     currency: 'Coroa Boreal',
+    symbol: 'kr',
     risk: 'baixo',
     sectors: ['Energia renovável', 'Fundo soberano', 'Pesca', 'Seguros'],
     companies: [
@@ -224,6 +233,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Rica em petróleo, a economia usa o dinheiro das exportações para diversificar em energia solar, turismo e um centro financeiro moderno.',
     gdp: 'PIB fictício alto · depende do preço do petróleo',
     currency: 'Dinar das Dunas',
+    symbol: 'DD',
     risk: 'médio',
     sectors: ['Petróleo', 'Energia solar', 'Turismo', 'Logística'],
     companies: [
@@ -247,6 +257,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Bioeconomia: florestas preservadas, alimentos, cosméticos naturais e créditos de carbono. Crescimento depende de chuvas e da demanda mundial.',
     gdp: 'PIB fictício médio · crescimento de 3,5% ao ano',
     currency: 'Folha Verde',
+    symbol: 'F$',
     risk: 'médio',
     sectors: ['Bioeconomia', 'Alimentos', 'Créditos de carbono', 'Turismo ecológico'],
     companies: [
@@ -270,6 +281,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Um dos maiores portos do mundo e um centro financeiro com impostos baixos. Bancos, transporte de contêineres e comércio internacional.',
     gdp: 'PIB fictício por pessoa muito alto · depende do comércio mundial',
     currency: 'Dólar do Porto',
+    symbol: 'P$',
     risk: 'médio',
     sectors: ['Logística', 'Bancos', 'Comércio exterior', 'Tecnologia financeira'],
     companies: [
@@ -293,6 +305,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Grandes planícies de trigo e minas de metais. A economia sobe e desce com o preço das commodities e com o câmbio.',
     gdp: 'PIB fictício médio · crescimento de 2,8% ao ano',
     currency: 'Rublo da Estepe',
+    symbol: '₽E',
     risk: 'alto',
     sectors: ['Grãos', 'Mineração', 'Ferrovias', 'Fertilizantes'],
     companies: [
@@ -316,6 +329,7 @@ export const COUNTRIES: Country[] = [
     capital: 'Startups espaciais, satélites e jogos. Muito capital de risco: algumas empresas viram gigantes, muitas fecham.',
     gdp: 'PIB fictício médio-alto · crescimento de 6% ao ano (e muita volatilidade)',
     currency: 'Lua de Prata',
+    symbol: 'L$',
     risk: 'alto',
     sectors: ['Espaço e satélites', 'Games', 'Startups', 'Tokens'],
     companies: [

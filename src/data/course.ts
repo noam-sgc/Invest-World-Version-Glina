@@ -14,8 +14,16 @@ export const LENSES: { key: LensKey; label: string; icon: string; color: string 
   { key: 'offshore', label: 'Offshore', icon: '🏝️', color: '#14b8a6' },
 ];
 
+export type CourseId = 'nacional' | 'internacional';
+
+export const COURSES: { id: CourseId; title: string; icon: string; color: string; intro: string }[] = [
+  { id: 'nacional', title: 'Curso de Investimento Nacional', icon: '🏠', color: '#2563eb', intro: 'Do orçamento à empresa própria: tudo o que dá para fazer e investir no seu país, na sua moeda.' },
+  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Câmbio, economia mundial, bolsas e ativos de outros países, offshore e o básico para sair do país.' },
+];
+
 export interface CourseModule {
   id: string;
+  course: CourseId;
   title: string;
   icon: string;
   color: string;
@@ -28,6 +36,7 @@ export interface CourseModule {
 export const COURSE: CourseModule[] = [
   {
     id: 'm1',
+    course: 'nacional',
     title: 'Dinheiro e orçamento',
     icon: '💵',
     color: '#22c55e',
@@ -45,6 +54,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm2',
+    course: 'nacional',
     title: 'Juros e inflação',
     icon: '❄️',
     color: '#0ea5e9',
@@ -62,23 +72,61 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm3',
-    title: 'Investimento Nacional',
-    icon: '🏠',
+    course: 'nacional',
+    title: 'Renda fixa e Tesouro',
+    icon: '🏦',
     color: '#3b82f6',
-    intro: 'Tudo o que dá para investir no próprio país e na própria moeda: Tesouro, CDB, LCI/LCA, ações, ETFs e fundos imobiliários.',
-    lessons: ['a2', 'a3', 'a4'],
-    topics: ['investimento-nacional', 'renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa', 'bolsa-b3', 'acoes-dividendos', 'etfs-fiis'],
+    intro: 'O panorama do investimento nacional e a base da carteira: Tesouro, CDB, LCI, LCA e debêntures, com taxa, prazo, liquidez e garantia.',
+    lessons: ['a2'],
+    topics: ['investimento-nacional', 'renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'],
     lenses: {
-      cotas: 'Fundos de investimento, ETFs e FIIs são divididos em cotas; ao comprar uma cota, você participa de toda a cesta do fundo.',
-      registro: 'Seus títulos, ações e cotas ficam registrados em seu nome na custódia (como a depositária central da bolsa), e não na corretora.',
-      blockchain: 'Bancos centrais testam registrar ativos e pagamentos em redes do tipo blockchain (no Brasil, o projeto Drex), para liquidar operações mais rápido.',
-      tokenizacao: 'Recebíveis, imóveis e até títulos de renda fixa nacionais já são oferecidos tokenizados em plataformas autorizadas pela CVM.',
-      carteira: 'Investimento nacional costuma ser a base da carteira: reserva em renda fixa com liquidez, e uma parte em ações e fundos para o longo prazo.',
-      offshore: 'Antes de pensar em offshore, conheça o investimento nacional: sem câmbio e com regras que você já entende.',
+      cotas: 'Fundos de renda fixa são divididos em cotas: o valor da cota sobe com os juros dos títulos que o fundo tem.',
+      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na B3); a corretora só intermedeia.',
+      blockchain: 'O Banco Central testa registrar títulos e pagamentos em redes do tipo blockchain (projeto Drex) para liquidar operações mais rápido.',
+      tokenizacao: 'Já existem títulos de renda fixa tokenizados (como recebíveis e debêntures) em plataformas autorizadas pela CVM.',
+      carteira: 'Renda fixa com liquidez diária é o lugar da reserva de emergência, a primeira parte da carteira.',
+      offshore: 'Também existe renda fixa no exterior (títulos de outros governos), mas aí entram câmbio e regras de declaração.',
+    },
+  },
+  {
+    id: 'm3b',
+    course: 'nacional',
+    title: 'Bolsa e ações',
+    icon: '📈',
+    color: '#7c3aed',
+    intro: 'Como funciona a Bolsa do seu país, o que é uma ação, dividendos, o pregão e as taxas de negociação.',
+    lessons: ['a3'],
+    topics: ['bolsa-b3', 'acoes-dividendos'],
+    lenses: {
+      cotas: 'Ação é a “cota” de uma S.A.: uma parte do capital que dá direito a dividendos e, nas ações ON, a voto.',
+      registro: 'Suas ações ficam registradas em seu nome na depositária central da bolsa, separadas do patrimônio da corretora.',
+      blockchain: 'Algumas bolsas testam negociar e liquidar ativos tokenizados em blockchain, mas a regulação continua valendo.',
+      tokenizacao: 'Uma ação tokenizada é a mesma participação com outro registro; confira quem guarda a ação de verdade.',
+      carteira: 'Ações são a parte de longo prazo da carteira: oscilam muito no curto prazo, por isso combinam com objetivos distantes.',
+      offshore: 'Empresas nacionais grandes muitas vezes têm subsidiárias offshore para operar no mundo; isso aparece nos balanços.',
+    },
+  },
+  {
+    id: 'm3c',
+    course: 'nacional',
+    title: 'Fundos, ETFs e FIIs',
+    icon: '🧺',
+    color: '#a855f7',
+    intro: 'Investir em cestas: fundos de investimento, ETFs que seguem índices e fundos imobiliários que distribuem aluguéis.',
+    lessons: ['a4'],
+    topics: ['etfs-fiis', 'indices-diversificacao'],
+    lenses: {
+      cotas: 'Todo fundo é dividido em cotas: ao comprar uma cota de ETF ou FII, você participa de toda a cesta.',
+      registro: 'O administrador do fundo registra quantas cotas cada cotista tem; ETFs e FIIs ficam na custódia da bolsa.',
+      blockchain: 'Já existem fundos que registram suas cotas em blockchain para facilitar a transferência entre investidores.',
+      tokenizacao: 'Imóveis podem ser tokenizados em frações, parecido com um FII, mas com regras e liquidez diferentes.',
+      carteira: 'Um ETF de índice dá diversificação instantânea; FIIs trazem renda de aluguéis para a carteira.',
+      offshore: 'Fundos que investem no exterior permitem diversificar sem abrir conta lá fora, mas carregam o risco do câmbio.',
     },
   },
   {
     id: 'm4',
+    course: 'nacional',
     title: 'Carteira e diversificação',
     icon: '👛',
     color: '#16a34a',
@@ -96,6 +144,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm5',
+    course: 'nacional',
     title: 'Empresas, cotas e sociedades',
     icon: '🏗️',
     color: '#f97316',
@@ -113,6 +162,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm6',
+    course: 'nacional',
     title: 'Cotas, registro e tokenização',
     icon: '🪙',
     color: '#06b6d4',
@@ -130,6 +180,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm7',
+    course: 'nacional',
     title: 'Blockchain e ativos digitais',
     icon: '🔗',
     color: '#6366f1',
@@ -147,6 +198,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm8',
+    course: 'internacional',
     title: 'Moedas e câmbio',
     icon: '💱',
     color: '#eab308',
@@ -164,6 +216,7 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm9',
+    course: 'internacional',
     title: 'Economia mundial e cenários',
     icon: '📡',
     color: '#db2777',
@@ -181,19 +234,74 @@ export const COURSE: CourseModule[] = [
   },
   {
     id: 'm10',
-    title: 'Investimento Internacional',
-    icon: '🌍',
+    course: 'internacional',
+    title: 'Bolsas e índices internacionais',
+    icon: '🌐',
     color: '#14b8a6',
-    intro: 'Bolsas e índices de outros países, RSDRs, ETFs globais, offshore e o básico para sair do país.',
-    lessons: ['a11', 'a12', 'a13', 'a19', 'a20'],
-    topics: ['bolsas-internacionais', 'indices-estrangeiros', 'acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais', 'offshore', 'sair-documentos', 'sair-dinheiro', 'sair-residencia-fiscal'],
+    intro: 'As bolsas de outros países, seus horários e moedas, e os índices que medem esses mercados.',
+    lessons: ['a11'],
+    topics: ['bolsas-internacionais', 'indices-estrangeiros'],
     lenses: {
-      cotas: 'ETFs internacionais e fundos globais são divididos em cotas que representam cestas de empresas de outros países.',
-      registro: 'Investimentos no exterior ficam registrados em custodiantes de lá; você declara tudo no Imposto de Renda do seu país.',
-      blockchain: 'Tokens podem circular entre países em segundos, mas cada país tem suas regras para ofertas e impostos.',
-      tokenizacao: 'Ações estrangeiras tokenizadas existem em algumas plataformas; confira quem é o emissor e quem guarda as ações de verdade.',
-      carteira: 'Uma fatia internacional diversifica países e moedas; some o risco do ativo ao risco do câmbio.',
-      offshore: 'Offshore é ter conta, investimento ou empresa fora do país: legal se declarada, com imposto anual sobre os rendimentos (no Brasil, em geral 15%).',
+      cotas: 'ETFs internacionais dividem em cotas cestas de empresas de outros países e seguem índices de lá.',
+      registro: 'Ativos comprados lá fora ficam registrados em custodiantes do outro país; guarde os extratos para a declaração.',
+      blockchain: 'Mercados de tokens funcionam 24 horas e sem fronteiras, mas cada país tem regras próprias para ofertas.',
+      tokenizacao: 'Índices e ações estrangeiras tokenizadas existem em algumas plataformas; confira quem é o emissor.',
+      carteira: 'Bolsas de outros países reagem a economias diferentes: isso ajuda a diversificar a carteira.',
+      offshore: 'Para comprar direto nas bolsas de fora, é preciso uma conta no exterior, que precisa ser declarada.',
+    },
+  },
+  {
+    id: 'm10b',
+    course: 'internacional',
+    title: 'Ativos internacionais',
+    icon: '🧭',
+    color: '#0d9488',
+    intro: 'Os caminhos para investir lá fora: RSDRs, ETFs globais, títulos e imóveis de outros países, e como montar uma carteira internacional.',
+    lessons: ['a12', 'a13'],
+    topics: ['acoes-etfs-bdrs', 'titulos-fundos-imoveis', 'riscos-internacionais', 'perfil-risco'],
+    lenses: {
+      cotas: 'Fundos globais e ETFs internacionais vendem cotas que representam empresas, títulos ou imóveis de vários países.',
+      registro: 'Um RSDR é registrado na bolsa local e lastreado em ações guardadas por um custodiante no exterior.',
+      blockchain: 'Transferências internacionais de tokens são rápidas, mas não dispensam as regras de câmbio e impostos.',
+      tokenizacao: 'Tokens de ativos estrangeiros precisam deixar claro qual ativo real está por trás e quem o guarda.',
+      carteira: 'Uma fatia internacional diversifica país e moeda; some o risco do ativo ao risco do câmbio.',
+      offshore: 'Investir direto lá fora (sem RSDR ou fundo local) significa ter bens no exterior, que precisam ser declarados.',
+    },
+  },
+  {
+    id: 'm10c',
+    course: 'internacional',
+    title: 'Offshore e impostos',
+    icon: '🏝️',
+    color: '#0891b2',
+    intro: 'Contas, investimentos e empresas fora do país: o que é legal, como declarar e como funcionam os impostos.',
+    lessons: ['a19'],
+    topics: ['offshore', 'tributacao'],
+    lenses: {
+      cotas: 'Cotas de uma empresa offshore pertencem a você e precisam ser declaradas como bens no exterior.',
+      registro: 'A offshore é registrada no país onde foi aberta; no seu país, ela aparece na declaração de bens.',
+      blockchain: 'Ativos digitais guardados em plataformas de fora também contam como bens no exterior.',
+      tokenizacao: 'Tokens emitidos por empresas de outros países seguem as leis de lá; verifique a regulação antes de comprar.',
+      carteira: 'A offshore é uma “gaveta” da carteira em outro país: útil para diversificar, mas com custos e obrigações.',
+      offshore: 'Ter é legal; esconder não é. No Brasil, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
+    },
+  },
+  {
+    id: 'm10d',
+    course: 'internacional',
+    title: 'Básico para sair do país',
+    icon: '🛂',
+    color: '#0369a1',
+    intro: 'Documentos, dinheiro e impostos para viajar ou morar fora: passaporte, câmbio, cartões, remessas e saída definitiva.',
+    lessons: ['a20'],
+    topics: ['sair-documentos', 'sair-dinheiro', 'sair-residencia-fiscal'],
+    lenses: {
+      cotas: 'Se você tem cotas de empresas no país de origem, verifique as regras para não residentes antes de se mudar.',
+      registro: 'Mudar de país exige atualizar registros: Comunicação e Declaração de Saída Definitiva, bancos e corretoras.',
+      blockchain: 'Carteiras digitais vão com você, mas cada país trata ativos digitais de um jeito.',
+      tokenizacao: 'Tokens que você tem continuam valendo as regras de quem emitiu; confira se é permitido usá-los no novo país.',
+      carteira: 'Antes de ir, separe uma reserva na moeda do destino e reorganize a carteira para o novo objetivo.',
+      offshore: 'Ao morar fora, sua conta lá deixa de ser “offshore” e a do país de origem passa a ser: as obrigações mudam.',
     },
   },
 ];

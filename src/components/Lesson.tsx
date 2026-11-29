@@ -1,4 +1,5 @@
 import { moduleOfLesson } from '../data/course';
+import { askLumeAbout } from './LumeWidget';
 import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from './Characters';
 import { speak, stopSpeaking } from './Common';
@@ -111,7 +112,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
 
   const finishQuiz = (c: number) => {
     useGame.getState().completeLesson(lesson.id, { correct: c, total: topics.length });
-    toast({ icon: '🎓', title: `Aula ${lesson.number} concluída!`, body: `Quiz: ${c}/${topics.length} · +${60 + c * 10} XP`, kind: 'success' });
+    toast({ icon: '🎓', title: `Curso ${lesson.course} · Aula ${lesson.number} concluída!`, body: `Quiz: ${c}/${topics.length} · +${60 + c * 10} XP`, kind: 'success' });
     setPhase('done');
   };
 
@@ -119,7 +120,7 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
     <div className="col" style={{ gap: 10 }}>
       <div className="row">
         <div className="grow">
-          <div className="tiny bold" style={{ color: 'var(--yellow)' }}>AULA {lesson.number}</div>
+          <div className="tiny bold" style={{ color: 'var(--yellow)' }}>CURSO {lesson.course?.toUpperCase()} · AULA {lesson.number}</div>
           <h3>{lesson.title}</h3>
         </div>
         <button className="btn sm ghost" onClick={() => { stopSpeaking(); onClose(); }}>
@@ -150,6 +151,9 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
           <div className="row">
             <button className="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
               ← Anterior
+            </button>
+            <button className="btn ghost" onClick={() => { stopSpeaking(); askLumeAbout(topics[Math.min(topics.length - 1, Math.floor(i / 3))].id); }} title="Tirar dúvida com o Lume sobre esta parte">
+              💬 Perguntar ao Lume
             </button>
             <div className="spacer" />
             {i < slides.length - 1 ? (

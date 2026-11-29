@@ -22,7 +22,9 @@ import type {
 } from '../types';
 import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../data/assets';
 import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS } from '../data/company';
-import { annualFee, ipoFees, tradeFee } from '../data/exchange';
+import { COUNTRY_MAP } from '../data/countries';
+import { setLocalSymbol } from '../utils';
+import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
 import { DEFAULT_CHARACTER } from '../art/characters';
@@ -127,6 +129,8 @@ export interface GameState {
     voiceLang?: string;
     voiceName?: string;
     lumeSpeaks?: boolean;
+    /** tamanho do texto da interface (1 = normal) */
+    textScale?: number;
   };
   lastSaved: number;
 }
@@ -332,6 +336,14 @@ export interface GameActions {
   moveToCompany: (amount: number) => Result;
   withdrawFromCompany: (amount: number) => Result;
   configureCotas: (total: number, ownerKeep: number, price: number) => Result;
+  /** recolhe cotas que ainda estão à venda (não vendidas) de volta para o dono */
+  withdrawOfferedCotas: (qty: number) => Result;
+  /** desfaz a tokenização: recompra todas as cotas de outros sócios e volta a ter 100% */
+  untokenizeCompany: () => Result;
+  /** fecha o capital: recompra as ações em circulação (com prêmio) e sai da Bolsa */
+  delistCompany: () => Result;
+  /** vende a empresa inteira (sua parte) e recebe o valor */
+  sellWholeCompany: () => Result;
   distributeResults: (amount: number) => { ok: boolean; msg: string; perCota: number };
   /** Dono: processa compra de cotas feita por outro jogador (P2P). */
   ownerSellCotas: (buyerId: string, buyerName: string, qty: number) => { ok: boolean; reason?: string; price: number };
@@ -382,7 +394,16 @@ export const useGame = create<GameState & GameActions>()(
       },
       setProfile: (p) => set({ profile: p }),
       setMode: (m) => set({ mode: m }),
-      setCountry: (country) => set({ country }),
+      setCountry: (country) => {
+        const s = get();
+        if (s.started && s.country && s.country !== country && s.cash > 0) {
+          // viajar troca o dinheiro para a moeda local da nova cidade, com custo de câmbio
+          const fee = Math.round(s.cash * 0.01 * 100) / 100;
+          set({ country, cash: s.cash - fee });
+          get().tx(`Câmbio na viagem para ${COUNTRY_MAP[country].city} (1% de taxa)`, -fee, 'cambio');
+        } else set({ country });
+        setLocalSymbol(COUNTRY_MAP[country].symbol);
+      },
 
       tick: (days = 1) => {
         let lastNews: NewsItem | null = null;
@@ -700,6 +721,57 @@ export const useGame = create<GameState & GameActions>()(
         });
         get().addBlock(`TOKENIZACAO ${c.name} total=${total} dono=${ownerKeep} preco=${price}`);
         return ok('Cotas tokenizadas criadas e disponibilizadas no Mercado de Cotas!');
+      },
+      withdrawOfferedCotas: (qty) => {
+        const s = get();
+        const c = s.company;
+        if (!c?.cotasEnabled) return fail('A empresa não está dividida em cotas.');
+        const n = Math.min(Math.round(qty), c.offered);
+        if (n <= 0) return fail('Não há cotas à venda para recolher.');
+        set({ company: { ...c, offered: c.offered - n, ownerCotas: c.ownerCotas + n, decisions: [...c.decisions, { day: s.day, text: `Recolheu ${n} cotas que estavam à venda.` }].slice(-60) } });
+        get().addBlock(`COTAS_RECOLHIDAS ${c.name} ${n}`);
+        return ok(`${n} cotas voltaram para você. Agora você tem ${((c.ownerCotas + n) / c.totalCotas * 100).toFixed(1)}% da empresa.`);
+      },
+      untokenizeCompany: () => {
+        const s = get();
+        const c = s.company;
+        if (!c?.cotasEnabled) return fail('A empresa não está dividida em cotas.');
+        if (c.shareholders.some((h) => !h.id.startsWith('npc:') && h.id !== 'owner')) return fail('Há amigos (P2P) com cotas: recompre as cotas deles antes de desfazer a divisão.');
+        const held = c.shareholders.reduce((a, h) => a + h.qty, 0);
+        const cost = held * c.cotaPrice;
+        if (s.cash < cost) return fail(`Para recomprar ${held} cotas dos outros sócios você precisa de ${cost.toFixed(2)}.`);
+        set({ cash: s.cash - cost, company: { ...c, cotasEnabled: false, ownerCotas: c.totalCotas, offered: 0, shareholders: [], decisions: [...c.decisions, { day: s.day, text: `Recomprou ${held} cotas e desfez a divisão em cotas.` }].slice(-60) } });
+        if (cost > 0) get().tx(`Recompra de cotas de ${c.name}`, -cost, 'empresa');
+        get().addBlock(`DESTOKENIZACAO ${c.name} recompra=${held}`);
+        return ok(held ? `Você recomprou ${held} cotas por ${cost.toFixed(2)} e voltou a ter 100% da empresa.` : 'A divisão em cotas foi desfeita: você tem 100% da empresa.');
+      },
+      delistCompany: () => {
+        const s = get();
+        const c = s.company;
+        if (!c?.ipo) return fail('A empresa não está na Bolsa.');
+        const ipo = c.ipo;
+        const float = ipo.totalShares - ipo.ownerShares;
+        const price = ipo.price * 1.1; // oferta de recompra costuma pagar um prêmio aos acionistas
+        const value = float * price;
+        const fee = tradeFee(value) + EXCHANGE_FEES.listing * 0.5;
+        if (s.cash < value + fee) return fail(`Para fechar o capital você precisa recomprar ${float} ações a ${price.toFixed(2)} (+10% de prêmio) e pagar taxas: ${(value + fee).toFixed(2)}.`);
+        const { ipo: _old, ...rest } = c;
+        set({ cash: s.cash - value - fee, company: { ...rest, decisions: [...c.decisions, { day: s.day, text: `Fechou o capital: recomprou ${float} ações (${ipo.ticker}) e saiu da Bolsa.` }].slice(-60) } });
+        get().tx(`Fechamento de capital de ${c.name} (recompra de ações + taxas)`, -(value + fee), 'empresa');
+        get().addBlock(`FECHAMENTO_CAPITAL ${c.name} ${ipo.ticker}`);
+        return ok(`${c.name} saiu da Bolsa. Você recomprou ${float} ações com 10% de prêmio e pagou ${fee.toFixed(2)} de taxas.`);
+      },
+      sellWholeCompany: () => {
+        const s = get();
+        const c = s.company;
+        if (!c) return fail('Você não tem uma empresa ativa.');
+        const mine = c.ipo ? c.ipo.ownerShares * c.ipo.price : c.cotasEnabled ? c.ownerCotas * c.cotaPrice + (c.ownerCotas / c.totalCotas) * c.cash : companyValuation(c);
+        const fee = mine * 0.03; // assessoria/corretagem da venda
+        const others = s.otherCompanies ?? [];
+        set({ cash: s.cash + mine - fee, company: others[0] ?? null, otherCompanies: others.slice(1) });
+        get().tx(`Venda da empresa ${c.name} (já sem 3% de assessoria)`, mine - fee, 'empresa');
+        get().addBlock(`VENDA_EMPRESA ${c.name} valor=${mine.toFixed(2)}`);
+        return ok(`Você vendeu ${c.name} e recebeu ${(mine - fee).toFixed(2)} (taxa de assessoria: ${fee.toFixed(2)}).`);
       },
       distributeResults: (amount) => {
         const s = get();
@@ -1060,8 +1132,8 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
 
   // 6) empresa do jogador
   let company = s.company;
-  if (company) company = simulateCompany(company, day, demandMod);
-  const otherCompanies = (s.otherCompanies ?? []).map((c) => simulateCompany(c, day, demandMod));
+  if (company) company = npcTrade(simulateCompany(company, day, demandMod), day);
+  const otherCompanies = (s.otherCompanies ?? []).map((c) => npcTrade(simulateCompany(c, day, demandMod), day));
 
   // 7) cotas das empresas NPC
   const cotaMarket = s.cotaMarket.map((l) => {
@@ -1069,7 +1141,10 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const vol = l.id === 'pixelgames' ? 0.05 : l.id === 'paodemel' ? 0.012 : 0.03;
     const price = Math.max(0.5, Math.round(l.price * (1 + drift + vol * randn()) * 100) / 100);
     const lastProfit = l.lastProfit * 0.9 + (randn() * 5 + (l.troubled ? -6 : 2));
-    return { ...l, price, lastProfit, valuation: price * l.totalCotas, history: pushHistory(l.history, price, 60), troubled: l.troubled && Math.random() > 0.08 };
+    // moradores também compram e vendem cotas destas empresas
+    const flow = Math.random() < 0.3 ? Math.round((Math.random() - (lastProfit > 0 ? 0.65 : 0.35)) * l.totalCotas * 0.02) : 0;
+    const available = Math.max(0, Math.min(l.totalCotas - l.ownerCotas, l.available + flow));
+    return { ...l, price, available, lastProfit, valuation: price * l.totalCotas, history: pushHistory(l.history, price, 60), troubled: l.troubled && Math.random() > 0.08 };
   });
 
   // 8) uma notícia nova a cada ~10 dias (3 por mês), sem repetir na partida; ela move as cotações
@@ -1097,6 +1172,37 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     lastSaved: Date.now(),
   });
   return news;
+}
+
+/** Moradores (NPCs) compram e às vezes vendem cotas das empresas do jogador, mesmo jogando sozinho. */
+const NPC_BUYERS = [
+  ['ana', 'Ana Souza'], ['jorge', 'Seu Jorge'], ['bia', 'Bia Lima'], ['leo', 'Leo Tanaka'], ['marta', 'Dona Marta'], ['rafa', 'Rafa Costa'],
+  ['helena', 'Helena Prado'], ['kenji', 'Kenji Mori'], ['lu', 'Lu Andrade'], ['theo', 'Theo Ramos'], ['clara', 'Clara Nunes'], ['davi', 'Davi Mendes'],
+] as const;
+function npcTrade(c: Company, day: number): Company {
+  if (!c.cotasEnabled) return c;
+  const profit = c.history.at(-1)?.profit ?? 0;
+  // compra: mais provável se a empresa dá lucro e a cota não está cara
+  const fair = companyValuation(c) / c.totalCotas;
+  const cheap = c.cotaPrice <= fair * 1.3;
+  if (c.offered > 0 && Math.random() < (profit > 0 ? 0.35 : 0.1) * (cheap ? 1 : 0.4)) {
+    const [id, name] = NPC_BUYERS[Math.floor(Math.random() * NPC_BUYERS.length)];
+    const qty = Math.max(1, Math.min(c.offered, Math.ceil(c.totalCotas * (0.005 + Math.random() * 0.03))));
+    const holders = [...c.shareholders];
+    const h = holders.find((x) => x.id === `npc:${id}`);
+    if (h) h.qty += qty;
+    else holders.push({ id: `npc:${id}`, name: `${name} (moradora/o)`, qty });
+    return { ...c, offered: c.offered - qty, cash: c.cash + qty * c.cotaPrice, shareholders: holders.map((x) => ({ ...x })), decisions: [...c.decisions, { day, text: `${name} comprou ${qty} cotas a ${c.cotaPrice.toFixed(2)}.` }].slice(-60) };
+  }
+  // venda: se a empresa vai mal, algum morador devolve cotas ao mercado
+  const npcHolders = c.shareholders.filter((x) => x.id.startsWith('npc:') && x.qty > 0);
+  if (npcHolders.length && Math.random() < (profit < 0 ? 0.2 : 0.04)) {
+    const h = npcHolders[Math.floor(Math.random() * npcHolders.length)];
+    const qty = Math.max(1, Math.floor(h.qty * (0.2 + Math.random() * 0.5)));
+    const holders = c.shareholders.map((x) => (x.id === h.id ? { ...x, qty: x.qty - qty } : x)).filter((x) => x.qty > 0);
+    return { ...c, offered: c.offered + qty, shareholders: holders, cotaPrice: Math.max(0.1, Math.round(c.cotaPrice * 0.98 * 100) / 100), decisions: [...c.decisions, { day, text: `${h.name.replace(' (moradora/o)', '')} vendeu ${qty} cotas de volta ao mercado.` }].slice(-60) };
+  }
+  return c;
 }
 
 function simulateCompany(c: Company, day: number, demandMod: number): Company {

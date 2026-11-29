@@ -12,8 +12,15 @@ import { levelFromXp } from '../utils';
 import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
 import { questStep } from '../journey/quest';
+import { INTERIORS } from '../interiors/data';
 
-const memory: LumeMemory = {};
+export const memory: LumeMemory = {};
+
+/** Abre o chat do Lume já no contexto de um tema (usado pelas mini-aulas). */
+export function askLumeAbout(topicId: string) {
+  memory.lastTopic = topicId;
+  useUI.getState().setLume(true);
+}
 
 export function useLumeContext(): () => LumeContext {
   return () => {
@@ -38,6 +45,8 @@ export function useLumeContext(): () => LumeContext {
       selic: s.market.selic,
       inflation: s.market.inflation,
       lastNews: s.news[0]?.title,
+      stations: ui.building ? INTERIORS[ui.building]?.stations.filter((x) => x.panel !== 'exit').map((x) => ({ id: x.id, label: x.label, verb: x.verb })) : undefined,
+      screen: ui.screen,
     };
   };
 }
@@ -53,6 +62,14 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
   const [chips, setChips] = useState<string[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const getCtx = useLumeContext();
+  const hintChips = useUI((s) => s.hintChips);
+  // o guia e o chat são o mesmo Lume: cada dica do guia também entra na conversa
+  useEffect(() => {
+    if (!hint) return;
+    const last = useGame.getState().lumeChat.slice(-1)[0];
+    if (last?.text !== hint) addChat({ from: 'lume', text: hint });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hint]);
   const learned = useGame((s) => s.learned);
   useEffect(() => setLearned(learned ?? []), [learned]);
 
@@ -90,6 +107,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
       if (useGame.getState().settings.lumeSpeaks) speak(reply.text, true);
       setChips(reply.chips);
       setLastAction(reply.action ?? null);
+      if (reply.action && (reply.action.kind === 'goto' || reply.action.kind === 'station')) runAction(reply.action);
       if (!reply.research) setTyping(false);
       else runResearch(reply.research);
     }, Math.min(1200, 350 + reply.text.length * 3));
@@ -130,6 +148,27 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
 
   const runAction = (a: LumeAction) => {
     const ui = useUI.getState();
+    if (a.kind === 'goto') {
+      if (!a.target) ui.setGuideGoal(null);
+      else {
+        ui.setGuideGoal({ place: a.target, label: a.label.replace(/^Ir a[o]? /, '') });
+        if (ui.screen === 'world' && !ui.building) ui.requestWalk({ place: a.target });
+        else if (ui.building && ui.building !== a.target) ui.setHint(`Para ir até lá, saia deste prédio pela porta: o farol amarelo vai te mostrar o caminho.`);
+      }
+      ui.setLume(false);
+      return;
+    }
+    if (a.kind === 'station') {
+      ui.requestWalk({ station: a.target });
+      ui.setLume(false);
+      return;
+    }
+    if (a.kind === 'lesson') {
+      useUI.setState({ libraryLesson: a.target });
+      ui.openLibrary(null, 'videos');
+      ui.setLume(false);
+      return;
+    }
     if (a.kind === 'library') {
       if (a.target.startsWith('sim:')) ui.openLibrary(null, 'simuladores');
       else ui.openLibrary(a.target);
@@ -145,6 +184,15 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
 
   return (
     <>
+      {!open && hint && hintChips.length > 0 && (
+        <div className={`lume-hint-chips ${variant === 'title' ? 'title-lume' : ''}`}>
+          {hintChips.map((c) => (
+            <button key={c} className="chip-btn" onClick={() => ask(c)}>
+              {c.replace(/^Quero ir: /, '📍 ')}
+            </button>
+          ))}
+        </div>
+      )}
       {!open && (
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
           <div className="bob">
@@ -159,7 +207,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
             <LumeSVG size={44} talking={typing} />
             <div className="grow">
               <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Chat do Lume</div>
-              <div className="tiny" style={{ opacity: 0.85 }}>IA local de educação financeira · offline</div>
+              <div className="tiny" style={{ opacity: 0.85 }}>Guia, professor e IA · aprende pesquisando</div>
             </div>
             <button className="btn xs ghost" onClick={() => useUI.getState().setSettings(true)} title="Voz, volume e idioma" aria-label="Configurações de voz">
               ⚙️

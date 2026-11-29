@@ -39,13 +39,13 @@ export default function WorldMapScreen() {
 
   return (
     <div className="page worldmap-page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2 className="grow">🌍 Planeta Lume — escolha sua cidade</h2>
+        <h1 className="grow">🌍 Planeta Lume — escolha sua cidade</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container worldmap-grid">
           <div className="worldmap-box">
             <div className="globe-wrap">

@@ -22,9 +22,9 @@ export function MarketActivity() {
   return (
     <div className="col">
       <div className="notice info small">Compare o mesmo produto em lojas diferentes e decida: é <b>necessário</b> ou <b>supérfluo</b>? Saldo: {money(cash)}</div>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['mercado', 'shopping', 'restaurante'] as const).map((t) => (
-          <button key={t} className={`tab ${store === t ? 'active' : ''}`} onClick={() => setStore(t)}>
+          <button key={t} role="tab" aria-selected={store === t} className={`tab ${store === t ? 'active' : ''}`} onClick={() => setStore(t)}>
             {{ mercado: '🛒 Mercado', shopping: '🛍️ Shopping', restaurante: '🍽️ Restaurante' }[t]}
           </button>
         ))}
@@ -211,9 +211,9 @@ export function TradingFloor() {
         <LineChart data={market.history[idx]} height={70} />
         {news && <div className="small mt" style={{ color: '#fbbf24' }}>📰 {news.title}</div>}
       </div>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['BR', 'EUA', 'EUROPA', 'ASIA'] as const).map((m) => (
-          <button key={m} className={`tab ${mk === m ? 'active' : ''}`} onClick={() => setMk(m)}>
+          <button key={m} role="tab" aria-selected={mk === m} className={`tab ${mk === m ? 'active' : ''}`} onClick={() => setMk(m)}>
             {MARKET_LABEL[m]}
           </button>
         ))}

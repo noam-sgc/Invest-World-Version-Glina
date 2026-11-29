@@ -18,6 +18,9 @@ export function BolsaApp() {
   const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar'>('BR');
   const market = useGame((s) => s.market);
   const positions = useGame((s) => s.positions);
+  const myCo = useGame((s) => s.company);
+  const myOthers = useGame((s) => s.otherCompanies);
+  const myListed = [myCo, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && !!c.ipo);
 
   if (sel) return <AssetDetail id={sel} onBack={() => setSel(null)} />;
 
@@ -38,9 +41,24 @@ export function BolsaApp() {
         </div>
         <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
       </div>
-      <div className="tabs">
+      {myListed.length > 0 && (
+        <div className="card-light col" style={{ gap: 6 }}>
+          <div className="bold small">⭐ Minhas empresas na Bolsa</div>
+          {myListed.map((c) => (
+            <button key={c.id} className="list-item" onClick={() => { const g = useGame.getState(); if (g.company?.id !== c.id) g.switchCompany(c.id); useUI.getState().openPhone('empresa'); }}>
+              <div className="asset-logo" style={{ background: c.color }}>⭐</div>
+              <div className="grow">
+                <div className="bold small">{c.ipo!.ticker} · {c.name}</div>
+                <div className="tiny muted">Você tem {((c.ipo!.ownerShares / c.ipo!.totalShares) * 100).toFixed(0)}% · {c.ipo!.totalShares} ações</div>
+              </div>
+              <div className="right small bold">{money(c.ipo!.price)}</div>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['BR', 'EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'comparar'] as const).map((t) => (
-          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {t === 'fundos' ? '🧺 ETFs/FIIs' : t === 'indices' ? '🌡️ Índices' : t === 'comparar' ? '⚖️ Comparar' : MARKET_LABEL[t]}
           </button>
         ))}
@@ -241,9 +259,9 @@ export function TesouroApp() {
 
   return (
     <>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['aplicar', 'comparar', 'minhas'] as const).map((t) => (
-          <button key={t} className={`tab ${view === t ? 'active' : ''}`} onClick={() => setView(t)}>
+          <button key={t} role="tab" aria-selected={view === t} className={`tab ${view === t ? 'active' : ''}`} onClick={() => setView(t)}>
             {{ aplicar: 'Aplicar', comparar: 'Comparar', minhas: `Minhas (${s.fixedIncome.length})` }[t]}
           </button>
         ))}
@@ -389,11 +407,11 @@ export function CambioApp() {
         <LineChart data={s.market.fxHistory[cur]} height={90} labels format={(v) => v.toFixed(cur === 'JPY' ? 4 : 2)} />
       </div>
       <div className="card-light col">
-        <div className="tabs">
-          <button className={`tab ${dir === 'comprar' ? 'active' : ''}`} onClick={() => setDir('comprar')}>
+        <div className="tabs" role="tablist" aria-label="Seções">
+          <button role="tab" aria-selected={dir === 'comprar'} className={`tab ${dir === 'comprar' ? 'active' : ''}`} onClick={() => setDir('comprar')}>
             Comprar {cur}
           </button>
-          <button className={`tab ${dir === 'vender' ? 'active' : ''}`} onClick={() => setDir('vender')}>
+          <button role="tab" aria-selected={dir === 'vender'} className={`tab ${dir === 'vender' ? 'active' : ''}`} onClick={() => setDir('vender')}>
             Vender {cur}
           </button>
         </div>

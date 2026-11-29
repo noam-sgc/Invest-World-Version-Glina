@@ -1,4 +1,5 @@
 import type { AppId, EnvId, PlaceId } from '../types';
+import { COURSE } from './course';
 
 export interface Lesson {
   id: string;
@@ -9,6 +10,8 @@ export interface Lesson {
   activities: string[];
   apps: AppId[];
   compact: boolean; // faz parte da jornada compacta
+  /** curso ao qual a aula pertence (numeração própria) */
+  course?: 'Nacional' | 'Internacional';
 }
 
 export const LESSONS: Lesson[] = [
@@ -33,6 +36,31 @@ export const LESSONS: Lesson[] = [
   { id: 'a19', number: 19, title: 'Offshore: investir fora do país com transparência', env: 'global', topics: ['offshore', 'tributacao', 'riscos-internacionais'], activities: ['Entender o que é offshore', 'Ver obrigações de declaração', 'Comparar custos e riscos'], apps: ['cambio', 'bolsa', 'carteira'], compact: false },
   { id: 'a20', number: 20, title: 'Básico para sair do país', env: 'cambio', topics: ['sair-documentos', 'sair-dinheiro', 'sair-residencia-fiscal'], activities: ['Montar um checklist de viagem', 'Comparar formas de levar dinheiro', 'Entender a saída definitiva'], apps: ['cambio', 'metas', 'carteira'], compact: false },
 ];
+
+// numeração sequencial: segue a ordem dos cursos e módulos (Módulo 1 → Aula 1…, Módulo 2 → próximas aulas…)
+{
+  // cada curso tem a sua numeração (Curso Nacional: Aula 1…; Curso Internacional: Aula 1…)
+  const count: Record<string, number> = {};
+  let order = 0;
+  const ord: Record<string, number> = {};
+  for (const m of COURSE)
+    for (const id of m.lessons) {
+      const l = LESSONS.find((x) => x.id === id);
+      if (!l) continue;
+      count[m.course] = (count[m.course] ?? 0) + 1;
+      l.number = count[m.course];
+      l.course = m.course === 'nacional' ? 'Nacional' : 'Internacional';
+      ord[id] = order++;
+    }
+  LESSONS.sort((a, b) => (ord[a.id] ?? 99) - (ord[b.id] ?? 99));
+}
+
+/** Faixa de aulas de um módulo, ex.: "Aulas 3 a 5". */
+export const lessonRange = (ids: string[]) => {
+  const nums = ids.map((id) => LESSONS.find((l) => l.id === id)?.number ?? 0).sort((a, b) => a - b);
+  if (!nums.length) return '';
+  return nums.length === 1 ? `Aula ${nums[0]}` : `Aulas ${nums[0]} a ${nums[nums.length - 1]}`;
+};
 
 export const LESSON_MAP: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]));
 

@@ -12,12 +12,15 @@
 import { FAQ } from './faq';
 import { GLOSSARY, TOPICS, TOPIC_MAP } from '../data/library';
 import { normalize } from '../utils';
+import { setVocabulary, understand } from './language';
+import { isGameTopic } from './web';
+import { LESSONS } from '../data/lessons';
 import type { LearnedFact } from '../store/game';
 import { CONCEPT_LABEL, conceptOf, drawOne, firstSentence, type QuizItem } from './quiz';
 
 export interface LumeAction {
   label: string;
-  kind: 'library' | 'app' | 'screen';
+  kind: 'library' | 'app' | 'screen' | 'goto' | 'station' | 'lesson' | 'module';
   target: string;
 }
 
@@ -45,6 +48,9 @@ export interface LumeContext {
   selic: number;
   inflation: number;
   lastNews?: string;
+  /** pontos de interação do prédio em que o jogador está */
+  stations?: { id: string; label: string; verb: string }[];
+  screen?: string;
 }
 
 // ---------------- Processamento de linguagem ----------------
@@ -150,6 +156,11 @@ function index() {
   for (const d of docs) for (const t of new Set(d.tokens)) df.set(t, (df.get(t) ?? 0) + 1);
   const avgLen = docs.reduce((a, d) => a + d.tokens.length, 0) / docs.length;
   INDEX = { docs, df, avgLen };
+  const words = new Set<string>();
+  for (const d of docs) normalize(d.text).split(/[^a-z0-9]+/).forEach((w) => words.add(w));
+  NAV.forEach((n) => n.words.forEach((w) => w.split(' ').forEach((x) => words.add(x))));
+  ['quero', 'onde', 'como', 'leva', 'levar', 'ir', 'aula', 'videoaula', 'aprender', 'pesquise', 'pesquisar', 'jogar', 'andar', 'entrar', 'salvar', 'sair', 'celular', 'mapa', 'empresa', 'missao'].forEach((w) => words.add(w));
+  setVocabulary(words);
   return INDEX;
 }
 
@@ -255,9 +266,78 @@ export interface LumeMemory {
   seen?: string[];
 }
 
+
+// ---------------- Navegação (o Lume muda o guia conforme o que o jogador quer fazer) ----------------
+
+/** Lugares da cidade e o que o jogador costuma querer fazer em cada um. */
+export const NAV: { place: string; name: string; does: string; words: string[] }[] = [
+  { place: 'banco', name: 'Banco e Tesouro', does: 'guardar dinheiro, abrir conta, renda fixa, Tesouro e juros compostos', words: ['banco', 'tesouro', 'poupar', 'guardar dinheiro', 'renda fixa', 'cdb', 'reserva', 'juros', 'deposit', 'sacar', 'poupanca', 'lci', 'lca'] },
+  { place: 'financeiro', name: 'Centro Financeiro', does: 'comprar e vender ações, ver cotações e notícias da Bolsa', words: ['acoes', 'acao', 'bolsa', 'cotac', 'investir', 'comprar acoes', 'vender acoes', 'etf', 'fii', 'carteira', 'pregao'] },
+  { place: 'empresarial', name: 'Distrito Empresarial', does: 'criar e gerenciar sua empresa, tokenizar e negociar cotas', words: ['empresa', 'negocio', 'empreend', 'startup', 'cotas', 'cota', 'tokenizar', 'socio', 'abrir capital', 'minha empresa'] },
+  { place: 'digital', name: 'Mundo Digital', does: 'ver o registro em blockchain, criar um token e treinar segurança', words: ['blockchain', 'token', 'bloco', 'hash', 'cripto', 'seguranca', 'golpe', 'registro'] },
+  { place: 'cambio', name: 'Centro de Câmbio', does: 'trocar moedas, ver o spread e o efeito do dólar nos importados', words: ['cambio', 'dolar', 'euro', 'moeda', 'trocar dinheiro', 'viajar', 'viagem', 'spread', 'importad'] },
+  { place: 'global', name: 'Centro Global', does: 'investir no exterior, ver bolsas internacionais e offshore', words: ['exterior', 'internacional', 'offshore', 'outro pais', 'mundo', 'global', 'rsdr', 'fora do pais'] },
+  { place: 'conectada', name: 'Economia Global Conectada', does: 'acompanhar notícias e cenários econômicos', words: ['noticia', 'economia', 'cenario', 'crise', 'telao'] },
+  { place: 'biblioteca', name: 'Biblioteca Financeira', does: 'estudar os módulos, ver mini-aulas e fazer quizzes', words: ['biblioteca', 'estudar', 'ler', 'modulo', 'livro', 'glossario'] },
+  { place: 'mercado', name: 'Mercado', does: 'fazer compras comparando preços e pagar no caixa', words: ['mercado', 'supermercado', 'compras', 'comida', 'feira', 'comparar preco'] },
+  { place: 'shopping', name: 'Shopping', does: 'comprar roupas, brinquedos e celulares e ver lojas de marcas', words: ['shopping', 'roupa', 'tenis', 'brinquedo', 'celular novo', 'loja', 'parcel'] },
+  { place: 'restaurante', name: 'Restaurante', does: 'servir-se no buffet, comer e pagar a conta', words: ['restaurante', 'comer', 'almocar', 'jantar', 'fome', 'buffet', 'lanche'] },
+  { place: 'casa', name: 'Minha Casa', does: 'descansar, organizar o orçamento, cofrinho e trocar de visual', words: ['casa', 'quarto', 'dormir', 'descansar', 'cama', 'cofrinho', 'guarda roupa'] },
+];
+
+const WANT = /\b(quero|queria|gostaria|vou|vamos|preciso|desejo|bora|me leva|me leve|leva me|levar|ir (ao|a|para|pro|na|no)|onde (fica|e|eu)|como (chego|vou|faco para ir)|me mostra|me mostre|como (faco|faz) para|quero ir)\b/;
+
+function navIntent(t: string): (typeof NAV)[number] | null {
+  if (!WANT.test(t)) return null;
+  let best: (typeof NAV)[number] | null = null;
+  let score = 0;
+  for (const n of NAV) {
+    const sc = n.words.filter((w) => t.includes(w)).length + (t.includes(normalize(n.name)) ? 3 : 0);
+    if (sc > score) {
+      score = sc;
+      best = n;
+    }
+  }
+  return best;
+}
+
+/** Ponto de interação dentro do prédio que combina com o que o jogador escreveu. */
+function stationIntent(t: string, stations: { id: string; label: string; verb: string }[]) {
+  let best: { id: string; label: string; verb: string } | null = null;
+  let score = 0;
+  for (const s of stations) {
+    const words = normalize(`${s.label} ${s.verb}`).split(/[^a-z0-9]+/).filter((w) => w.length > 3);
+    const sc = words.filter((w) => t.includes(w)).length;
+    if (sc > score) {
+      score = sc;
+      best = s;
+    }
+  }
+  return score > 0 ? best : null;
+}
+
+/** Aula (mini-aula) sobre um assunto. */
+function lessonIntent(t: string) {
+  if (!/\b(aula|videoaula|video aula|mini aula|miniaula|video|aprender|estudar|ensina|me ensina)\b/.test(t)) return null;
+  const q = t.replace(/\b(quero|ver|assistir|uma|a|o|aula|videoaula|video|mini|sobre|de|aprender|estudar|me|ensina)\b/g, ' ');
+  let best: (typeof LESSONS)[number] | null = null;
+  let score = 0;
+  const qt = tokenize(q);
+  for (const l of LESSONS) {
+    const lt = new Set(tokenize(l.title + ' ' + l.topics.map((x) => TOPIC_MAP[x]?.title ?? '').join(' ')));
+    const sc = qt.filter((x) => lt.has(x)).length;
+    if (sc > score) {
+      score = sc;
+      best = l;
+    }
+  }
+  return score > 0 ? best : null;
+}
+
 export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeReply {
   const raw = input.trim();
-  const t = normalize(raw).replace(/\s+/g, ' ').trim();
+  index();
+  const t = understand(raw);
   if (!t) return { text: 'Pode perguntar! Estou aqui para ajudar com educação financeira e com o jogo. 🌍', chips: defaultChips(ctx) };
 
   // Resposta a uma questão do banco
@@ -306,6 +386,32 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     return { text: 'Eu sou o Lume, um globinho curioso e o guia do Invest World! 🌍 Sou uma inteligência local: funciono aqui no seu aparelho, sem enviar suas perguntas para servidores. Conheço os conteúdos da Biblioteca Financeira, faço cálculos e acompanho seu progresso no jogo. Não recomendo investimentos — te ajudo a entender e decidir melhor.', chips: defaultChips(ctx) };
   }
 
+  // Videoaulas: "quero ver a aula de offshore"
+  const les = lessonIntent(t);
+  if (les) {
+    return { text: `🎬 A **Aula ${les.number} do Curso ${les.course}: ${les.title}** fala disso! Eu narro a aula e, no fim, te faço um quiz. Quer assistir agora?`, chips: ['Me faz uma pergunta sobre isso'], action: { label: `Assistir à Aula ${les.number} (${les.course})`, kind: 'lesson', target: les.id } };
+  }
+
+  // Dentro de um prédio: "quero me servir", "onde pago?" → leva até o ponto
+  if (ctx.stations?.length && /\b(quero|onde|como|vou|leva|ir|ver|fazer|usar|comprar|pagar|me)\b/.test(t)) {
+    const st = stationIntent(t, ctx.stations);
+    if (st) return { text: `Bora! 🧭 Vou te levar até **${st.label}** — lá você pode ${st.verb.toLowerCase()}. Chegando, aperte Espaço (ou o botão).`, chips: ['O que mais tem aqui?'], action: { label: `Ir até ${st.label}`, kind: 'station', target: st.id } };
+  }
+  if (ctx.stations?.length && has(t, 'o que tem aqui', 'o que mais tem aqui', 'o que fazer aqui', 'o que da para fazer', 'o que eu faco aqui')) {
+    return { text: `Aqui você pode:\n${ctx.stations.map((s) => `• **${s.label}**: ${s.verb}`).join('\n')}\n\nToque em um botão abaixo que eu te levo até lá!`, chips: ctx.stations.slice(0, 4).map((s) => `Quero ir: ${s.label}`) };
+  }
+  // Na cidade: "quero comprar ações", "me leva ao banco" → muda o guia (farol) e leva até lá
+  const nav = navIntent(t);
+  if (nav) {
+    return {
+      text: `Combinado! 🧭 Mudei o seu guia: o farol amarelo agora aponta para o **${nav.name}**, onde você pode ${nav.does}. ${ctx.screen === 'world' ? 'Já estou te levando — é só acompanhar!' : 'Quando estiver na cidade, siga o farol.'}`,
+      chips: ['Voltar para a missão', 'O que mais posso fazer?'],
+      action: { label: `Ir ao ${nav.name}`, kind: 'goto', target: nav.place },
+    };
+  }
+  if (has(t, 'voltar para a missao', 'cancelar guia', 'voltar a missao', 'esquece o guia')) {
+    return { text: 'Pronto! Voltei o farol para a sua missão. 🎯', chips: ['Qual minha próxima missão?'], action: { label: 'Voltar para a missão', kind: 'goto', target: '' } };
+  }
   // Próximo passo / perdido
   if (has(t, 'proximo passo', 'o que eu faco', 'o que faco', 'to perdido', 'estou perdido', 'perdida', 'proxima missao', 'minha missao', 'o que fazer', 'me ajuda', 'ajuda', 'help', 'por onde comeco', 'nao sei o que fazer')) {
     const mission = ctx.nextMissionTitle
@@ -377,9 +483,9 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   }
 
   // Busca na base de conhecimento
-  const hits = search(raw, 3);
-  const qLen = tokenize(raw).length;
-  if (hits.length && hits[0].score > 1.2 && (qLen < 2 || hits[0].coverage >= 0.6)) {
+  const hits = search(t, 3);
+  const qLen = tokenize(t).length;
+  if (hits.length && hits[0].score > 1.2 && (qLen < 2 || hits[0].coverage >= 0.6 || (hits[0].score > 2.5 && hits[0].coverage >= 0.4))) {
     const best = hits[0].doc;
     if (best.topicId) mem.lastTopic = best.topicId;
     const related = hits
@@ -393,6 +499,10 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     return { text: capitalize(best.answer) + disclaimer, chips, action, topicId: best.topicId };
   }
 
+  // Sem resposta confiante: se for um assunto do jogo, pesquisa em fontes confiáveis
+  if (isGameTopic(t) && tokenize(t).length >= 1 && !hits.some((h) => h.score > 0.9)) {
+    return { text: `Hmm, isso eu ainda não sei de cor. 🔎 Vou pesquisar "${raw.slice(0, 60)}" em fontes confiáveis…`, chips: [], research: raw.slice(0, 80) };
+  }
   // Sem resposta confiante
   const suggestions = hits.length ? hits.map((h) => (h.doc.kind === 'topic' ? TOPIC_MAP[h.doc.topicId!].title : h.doc.kind === 'gloss' ? h.doc.id.slice(6) : FAQ.find((f) => `faq:${f.id}` === h.doc.id)?.q[0] ?? '')).filter(Boolean) : [];
   return {
