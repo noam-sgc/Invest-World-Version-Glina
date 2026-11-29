@@ -2,6 +2,8 @@
  * Países fictícios do Invest World. Cada um tem uma cidade com visual próprio,
  * perfil de investidores, capital (economia) e oportunidades de investimento — tudo fictício.
  */
+import type { ArchStyle } from '../world/styles';
+
 export type CountryId = 'solara' | 'techvania' | 'valorum' | 'montesul' | 'coral' | 'nippora';
 
 export interface CityTheme {
@@ -20,6 +22,9 @@ export interface CityTheme {
   towerCount: number;
   trees: 'round' | 'palm' | 'sakura' | 'pine';
   plaza: string;
+  style: ArchStyle; // arquitetura dos prédios
+  exchange: string; // nome da bolsa local
+  ticker: string; // letreiro de cotações da bolsa
 }
 
 export interface Country {
@@ -58,14 +63,14 @@ export const COUNTRIES: Country[] = [
     risk: 'médio',
     sectors: ['Agronegócio', 'Energia limpa', 'Bancos', 'Varejo'],
     companies: [
-      { name: 'Energia Solar Brasil', ticker: 'ENRG3', sector: 'Energia' },
+      { name: 'Energia Solar Solara', ticker: 'ENRG3', sector: 'Energia' },
       { name: 'AgroVale', ticker: 'AGRO3', sector: 'Agronegócio' },
       { name: 'Banco Horizonte', ticker: 'BNCO4', sector: 'Financeiro' },
       { name: 'Mundo Tech', sector: 'Startup (cotas tokenizadas)' },
     ],
     invest: ['Títulos públicos com juros altos', 'Ações de exportadoras', 'Fundos imobiliários de galpões', 'Cotas de startups locais'],
     description: 'Um país tropical, ensolarado e cheio de oportunidades — e também de oscilações. Ótimo para aprender o básico: orçamento, renda fixa e Bolsa.',
-    theme: { skyTop: '#2f7fe0', skyBottom: '#d8f0ff', fog: '#bfe6ff', ground: '#5fbf4a', sun: '#fff7ed', sunIntensity: 2.4, hemi: 0.75, exposure: 0.92, night: false, towerTints: ['#93c5fd', '#60a5fa', '#7dd3fc', '#bae6fd', '#a5b4fc'], neon: ['#38bdf8', '#a78bfa'], towerHeight: 1, towerCount: 46, trees: 'palm', plaza: '#e8e2d6' },
+    theme: { skyTop: '#2f7fe0', skyBottom: '#d8f0ff', fog: '#bfe6ff', ground: '#5fbf4a', sun: '#fff7ed', sunIntensity: 2.4, hemi: 0.75, exposure: 0.92, night: false, towerTints: ['#93c5fd', '#60a5fa', '#7dd3fc', '#bae6fd', '#a5b4fc'], neon: ['#38bdf8', '#a78bfa'], towerHeight: 1, towerCount: 46, trees: 'palm', plaza: '#e8e2d6', style: 'tropical', exchange: 'Bolsa de Solara', ticker: 'IW-SOL ▲ 1,8%  ENRG3 ▲ 0,9%  AGRO3 ▲ 3,0%  BNCO4 ▼ 0,4%  RSDR NUVM34 ▲ 1,2%' },
   },
   {
     id: 'techvania',
@@ -87,9 +92,9 @@ export const COUNTRIES: Country[] = [
       { name: 'Pixel Games Studio', sector: 'Games (cotas tokenizadas)' },
       { name: 'ETF Tecnologia', ticker: 'NQTX', sector: 'Índice' },
     ],
-    invest: ['Ações de tecnologia (alta volatilidade)', 'ETFs de inovação', 'Cotas tokenizadas de startups', 'BDRs no Brasil fictício'],
+    invest: ['Ações de tecnologia (alta volatilidade)', 'ETFs de inovação', 'Cotas tokenizadas de startups', 'RSDRs na Bolsa de Solara'],
     description: 'Uma metrópole noturna de neon, onde tudo é digital. Ideal para entender tokenização, blockchain e o risco das empresas de crescimento.',
-    theme: { skyTop: '#0b1033', skyBottom: '#3b1d6e', fog: '#2a1850', ground: '#1f3b2e', sun: '#c4b5fd', sunIntensity: 1.2, hemi: 0.55, exposure: 1.05, night: true, towerTints: ['#7c3aed', '#4f46e5', '#0891b2', '#6d28d9', '#1e40af'], neon: ['#22d3ee', '#e879f9', '#a78bfa'], towerHeight: 1.45, towerCount: 60, trees: 'round', plaza: '#cbd5e1' },
+    theme: { skyTop: '#0b1033', skyBottom: '#3b1d6e', fog: '#2a1850', ground: '#1f3b2e', sun: '#c4b5fd', sunIntensity: 1.2, hemi: 0.55, exposure: 1.05, night: true, towerTints: ['#7c3aed', '#4f46e5', '#0891b2', '#6d28d9', '#1e40af'], neon: ['#22d3ee', '#e879f9', '#a78bfa'], towerHeight: 1.45, towerCount: 60, trees: 'round', plaza: '#cbd5e1', style: 'neon', exchange: 'Techvânia Exchange', ticker: 'CLDM ▲ 3,4%  TECH3 ▲ 2,1%  NQTX ▲ 1,6%  PIXEL ▼ 1,1%  IW-500 ▲ 0,7%' },
   },
   {
     id: 'valorum',
@@ -113,7 +118,7 @@ export const COUNTRIES: Country[] = [
     ],
     invest: ['Títulos públicos de baixo risco', 'Bancos que pagam dividendos', 'ETFs amplos', 'Renda fixa em moeda forte'],
     description: 'Uma capital elegante ao pôr do sol, com torres douradas e bancos centenários. Perfeita para quem quer aprender sobre segurança, juros e diversificação.',
-    theme: { skyTop: '#6d4aa8', skyBottom: '#ffb37a', fog: '#f5c79d', ground: '#7aa35a', sun: '#ffd8a8', sunIntensity: 2.1, hemi: 0.7, exposure: 0.95, night: false, towerTints: ['#fde68a', '#fbbf24', '#f5d0a9', '#e2e8f0', '#fcd34d'], neon: ['#fbbf24', '#f472b6'], towerHeight: 1.15, towerCount: 50, trees: 'pine', plaza: '#efe3cf' },
+    theme: { skyTop: '#6d4aa8', skyBottom: '#ffb37a', fog: '#f5c79d', ground: '#7aa35a', sun: '#ffd8a8', sunIntensity: 2.1, hemi: 0.7, exposure: 0.95, night: false, towerTints: ['#fde68a', '#fbbf24', '#f5d0a9', '#e2e8f0', '#fcd34d'], neon: ['#fbbf24', '#f472b6'], towerHeight: 1.15, towerCount: 50, trees: 'pine', plaza: '#efe3cf', style: 'classico', exchange: 'Bolsa Real de Valorum', ticker: 'UKBK ▲ 0,3%  LUXE ▲ 0,8%  EU50 ▲ 0,2%  TÍTULO 10A ▲ 0,1%' },
   },
   {
     id: 'montesul',
@@ -136,7 +141,7 @@ export const COUNTRIES: Country[] = [
     ],
     invest: ['Ações de mineradoras (dividendos altos)', 'Indústria e infraestrutura', 'Títulos atrelados à inflação', 'Cotas de logística'],
     description: 'Uma cidade industrial moderna ao entardecer, entre montanhas. Ótima para entender ciclos econômicos, câmbio e risco das commodities.',
-    theme: { skyTop: '#3b4a6b', skyBottom: '#f59e5b', fog: '#d8a27a', ground: '#8a9a5b', sun: '#ffcf99', sunIntensity: 2, hemi: 0.65, exposure: 0.95, night: false, towerTints: ['#94a3b8', '#cbd5e1', '#fdba74', '#a8a29e', '#e2e8f0'], neon: ['#fb923c', '#facc15'], towerHeight: 0.85, towerCount: 40, trees: 'pine', plaza: '#e7e1d6' },
+    theme: { skyTop: '#3b4a6b', skyBottom: '#f59e5b', fog: '#d8a27a', ground: '#8a9a5b', sun: '#ffcf99', sunIntensity: 2, hemi: 0.65, exposure: 0.95, night: false, towerTints: ['#94a3b8', '#cbd5e1', '#fdba74', '#a8a29e', '#e2e8f0'], neon: ['#fb923c', '#facc15'], towerHeight: 0.85, towerCount: 40, trees: 'pine', plaza: '#e7e1d6', style: 'industrial', exchange: 'Bolsa de Ferrovale', ticker: 'MINR3 ▲ 2,6%  AUTO34 ▼ 0,9%  AÇO ▲ 1,4%  FERRO ▲ 2,2%' },
   },
   {
     id: 'coral',
@@ -159,7 +164,7 @@ export const COUNTRIES: Country[] = [
     ],
     invest: ['Fundos imobiliários (aluguéis)', 'Empresas de turismo', 'Restaurantes e hotéis', 'Renda fixa em dólar'],
     description: 'Uma cidade-praia luminosa, com palmeiras e torres turquesa. Ideal para aprender sobre FIIs, sazonalidade, consumo e empreendedorismo.',
-    theme: { skyTop: '#0ea5e9', skyBottom: '#e0fbff', fog: '#c9f2fb', ground: '#6dd36a', sun: '#ffffff', sunIntensity: 2.6, hemi: 0.85, exposure: 0.95, night: false, towerTints: ['#67e8f9', '#5eead4', '#a5f3fc', '#ffffff', '#99f6e4'], neon: ['#f97316', '#22d3ee'], towerHeight: 0.8, towerCount: 38, trees: 'palm', plaza: '#fdf6e3' },
+    theme: { skyTop: '#0ea5e9', skyBottom: '#e0fbff', fog: '#c9f2fb', ground: '#6dd36a', sun: '#ffffff', sunIntensity: 2.6, hemi: 0.85, exposure: 0.95, night: false, towerTints: ['#67e8f9', '#5eead4', '#a5f3fc', '#ffffff', '#99f6e4'], neon: ['#f97316', '#22d3ee'], towerHeight: 0.8, towerCount: 38, trees: 'palm', plaza: '#fdf6e3', style: 'praia', exchange: 'Bolsa Coral', ticker: 'SHOP11 ▲ 0,6%  LOGI11 ▲ 0,4%  BURG ▲ 1,1%  TURISMO ▲ 2,0%' },
   },
   {
     id: 'nippora',
@@ -182,7 +187,7 @@ export const COUNTRIES: Country[] = [
     ],
     invest: ['Ações de exportadoras', 'ETF da região', 'Câmbio em iene', 'Empresas de longo prazo'],
     description: 'Uma cidade noturna elegante com cerejeiras e letreiros luminosos. Ótima para entender câmbio, exportação e investimento de longo prazo.',
-    theme: { skyTop: '#111733', skyBottom: '#7a3b6e', fog: '#4a2a55', ground: '#3f6b3a', sun: '#fbcfe8', sunIntensity: 1.3, hemi: 0.6, exposure: 1.05, night: true, towerTints: ['#e2e8f0', '#fda4af', '#c7d2fe', '#94a3b8', '#fbcfe8'], neon: ['#f43f5e', '#f9a8d4', '#38bdf8'], towerHeight: 1.25, towerCount: 54, trees: 'sakura', plaza: '#e5e7eb' },
+    theme: { skyTop: '#111733', skyBottom: '#7a3b6e', fog: '#4a2a55', ground: '#3f6b3a', sun: '#fbcfe8', sunIntensity: 1.3, hemi: 0.6, exposure: 1.05, night: true, towerTints: ['#e2e8f0', '#fda4af', '#c7d2fe', '#94a3b8', '#fbcfe8'], neon: ['#f43f5e', '#f9a8d4', '#38bdf8'], towerHeight: 1.25, towerCount: 54, trees: 'sakura', plaza: '#e5e7eb', style: 'zen', exchange: 'Bolsa de Neo Kaze', ticker: 'ROBO ▲ 1,9%  KAZE ▲ 0,8%  ASIA ▲ 0,5%  IW-225 ▲ 0,6%' },
   },
 ];
 

@@ -884,7 +884,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const meanRevert = ((a.basePrice - prev) / a.basePrice) * 0.01;
     let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0);
     if (a.id === 'NUVM34') {
-      // BDR acompanha a ação nos EUA e o câmbio
+      // RSDR acompanha a ação nos EUA e o câmbio
       continue;
     }
     if (a.kind === 'fii') r += (m.selic > 12 ? -0.0006 : 0.0002);
@@ -902,7 +902,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     fxHistory[c] = pushHistory(m.fxHistory[c], fx[c], 60);
   });
 
-  // BDR = ação lá fora × câmbio ÷ fator de conversão
+  // RSDR = ação lá fora × câmbio ÷ fator de conversão
   prices['NUVM34'] = round((prices['CLDM'] * fx.USD) / 17.85, 52);
   history['NUVM34'] = pushHistory(m.history['NUVM34'], prices['NUVM34'], 60);
 

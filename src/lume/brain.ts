@@ -414,7 +414,7 @@ export function defaultChips(ctx: LumeContext): string[] {
   if (ctx.building === 'financeiro') return ['O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
   if (ctx.building === 'empresarial') return ['Como vendo cotas da minha empresa?', 'Como definir o preço?', 'O que é capital de giro?'];
   if (ctx.building === 'digital') return ['O que a blockchain garante?', 'O que é hash?', 'Como identificar um golpe?'];
-  if (ctx.building === 'global') return ['Como investir no exterior?', 'O que é BDR?', 'O que é risco cambial?'];
+  if (ctx.building === 'global') return ['Como investir no exterior?', 'O que é RSDR?', 'O que é risco cambial?'];
   if (ctx.building === 'cidade') return ['Como montar um orçamento?', 'O que é reserva de emergência?', 'O que é inflação?'];
   return base;
 }
@@ -431,7 +431,7 @@ export const ENTRY_TIPS: Record<string, string> = {
   conectada: 'Dica do Lume: leia a notícia, identifique os setores afetados e só então decida. 📡',
   biblioteca: 'Dica do Lume: cada conteúdo tem explicação, analogia, exemplo e uma pergunta. Teste-se nos quizzes! 📚',
   carteira: 'Na Carteira você vê tudo: saldo, ativos, cotas, moedas e histórico. Observe a distribuição do patrimônio!',
-  bolsa: 'Ativos estrangeiros pedem moeda estrangeira — converta no Câmbio. BDRs são negociados em IW$.',
+  bolsa: 'Ativos estrangeiros pedem moeda estrangeira — converta no Câmbio. RSDRs são negociados em IW$.',
   tesouro: 'Atenção à carência: LCI e LCA não podem ser resgatadas antes de 90 dias no jogo.',
   cambio_app: 'Converter ida e volta custa o spread duas vezes!',
   empresa: 'Defina um preço que cubra o custo e o aluguel diário. Acompanhe o lucro no gráfico.',

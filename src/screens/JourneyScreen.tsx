@@ -116,7 +116,7 @@ export function Intro({ onNext }: { onNext: () => void }) {
     <>
       <Lume>
         Olá! Eu sou o Lume 🌍. Nesta missão (≈15 min) você vai entender, na prática, o que é uma <b>cota tokenizada</b>: o que ela representa, o que <b>não</b> garante e quais
-        riscos e perguntas considerar antes de investir — inclusive fora do Brasil.
+        riscos e perguntas considerar antes de investir — inclusive fora de Solara.
       </Lume>
       <div className="panel col">
         <h3>Os 5 conceitos da missão</h3>
@@ -432,7 +432,7 @@ const PROFILE_QS = [
 ] as const;
 
 const OPTIONS = [
-  { id: 'reais', label: '🇧🇷 Renda fixa em reais (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
+  { id: 'reais', label: '☀️ Renda fixa em Real Solar (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
   { id: 'etf', label: '🇺🇸 ETF 500 Gigantes EUA (em dólar)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
   { id: 'tbond', label: '🇺🇸 Título do Tesouro dos EUA (em dólar)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
   { id: 'cota', label: '🪙 Cotas da Mundo Tech', ret: { base: 0.15, usdUp: 0.15, usdDown: 0.15, crash: -0.45 } },
@@ -536,10 +536,10 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
         </div>
       )}
       {showModal && (
-        <Modal title="Do Brasil para o mundo: caminhos" onClose={() => setShowModal(false)}>
+        <Modal title="De Solara para o mundo: caminhos" onClose={() => setShowModal(false)}>
           <div className="small col">
-            <div>🇧🇷 <b>BDRs</b>: recibos na bolsa brasileira, em reais, que representam ações estrangeiras.</div>
-            <div>🧺 <b>ETFs brasileiros de índices internacionais</b>: compra-se no Brasil, em reais.</div>
+            <div>☀️ <b>RSDRs</b> (DRs da República de Solara): recibos na Bolsa de Solara, em IW$, que representam ações estrangeiras.</div>
+            <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se em Solara, em reais.</div>
             <div>🏦 <b>Conta em corretora no exterior</b>: compra direta de ações, ETFs e títulos; exige câmbio.</div>
             <div>✅ Use apenas <b>instituições habilitadas</b>; confira custos de câmbio (spread, impostos), corretagem e taxas.</div>
             <div>🧾 Há regras de <b>tributação e declaração</b> específicas — consulte fontes oficiais.</div>
@@ -556,7 +556,7 @@ const STATEMENTS = [
   { t: 'Representa uma participação econômica fictícia definida pelas regras do jogo.', a: 'cota' },
   { t: 'Unidade digital que pode representar diferentes coisas, dependendo do sistema.', a: 'token' },
   { t: 'Não tem valor fora do Invest World.', a: 'cota' },
-  { t: 'É negociada em bolsa (como a B3) por meio de corretoras.', a: 'acao' },
+  { t: 'É negociada em bolsa (como a Bolsa de Solara) por meio de corretoras.', a: 'acao' },
   { t: 'Seu significado e seus direitos dependem de quem o emitiu e das regras da rede.', a: 'token' },
 ];
 

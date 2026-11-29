@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useUI } from '../store/ui';
+import { useClockBadge, useUI } from '../store/ui';
 import { useGame } from '../store/game';
 import type { AppId } from '../types';
 import { ENTRY_TIPS } from '../lume/brain';
@@ -26,6 +26,7 @@ export default function Phone() {
   const app = useUI((s) => s.phoneApp);
   const close = useUI((s) => s.closePhone);
   const day = useGame((s) => s.day);
+  const clockBadge = useClockBadge();
   const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function Phone() {
           <div className="phone-notch" />
           <div className="phone-status">
             <span>{time}</span>
-            <span>{dateLabel(day)} · 📶 🔋</span>
+            <span>{dateLabel(day)}{clockBadge ? ` · ${clockBadge}` : ''} · 📶 🔋</span>
           </div>
           {!app || app === 'biblioteca' ? (
             <>

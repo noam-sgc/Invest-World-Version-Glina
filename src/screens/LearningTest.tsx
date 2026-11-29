@@ -1,3 +1,4 @@
+import { usePauseClock } from '../store/ui';
 import { useMemo, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { LEARNING_TEST, CONCEPT_LABEL } from '../data/tests';
@@ -7,6 +8,7 @@ import type { TestResult } from '../types';
 
 /** Teste de aprendizagem (mesmas perguntas no início e no fim, para medir a evolução). */
 export function LearningTest({ kind, onDone }: { kind: 'pre' | 'post'; onDone: (r: TestResult) => void }) {
+  usePauseClock();
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);

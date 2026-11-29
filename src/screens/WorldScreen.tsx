@@ -12,7 +12,7 @@ import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
-import { useUI } from '../store/ui';
+import { useClockBadge, useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
@@ -122,6 +122,7 @@ export default function WorldScreen() {
   const state = useGame();
   const level = levelFromXp(xp);
   const ui = useUI();
+  const clockBadge = useClockBadge();
   const netStatus = useNet((s) => s.status);
   const unread = useNet((s) => s.unread);
   const onlineCount = useNet((s) => Object.keys(s.players).length);
@@ -231,8 +232,9 @@ export default function WorldScreen() {
         </button>
         <div className="spacer" />
         <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {COUNTRY_MAP[country].city}</button>
-        <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo; as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
+        <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo na cidade (3× mais lento dentro dos prédios e no celular, e parado durante os testes); as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
+          {clockBadge && <span className="lbl tiny" style={{ opacity: 0.85 }}> · {clockBadge}</span>}
         </div>
         <div className="hud-money">
           <span className="coin">$</span>

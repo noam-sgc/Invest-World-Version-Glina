@@ -5,6 +5,7 @@ import { ENVS, PLACE_MAP } from '../data/lessons';
 import type { AvatarConfig, EnvId, PlaceId } from '../types';
 import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries';
 import { useNet } from '../net/multiplayer';
+import { decorateSkyline, makeGate, styleBuilding } from './styles';
 import { animateCharacter, animateWalk, cylM, facade, glass, makeAvatar, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
 
@@ -194,7 +195,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const dz = -z / len;
       if (id === 'cidade') {
         // bairro Cidade do Dinheiro: arco de entrada + Mercado, Shopping e Restaurante
-        const { group: arch, animate: archAnim } = makeBuilding('arco', env.color);
+        const { group: arch, animate: archAnim } = makeGate(theme.style, env.color);
         arch.position.set(x, 0, z);
         arch.rotation.y = Math.atan2(dx, dz);
         arch.traverse((o) => (o.userData.env = 'arco'));
@@ -238,6 +239,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
           const bz = cz0 + vz * dist;
           const def = PLACE_MAP[pid];
           const { group, animate } = makeBuilding(pid, def.color);
+          styleBuilding(group, pid, theme.style, animators);
           group.position.set(bx, 0, bz);
           group.rotation.y = Math.atan2(-vx, -vz);
           group.traverse((o) => (o.userData.env = pid));
@@ -253,7 +255,8 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         }
         continue;
       }
-      const { group, animate } = makeBuilding(id, env.color);
+      const { group, animate } = makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
+      styleBuilding(group, id, theme.style, animators);
       group.position.set(x, 0, z);
       group.scale.setScalar(BSCALE);
       group.rotation.y = Math.atan2(dx, dz);
@@ -335,6 +338,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const a = (i / theme.towerCount) * Math.PI * 2 + srnd() * 0.08;
       const r = 92 + srnd() * 45;
       const tw = makeSkylineTower(srnd, { tints: theme.towerTints, neon: theme.neon, height: theme.towerHeight, night: theme.night });
+      decorateSkyline(tw, theme.style, srnd);
       tw.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
       scene.add(tw);
     }

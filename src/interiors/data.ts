@@ -334,7 +334,7 @@ export const INTERIORS: Record<PlaceId, Interior> = {
     stations: [
       { id: 'globo', label: 'Globo das bolsas', icon: '🌍', verb: 'Explorar mercados', hint: 'Nova York, Londres, Tóquio e São Paulo.', model: 'globe', pos: [0, -4], panel: 'worldmap' },
       { id: 'missao', label: 'Portal da missão', icon: '🏆', verb: 'Iniciar a missão internacional', hint: 'Meu Primeiro Investimento Internacional.', model: 'portal', pos: [7.5, -6.5], panel: 'mission' },
-      { id: 'terminal', label: 'Terminal internacional', icon: '🌎', verb: 'Operar ativos internacionais', hint: 'Ações, ETFs e BDRs.', model: 'desk', pos: [-7, -5.5], panel: 'stocks' },
+      { id: 'terminal', label: 'Terminal internacional', icon: '🌎', verb: 'Operar ativos internacionais', hint: 'Ações, ETFs e RSDRs.', model: 'desk', pos: [-7, -5.5], panel: 'stocks' },
       { id: 'cambio', label: 'Câmbio rápido', icon: '💱', verb: 'Converter moedas', hint: 'Ativos lá fora pedem moeda estrangeira.', model: 'kiosk', pos: [5, 3], panel: 'fx' },
       lesson('global', [-9.5, 1.5], 'Auditório (aulas 10 a 13)'),
       exit,

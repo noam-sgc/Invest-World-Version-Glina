@@ -45,7 +45,7 @@ export function box(w: number, h: number, d: number, color: string | number) {
 }
 
 /** Torre curva (perfil girado), lembra arranha-céus futuristas. */
-function curvedTower(height: number, radius: number, m: THREE.Material, taper = 0.55, seg = 32) {
+export function curvedTower(height: number, radius: number, m: THREE.Material, taper = 0.55, seg = 32) {
   const pts: THREE.Vector2[] = [];
   for (let i = 0; i <= 12; i++) {
     const t = i / 12;
@@ -57,7 +57,7 @@ function curvedTower(height: number, radius: number, m: THREE.Material, taper = 
 }
 
 /** Faixas de neon horizontais em volta de um cilindro. */
-function neonRings(group: THREE.Object3D, radius: number, y0: number, count: number, gap: number, color: string, taper = 0) {
+export function neonRings(group: THREE.Object3D, radius: number, y0: number, count: number, gap: number, color: string, taper = 0) {
   for (let i = 0; i < count; i++) {
     const r = radius * (1 - taper * (i / Math.max(1, count - 1)));
     const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.05, 6, 48), neon(color, 1.6));
@@ -116,7 +116,7 @@ function shade(hex: string, amt: number) {
 }
 
 /** Placa holográfica flutuante (dupla face, levemente translúcida). */
-function holoSign(text: string, color: string, w: number, h: number) {
+export function holoSign(text: string, color: string, w: number, h: number) {
   const tex = signTexture(text, color, '#ffffff', 512, Math.round((512 * h) / w));
   const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96, side: THREE.DoubleSide, toneMapped: false });
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
@@ -230,7 +230,7 @@ export function makeLabel(text: string, opts: { bg?: string; fg?: string; size?:
 // Prédios futuristas (porta em z=0 local, virada para a praça em +z)
 // ------------------------------------------------------------------
 
-export function makeBuilding(id: string, color: string): { group: THREE.Group; animate?: (t: number, dt: number) => void } {
+export function makeBuilding(id: string, color: string, brand: { exchange?: string; ticker?: string } = {}): { group: THREE.Group; animate?: (t: number, dt: number) => void } {
   const g = new THREE.Group();
   const anims: ((t: number, dt: number) => void)[] = [];
   const add = <T extends THREE.Object3D>(o: T, x = 0, y = 0, z = 0) => {
@@ -380,9 +380,9 @@ export function makeBuilding(id: string, color: string): { group: THREE.Group; a
       anims.push((t) => tip.scale.setScalar(1 + Math.sin(t * 4) * 0.25));
       // lobby curvo com telão
       add(rbox(9, 3.2, 3, facade('#1e293b'), 0.8), 0, 2, -1.6);
-      const screen = chartScreen(7, 2.4, 'BOLSA DE VALORES');
+      const screen = chartScreen(7, 2.4, (brand.exchange ?? 'Bolsa de Valores').toUpperCase());
       add(screen, 0, 2.2, -0.08);
-      const { mesh: tick, tex } = tickerBand('IW-BR ▲ 1,8%  TECH3 ▲ 2,1%  IW-500 ▼ 0,4%  ENRG3 ▲ 0,9%  AGRO3 ▲ 3,0%  IW-225 ▲ 0,6%', 8.6, 0.45);
+      const { mesh: tick, tex } = tickerBand(brand.ticker ?? 'IW-SOL ▲ 1,8%  TECH3 ▲ 2,1%  IW-500 ▼ 0,4%  ENRG3 ▲ 0,9%  AGRO3 ▲ 3,0%  IW-225 ▲ 0,6%', 8.6, 0.45);
       add(tick, 0, 3.75, -0.08);
       anims.push((_, dt) => (tex.offset.x += dt * 0.05));
       break;

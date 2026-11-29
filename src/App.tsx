@@ -4,7 +4,7 @@ import LumeWidget from './components/LumeWidget';
 import SettingsPanel from './components/SettingsPanel';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
-import { toast, useUI } from './store/ui';
+import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp } from './utils';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
@@ -68,12 +68,21 @@ function useDayClock(active: boolean) {
   const dayLength = useGame((s) => s.settings.dayLength);
   useEffect(() => {
     if (!active) return;
+    const STEP = 100;
+    let acc = 0;
+    let last = performance.now();
     const id = setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(1, (now - last) / 1000);
+      last = now;
       if (document.hidden) return;
+      acc += dt * clockSpeed(useUI.getState());
+      if (acc < Math.min(dayLength, 5)) return;
+      acc = 0;
       const news = useGame.getState().tick(1);
       if (news) toast({ icon: '📰', title: news.title, body: news.sectors.slice(0, 3).join(' · '), kind: 'news' });
       useNet.getState().publishListing();
-    }, Math.min(dayLength, 5) * 1000);
+    }, STEP);
     return () => clearInterval(id);
   }, [active, dayLength]);
 }

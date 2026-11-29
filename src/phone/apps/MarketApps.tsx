@@ -38,7 +38,7 @@ export function BolsaApp() {
       </div>
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'dos EUA' : tab === 'EUROPA' ? 'da Europa' : 'da Ásia'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os BDRs (aba 🇧🇷), negociados em IW$.
+          Ativos {tab === 'EUA' ? 'dos EUA' : tab === 'EUROPA' ? 'da Europa' : 'da Ásia'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba 🇧🇷), negociados em IW$.
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}

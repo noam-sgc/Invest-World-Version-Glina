@@ -182,7 +182,7 @@ function Glossary({ onTopic }: { onTopic: (t: string) => void }) {
   const list = GLOSSARY.filter((g) => !q || normalize(g.term + ' ' + g.def).includes(normalize(q)));
   return (
     <>
-      <input className="input" placeholder="Buscar termo (ex.: liquidez, token, BDR)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar no glossário" />
+      <input className="input" placeholder="Buscar termo (ex.: liquidez, token, RSDR)…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar no glossário" />
       <div className="grid c2">
         {list.map((g) => {
           const t = Object.values(TOPIC_MAP).find((x) => normalize(x.title).includes(normalize(g.term).split(' ')[0]));

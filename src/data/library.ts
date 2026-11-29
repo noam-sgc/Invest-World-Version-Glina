@@ -121,10 +121,10 @@ export const TOPICS: Topic[] = [
   // ---------------- Módulo 3 — Bolsa e fundos ----------------
   {
     id: 'bolsa-b3',
-    title: 'Bolsa de Valores e B3',
+    title: 'Bolsa de Valores',
     icon: '🏛️',
     explanation:
-      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. No Brasil, a bolsa é a B3. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
+      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. Cada país tem a sua: no jogo, a da República de Solara é a Bolsa de Solara. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
     analogy: 'A bolsa é como uma grande feira organizada: em vez de frutas, as barracas negociam pedacinhos de empresas, e o preço muda conforme a procura.',
     illustration: ['🏢 empresa abre capital', '🏛️ bolsa organiza', '🧑‍💼 corretora intermedeia', '🧑 investidor compra'],
     situation: 'No Centro Financeiro, observe as cotações mudando. Uma notícia boa sobre a TechNova faz mais pessoas quererem comprar — o preço sobe.',
@@ -138,7 +138,7 @@ export const TOPICS: Topic[] = [
       'Uma ação é uma pequena parte do capital de uma empresa. Quem tem ações se torna sócio e participa dos resultados: se a empresa cresce, a ação pode valorizar; se vai mal, pode desvalorizar. Dividendos são parte do lucro distribuída aos acionistas. Ganhos passados não garantem ganhos futuros, e é possível perder parte do dinheiro investido.',
     analogy: 'Ter uma ação é como ter uma fatia de uma pizza-empresa: se a pizzaria vende muito, sua fatia vale mais e ainda pode render "pedaços extras" (dividendos).',
     illustration: ['🍕 empresa', '🔪 dividida em ações', '🧑 você tem fatias', '💸 dividendos'],
-    situation: 'Você tem 10 ações da Energia Solar Brasil a IW$ 34. Se ela pagar IW$ 0,50 por ação em dividendos, quanto você recebe? (IW$ 5.)',
+    situation: 'Você tem 10 ações da Energia Solar Solara a IW$ 34. Se ela pagar IW$ 0,50 por ação em dividendos, quanto você recebe? (IW$ 5.)',
     question: { q: 'Dividendos são…', options: ['Uma taxa que o investidor paga', 'Parte do lucro distribuída aos acionistas', 'O preço da ação', 'Um tipo de empréstimo'], answer: 1, explanation: 'Quando a empresa lucra, pode distribuir parte do lucro aos sócios.' },
   },
   {
@@ -149,7 +149,7 @@ export const TOPICS: Topic[] = [
       'Um fundo junta o dinheiro de muitos investidores, que recebem cotas do fundo. ETF é um fundo negociado na bolsa que replica um índice — com uma cota você tem um pedacinho de muitas empresas. FII (fundo imobiliário) investe em imóveis ou títulos do setor e costuma distribuir rendimentos vindos de aluguéis. Fundos têm taxas e também têm riscos.',
     analogy: 'Um ETF é como uma cesta de frutas pronta: em vez de comprar cada fruta separadamente, você leva um pouco de tudo de uma vez.',
     illustration: ['🧺 cesta = fundo', '🍎🍌🍇 várias empresas', '🏢 FII = imóveis', '💰 aluguéis distribuídos'],
-    situation: 'Compare: comprar 1 ação da TechNova ou 1 cota do ETF Índice Brasil. Qual depende de uma só empresa?',
+    situation: 'Compare: comprar 1 ação da TechNova ou 1 cota do ETF Índice Solara. Qual depende de uma só empresa?',
     question: { q: 'Qual a principal característica de um ETF?', options: ['Garante lucro', 'Replica um índice com várias empresas', 'Só investe em imóveis', 'Não pode ser vendido'], answer: 1, explanation: 'ETFs acompanham índices, reunindo vários ativos em uma única cota.' },
   },
   {
@@ -348,7 +348,7 @@ export const TOPICS: Topic[] = [
     title: 'Bolsas internacionais',
     icon: '🗽',
     explanation:
-      'Além da B3, existem bolsas em todo o mundo: a NYSE e a Nasdaq (EUA), a Bolsa de Londres (Reino Unido) e a Bolsa de Tóquio (Japão), entre outras. Elas funcionam em fusos horários e moedas diferentes. A Nasdaq concentra muitas empresas de tecnologia.',
+      'Além da Bolsa de Solara, cada país do jogo tem a sua: a Techvânia Exchange, a Bolsa Real de Valorum, a Bolsa de Ferrovale, a Bolsa Coral e a Bolsa de Neo Kaze. Elas funcionam em fusos horários e moedas diferentes. A Techvânia Exchange concentra muitas empresas de tecnologia.',
     analogy: 'São como grandes feiras em cidades diferentes do mundo: cada uma tem seu horário de funcionamento e suas barracas típicas.',
     illustration: ['🗽 Nova York', '💻 Nasdaq', '🎡 Londres', '🗼 Tóquio'],
     situation: 'No app Bolsa, alterne entre os mercados EUA, Europa e Ásia e compare as empresas fictícias.',
@@ -367,14 +367,14 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'acoes-etfs-bdrs',
-    title: 'Ações, ETFs, BDRs e ADRs',
+    title: 'Ações, ETFs, RSDRs e ADRs',
     icon: '🌎',
     explanation:
-      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar BDRs, que são recibos negociados na bolsa brasileira, em reais, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos EUA que representam ações de empresas de fora dos EUA (inclusive brasileiras). O BDR varia com a ação lá fora E com o câmbio.',
-    analogy: 'O BDR é como um "vale" emitido no Brasil que representa um produto guardado lá fora: você negocia o vale aqui, em reais.',
-    illustration: ['🇺🇸 ação lá fora', '🏦 custódia', '🇧🇷 BDR na B3', '💱 câmbio influencia'],
-    situation: 'Compare no app Bolsa: CloudMax (em US$*, na bolsa dos EUA) e o BDR NUVM34 (em IW$, no Brasil).',
-    question: { q: 'Um BDR é…', options: ['Uma moeda digital', 'Um recibo negociado no Brasil que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'BDRs permitem acessar empresas estrangeiras pela bolsa brasileira.' },
+      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em IW$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos EUA que representam ações de empresas de fora dos EUA (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
+    analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em IW$.',
+    illustration: ['🇺🇸 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
+    situation: 'Compare no app Bolsa: CloudMax (em US$*, na bolsa dos EUA) e o RSDR NUVM34 (em IW$, na Bolsa de Solara).',
+    question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
   },
   {
     id: 'titulos-fundos-imoveis',
@@ -384,8 +384,8 @@ export const TOPICS: Topic[] = [
       'Outros países também têm renda fixa: títulos públicos (como os Treasuries dos EUA) e títulos de empresas (bonds). Há fundos internacionais, que investem em ativos de vários países, e investimentos imobiliários internacionais (como os REITs americanos, parecidos com os FIIs). Todos sofrem com os riscos do país e com a variação do câmbio.',
     analogy: 'É o mesmo cardápio de investimentos, mas em restaurantes de outros países — com outra moeda e outras regras.',
     illustration: ['📜 títulos EUA', '🧺 fundos globais', '🏢 imóveis (REITs)', '💱 câmbio'],
-    situation: 'No Tesouro, veja o título fictício dos EUA: rende em dólar. Se o real se valorizar, o ganho em reais diminui.',
-    question: { q: 'Um investimento em dólar pode render menos em reais quando…', options: ['O dólar sobe', 'O real se valoriza frente ao dólar (dólar cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar cai, os mesmos dólares valem menos reais.' },
+    situation: 'No Tesouro, veja o título fictício dos EUA: rende em dólar. Se o Real Solar se valorizar, o ganho em reais diminui.',
+    question: { q: 'Um investimento em dólar pode render menos em reais quando…', options: ['O dólar sobe', 'O Real Solar se valoriza frente ao dólar (dólar cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar cai, os mesmos dólares valem menos reais.' },
   },
   {
     id: 'riscos-internacionais',
@@ -415,7 +415,7 @@ export const TOPICS: Topic[] = [
     title: 'Diversificação entre moedas e ativos',
     icon: '🧺',
     explanation:
-      'Diversificar é combinar ativos que reagem de forma diferente aos acontecimentos: renda fixa e variável, Brasil e exterior, real e outras moedas, vários setores. Isso não garante ganhos — reduz a chance de um único problema destruir todo o patrimônio.',
+      'Diversificar é combinar ativos que reagem de forma diferente aos acontecimentos: renda fixa e variável, Solara e exterior, real e outras moedas, vários setores. Isso não garante ganhos — reduz a chance de um único problema destruir todo o patrimônio.',
     analogy: 'Um time só de atacantes faz gols, mas toma muitos; um time equilibrado tem defesa, meio e ataque.',
     illustration: ['🛡️ renda fixa', '⚔️ ações', '🌍 exterior', '💱 moedas'],
     situation: 'Monte uma carteira internacional simulada e veja como ela reage a diferentes cenários.',
@@ -485,7 +485,7 @@ export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'ADR', def: 'Recibo negociado nos EUA que representa ações de empresas de fora dos EUA.' },
   { term: 'Ativo', def: 'Qualquer bem ou direito com valor econômico: dinheiro, ações, imóveis, títulos.' },
   { term: 'Banco Central', def: 'Instituição que cuida da moeda do país, controla a inflação e define a taxa Selic.' },
-  { term: 'BDR', def: 'Recibo negociado na bolsa brasileira, em reais, que representa ações de empresas estrangeiras.' },
+  { term: 'RSDR', def: 'DR da República de Solara: recibo negociado na Bolsa de Solara, em IW$ (Real Solar), que representa ações de empresas estrangeiras.' },
   { term: 'Blockchain', def: 'Registro digital em blocos encadeados por hashes; alterações em blocos antigos ficam evidentes.' },
   { term: 'Câmbio', def: 'Troca de uma moeda por outra e o preço dessa troca.' },
   { term: 'Capital de giro', def: 'Dinheiro necessário para manter a empresa funcionando no dia a dia.' },

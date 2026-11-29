@@ -1,3 +1,4 @@
+import { usePauseClock } from '../store/ui';
 import { useMemo, useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../components/Charts';
 import { NumberInput } from '../components/Common';
@@ -73,6 +74,7 @@ export function MarketActivity() {
 }
 
 function EssentialQuiz() {
+  usePauseClock();
   const pick = useMemo(() => shuffle(SHOP_ITEMS).slice(0, 4), []);
   const [ans, setAns] = useState<Record<string, boolean>>({});
   return (
@@ -448,7 +450,7 @@ const WORLD_MARKETS: { id: Market; name: string; city: string; x: number; y: num
   { id: 'EUA', name: 'Nova York & Nasdaq', city: '🗽', x: 25, y: 38, idx: 'IDSP', desc: 'Maior mercado de ações do mundo. Nasdaq concentra tecnologia. Índices: IW-500, IW-30, IW-TEC.' },
   { id: 'EUROPA', name: 'Londres & Europa', city: '🎡', x: 48, y: 30, idx: 'EU50', desc: 'Bolsas tradicionais, moedas euro e libra. Empresas de luxo, energia e bancos.' },
   { id: 'ASIA', name: 'Tóquio & Ásia', city: '🗼', x: 82, y: 40, idx: 'IDJP', desc: 'Indústria, robótica e automóveis. Índice IW-225, inspirado no Nikkei.' },
-  { id: 'BR', name: 'São Paulo (B3)', city: '🇧🇷', x: 33, y: 68, idx: 'IWBR', desc: 'Bolsa brasileira. Agronegócio, mineração, bancos e energia. BDRs dão acesso a empresas estrangeiras em reais.' },
+  { id: 'BR', name: 'Porto Solar (Bolsa de Solara)', city: '☀️', x: 33, y: 68, idx: 'IWBR', desc: 'Bolsa de Solara. Agronegócio, mineração, bancos e energia. RSDRs dão acesso a empresas estrangeiras em reais.' },
 ];
 
 export function WorldMapActivity() {

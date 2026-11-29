@@ -19,7 +19,7 @@ export const CURRENCY_NAME: Record<string, string> = {
   GBP: 'Libra fictícia',
   JPY: 'Iene fictício',
 };
-export const CURRENCY_FLAG: Record<string, string> = { BRL: '🇧🇷', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵' };
+export const CURRENCY_FLAG: Record<string, string> = { BRL: '☀️', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵' };
 
 export const fxMoney = (v: number, c: string) =>
   `${CURRENCY_SYMBOL[c] ?? c} ${c === 'JPY' ? nf0.format(v) : nf2.format(v)}`;

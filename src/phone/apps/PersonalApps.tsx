@@ -24,7 +24,7 @@ const PART_COLORS: Record<string, string> = {
 const PART_LABEL: Record<string, string> = {
   caixa: 'Saldo disponível',
   rendaFixa: 'Renda fixa',
-  acoes: 'Ações e BDRs',
+  acoes: 'Ações e RSDRs',
   fundos: 'ETFs e FIIs',
   cotas: 'Cotas tokenizadas',
   moedas: 'Moedas estrangeiras',
@@ -131,7 +131,7 @@ function AssetsList() {
   });
   return (
     <div className="col" style={{ gap: 8 }}>
-      <div className="bold small">Ações, ETFs, FIIs e BDRs</div>
+      <div className="bold small">Ações, ETFs, FIIs e RSDRs</div>
       {rows.length === 0 && <div className="small muted">Nenhum ativo ainda. Abra o app Bolsa de Valores.</div>}
       {rows.map((r) => (
         <button key={r.id} className="list-item" onClick={() => useUI.getState().openPhone('bolsa', { asset: r.id })}>
