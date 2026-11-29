@@ -33,6 +33,8 @@ interface Props {
   theme?: CityTheme;
   /** empresas do jogador (aparecem na avenida, no shopping ou na rua do bairro) */
   companies?: PlayerCompanyInfo[];
+  /** terrenos do jogador (ids dos lotes) */
+  ownedLots?: string[];
   /** fachada de empresa ou morador perto do jogador */
   onNearSpot?: (spot: { kind: 'shop' | 'npc'; id: string; name: string } | null) => void;
   /** morador com quem o jogador está conversando (fica parado) */
@@ -58,10 +60,10 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
+export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo, firstPerson });
-  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, onNearSpot, talkingTo, firstPerson };
+  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson });
+  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson };
   const rigRef = useRef<CharacterRig | null>(null);
   const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const nameLabelRef = useRef<THREE.Sprite | null>(null);
@@ -215,7 +217,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const dz = -z / len;
       if (id === 'cidade') {
         // bairro Cidade do Dinheiro: arco, avenida, rua do bairro, casas e praça
-        const d = buildDistrict(scene, [x, z], env.color, theme, pavingTexture, propsRef.current.companies);
+        const d = buildDistrict(scene, [x, z], env.color, theme, pavingTexture, propsRef.current.companies, propsRef.current.ownedLots);
         district = d;
         archFront = d.archFront;
         d.colliders.forEach((c) => colliders.push(c));

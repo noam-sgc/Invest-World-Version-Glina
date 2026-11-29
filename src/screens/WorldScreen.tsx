@@ -7,6 +7,7 @@ import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
 import CityTutorial from '../components/CityTutorial';
+import { LotCard } from '../components/LotCard';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
@@ -140,12 +141,15 @@ export default function WorldScreen() {
   const myCompany = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
   const companies = useMemo(
-    () => [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c).map((c) => ({ id: c.id, name: c.name, color: c.color, zone: zoneOfLocation(c.location) })),
+    () => [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c).map((c) => ({ id: c.id, name: c.name, color: c.color, zone: zoneOfLocation(c.location), lotId: c.point?.lotId })),
     // reconstrói a cidade só quando muda a lista (nome, cor, ponto)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [[myCompany, ...(myOthers ?? [])].map((c) => (c ? `${c.id}${c.name}${c.color}${c.location}` : '')).join('|')],
+    [[myCompany, ...(myOthers ?? [])].map((c) => (c ? `${c.id}${c.name}${c.color}${c.location}${c.point?.lotId ?? ''}` : '')).join('|')],
   );
-  const companiesKey = companies.map((c) => c.id + c.name + c.color + c.zone).join('|');
+  const lotsRaw = useGame((s) => s.ownedLots);
+  const lotsKey = (lotsRaw ?? []).map((l) => l.id).join(',');
+  const ownedLots = useMemo(() => (lotsKey ? lotsKey.split(',') : []), [lotsKey]);
+  const companiesKey = companies.map((c) => c.id + c.name + c.color + c.zone + (c.lotId ?? '')).join('|') + '#' + lotsKey;
   const input = useRef<WorldInput>({ joy: { x: 0, y: 0 }, walkTo: null });
   const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   const [lowQ] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches);
@@ -216,7 +220,7 @@ export default function WorldScreen() {
         enter(near);
       } else if ((e.key === 'e' || e.key === 'Enter' || e.key === ' ') && spot) {
         e.preventDefault();
-        if (spot.kind === 'shop') u.enterStore(spot.id);
+        if (spot.kind === 'shop' && !spot.id.startsWith('lot:')) u.enterStore(spot.id);
         else setSpotOpen(spot);
       }
       if (e.key === 'c') u.openPhone();
@@ -251,7 +255,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
@@ -365,13 +369,13 @@ export default function WorldScreen() {
             <div className="enter-title">{spot.name}</div>
             <div className="tiny">{spot.kind === 'npc' ? 'Morador da cidade: pergunte sobre a estratégia e o patrimônio.' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
           </div>
-          {spot.kind === 'shop' && (
+          {spot.kind === 'shop' && !spot.id.startsWith('lot:') && (
             <button className="btn light sm" onClick={() => setSpotOpen(spot)}>
               ℹ️ Detalhes
             </button>
           )}
-          <button className="btn yellow" onClick={() => (spot.kind === 'shop' ? ui.enterStore(spot.id) : setSpotOpen(spot))}>
-            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : '🚪 Entrar'}
+          <button className="btn yellow" onClick={() => (spot.kind === 'shop' && !spot.id.startsWith('lot:') ? ui.enterStore(spot.id) : setSpotOpen(spot))}>
+            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : spot.id.startsWith('lot:') ? '🏗️ Ver terreno' : '🚪 Entrar'}
           </button>
         </div>
       )}
@@ -379,6 +383,8 @@ export default function WorldScreen() {
         <Modal title={<span>{spotOpen.kind === 'npc' ? '💬' : '🏢'} {spotOpen.name}</span>} onClose={() => setSpotOpen(null)}>
           {spotOpen.kind === 'npc' ? (
             <CitizenCard id={spotOpen.id} />
+          ) : spotOpen.id.startsWith('lot:') ? (
+            <LotCard id={spotOpen.id.slice(4)} onClose={() => setSpotOpen(null)} />
           ) : spotOpen.id.startsWith('my:') ? (
             <MyCompanyCard companyId={spotOpen.id.slice(3)} onClose={() => setSpotOpen(null)} />
           ) : (

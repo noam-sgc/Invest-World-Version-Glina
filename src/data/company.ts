@@ -102,10 +102,14 @@ export function withProducts(c: Company, products: Product[]): Company {
 export const SEGMENT_MAP = Object.fromEntries(SEGMENTS.map((s) => [s.id, s])) as Record<Segment, SegmentDef>;
 
 export const LOCATIONS = [
-  { id: 'bairro', name: 'Rua do Bairro', icon: '🏘️', rentMult: 0.7, demandMult: 0.85, cost: 500, desc: 'Aluguel barato, menos movimento.' },
-  { id: 'centro', name: 'Avenida Central', icon: '🏙️', rentMult: 1.0, demandMult: 1.15, cost: 1000, desc: 'Equilíbrio entre custo e movimento.' },
-  { id: 'shopping', name: 'Shopping Invest', icon: '🏬', rentMult: 1.7, demandMult: 1.6, cost: 2000, desc: 'Muito movimento, aluguel alto.' },
+  { id: 'bairro', name: 'Rua do Bairro', icon: '🏘️', rentMult: 0.7, demandMult: 0.85, cost: 500, buyPrice: 7000, desc: 'Aluguel barato, menos movimento.' },
+  { id: 'centro', name: 'Avenida Central', icon: '🏙️', rentMult: 1.0, demandMult: 1.15, cost: 1000, buyPrice: 14000, desc: 'Equilíbrio entre custo e movimento.' },
+  { id: 'shopping', name: 'Shopping Invest', icon: '🏬', rentMult: 1.7, demandMult: 1.6, cost: 2000, buyPrice: 26000, desc: 'Muito movimento, aluguel alto.' },
 ];
+
+/** Ponto próprio não paga aluguel, mas tem IPTU e manutenção (fração do aluguel). */
+export const OWN_POINT_UPKEEP = 0.15;
+export type PointMode = 'aluguel' | 'proprio' | 'terreno';
 
 export const UPGRADES = [
   { id: 'vitrine', name: 'Vitrine nova', icon: '🪟', cost: 600, demand: 0.15, costCut: 0, desc: '+15% clientes' },

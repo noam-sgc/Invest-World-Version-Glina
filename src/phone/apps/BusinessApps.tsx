@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
-import { customProductDef, FACTORY, LOCATIONS, PRODUCTION, PRODUCTS, productsOf, SEGMENTS, SEGMENT_MAP, UPGRADES, type ProductionMode } from '../../data/company';
+import { LOT_MAP, lotValue } from '../../data/lots';
+import { customProductDef, FACTORY, LOCATIONS, OWN_POINT_UPKEEP, type PointMode, PRODUCTION, PRODUCTS, productsOf, SEGMENTS, SEGMENT_MAP, UPGRADES, type ProductionMode } from '../../data/company';
 import { EXCHANGE_FEES, ipoFees, tradeFee } from '../../data/exchange';
 import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
@@ -38,7 +39,7 @@ export function CotaLegend() {
   );
 }
 
-function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: () => void } = {}) {
+function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; onCancel?: () => void; initialLot?: string } = {}) {
   const cash = useGame((s) => s.cash);
   const [name, setName] = useState('');
   const [segment, setSegment] = useState<Segment>('alimentacao');
@@ -51,10 +52,19 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
   };
   const [pick, setPick] = useState<PickedProduct>(() => firstOf('alimentacao'));
   const [production, setProduction] = useState<ProductionMode>('fornecedor');
+  const [pointMode, setPointMode] = useState<PointMode>(initialLot ? 'terreno' : 'aluguel');
+  const ownedRaw = useGame((s) => s.ownedLots);
+  const ownedLots = ownedRaw ?? [];
+  const co0 = useGame((s) => s.company);
+  const coRest = useGame((s) => s.otherCompanies);
+  const allCos = [co0, ...(coRest ?? [])];
+  const freeLots = ownedLots.filter((l) => !allCos.some((c) => c?.point?.lotId === l.id));
+  const [lotId, setLotId] = useState<string>(initialLot ?? '');
   const seg = SEGMENT_MAP[segment];
-  const location = LOCATIONS.find((l) => l.id === loc)!;
+  const location = LOCATIONS.find((l) => l.id === (pointMode === 'terreno' ? 'bairro' : loc))!;
   const unit = pick.unitCost * PRODUCTION[production].costMult;
-  const total = capital + location.cost + PRODUCTION[production].setup;
+  const pointCost = pointMode === 'aluguel' ? location.cost : pointMode === 'proprio' ? location.buyPrice : 2500;
+  const total = capital + pointCost + PRODUCTION[production].setup;
   return (
     <>
       <div className="notice info small">🏗️ Na prática (Empresas e sociedades): escolha um segmento, dê nome e identidade, escolha o ponto e invista o capital social inicial.</div>
@@ -101,6 +111,29 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
             </span>
           </button>
         ))}
+        <div className="bold small">Alugar ou comprar o ponto?</div>
+        <div className="col" role="radiogroup" aria-label="Ponto comercial: alugar ou comprar" style={{ gap: 6 }}>
+          {([
+            ['aluguel', '🔑 Alugar o ponto', `Paga ${money(location.cost)} de luvas e aluguel todo dia (≈ ${money(seg.rent * location.rentMult)}/dia). Pouco dinheiro no começo, mas o custo nunca acaba.`],
+            ['proprio', '🏠 Comprar o ponto', `Paga ${money(location.buyPrice)} agora e vira dono do imóvel: sem aluguel, só IPTU e manutenção (≈ ${money(seg.rent * location.rentMult * OWN_POINT_UPKEEP)}/dia). O imóvel entra no valor da empresa.`],
+            ['terreno', '🏗️ Construir no meu terreno', freeLots.length ? `Constrói a sede num terreno seu (${money(2500)} de obra), sem aluguel. Fica na rua do terreno.` : 'Você ainda não tem terreno livre. Compre um lote vazio na Rua Nova ou nas Travessas.'],
+          ] as [PointMode, string, string][]).map(([k, label, desc]) => (
+            <button key={k} role="radio" aria-checked={pointMode === k} disabled={k === 'terreno' && !freeLots.length} className={`opt ${pointMode === k ? 'sel' : ''}`} onClick={() => { setPointMode(k); if (k === 'terreno' && !lotId) setLotId(freeLots[0]?.id ?? ''); }} style={{ flexDirection: 'column', alignItems: 'flex-start', textAlign: 'left' }}>
+              <b>{label}</b>
+              <span className="tiny" style={{ fontWeight: 600 }}>{desc}</span>
+            </button>
+          ))}
+        </div>
+        {pointMode === 'terreno' && freeLots.length > 0 && (
+          <label className="field">
+            Qual terreno?
+            <select className="input" value={lotId} onChange={(e) => setLotId(e.target.value)}>
+              {freeLots.map((l) => (
+                <option key={l.id} value={l.id}>{LOT_MAP[l.id]?.street} · lote {l.id.toUpperCase()}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="field">
           Capital social (dinheiro que você coloca na empresa)
           <NumberInput value={capital} onChange={setCapital} />
@@ -110,11 +143,11 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
             <button key={c} className={`swatch ${color === c ? 'sel' : ''}`} style={{ background: c, width: 28, height: 28 }} onClick={() => setColor(c)} aria-label={`Cor ${c}`} />
           ))}
         </div>
-        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + ponto{PRODUCTION[production].setup ? ' + equipamentos' : ''}). Seu saldo: {money(cash)}.</div>
+        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + {pointMode === 'aluguel' ? 'luvas do ponto' : pointMode === 'proprio' ? 'compra do ponto' : 'obra'}{PRODUCTION[production].setup ? ' + equipamentos' : ''}). Seu saldo: {money(cash)}.</div>
         <button
           className="btn green big"
           onClick={() => {
-            const r = useGame.getState().createCompany(name, segment, loc, capital, color, pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined);
+            const r = useGame.getState().createCompany(name, segment, loc, capital, color, pick.name, production, pick.custom ? { name: pick.name, unitCost: pick.unitCost, refPrice: pick.refPrice } : undefined, { mode: pointMode, lotId });
             toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
             if (r.ok) onDone?.();
           }}
@@ -138,8 +171,9 @@ export function EmpresaApp() {
   const [transfer, setTransfer] = useState(500);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const others = useGame((s) => s.otherCompanies);
-  const [creating, setCreating] = useState(false);
-  if (!c || creating) return <CreateCompany onDone={() => setCreating(false)} onCancel={c ? () => setCreating(false) : undefined} />;
+  const params = useUI((s) => s.phoneParams);
+  const [creating, setCreating] = useState(params?.nova === '1');
+  if (!c || creating) return <CreateCompany initialLot={params?.lot} onDone={() => setCreating(false)} onCancel={c ? () => setCreating(false) : undefined} />;
   const seg = SEGMENT_MAP[c.segment];
   const hasPartners = (c.cotasEnabled && c.shareholders.length > 0) || (!!c.ipo && c.ipo.ownerShares < c.ipo.totalShares);
   const last = c.history.slice(-14);
@@ -295,6 +329,54 @@ export function EmpresaApp() {
 }
 
 /** Mudar a distribuição das cotas, desfazer a divisão em cotas e vender a empresa inteira. */
+/** Ponto comercial da empresa: alugado ou próprio. */
+function PointCard() {
+  const c = useGame((s) => s.company)!;
+  const seg = SEGMENT_MAP[c.segment];
+  const loc = LOCATIONS.find((l) => l.id === c.location) ?? LOCATIONS[1];
+  const own = c.point?.mode === 'proprio';
+  const rent = seg.rent * loc.rentMult;
+  return (
+    <section className="card-light col" aria-label="Ponto comercial">
+      <div className="bold small">{own ? '🏠 Ponto próprio' : '🔑 Ponto alugado'} · {c.point?.lotId ? `${LOT_MAP[c.point.lotId]?.street} (terreno seu)` : loc.name}</div>
+      {own ? (
+        <div className="small">Sem aluguel: a empresa paga só IPTU e manutenção (≈ {money(rent * OWN_POINT_UPKEEP)}/dia). O imóvel ({money(c.point!.value)}) faz parte do valor da empresa.</div>
+      ) : (
+        <>
+          <div className="small">Aluguel ≈ <b>{money(rent)}/dia</b> (≈ {money(rent * 30)} por mês). Comprando o ponto por <b>{money(loc.buyPrice)}</b>, o aluguel acaba e o custo cai para ≈ {money(rent * OWN_POINT_UPKEEP)}/dia — o dinheiro “se paga” em cerca de {Math.ceil(loc.buyPrice / (rent * (1 - OWN_POINT_UPKEEP)))} dias.</div>
+          <button className="btn sm" onClick={() => toastR(useGame.getState().buyCompanyPoint())}>🏠 Comprar o ponto com o caixa da empresa ({money(loc.buyPrice, false)})</button>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Terrenos do jogador (comprados nos lotes vazios da cidade). */
+function MyLots() {
+  const lotsRaw = useGame((s) => s.ownedLots);
+  const lots = lotsRaw ?? [];
+  const day = useGame((s) => s.day);
+  const co0 = useGame((s) => s.company);
+  const coRest = useGame((s) => s.otherCompanies);
+  const cos = [co0, ...(coRest ?? [])];
+  if (!lots.length) return <div className="tiny muted">🏗️ Dica: compre um lote vazio na Rua Nova ou nas Travessas e construa a sede da sua próxima empresa sem pagar aluguel.</div>;
+  return (
+    <section className="card-light col" aria-label="Meus terrenos">
+      <div className="bold small">🏗️ Meus terrenos</div>
+      {lots.map((l) => {
+        const used = cos.find((x) => x?.point?.lotId === l.id);
+        const v = lotValue(l.price, l.boughtDay, day);
+        return (
+          <div key={l.id} className="row small">
+            <span className="grow">{LOT_MAP[l.id]?.street} · {l.id.toUpperCase()} — vale ≈ <b>{money(v)}</b> (pagou {money(l.price)}){used ? ` · sede da ${used.name}` : ' · livre'}</span>
+            {!used && <button className="btn xs light" onClick={() => toastR(useGame.getState().sellLot(l.id))}>Vender</button>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 function CompanyControls() {
   const c = useGame((s) => s.company)!;
   const [withdraw, setWithdraw] = useState(0);
@@ -303,6 +385,8 @@ function CompanyControls() {
   const mineValue = c.ipo ? c.ipo.ownerShares * c.ipo.price : c.cotasEnabled ? c.ownerCotas * c.cotaPrice + (c.ownerCotas / c.totalCotas) * c.cash : companyValuation(c);
   return (
     <div className="col">
+      <PointCard />
+      <MyLots />
       {c.cotasEnabled && (
         <div className="card-light col">
           <div className="bold small">🎚️ Distribuição das cotas</div>

@@ -5,6 +5,7 @@ import { STOREFRONTS, type Storefront } from '../data/storefronts';
 import type { PlaceId } from '../types';
 import { cylM, facade, glass, holoSign, makeBuilding, makeLabel, makeLamp, makeTree, mat, metal, neon, rbox, sph } from './builders';
 import { makeGate, styleBuilding } from './styles';
+import { LOTS, RUA_NOVA_F, TRAVESSA_L, type Lot } from '../data/lots';
 
 /**
  * Bairro "Cidade do Dinheiro": arco de entrada, Avenida principal com as empresas da Bolsa,
@@ -34,6 +35,8 @@ export interface PlayerCompanyInfo {
   name: string;
   color: string;
   zone: 'avenida' | 'shopping' | 'bairro';
+  /** construída num terreno do jogador */
+  lotId?: string;
 }
 
 export interface DistrictResult {
@@ -57,7 +60,9 @@ export const AVENUE_END = 46;
 export const STREET_F = 51;
 export const PLAZA_F = 70;
 
-export function buildDistrict(scene: THREE.Scene, archPos: [number, number], color: string, theme: CityTheme, pavingTexture: (c: string) => THREE.Texture, companies: PlayerCompanyInfo[]): DistrictResult {
+export function buildDistrict(scene: THREE.Scene, archPos: [number, number], color: string, theme: CityTheme, pavingTexture: (c: string) => THREE.Texture, allCompanies: PlayerCompanyInfo[], ownedLots: string[] = []): DistrictResult {
+  const companies = allCompanies.filter((c) => !c.lotId);
+  const onLots = new Map(allCompanies.filter((c) => c.lotId).map((c) => [c.lotId!, c]));
   const [ax, az] = archPos;
   const len = Math.hypot(ax, az);
   const ux = ax / len; // para fora
@@ -85,7 +90,7 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
       const rz = z - az;
       const f = rx * ux + rz * uz;
       const l = rx * px + rz * pz;
-      return f > -3 && f < PLAZA_F + 14 && Math.abs(l) < 36;
+      return f > -3 && f < RUA_NOVA_F + 11 && Math.abs(l) < 47;
     },
   };
 
@@ -159,8 +164,8 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
   }
 
   // ---------- Rua do Bairro (rua transversal) ----------
-  groundPlane(STREET_F - 3.4, STREET_F + 3.4, -34, 34, sidewalk, 0.026);
-  groundPlane(STREET_F - 2.2, STREET_F + 2.2, -34, 34, asphalt, 0.031);
+  groundPlane(STREET_F - 3.4, STREET_F + 3.4, -TRAVESSA_L - 3.4, TRAVESSA_L + 3.4, sidewalk, 0.026);
+  groundPlane(STREET_F - 2.2, STREET_F + 2.2, -TRAVESSA_L - 2.2, TRAVESSA_L + 2.2, asphalt, 0.031);
   const streetSign = holoSign('RUA DO BAIRRO', '#15803d', 4, 0.75);
   const ssp = P(STREET_F - 3.8, 5.8);
   streetSign.position.set(ssp.x, 3, ssp.y);
@@ -267,6 +272,35 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
     res.labels.push([pid, lb]);
   }
 
+  // ---------- Rua Nova e Travessas: ruas novas com lotes vazios ----------
+  groundPlane(RUA_NOVA_F - 3.4, RUA_NOVA_F + 3.4, -TRAVESSA_L - 3.4, TRAVESSA_L + 3.4, sidewalk, 0.026);
+  groundPlane(RUA_NOVA_F - 2.2, RUA_NOVA_F + 2.2, -TRAVESSA_L - 2.2, TRAVESSA_L + 2.2, asphalt, 0.031);
+  for (const side of [-1, 1]) {
+    groundPlane(STREET_F, RUA_NOVA_F, side * TRAVESSA_L - 3.4, side * TRAVESSA_L + 3.4, sidewalk, 0.025);
+    groundPlane(STREET_F, RUA_NOVA_F, side * TRAVESSA_L - 2.2, side * TRAVESSA_L + 2.2, asphalt, 0.03);
+  }
+  const signs: [string, number, number][] = [['RUA NOVA', RUA_NOVA_F - 3.8, 5.8], ['TRAVESSA LESTE', 64, TRAVESSA_L - 3.8], ['TRAVESSA OESTE', 64, -TRAVESSA_L + 3.8]];
+  for (const [txt, f, l] of signs) {
+    const sg = holoSign(txt, '#15803d', 4, 0.75);
+    const q = P(f, l);
+    sg.position.set(q.x, 3, q.y);
+    sg.rotation.y = face(-ux, -uz);
+    scene.add(sg);
+  }
+  for (const lot of LOTS) {
+    const sgn = lot.alongL ? Math.sign(lot.l) : lot.side;
+    const dx = lot.alongL ? -px * sgn : -ux * sgn;
+    const dz = lot.alongL ? -pz * sgn : -uz * sgn;
+    const c = P(lot.f, lot.l);
+    const rot = face(dx, dz);
+    const co = onLots.get(lot.id);
+    if (co) {
+      placeStorefront(co, c, rot, true);
+      continue;
+    }
+    placeLot(lot, c, rot, ownedLots.includes(lot.id));
+  }
+
   // ---------- grafo de caminhada dos moradores ----------
   const node = (f: number, l: number, stop = false) => {
     res.nodes.push(P(f, l));
@@ -294,12 +328,59 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
   aveNodes.forEach((arr) => link(arr[arr.length - 1], mid));
   const walk = node(STREET_F + 8, 0);
   link(mid, walk);
+  // travessas e Rua Nova
+  const first = streetNodes[0];
+  const last = streetNodes[streetNodes.length - 1];
+  const loopNodes = [node(STREET_F, -TRAVESSA_L), node(RUA_NOVA_F, -TRAVESSA_L, true), node(RUA_NOVA_F, -12, true), node(RUA_NOVA_F, 12, true), node(RUA_NOVA_F, TRAVESSA_L, true), node(STREET_F, TRAVESSA_L)];
+  link(first, loopNodes[0]);
+  for (let i = 1; i < loopNodes.length; i++) link(loopNodes[i - 1], loopNodes[i]);
+  link(loopNodes[loopNodes.length - 1], last);
   const plazaN = node(PLAZA_F - 5, 0, true);
   link(walk, plazaN);
   [-1, 1].forEach((s) => {
     const n = node(PLAZA_F + 1, s * 6, true);
     link(plazaN, n);
   });
+
+  function placeLot(lot: Lot, c: THREE.Vector2, rot: number, owned: boolean) {
+    const g = new THREE.Group();
+    const dirt = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 7.6), new THREE.MeshStandardMaterial({ color: owned ? '#a3c585' : '#c8a978', roughness: 1 }));
+    dirt.rotation.x = -Math.PI / 2;
+    dirt.position.set(0, 0.035, -4);
+    dirt.receiveShadow = true;
+    g.add(dirt);
+    // cerquinha baixa nos fundos e laterais
+    const post = rbox(0.14, 0.7, 0.14, facade(owned ? '#15803d' : '#92400e'), 0.03);
+    for (let i = 0; i <= 6; i++) {
+      for (const [x, z] of [[-3.2 + i * (6.4 / 6), -7.8], [-3.2, -0.4 - i * (7.4 / 6)], [3.2, -0.4 - i * (7.4 / 6)]] as [number, number][]) {
+        const p = post.clone();
+        p.position.set(x, 0.35, z);
+        g.add(p);
+      }
+    }
+    // placa
+    const board = holoSign(owned ? 'SEU TERRENO' : 'LOTE À VENDA', owned ? '#15803d' : '#b45309', 2.6, 0.6);
+    board.position.set(-1.8, 1.7, -0.8);
+    g.add(board);
+    const pole = cylM(0.05, 0.05, 1.6, metal(), 6);
+    pole.position.set(-1.8, 0.8, -0.8);
+    g.add(pole);
+    if (!owned) {
+      // monte de terra e um cone: obra possível
+      const mound = sph(0.9, facade('#a16207'));
+      mound.scale.set(1.4, 0.45, 1);
+      mound.position.set(1.2, 0.1, -4.6);
+      g.add(mound);
+    }
+    g.position.set(c.x, 0, c.y);
+    g.rotation.y = rot;
+    g.traverse((o) => (o.userData.shop = `lot:${lot.id}`));
+    scene.add(g);
+    res.clickables.push(g);
+    const fx = Math.sin(rot);
+    const fz = Math.cos(rot);
+    res.shops.push({ id: `lot:${lot.id}`, x: c.x + fx * 0.8, z: c.y + fz * 0.8, name: owned ? `Seu terreno (${lot.street})` : `Lote à venda · ${lot.street}` });
+  }
 
   function placeStorefront(sf: Storefront | PlayerCompanyInfo, c: THREE.Vector2, rot: number, small = false) {
     const mine = !('sign' in sf);
