@@ -171,6 +171,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     }
     if (a.kind === 'library') {
       if (a.target.startsWith('sim:')) ui.openLibrary(null, 'simuladores');
+      else if (a.target.startsWith('tab:')) ui.openLibrary(null, a.target.slice(4));
       else ui.openLibrary(a.target);
     } else if (a.kind === 'app') {
       if (useUI.getState().screen === 'world') ui.openPhone(a.target as AppId);

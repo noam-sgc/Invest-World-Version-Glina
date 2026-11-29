@@ -264,7 +264,32 @@ export interface LumeMemory {
   pendingQuiz?: string; // topicId
   pendingItem?: QuizItem; // questão do banco aguardando resposta
   seen?: string[];
+  /** pedido de explicação aguardando: explicar no chat ou ir para a Biblioteca */
+  pendingExplain?: { query: string; target: string; label: string };
 }
+
+const EXPLAIN_CHIPS = ['Me explique sobre investimentos internacionais', 'Me explique sobre investimentos nacionais', 'Me explique como funciona uma ação'];
+const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let skipExplainAsk = false;
+
+/** Respostas prontas para os pedidos de explicação mais comuns. */
+const EXPLAIN_TEXT: { test: RegExp; text: string; chips: string[] }[] = [
+  {
+    test: /internaciona|exterior|fora do pais|outro pais/,
+    text: '🌍 **Investimentos internacionais** são aplicações em ativos de outros países: ações e fundos de fora, títulos estrangeiros, ou RSDRs (recibos negociados aqui que representam ações de fora). Pontos-chave:\n• **Câmbio**: o resultado depende do preço do ativo E da moeda — o dólar pode ajudar ou atrapalhar.\n• **Diversificação**: você não fica dependente de um só país.\n• **Custos e regras**: spread, taxas, impostos e a corretora precisa ser regulada.\n• **Offshore** é uma estrutura (empresa no exterior) para organizar patrimônio — legal quando declarada, não é sinônimo de esconder dinheiro.\n• **Tokenização** registra a posse em blockchain, mas não elimina o risco da empresa nem do câmbio.',
+    chips: ['O que é RSDR?', 'O que é risco cambial?', 'O que é offshore?'],
+  },
+  {
+    test: /naciona|no brasil|em solara|aqui no pais|do pais/,
+    text: '🏠 **Investimentos nacionais** são feitos no seu próprio país e na sua moeda:\n• **Renda fixa**: poupança, CDB, Tesouro — você empresta dinheiro e recebe juros (mais previsível).\n• **Renda variável**: ações, fundos imobiliários e ETFs — o preço sobe e desce com os resultados e as notícias.\n• **Cotas**: frações de uma empresa ou fundo; cotas tokenizadas têm a posse registrada em blockchain.\n• **Registro**: quem guarda a informação de que o ativo é seu (bolsa, corretora, blockchain).\n• Comece pela **reserva de emergência**, depois diversifique conforme seus objetivos e prazo.',
+    chips: ['O que é CDB?', 'O que é reserva de emergência?', 'O que é diversificação?'],
+  },
+  {
+    test: /\bacao\b|\bacoes\b/,
+    text: '📈 **Uma ação** é um pedacinho de uma empresa de capital aberto, negociado na Bolsa:\n• Quem compra vira **sócio(a)**: participa dos lucros (dividendos) e também dos prejuízos.\n• O **preço muda** todo dia conforme oferta e procura, resultados e notícias.\n• Você compra e vende pela **corretora** (no jogo, o app IW Investimentos), pagando taxas.\n• A posse fica **registrada** na Bolsa/depositária, no seu nome.\n• Não há garantia de ganho: dá para perder dinheiro. Diversificar ajuda a reduzir o risco.\n• Diferente de uma **cota de empresa fechada**: a ação tem mercado aberto e regras de informação mais rígidas.',
+    chips: ['O que são dividendos?', 'Ação é igual a cota?', 'Como compro uma ação no jogo?'],
+  },
+];
 
 
 // ---------------- Navegação (o Lume muda o guia conforme o que o jogador quer fazer) ----------------
@@ -339,6 +364,43 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   index();
   const t = understand(raw);
   if (!t) return { text: 'Pode perguntar! Estou aqui para ajudar com educação financeira e com o jogo. 🌍', chips: defaultChips(ctx) };
+
+  // Pedido de explicação: o Lume pergunta se explica no chat ou leva para a Biblioteca
+  const pr = plain(raw);
+  if (mem.pendingExplain) {
+    const pe = mem.pendingExplain;
+    if (/biblioteca|leva|abr(e|ir)|modul|aula/.test(pr)) {
+      mem.pendingExplain = undefined;
+      return { text: `Ótimo! 📚 Abrindo a Biblioteca Financeira em **${pe.label}**: lá tem módulos completos, mini-aulas narradas, atividades e quizzes.`, chips: [], action: { label: `Abrir ${pe.label}`, kind: 'library', target: pe.target } };
+    }
+    if (/aqui|chat|explica|pode|sim|resum/.test(pr)) {
+      mem.pendingExplain = undefined;
+      skipExplainAsk = true;
+      try {
+        return think(pe.query, ctx, mem);
+      } finally {
+        skipExplainAsk = false;
+      }
+    }
+    mem.pendingExplain = undefined;
+  }
+  const explainAsk = /^(me )?(explique|explica|explicar|ensina|ensine|me ensina|me fala sobre|fala sobre)\b|^como funciona/.test(pr);
+  if (explainAsk && !skipExplainAsk) {
+    const target = /internaciona|exterior|fora do pais/.test(pr) ? { target: 'tab:internacional', label: 'Curso de Investimento Internacional' } : /naciona/.test(pr) ? { target: 'tab:nacional', label: 'Curso de Investimento Nacional' } : /\bacao\b|\bacoes\b/.test(pr) ? { target: 'acoes-dividendos', label: TOPIC_MAP['acoes-dividendos']?.title ?? 'Ações' } : (() => {
+      const hit = search(t, 1)[0];
+      const topicId = hit?.doc.topicId;
+      return topicId && TOPIC_MAP[topicId] ? { target: topicId, label: TOPIC_MAP[topicId].title } : { target: 'tab:modulos', label: 'Módulos' };
+    })();
+    mem.pendingExplain = { query: raw, ...target };
+    return {
+      text: `Boa pergunta! 😊 Como você prefere?\n• 💬 **Explico aqui no chat**, de forma rápida e resumida;\n• 📚 **Vamos à Biblioteca Financeira** (${target.label}), onde há conteúdos mais amplos, módulos, atividades e mini-aulas sobre o assunto.`,
+      chips: ['💬 Explica aqui no chat', '📚 Me leva para a Biblioteca'],
+    };
+  }
+  if (skipExplainAsk) {
+    const ex = EXPLAIN_TEXT.find((e) => e.test.test(pr));
+    if (ex) return { text: `${ex.text}\n\nQuer se aprofundar? Posso abrir a Biblioteca Financeira.`, chips: [...ex.chips.slice(0, 2), 'Abrir na Biblioteca'], action: { label: 'Abrir a Biblioteca', kind: 'library', target: /internaciona|exterior/.test(pr) ? 'tab:internacional' : /naciona/.test(pr) ? 'tab:nacional' : 'tab:modulos' } };
+  }
 
   // Resposta a uma questão do banco
   if (mem.pendingItem && /^[a-d]\)?$/i.test(raw.trim())) {
@@ -552,8 +614,8 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-export function defaultChips(ctx: LumeContext): string[] {
-  const base = ['Qual minha próxima missão?', 'O que é uma cota tokenizada?', 'Me faz uma pergunta'];
+function contextChips(ctx: LumeContext): string[] {
+  const base = [...EXPLAIN_CHIPS, 'Qual minha próxima missão?', 'Me faz uma pergunta'];
   if (ctx.building === 'cambio') return ['O que é spread?', 'Quanto é 100 dólares em reais?', 'Por que o dólar sobe?'];
   if (ctx.building === 'banco') return ['O que é liquidez?', 'Quanto rende 1000 a 10% por 3 anos?', 'O que é CDB?'];
   if (ctx.building === 'financeiro') return ['O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
@@ -562,6 +624,11 @@ export function defaultChips(ctx: LumeContext): string[] {
   if (ctx.building === 'global') return ['Como investir no exterior?', 'O que é RSDR?', 'O que é risco cambial?'];
   if (ctx.building === 'cidade') return ['Como montar um orçamento?', 'O que é reserva de emergência?', 'O que é inflação?'];
   return base;
+}
+
+export function defaultChips(ctx: LumeContext): string[] {
+  const c = contextChips(ctx);
+  return c.includes(EXPLAIN_CHIPS[0]) ? c : [...c, ...EXPLAIN_CHIPS];
 }
 
 /** Dicas proativas ao entrar em prédios, abrir apps ou ficar parado. */
