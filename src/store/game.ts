@@ -103,7 +103,7 @@ export interface GameState {
   learned: LearnedFact[];
   /** terrenos comprados na cidade */
   ownedLots?: { id: string; price: number; boughtDay: number }[];
-  /** Real Solar (RS$) guardado em espécie enquanto você está no exterior */
+  /** Real Solario (SR$) guardado em espécie enquanto você está no exterior */
   homeCash?: number;
   /** tutorial animado da cidade já visto nesta jornada */
   tutorialDone?: boolean;
@@ -280,7 +280,7 @@ export const priceBRL = (s: Pick<GameState, 'market'>, assetId: string) => {
 };
 
 /**
- * Cotação do dia da moeda local de um país (quantos RS$ vale 1 unidade).
+ * Cotação do dia da moeda local de um país (quantos SR$ vale 1 unidade).
  * Moedas que acompanham uma moeda internacional usam a cotação do mercado; as outras oscilam sozinhas.
  */
 export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: CountryId): number {
@@ -368,7 +368,7 @@ export interface GameActions {
   convert: (from: 'BRL' | Currency, to: 'BRL' | Currency, amount: number) => Result;
   createCompany: (name: string, segment: Segment, locationId: string, capital: number, color: string, productName?: string, production?: ProductionMode, custom?: CustomProduct, point?: { mode: PointMode; lotId?: string }) => Result;
   buyLot: (id: string) => Result;
-  /** no exterior: troca moeda local por RS$ (true) ou RS$ por moeda local (false); valor em RS$ internos */
+  /** no exterior: troca moeda local por SR$ (true) ou SR$ por moeda local (false); valor em SR$ internos */
   exchangeHome: (buy: boolean, amount: number) => Result;
   /** compra um importado pagando com a moeda local (com câmbio) ou com saldo na moeda de origem (sem câmbio) */
   buyImported: (name: string, currency: Currency, price: number, payWith: 'local' | 'fx') => Result;
@@ -442,20 +442,20 @@ export const useGame = create<GameState & GameActions>()(
       setTutorialDone: (v) => set({ tutorialDone: v }),
       exchangeHome: (buy, amount) => {
         const s = get();
-        if (s.country === 'solara') return fail('Aqui o Real Solar já é a moeda local.');
+        if (s.country === 'solara') return fail('Aqui o Real Solario já é a moeda local.');
         if (amount <= 0) return fail('Escolha um valor.');
         if (buy) {
           if (s.cash < amount) return fail('Saldo insuficiente.');
           const got = Math.round(amount * (1 - FX_SPREAD) * 100) / 100;
           set({ cash: s.cash - amount, homeCash: (s.homeCash ?? 0) + got });
-          get().tx(`Câmbio: comprou RS$ ${got.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
-          return ok(`Você comprou RS$ ${got.toFixed(2)} (spread de ${(FX_SPREAD * 100).toFixed(0)}%).`);
+          get().tx(`Câmbio: comprou SR$ ${got.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
+          return ok(`Você comprou SR$ ${got.toFixed(2)} (spread de ${(FX_SPREAD * 100).toFixed(0)}%).`);
         }
-        if ((s.homeCash ?? 0) < amount) return fail('Você não tem esse tanto de RS$.');
+        if ((s.homeCash ?? 0) < amount) return fail('Você não tem esse tanto de SR$.');
         const got = Math.round(amount * (1 - FX_SPREAD) * 100) / 100;
         set({ cash: s.cash + got, homeCash: (s.homeCash ?? 0) - amount });
-        get().tx(`Câmbio: vendeu RS$ ${amount.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
-        return ok('Câmbio feito: seus RS$ viraram moeda local.');
+        get().tx(`Câmbio: vendeu SR$ ${amount.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
+        return ok('Câmbio feito: seus SR$ viraram moeda local.');
       },
       buyImported: (name, currency, price, payWith) => {
         const s = get();
@@ -513,7 +513,7 @@ export const useGame = create<GameState & GameActions>()(
       setCountry: (country) => {
         const s = get();
         if (country === 'solara' && (s.homeCash ?? 0) > 0) {
-          // de volta para casa: o RS$ guardado volta a ser dinheiro comum
+          // de volta para casa: o SR$ guardado volta a ser dinheiro comum
           set({ cash: s.cash + (s.homeCash ?? 0), homeCash: 0 });
         }
         const cashNow = get().cash;
@@ -522,7 +522,7 @@ export const useGame = create<GameState & GameActions>()(
           const fee = Math.round(cashNow * 0.01 * 100) / 100;
           set({ country, cash: cashNow - fee });
           const rate = localRateOf(s, country);
-          get().tx(`Câmbio na viagem para ${COUNTRY_MAP[country].city}: 1 ${COUNTRY_MAP[country].symbol} = RS$ ${rate.toFixed(rate < 0.1 ? 4 : 3)} (1% de taxa)`, -fee, 'cambio');
+          get().tx(`Câmbio na viagem para ${COUNTRY_MAP[country].city}: 1 ${COUNTRY_MAP[country].symbol} = SR$ ${rate.toFixed(rate < 0.1 ? 4 : 3)} (1% de taxa)`, -fee, 'cambio');
         } else set({ country });
         const g = get();
         setLocalCurrency(COUNTRY_MAP[country].symbol, localRateOf(g, country), COUNTRY_MAP[country].fx.tie ?? null);
@@ -719,7 +719,7 @@ export const useGame = create<GameState & GameActions>()(
           const got = amount * fxBid(s, from);
           set({ cash: s.cash + got, fxBalance: { ...s.fxBalance, [from]: s.fxBalance[from] - amount } });
           get().tx(`Câmbio: vendeu ${amount.toFixed(2)} ${from} a ${fxBid(s, from).toFixed(4)}`, got, 'cambio');
-          return ok(`Você recebeu IW$ ${got.toFixed(2)}.`);
+          return ok(`Você recebeu SR$ ${got.toFixed(2)}.`);
         }
         // moeda estrangeira -> moeda estrangeira (passa pelo real, paga spread duas vezes)
         const f = from as Currency;
@@ -748,7 +748,7 @@ export const useGame = create<GameState & GameActions>()(
         const loc = LOCATIONS.find((l) => l.id === (pm === 'terreno' ? 'bairro' : locationId)) ?? LOCATIONS[1];
         const pointCost = pm === 'aluguel' ? loc.cost : pm === 'proprio' ? loc.buyPrice : BUILD_COST;
         const total = capital + pointCost + mode.setup;
-        if (capital < 500) return fail('Capital social mínimo: IW$ 500.');
+        if (capital < 500) return fail('Capital social mínimo: SR$ 500.');
         if (s.cash < total) return fail(`Você precisa de ${total.toFixed(0)} (capital + ${pm === 'aluguel' ? 'luvas do ponto' : pm === 'proprio' ? 'compra do ponto' : 'construção no terreno'}${mode.setup ? ' + equipamentos' : ''}).`);
         const initialStock = Math.min(40, Math.floor((capital * 0.4) / Math.max(0.5, unitCost)));
         const company: Company = {
@@ -1279,7 +1279,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const meanRevert = ((a.basePrice - prev) / a.basePrice) * 0.01;
     let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0);
     if (a.id === 'NUVM34') {
-      // RSDR acompanha a ação nos EUA e o câmbio
+      // RSDR acompanha a ação em Techvânia e o câmbio
       continue;
     }
     if (a.kind === 'fii') r += (m.selic > 12 ? -0.0006 : 0.0002);

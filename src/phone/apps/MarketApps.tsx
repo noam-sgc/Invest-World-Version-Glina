@@ -66,7 +66,7 @@ export function BolsaApp() {
       </div>
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'dos EUA' : tab === 'EUROPA' ? 'da Europa' : 'da Ásia'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba 🇧🇷), negociados em IW$.
+          Ativos {tab === 'EUA' ? 'de Techvânia' : tab === 'EUROPA' ? 'de Valorum' : 'de Zefíria'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba ☀️), negociados em SR$.
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
@@ -159,7 +159,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <div className="small">
             Valor: <b>{localFmt(a, cost)}</b> · Taxa da Bolsa ({(EXCHANGE_FEES.trade * 100).toFixed(2)}%): <b>{localFmt(a, tradeFee(cost))}</b>
             <br />
-            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'em IW$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
+            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'em SR$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
           </div>
           <div className="row">
             <button className="btn green grow" onClick={() => trade('buy')}>
@@ -296,7 +296,7 @@ export function TesouroApp() {
               Simulação: em 1 ano, com a taxa de hoje, {d.currency ? fxMoney(amount, d.currency) : money(amount)} viraria cerca de <b>{d.currency ? fxMoney(oneYear, d.currency) : money(oneYear)}</b> (antes de impostos). Taxas pós-fixadas mudam com a Selic.
             </div>
             {(d.kind === 'prefixado' || d.kind === 'ipca') && <div className="notice warn small">Títulos prefixados e IPCA+ podem valer menos se vendidos antes do vencimento (marcação a mercado).</div>}
-            {d.currency && <div className="notice warn small">Rende em dólar: se o dólar cair frente ao real, o valor em IW$ diminui (risco cambial).</div>}
+            {d.currency && <div className="notice warn small">Rende em dólar siliciano: se o dólar siliciano cair frente ao real solario, o valor em SR$ diminui (risco cambial).</div>}
             <button
               className="btn green"
               onClick={() => {
@@ -378,7 +378,7 @@ export function CambioApp() {
   const s = useGame();
   const country = COUNTRY_MAP[s.country];
   const tie = localTie() as Currency | null;
-  const rate = localRate(); // RS$ por 1 unidade local
+  const rate = localRate(); // SR$ por 1 unidade local
   // moedas que dá para comprar aqui: todas menos a própria moeda local
   const list = (Object.keys(s.market.fx) as Currency[]).filter((c) => c !== tie);
   const [curSel, setCur] = useState<Currency>('USD');
@@ -397,7 +397,7 @@ export function CambioApp() {
     <>
       <div className="notice info small">
         📍 Você está em <b>{country.city}</b>: a moeda local é o <b>{country.currency}</b>.
-        {s.country !== 'solara' && <> Hoje, 1 {sym} = RS$ {num(rate, dec(rate))} (a cotação muda todo dia).</>} As cotações abaixo estão em {sym}.
+        {s.country !== 'solara' && <> Hoje, 1 {sym} = SR$ {num(rate, dec(rate))} (a cotação muda todo dia).</>} As cotações abaixo estão em {sym}.
       </div>
       {s.country !== 'solara' && <HomeCurrency />}
       <div className="col" style={{ gap: 6 }}>
@@ -456,7 +456,7 @@ export function CambioApp() {
       </div>
       <div className="card-light small">
         <div className="bold">📦 Impacto no preço de importados</div>
-        Um fone importado de Techvânia custa T$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Techno subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
+        Um fone importado de Techvânia custa SD$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Dólar Siliciano subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
       </div>
       <div className="card-light small">
         <div className="bold">Seus saldos em outras moedas (fictícios)</div>
@@ -472,19 +472,19 @@ export function CambioApp() {
   );
 }
 
-/** No exterior: trocar moeda local por Real Solar (a moeda de casa) também é câmbio. */
+/** No exterior: trocar moeda local por Real Solario (a moeda de casa) também é câmbio. */
 function HomeCurrency() {
   const cash = useGame((s) => s.cash);
   const home = useGame((s) => s.homeCash ?? 0);
-  const [amt, setAmt] = useState(200);
+  const [amt, setAmt] = useState(() => fromLocal(200));
   const rate = localRate();
   const sym = localSymbol();
-  const perRs = 1 / rate; // unidades locais por 1 RS$
+  const perRs = 1 / rate; // unidades locais por 1 SR$
   return (
-    <section className="card-light col" aria-label="Real Solar">
-      <div className="bold">☀️ Real Solar (RS$) — sua moeda de casa</div>
+    <section className="card-light col" aria-label="Real Solario">
+      <div className="bold">☀️ Real Solario (SR$) — sua moeda de casa</div>
       <div className="small">
-        1 RS$ = {sym} {num(perRs, perRs < 0.1 ? 4 : 3)} · você tem <b>RS$ {num(home, 2)}</b> guardados. Comprar RS$ aqui também é câmbio: paga spread.
+        1 SR$ = {sym} {num(perRs, perRs < 0.1 ? 4 : 3)} · você tem <b>SR$ {num(home, 2)}</b> guardados. Comprar SR$ aqui também é câmbio: paga spread.
       </div>
       <label className="field">
         Valor em {sym} (saldo {money(cash)})
@@ -492,13 +492,13 @@ function HomeCurrency() {
       </label>
       <div className="row wrap">
         <button className="btn sm yellow" onClick={() => { const r = useGame.getState().exchangeHome(true, amt); toast({ icon: r.ok ? '💱' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' }); }}>
-          {sym} → RS$
+          {sym} → SR$
         </button>
         <button className="btn sm light" disabled={home <= 0} onClick={() => { const r = useGame.getState().exchangeHome(false, Math.min(home, amt)); toast({ icon: r.ok ? '💱' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' }); }}>
-          RS$ → {sym}
+          SR$ → {sym}
         </button>
       </div>
-      <div className="tiny muted">Ao voltar para Solara, os RS$ guardados voltam a ser dinheiro comum.</div>
+      <div className="tiny muted">Ao voltar para Solara, os SR$ guardados voltam a ser dinheiro comum.</div>
     </section>
   );
 }

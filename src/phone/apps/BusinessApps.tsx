@@ -455,7 +455,7 @@ function CompanyCotas() {
             <input type="range" min={Math.ceil(total * 0.01)} max={total} value={keep} onChange={(e) => setKeep(+e.target.value)} />
           </label>
           <label className="field">
-            Valor inicial por cota (IW$)
+            Valor inicial por cota (SR$)
             <NumberInput money value={price} onChange={setPrice} />
           </label>
           <CotaGrid total={total} owner={keep} mine={0} others={0} />

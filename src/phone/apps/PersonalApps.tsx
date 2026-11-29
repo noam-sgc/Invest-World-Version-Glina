@@ -329,7 +329,7 @@ export function MetasApp() {
         <input className="input" placeholder="Ex.: Fone novo, viagem, reserva de emergência" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
         <div className="row">
           <label className="field grow">
-            Valor alvo (IW$)
+            Valor alvo (SR$)
             <NumberInput money value={target} onChange={setTarget} />
           </label>
         </div>
@@ -414,7 +414,7 @@ export function NoticiasApp() {
           <div className="bold">{inflation.toFixed(2)}%</div>
         </div>
         <div className="card-light" style={{ padding: 8 }}>
-          <div className="tiny muted bold">DÓLAR*</div>
+          <div className="tiny muted bold">DÓLAR SILICIANO*</div>
           <div className="bold">{usd.toFixed(2)}</div>
         </div>
       </div>

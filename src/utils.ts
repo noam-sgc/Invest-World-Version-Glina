@@ -7,11 +7,11 @@ const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
 /**
  * Moeda local da cidade em que o jogador está.
- * Internamente todos os valores ficam em Real Solar (RS$); na tela eles aparecem convertidos
+ * Internamente todos os valores ficam em Real Solario (SR$); na tela eles aparecem convertidos
  * pela cotação do dia da moeda local (que sobe e desce como qualquer câmbio).
  */
-let LOCAL_SYMBOL = 'RS$';
-let LOCAL_RATE = 1; // quantos RS$ vale 1 unidade da moeda local
+let LOCAL_SYMBOL = 'SR$';
+let LOCAL_RATE = 1; // quantos SR$ vale 1 unidade da moeda local
 let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR em Valorum)
 export const localSymbol = () => LOCAL_SYMBOL;
 export const localRate = () => LOCAL_RATE;
@@ -23,9 +23,9 @@ export function setLocalCurrency(sym: string, rate = 1, tie: string | null = nul
 }
 /** @deprecated use setLocalCurrency */
 export const setLocalSymbol = (sym: string) => setLocalCurrency(sym, LOCAL_RATE, LOCAL_TIE);
-/** RS$ (valor interno) → moeda local. */
+/** SR$ (valor interno) → moeda local. */
 export const toLocal = (v: number) => v / LOCAL_RATE;
-/** moeda local → RS$ (valor interno). */
+/** moeda local → SR$ (valor interno). */
 export const fromLocal = (v: number) => v * LOCAL_RATE;
 /** Valor na moeda local da cidade atual (convertido pela cotação do dia). */
 export const money = (v: number, decimals = true) => `${LOCAL_SYMBOL} ${(decimals ? nf2 : nf0).format(v / LOCAL_RATE)}`;
@@ -37,14 +37,14 @@ export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}
  * Moedas internacionais do Planeta Lume (todas fictícias, sem relação com países reais).
  * As chaves internas (USD, EUR, GBP, JPY) são só identificadores do código.
  */
-export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'RS$', USD: 'T$', EUR: 'Vl', GBP: 'Ar', JPY: 'Zf' };
-export const CURRENCY_CODE: Record<string, string> = { BRL: 'RSL', USD: 'TCN', EUR: 'VLR', GBP: 'ARN', JPY: 'ZFR' };
+export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
+export const CURRENCY_CODE: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
 export const CURRENCY_NAME: Record<string, string> = {
-  BRL: 'Real Solar (RS$) · Solara',
-  USD: 'Techno (T$) · Techvânia',
-  EUR: 'Valor (Vl) · Valorum',
-  GBP: 'Aurin (Ar) · Aurora',
-  JPY: 'Zéfiro (Zf) · Zefíria',
+  BRL: 'Real Solario (SR$) · Solara',
+  USD: 'Dólar Siliciano (SD$) · Techvânia',
+  EUR: 'Euro Valoriano (EV€) · Valorum',
+  GBP: 'Libra Boreal (LB£) · Aurora',
+  JPY: 'Iene Zefírio (Z¥) · Zefíria',
 };
 export const CURRENCY_FLAG: Record<string, string> = { BRL: '☀️', USD: '💠', EUR: '🏛️', GBP: '❄️', JPY: '🌬️' };
 

@@ -16,7 +16,7 @@ export interface Citizen {
   avatar: AvatarConfig;
   profile: CitizenProfile;
   strategy: string;
-  cash: number; // dinheiro e renda fixa (IW$)
+  cash: number; // dinheiro e renda fixa (SR$)
   fixedIncome: number;
   holdings: { assetId: string; qty: number }[]; // ações, ETFs, FIIs, RSDRs
   cotas: { companyId: string; qty: number }[]; // cotas tokenizadas (Mercado de Cotas)
@@ -132,16 +132,16 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'kenji',
     name: 'Kenji Mori',
-    job: 'Engenheiro da Sakura Robotics',
+    job: 'Engenheiro da Lótus Robotics',
     avatar: av(8),
     profile: 'moderado',
-    strategy: 'Diversifico entre países: um pouco em Solara, Nippora e Techvânia, para não depender de uma só moeda.',
+    strategy: 'Diversifico entre países: um pouco em Solara, Zefíria e Techvânia, para não depender de uma só moeda.',
     cash: 1500,
     fixedIncome: 6000,
     holdings: [{ assetId: 'ROBO', qty: 20 }, { assetId: 'KAZE', qty: 15 }, { assetId: 'ASIA', qty: 5 }, { assetId: 'NUVM34', qty: 10 }],
     cotas: [{ companyId: 'pixelgames', qty: 10 }],
     owns: [],
-    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na Bolsa de Solara.', 'Quando o Iene Kaze sobe, minhas ações de Nippora valem mais em IW$.', 'Diversificar entre países reduz riscos concentrados.'],
+    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na Bolsa de Solara.', 'Quando o Iene Zefírio sobe, minhas ações de Zefíria valem mais em SR$.', 'Diversificar entre países reduz riscos concentrados.'],
   },
   {
     id: 'lu',
@@ -169,7 +169,7 @@ export const CITIZENS: Citizen[] = [
     holdings: [{ assetId: 'ENRG3', qty: 60 }, { assetId: 'AGRO3', qty: 40 }, { assetId: 'MINR3', qty: 30 }, { assetId: 'SAUD3', qty: 25 }],
     cotas: [{ companyId: 'mundotech', qty: 8 }],
     owns: [],
-    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar alto ajuda quem exporta, como a AgroVale.', 'Nunca coloque todos os ovos na mesma cesta!'],
+    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar Siliciano alto ajuda quem exporta, como a AgroVale.', 'Nunca coloque todos os ovos na mesma cesta!'],
   },
   {
     id: 'clara',
