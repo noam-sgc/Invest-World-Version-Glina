@@ -307,7 +307,7 @@ export const NAV: { place: string; name: string; does: string; words: string[] }
   { place: 'cambio', name: 'Centro de Câmbio', does: 'trocar moedas, ver o spread e o efeito do dólar siliciano nos importados', words: ['cambio', 'dolar', 'euro', 'moeda', 'trocar dinheiro', 'viajar', 'viagem', 'spread', 'importad'] },
   { place: 'global', name: 'Centro Global', does: 'investir no exterior, ver bolsas internacionais e offshore', words: ['exterior', 'internacional', 'offshore', 'outro pais', 'mundo', 'global', 'rsdr', 'fora do pais'] },
   { place: 'conectada', name: 'Economia Global Conectada', does: 'acompanhar notícias e cenários econômicos', words: ['noticia', 'economia', 'cenario', 'crise', 'telao'] },
-  { place: 'biblioteca', name: 'Biblioteca Financeira', does: 'estudar os módulos, ver mini-aulas e fazer quizzes', words: ['biblioteca', 'estudar', 'ler', 'modulo', 'livro', 'glossario'] },
+  { place: 'biblioteca', name: 'Biblioteca Financeira', does: 'estudar os módulos, assistir às aulas e fazer quizzes', words: ['biblioteca', 'estudar', 'ler', 'modulo', 'livro', 'glossario'] },
   { place: 'mercado', name: 'Mercado', does: 'fazer compras comparando preços e pagar no caixa', words: ['mercado', 'supermercado', 'compras', 'comida', 'feira', 'comparar preco'] },
   { place: 'shopping', name: 'Shopping', does: 'comprar roupas, brinquedos e celulares e ver lojas de marcas', words: ['shopping', 'roupa', 'tenis', 'brinquedo', 'celular novo', 'loja', 'parcel'] },
   { place: 'restaurante', name: 'Restaurante', does: 'servir-se no buffet, comer e pagar a conta', words: ['restaurante', 'comer', 'almocar', 'jantar', 'fome', 'buffet', 'lanche'] },
@@ -375,7 +375,7 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     const pe = mem.pendingExplain;
     if (/biblioteca|leva|abr(e|ir)|modul|aula/.test(pr)) {
       mem.pendingExplain = undefined;
-      return { text: `Ótimo! 📚 Abrindo a Biblioteca Financeira em **${pe.label}**: lá tem módulos completos, mini-aulas narradas, atividades e quizzes.`, chips: [], action: { label: `Abrir ${pe.label}`, kind: 'library', target: pe.target } };
+      return { text: `Ótimo! 📚 Abrindo a Biblioteca Financeira em **${pe.label}**: lá tem módulos completos, aulas narradas, atividades e quizzes.`, chips: [], action: { label: `Abrir ${pe.label}`, kind: 'library', target: pe.target } };
     }
     if (/aqui|chat|explica|pode|sim|resum/.test(pr)) {
       mem.pendingExplain = undefined;
