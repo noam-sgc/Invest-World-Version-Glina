@@ -123,7 +123,7 @@ export function BudgetActivity() {
       <div className="card-light col">
         <label className="field">
           Receita mensal (mesada, salário…)
-          <NumberInput value={plan.income} onChange={(v) => setPlan({ ...plan, income: v })} />
+          <NumberInput money value={plan.income} onChange={(v) => setPlan({ ...plan, income: v })} />
         </label>
         {plan.items.map((it, i) => (
           <div key={it.name} className="row small">
@@ -131,7 +131,7 @@ export function BudgetActivity() {
               {it.kind === 'necessario' ? '🏠' : it.kind === 'superfluo' ? '🎉' : '🐷'} {it.name}
             </span>
             <div style={{ width: 110 }}>
-              <NumberInput value={it.amount} onChange={(v) => upd(i, v)} />
+              <NumberInput money value={it.amount} onChange={(v) => upd(i, v)} />
             </div>
           </div>
         ))}
@@ -176,8 +176,8 @@ export function InflationActivity() {
           <input type="range" min={1} max={20} value={years} onChange={(e) => setYears(+e.target.value)} />
         </label>
         <MultiLine series={[{ data, color: '#dc2626' }, { data: power, color: '#2563eb' }]} height={110} />
-        <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Preço de uma cesta que hoje custa IW$ 100: <b>{money(data[years])}</b></div>
-        <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> O que IW$ 100 "parados" compram em valores de hoje: <b>{money(power[years])}</b></div>
+        <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Preço de uma cesta que hoje custa SR$ 100: <b>{money(data[years])}</b></div>
+        <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> O que SR$ 100 "parados" compram em valores de hoje: <b>{money(power[years])}</b></div>
         <div className="notice warn small">Dinheiro parado perde poder de compra. Para proteger, o rendimento precisa ser maior que a inflação — mas sempre considerando riscos.</div>
         <button className="btn xs light" onClick={() => useGame.getState().markSimulator('inflacao')}>✔ Entendi</button>
       </div>
@@ -277,7 +277,7 @@ export function PortfolioCompare() {
   return (
     <div className="card-light col">
       <div className="bold">🧺 Carteira concentrada × diversificada</div>
-      <div className="small">IW$ 1.000 em uma única ação de tecnologia (vermelho) × divididos em 5 ativos: a mesma ação, um ETF, renda fixa, um FII e uma ação estrangeira (azul). No dia {sim.crashDay}, a empresa de tecnologia tem um problema grave.</div>
+      <div className="small">SR$ 1.000 em uma única ação de tecnologia (vermelho) × divididos em 5 ativos: a mesma ação, um ETF, renda fixa, um FII e uma ação estrangeira (azul). No dia {sim.crashDay}, a empresa de tecnologia tem um problema grave.</div>
       <MultiLine series={[{ data: sim.concentrated, color: '#dc2626' }, { data: sim.diversified, color: '#2563eb' }]} height={120} />
       <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Concentrada: <b>{money(fc)}</b> ({pct(fc / 1000 - 1)})</div>
       <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> Diversificada: <b>{money(fd)}</b> ({pct(fd / 1000 - 1)})</div>
@@ -447,10 +447,10 @@ export function SecurityActivity() {
 // ================= Centro Global =================
 
 const WORLD_MARKETS: { id: Market; name: string; city: string; x: number; y: number; idx: string; desc: string }[] = [
-  { id: 'EUA', name: 'Nova York & Nasdaq', city: '🗽', x: 25, y: 38, idx: 'IDSP', desc: 'Maior mercado de ações do mundo. Nasdaq concentra tecnologia. Índices: IW-500, IW-30, IW-TEC.' },
-  { id: 'EUROPA', name: 'Londres & Europa', city: '🎡', x: 48, y: 30, idx: 'EU50', desc: 'Bolsas tradicionais, moedas euro e libra. Empresas de luxo, energia e bancos.' },
-  { id: 'ASIA', name: 'Tóquio & Ásia', city: '🗼', x: 82, y: 40, idx: 'IDJP', desc: 'Indústria, robótica e automóveis. Índice IW-225, inspirado no Nikkei.' },
-  { id: 'BR', name: 'Porto Solar (Bolsa de Solara)', city: '☀️', x: 33, y: 68, idx: 'IWBR', desc: 'Bolsa de Solara. Agronegócio, mineração, bancos e energia. RSDRs dão acesso a empresas estrangeiras em reais.' },
+  { id: 'EUA', name: 'Nova Silício & bolsa de tecnologia de Techvânia', city: '💠', x: 25, y: 38, idx: 'IDSP', desc: 'Maior mercado de ações do mundo. bolsa de tecnologia de Techvânia concentra tecnologia. Índices: IW-500, IW-30, IW-TEC.' },
+  { id: 'EUROPA', name: 'Fiordelux & Valorum', city: '🏛️', x: 48, y: 30, idx: 'EU50', desc: 'Bolsas tradicionais, moedas euro valoriano e libra boreal. Empresas de luxo, energia e bancos.' },
+  { id: 'ASIA', name: 'Neo Zéfiro & Zefíria', city: '🌬️', x: 82, y: 40, idx: 'IDJP', desc: 'Indústria, robótica e automóveis. Índice IW-225.' },
+  { id: 'BR', name: 'Porto Solar (Bolsa de Solara)', city: '☀️', x: 33, y: 68, idx: 'IWBR', desc: 'Bolsa de Solara. Agronegócio, mineração, bancos e energia. RSDRs dão acesso a empresas estrangeiras em reais solarios.' },
 ];
 
 export function WorldMapActivity() {
@@ -529,7 +529,7 @@ export function ScenarioActivity() {
         </div>
         {company && <div className="notice info small">Sua empresa ({company.name}) {scenario.effect.demand ? (scenario.effect.demand > 0 ? 'tende a vender mais' : 'tende a vender menos') : 'não é afetada diretamente'} neste cenário.</div>}
       </div>
-      <div className="bold">O que você faria com uma carteira de IW$ 10.000?</div>
+      <div className="bold">O que você faria com uma carteira de SR$ 10.000?</div>
       {CHOICES.map((c) => (
         <button key={c.id} className={`quiz-opt ${choice === c.id ? 'sel' : ''}`} disabled={!!choice} onClick={() => { setChoice(c.id); useGame.getState().addScenarioDecision(scenario.key, c.id); }}>
           {c.icon} {c.label}

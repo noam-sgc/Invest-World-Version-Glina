@@ -249,7 +249,7 @@ export function BancoApp() {
       <div className="card-light col">
         <div className="bold">🐷 Poupança</div>
         <div className="row">
-          <NumberInput value={amount} onChange={setAmount} />
+          <NumberInput money value={amount} onChange={setAmount} />
           <button
             className="btn green sm"
             onClick={() => {
@@ -329,8 +329,8 @@ export function MetasApp() {
         <input className="input" placeholder="Ex.: Fone novo, viagem, reserva de emergência" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
         <div className="row">
           <label className="field grow">
-            Valor alvo (IW$)
-            <NumberInput value={target} onChange={setTarget} />
+            Valor alvo (SR$)
+            <NumberInput money value={target} onChange={setTarget} />
           </label>
         </div>
         <div className="row wrap">
@@ -372,7 +372,7 @@ export function MetasApp() {
               <div className="notice ok small">🎉 Meta alcançada! Você pode resgatar o valor guardado.</div>
             ) : (
               <div className="row">
-                <NumberInput value={contrib[g.id] ?? 50} onChange={(v) => setContrib({ ...contrib, [g.id]: v })} />
+                <NumberInput money value={contrib[g.id] ?? 50} onChange={(v) => setContrib({ ...contrib, [g.id]: v })} />
                 <button
                   className="btn sm"
                   disabled={cash <= 0}
@@ -414,7 +414,7 @@ export function NoticiasApp() {
           <div className="bold">{inflation.toFixed(2)}%</div>
         </div>
         <div className="card-light" style={{ padding: 8 }}>
-          <div className="tiny muted bold">DÓLAR*</div>
+          <div className="tiny muted bold">DÓLAR SILICIANO*</div>
           <div className="bold">{usd.toFixed(2)}</div>
         </div>
       </div>

@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { useGame, fxAsk } from '../store/game';
 import { toast } from '../store/ui';
-import { money, uid } from '../utils';
+import { CURRENCY_FLAG, CURRENCY_NAME, fxMoney, localTie, money, uid } from '../utils';
+import type { Currency } from '../types';
 import { BUFFET_ITEMS, BUFFET_PRICE_KG, INSTALLMENTS, PRATO_FEITO, SHELVES, STORES, installmentPlan, type Variant } from './data';
 
 // ------------------------------------------------------------------
@@ -396,32 +397,56 @@ export function StorePanel({ store }: { store: string }) {
 
 export function ImportsPanel() {
   const s = useGame();
-  const rate = fxAsk(s, 'USD');
-  const items = [
-    { name: 'Fone importado', icon: '🎧', usd: 50 },
-    { name: 'Console de videogame', icon: '🎮', usd: 400 },
-    { name: 'Tênis importado', icon: '👟', usd: 120 },
-    { name: 'Livro estrangeiro', icon: '📘', usd: 25 },
+  const tie = localTie() as Currency | null;
+  const items: { name: string; icon: string; cur: Currency; price: number }[] = [
+    { name: 'Fone de Techvânia', icon: '🎧', cur: 'USD', price: 50 },
+    { name: 'Console de videogame', icon: '🎮', cur: 'USD', price: 400 },
+    { name: 'Bolsa de grife de Valorum', icon: '👜', cur: 'EUR', price: 180 },
+    { name: 'Tênis de Valorum', icon: '👟', cur: 'EUR', price: 110 },
+    { name: 'Casaco de Aurora', icon: '🧥', cur: 'GBP', price: 90 },
+    { name: 'Robô de brinquedo de Zefíria', icon: '🤖', cur: 'JPY', price: 6500 },
+    { name: 'Livro de Zefíria', icon: '📘', cur: 'JPY', price: 2200 },
   ];
+  const buy = (i: (typeof items)[number], payWith: 'local' | 'fx') => {
+    const r = useGame.getState().buyImported(i.name, i.cur, i.price, payWith);
+    toast({ icon: r.ok ? '🛍️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+  };
   return (
     <div className="col">
-      <div className="notice info small">Produtos importados custam em dólar. O preço em IW$ depende da cotação (hoje {rate.toFixed(3)} com spread).</div>
-      {items.map((i) => (
-        <div key={i.name} className="card-light row">
-          <span style={{ fontSize: 30 }}>{i.icon}</span>
-          <div className="grow">
-            <b>{i.name}</b>
-            <div className="small muted">US$* {i.usd.toFixed(2)}</div>
+      <div className="notice info small">
+        Cada importado tem preço na moeda do país de origem. Você pode pagar com a <b>moeda local</b> (a loja faz o câmbio e cobra o spread) ou com o seu <b>saldo naquela moeda</b> (comprado antes no Câmbio).
+      </div>
+      {items.map((i) => {
+        const ask = fxAsk(s, i.cur);
+        const local = i.cur === tie;
+        const bal = s.fxBalance[i.cur] ?? 0;
+        return (
+          <div key={i.name} className="card-light col" style={{ gap: 6 }}>
+            <div className="row">
+              <span style={{ fontSize: 30 }} aria-hidden="true">{i.icon}</span>
+              <div className="grow">
+                <b>{i.name}</b>
+                <div className="small muted">{CURRENCY_FLAG[i.cur]} {fxMoney(i.price, i.cur)} · {CURRENCY_NAME[i.cur]}</div>
+              </div>
+              <div className="right small">
+                Hoje: <b>{money(i.price * ask)}</b>
+                <br />
+                <span className="down">Se a moeda subir 10%: {money(i.price * ask * 1.1)}</span>
+              </div>
+            </div>
+            <div className="row wrap">
+              <button className="btn xs" onClick={() => buy(i, 'local')}>
+                {local ? `Pagar ${money(i.price * s.market.fx[i.cur])} (moeda daqui, sem câmbio)` : `Pagar ${money(i.price * ask)} (com câmbio)`}
+              </button>
+              {!local && (
+                <button className="btn xs light" disabled={bal < i.price} onClick={() => buy(i, 'fx')} title={bal < i.price ? 'Saldo insuficiente nessa moeda' : ''}>
+                  Pagar {fxMoney(i.price, i.cur)} do meu saldo ({fxMoney(bal, i.cur)})
+                </button>
+              )}
+            </div>
           </div>
-          <div className="right small">
-            Hoje: <b>{money(i.usd * rate)}</b>
-            <br />
-            <span className="down">Se o dólar subir 10%: {money(i.usd * rate * 1.1)}</span>
-            <br />
-            <span className="up">Se cair 10%: {money(i.usd * rate * 0.9)}</span>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

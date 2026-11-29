@@ -268,14 +268,14 @@ function FxSim() {
   return (
     <div className="card-light col">
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <label className="field">Valor em IW$<NumberInput value={brl} onChange={setBrl} /></label>
-        <label className="field">Cotação do dólar<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
+        <label className="field">Valor em SR$<NumberInput value={brl} onChange={setBrl} /></label>
+        <label className="field">Cotação do dólar siliciano<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
       </div>
       <label className="field">
-        Variação do dólar até você converter de volta: {change > 0 ? '+' : ''}{change}%
+        Variação do dólar siliciano até você converter de volta: {change > 0 ? '+' : ''}{change}%
         <input type="range" min={-20} max={20} value={change} onChange={(e) => setChange(+e.target.value)} />
       </label>
-      <div className="small">1) Comprando a {ask.toFixed(3)}: você recebe <b>US$* {usd.toFixed(2)}</b></div>
+      <div className="small">1) Comprando a {ask.toFixed(3)}: você recebe <b>SD$ {usd.toFixed(2)}</b></div>
       <div className="small">2) Vendendo a {bid.toFixed(3)}: volta <b>{money(back)}</b> ({pct(back / brl - 1)})</div>
       <div className="notice info small">Mesmo com variação 0%, você perde ~{(FX_SPREAD * 100).toFixed(0)}% pelo spread de ida e volta. A variação cambial pode aumentar ou reduzir o resultado — é o risco cambial.</div>
     </div>
@@ -292,7 +292,7 @@ function CotaSim() {
   const m = Math.min(mine, maxMine);
   return (
     <div className="card-light col">
-      <div className="notice info small">Exemplo do jogo: Mundo Tech tem 100 cotas a IW$ 10. A dona mantém 60 e oferece 40. Você compra 10 → 10%.</div>
+      <div className="notice info small">Exemplo do jogo: Mundo Tech tem 100 cotas a SR$ 10. A dona mantém 60 e oferece 40. Você compra 10 → 10%.</div>
       <label className="field">Total de cotas: {total}<input type="range" min={10} max={500} step={10} value={total} onChange={(e) => { setTotal(+e.target.value); setOwner(Math.min(owner, +e.target.value)); }} /></label>
       <label className="field">Cotas do dono: {owner}<input type="range" min={1} max={total} value={owner} onChange={(e) => setOwner(+e.target.value)} /></label>
       <label className="field">Cotas que você compra: {m}<input type="range" min={0} max={maxMine} value={m} onChange={(e) => setMine(+e.target.value)} /></label>

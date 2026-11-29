@@ -173,14 +173,14 @@ const GENERATORS: Partial<Record<Concept, () => QuizItem | null>> = {
     const n = rint(2, 5);
     const comp = P * Math.pow(1 + r, n);
     const simp = P * (1 + r * n);
-    return numericQ('juros', `🧮 IW$ ${P.toLocaleString('pt-BR')} aplicados a ${Math.round(r * 100)}% ao ano, com juros compostos, por ${n} anos, viram aproximadamente:`, comp, [simp, P * Math.pow(1 + r, n - 1), P * (1 + r) * n], money, `${P} × (1 + ${r.toFixed(2)})^${n} ≈ ${comp.toFixed(2)}. Com juros simples seriam ${simp.toFixed(2)}.`);
+    return numericQ('juros', `🧮 SR$ ${P.toLocaleString('pt-BR')} aplicados a ${Math.round(r * 100)}% ao ano, com juros compostos, por ${n} anos, viram aproximadamente:`, comp, [simp, P * Math.pow(1 + r, n - 1), P * (1 + r) * n], money, `${P} × (1 + ${r.toFixed(2)})^${n} ≈ ${comp.toFixed(2)}. Com juros simples seriam ${simp.toFixed(2)}.`);
   },
   cambio: () => {
     const amount = rint(5, 40) * 100;
     const rate = rint(380, 620) / 100;
     const spread = rint(2, 6) / 100;
     const got = amount / (rate * (1 + spread / 2));
-    return numericQ('cambio', `💱 O dólar comercial está a ${rate.toFixed(2)} e a casa de câmbio cobra spread de ${Math.round(spread * 100)}% (metade na venda). Com ${amount.toLocaleString('pt-BR')} em moeda local, você compra cerca de:`, got, [amount / rate, amount * rate, amount / (rate * (1 + spread))], (v) => `US$ ${v.toFixed(2)}`, `${amount} ÷ (${rate.toFixed(2)} × ${(1 + spread / 2).toFixed(3)}) ≈ ${got.toFixed(2)}.`);
+    return numericQ('cambio', `💱 O dólar siliciano comercial está a ${rate.toFixed(2)} e a casa de câmbio cobra spread de ${Math.round(spread * 100)}% (metade na venda). Com ${amount.toLocaleString('pt-BR')} em moeda local, você compra cerca de:`, got, [amount / rate, amount * rate, amount / (rate * (1 + spread))], (v) => `SD$ ${v.toFixed(2)}`, `${amount} ÷ (${rate.toFixed(2)} × ${(1 + spread / 2).toFixed(3)}) ≈ ${got.toFixed(2)}.`);
   },
   inflacao: () => {
     const nom = rint(6, 16) / 100;
@@ -193,7 +193,7 @@ const GENERATORS: Partial<Record<Concept, () => QuizItem | null>> = {
     const mine = rint(1, Math.floor(total / 4));
     const profit = rint(10, 90) * 100;
     const part = (mine / total) * profit;
-    return numericQ('cota', `🍕 Uma empresa limitada tem ${total} cotas e distribuiu IW$ ${profit.toLocaleString('pt-BR')} de lucro. Quem tem ${mine} cotas recebe:`, part, [(mine / 100) * profit, profit / mine, (mine / total) * 100], money, `${mine} ÷ ${total} = ${((mine / total) * 100).toFixed(2)}% de ${profit}.`);
+    return numericQ('cota', `🍕 Uma empresa limitada tem ${total} cotas e distribuiu SR$ ${profit.toLocaleString('pt-BR')} de lucro. Quem tem ${mine} cotas recebe:`, part, [(mine / 100) * profit, profit / mine, (mine / total) * 100], money, `${mine} ÷ ${total} = ${((mine / total) * 100).toFixed(2)}% de ${profit}.`);
   },
   carteira: () => {
     const w = rint(10, 60) / 100;
@@ -205,18 +205,18 @@ const GENERATORS: Partial<Record<Concept, () => QuizItem | null>> = {
     const v = rint(20, 300) * 100;
     if (Math.random() < 0.5) {
       const fee = v * EXCHANGE_FEES.trade * 2;
-      return numericQ('bolsa', `🏛️ Você comprou IW$ ${v.toLocaleString('pt-BR')} em ações e depois vendeu pelo mesmo valor. Com taxa de negociação de ${(EXCHANGE_FEES.trade * 100).toFixed(2)}% em cada operação, quanto pagou de taxas no total?`, fee, [fee / 2, v * EXCHANGE_FEES.trade * 10, v * 0.03], money, `${(EXCHANGE_FEES.trade * 100).toFixed(2)}% × ${v} × 2 operações.`);
+      return numericQ('bolsa', `🏛️ Você comprou SR$ ${v.toLocaleString('pt-BR')} em ações e depois vendeu pelo mesmo valor. Com taxa de negociação de ${(EXCHANGE_FEES.trade * 100).toFixed(2)}% em cada operação, quanto pagou de taxas no total?`, fee, [fee / 2, v * EXCHANGE_FEES.trade * 10, v * 0.03], money, `${(EXCHANGE_FEES.trade * 100).toFixed(2)}% × ${v} × 2 operações.`);
     }
     const offer = v * 10;
     const fees = EXCHANGE_FEES.listing + offer * (EXCHANGE_FEES.underwriting + EXCHANGE_FEES.registration);
-    return numericQ('bolsa', `🔔 Uma empresa vai abrir capital vendendo IW$ ${offer.toLocaleString('pt-BR')} em ações. Taxas: listagem IW$ ${EXCHANGE_FEES.listing}, coordenador ${(EXCHANGE_FEES.underwriting * 100).toFixed(0)}% e registro ${(EXCHANGE_FEES.registration * 100).toFixed(1)}%. Quanto ela paga de taxas?`, fees, [offer * EXCHANGE_FEES.underwriting, fees - EXCHANGE_FEES.listing, offer * 0.1], money, 'Listagem fixa + percentuais sobre o valor da oferta.');
+    return numericQ('bolsa', `🔔 Uma empresa vai abrir capital vendendo SR$ ${offer.toLocaleString('pt-BR')} em ações. Taxas: listagem SR$ ${EXCHANGE_FEES.listing}, coordenador ${(EXCHANGE_FEES.underwriting * 100).toFixed(0)}% e registro ${(EXCHANGE_FEES.registration * 100).toFixed(1)}%. Quanto ela paga de taxas?`, fees, [offer * EXCHANGE_FEES.underwriting, fees - EXCHANGE_FEES.listing, offer * 0.1], money, 'Listagem fixa + percentuais sobre o valor da oferta.');
   },
   acao: () => {
     const qty = rint(5, 60);
     const buy = rint(800, 4000) / 100;
     const sell = buy * (1 + rint(-30, 40) / 100);
     const res = (sell - buy) * qty;
-    return numericQ('acao', `📄 Você comprou ${qty} ações a ${money(buy)} e vendeu a ${money(sell)}. O resultado, sem taxas, foi:`, res === 0 ? 0.01 : res, [sell - buy, sell * qty - buy, (sell - buy) * qty * 1.5], (v) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v)).replace('IW$ ', 'IW$ ')}`, `(${sell.toFixed(2)} − ${buy.toFixed(2)}) × ${qty}.`);
+    return numericQ('acao', `📄 Você comprou ${qty} ações a ${money(buy)} e vendeu a ${money(sell)}. O resultado, sem taxas, foi:`, res === 0 ? 0.01 : res, [sell - buy, sell * qty - buy, (sell - buy) * qty * 1.5], (v) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v)).replace('SR$ ', 'SR$ ')}`, `(${sell.toFixed(2)} − ${buy.toFixed(2)}) × ${qty}.`);
   },
   diversificacao: () => {
     const wa = rint(2, 8) / 10;
@@ -230,20 +230,20 @@ const GENERATORS: Partial<Record<Concept, () => QuizItem | null>> = {
     const n = pick([6, 10, 12, 18, 24]);
     const parc = (price * (1 + rint(8, 45) / 100)) / n;
     const extra = parc * n - price;
-    return numericQ('credito', `💳 Um produto custa IW$ ${price.toLocaleString('pt-BR')} à vista ou ${n}× de IW$ ${parc.toFixed(2)}. Quanto você paga a mais no parcelado?`, extra, [parc, extra / n, parc * n], money, `${n} × ${parc.toFixed(2)} − ${price} = ${extra.toFixed(2)}.`);
+    return numericQ('credito', `💳 Um produto custa SR$ ${price.toLocaleString('pt-BR')} à vista ou ${n}× de SR$ ${parc.toFixed(2)}. Quanto você paga a mais no parcelado?`, extra, [parc, extra / n, parc * n], money, `${n} × ${parc.toFixed(2)} − ${price} = ${extra.toFixed(2)}.`);
   },
   orcamento: () => {
     const renda = rint(15, 80) * 100;
     const kind = pick([0.5, 0.3, 0.2]);
     const label = kind === 0.5 ? 'necessidades' : kind === 0.3 ? 'desejos' : 'poupar e investir';
-    return numericQ('orcamento', `📒 Pela regra 50/30/20, com renda de IW$ ${renda.toLocaleString('pt-BR')}, quanto vai para ${label}?`, renda * kind, [renda * 0.5, renda * 0.3, renda * 0.2, renda * 0.25].filter((x) => x !== renda * kind), money, `${Math.round(kind * 100)}% de ${renda}.`);
+    return numericQ('orcamento', `📒 Pela regra 50/30/20, com renda de SR$ ${renda.toLocaleString('pt-BR')}, quanto vai para ${label}?`, renda * kind, [renda * 0.5, renda * 0.3, renda * 0.2, renda * 0.25].filter((x) => x !== renda * kind), money, `${Math.round(kind * 100)}% de ${renda}.`);
   },
   empreender: () => {
     const rec = rint(20, 90) * 100;
     const cmv = rec * rint(35, 60) / 100;
     const fix = rint(3, 15) * 100;
     const lucro = rec - cmv - fix;
-    return numericQ('empreender', `🏪 Uma loja faturou IW$ ${rec.toLocaleString('pt-BR')}, gastou IW$ ${Math.round(cmv).toLocaleString('pt-BR')} com mercadorias e IW$ ${fix.toLocaleString('pt-BR')} de aluguel. O lucro foi:`, lucro === 0 ? 1 : lucro, [rec - cmv, rec - fix, rec], (v) => (v >= 0 ? money(v) : `prejuízo de ${money(-v)}`), 'Lucro = receita − custos (mercadorias e aluguel).');
+    return numericQ('empreender', `🏪 Uma loja faturou SR$ ${rec.toLocaleString('pt-BR')}, gastou SR$ ${Math.round(cmv).toLocaleString('pt-BR')} com mercadorias e SR$ ${fix.toLocaleString('pt-BR')} de aluguel. O lucro foi:`, lucro === 0 ? 1 : lucro, [rec - cmv, rec - fix, rec], (v) => (v >= 0 ? money(v) : `prejuízo de ${money(-v)}`), 'Lucro = receita − custos (mercadorias e aluguel).');
   },
   fundos: () => {
     const kinds = ['etf', 'fii', 'bdr', 'acao'] as const;

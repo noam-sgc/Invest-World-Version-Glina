@@ -43,7 +43,7 @@ export interface Transaction {
   id: string;
   day: number;
   description: string;
-  amount: number; // positivo = entrada, negativo = saída (em IW$)
+  amount: number; // positivo = entrada, negativo = saída (em SR$)
   category: TxCategory;
 }
 
@@ -68,7 +68,7 @@ export interface AssetDef {
 
 export interface Position {
   qty: number;
-  avgPrice: number; // em IW$
+  avgPrice: number; // em SR$
 }
 
 export type FixedIncomeKind = 'selic' | 'prefixado' | 'ipca' | 'cdb' | 'lci' | 'lca' | 'poupanca' | 'tbond';

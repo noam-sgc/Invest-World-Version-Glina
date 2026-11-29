@@ -136,7 +136,7 @@ function CreateCompany({ onDone, onCancel, initialLot }: { onDone?: () => void; 
         )}
         <label className="field">
           Capital social (dinheiro que você coloca na empresa)
-          <NumberInput value={capital} onChange={setCapital} />
+          <NumberInput money value={capital} onChange={setCapital} />
         </label>
         <div className="row wrap">
           {COLORS.map((c) => (
@@ -252,7 +252,7 @@ export function EmpresaApp() {
           </div>
           <div className="card-light col">
             <div className="bold">💸 Movimentar dinheiro</div>
-            <NumberInput value={transfer} onChange={setTransfer} />
+            <NumberInput money value={transfer} onChange={setTransfer} />
             <div className="row">
               <button className="btn sm grow" onClick={() => toastR(useGame.getState().moveToCompany(transfer))}>
                 Aportar na empresa
@@ -455,8 +455,8 @@ function CompanyCotas() {
             <input type="range" min={Math.ceil(total * 0.01)} max={total} value={keep} onChange={(e) => setKeep(+e.target.value)} />
           </label>
           <label className="field">
-            Valor inicial por cota (IW$)
-            <NumberInput value={price} onChange={setPrice} />
+            Valor inicial por cota (SR$)
+            <NumberInput money value={price} onChange={setPrice} />
           </label>
           <CotaGrid total={total} owner={keep} mine={0} others={0} />
           <CotaLegend />
@@ -512,7 +512,7 @@ function CompanyCotas() {
         <div className="bold">💸 Distribuir resultados</div>
         <div className="small">Divide um valor do caixa igualmente por cota. Cada sócio recebe proporcionalmente — inclusive você.</div>
         <div className="row">
-          <NumberInput value={dist} onChange={setDist} />
+          <NumberInput money value={dist} onChange={setDist} />
           <button
             className="btn sm green"
             onClick={() => {
@@ -813,7 +813,7 @@ function CompanyIpo() {
         {sellPct > 50 && <div className="notice warn small">Ficando com menos de 50% das ações, você pode perder o controle da empresa: outros acionistas, juntos, passam a ter mais votos.</div>}
         <label className="field">
           Preço por ação
-          <NumberInput value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
+          <NumberInput money value={price} onChange={(v) => setPrice(Math.max(0.1, v))} />
         </label>
         <div className="tiny muted">Valor estimado da empresa hoje: {money(valuation)} → cerca de {money(valuation / total)} por ação.</div>
       </div>
@@ -999,11 +999,11 @@ function ProductPicker({ segment, value, onChange }: { segment: Segment; value: 
           <div className="row">
             <label className="field grow">
               Custo por unidade (fornecedor)
-              <NumberInput value={value.unitCost} onChange={(v) => onChange({ ...value, custom: true, unitCost: Math.max(0.1, v) })} />
+              <NumberInput money value={value.unitCost} onChange={(v) => onChange({ ...value, custom: true, unitCost: Math.max(0.1, v) })} />
             </label>
             <label className="field grow">
               Preço que o mercado paga
-              <NumberInput value={value.refPrice} onChange={(v) => onChange({ ...value, custom: true, refPrice: Math.max(0.2, v) })} />
+              <NumberInput money value={value.refPrice} onChange={(v) => onChange({ ...value, custom: true, refPrice: Math.max(0.2, v) })} />
             </label>
           </div>
           <div className="tiny muted">

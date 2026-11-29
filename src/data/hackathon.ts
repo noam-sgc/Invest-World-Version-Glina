@@ -35,8 +35,8 @@ export interface ScenarioCard {
   title: string;
   icon: string;
   setup: string;
-  assetUsd: number; // variação do preço do ativo em dólar
-  fx: number; // variação do dólar em moeda local
+  assetUsd: number; // variação do preço do ativo em dólar siliciano
+  fx: number; // variação do dólar siliciano em moeda local
   early?: { discount: number; tax: number; fee: number }; // resgate antes do prazo
   lesson: string;
   blockchain: string;
@@ -45,9 +45,9 @@ export interface ScenarioCard {
 export const SCENARIOS: ScenarioCard[] = [
   {
     id: 'sobe-cai',
-    title: 'O ativo sobe e o dólar cai',
+    title: 'O ativo sobe e o dólar siliciano cai',
     icon: '📈💵📉',
-    setup: 'Você investiu 1.000 (na sua moeda) em cotas de um fundo que investe lá fora, quando o dólar valia 5,00. Em um ano, a cota sobe 10% em dólar, mas o dólar cai para 4,40 (−12%).',
+    setup: 'Você investiu 1.000 (na sua moeda) em cotas de um fundo que investe lá fora, quando o dólar siliciano valia 5,00. Em um ano, a cota sobe 10% em dólar siliciano, mas o dólar siliciano cai para 4,40 (−12%).',
     assetUsd: 0.1,
     fx: -0.12,
     lesson: 'O ativo foi bem, mas o câmbio levou parte (ou todo) o ganho: em moeda local o resultado é menor do que os 10%.',
@@ -55,9 +55,9 @@ export const SCENARIOS: ScenarioCard[] = [
   },
   {
     id: 'cai-sobe',
-    title: 'O ativo cai e o dólar sobe',
+    title: 'O ativo cai e o dólar siliciano sobe',
     icon: '📉💵📈',
-    setup: 'Mesmo investimento de 1.000. Em um ano, a cota cai 15% em dólar, mas o dólar sobe de 5,00 para 5,50 (+10%).',
+    setup: 'Mesmo investimento de 1.000. Em um ano, a cota cai 15% em dólar siliciano, mas o dólar siliciano sobe de 5,00 para 5,50 (+10%).',
     assetUsd: -0.15,
     fx: 0.1,
     lesson: 'O câmbio amorteceu a queda: em moeda local você perde menos do que os 15%. Por isso, a mesma aplicação pode dar resultados diferentes dependendo da moeda em que você mede.',
@@ -78,8 +78,8 @@ export const SCENARIOS: ScenarioCard[] = [
 
 /** Uma pergunta que revela compreensão (sem o gabarito no enunciado). */
 export const KEY_QUESTION = {
-  scenario: 'Cenário fictício: o preço da cota em dólar permanece igual, mas o dólar passa a valer menos na sua moeda.',
-  q1: { q: 'O seu saldo, medido na sua moeda, pode cair?', options: ['Sim, porque cada dólar agora vale menos na minha moeda', 'Não, porque o preço da cota não mudou', 'Não, porque o investimento está registrado', 'Só se a empresa falir'], answer: 0, explanation: 'O saldo na sua moeda = preço em dólar × cotação. Se a cotação cai, o saldo cai, mesmo com o preço da cota parado (risco cambial).' },
+  scenario: 'Cenário fictício: o preço da cota em dólar siliciano permanece igual, mas o dólar siliciano passa a valer menos na sua moeda.',
+  q1: { q: 'O seu saldo, medido na sua moeda, pode cair?', options: ['Sim, porque cada dólar siliciano agora vale menos na minha moeda', 'Não, porque o preço da cota não mudou', 'Não, porque o investimento está registrado', 'Só se a empresa falir'], answer: 0, explanation: 'O saldo na sua moeda = preço em dólar siliciano × cotação. Se a cotação cai, o saldo cai, mesmo com o preço da cota parado (risco cambial).' },
   q2: { q: 'O registro em blockchain impediria essa perda?', options: ['Não: o registro mostra quem é dono, mas não controla o câmbio nem o preço', 'Sim, a blockchain protege o valor', 'Sim, se o token for verificado', 'Só se a rede for pública'], answer: 0, explanation: 'Câmbio, preço do ativo e registro são coisas diferentes: a tecnologia de registro não elimina os riscos de mercado e de câmbio.' },
 };
 

@@ -10,7 +10,7 @@ export const EXTRA_TOPICS: Topic[] = [
       'Juros compostos são juros sobre juros: o rendimento de cada período passa a render também. Por isso o tempo é o ingrediente mais forte de um investimento. O mesmo efeito funciona contra você nas dívidas: no cartão de crédito rotativo, a dívida pode dobrar em poucos meses. Regra prática: a 1% ao mês, o dinheiro dobra em cerca de 6 anos; a 10% ao mês (juros de dívidas caras), dobra em cerca de 7 meses.',
     analogy: 'É uma bola de neve descendo o morro: começa pequena, mas cada volta junta mais neve — para o bem (investimento) ou para o mal (dívida).',
     illustration: ['💵 começo', '➕ juros', '➕ juros sobre juros', '❄️ bola de neve'],
-    situation: 'Use o simulador de juros compostos da Biblioteca: compare guardar IW$ 100 por mês por 5 e por 20 anos.',
+    situation: 'Use o simulador de juros compostos da Biblioteca: compare guardar SR$ 100 por mês por 5 e por 20 anos.',
     question: { q: 'Por que começar a investir cedo faz tanta diferença?', options: ['Porque os juros compostos têm mais tempo para trabalhar', 'Porque jovens pagam menos imposto', 'Porque o banco dá bônus', 'Porque não há risco'], answer: 0, explanation: 'Quanto mais tempo, maior o efeito dos juros sobre juros.' },
   },
   {
@@ -62,7 +62,7 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Offshore: investir e ter empresas fora do país',
     icon: '🏝️',
     explanation:
-      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Brasil (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de US$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
+      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Solara (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de SD$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
     analogy: 'Uma offshore é como guardar parte das suas coisas na casa de um parente em outra cidade: pode ser útil, mas a família toda precisa saber o que está lá (declarar).',
     illustration: ['🌊 fora da costa', '🏦 conta/empresa lá fora', '🧾 declarar', '⚖️ legal se transparente'],
     situation: 'Em Portomar (Cidade-Estado de impostos baixos), muitas empresas fictícias têm sede. Por que um país atrai offshores? Quais riscos e regras isso traz?',
@@ -84,9 +84,9 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Sair do país: dinheiro, câmbio e cartões',
     icon: '💳',
     explanation:
-      'Formas de levar dinheiro: cartão de crédito internacional (prático, mas com IOF e câmbio do dia do fechamento), cartão pré-pago ou conta global em moeda estrangeira (câmbio travado na compra), dinheiro em espécie (risco de perda; valores acima de US$ 10 mil precisam ser declarados à Receita na saída e na entrada) e remessas por bancos e empresas autorizadas pelo Banco Central. Compare o custo total: câmbio + spread + IOF + tarifas.',
+      'Formas de levar dinheiro: cartão de crédito internacional (prático, mas com IOF e câmbio do dia do fechamento), cartão pré-pago ou conta global em moeda estrangeira (câmbio travado na compra), dinheiro em espécie (risco de perda; valores acima de SD$ 10 mil precisam ser declarados à Receita na saída e na entrada) e remessas por bancos e empresas autorizadas pelo Banco Central. Compare o custo total: câmbio + spread + IOF + tarifas.',
     analogy: 'É como escolher a mala certa: cada uma (cartão, conta global, espécie) tem vantagens e custos diferentes.',
-    illustration: ['💳 cartão', '🌐 conta global', '💵 espécie (declarar se > US$ 10 mil)', '🏦 remessa autorizada'],
+    illustration: ['💳 cartão', '🌐 conta global', '💵 espécie (declarar se > SD$ 10 mil)', '🏦 remessa autorizada'],
     situation: 'No Centro de Câmbio, compare converter tudo de uma vez × aos poucos e veja o efeito do spread.',
     question: { q: 'Antes de escolher como levar dinheiro, o que comparar?', options: ['O custo total: câmbio, spread, IOF e tarifas', 'Só a cor do cartão', 'Só o limite do cartão', 'Nada, são todos iguais'], answer: 0, explanation: 'O custo real soma várias partes.' },
   },
@@ -95,10 +95,10 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Sair do país: residência fiscal e saída definitiva',
     icon: '🏠',
     explanation:
-      'Quem se muda de vez precisa cuidar da residência fiscal: no Brasil (vida real), é preciso fazer a Comunicação de Saída Definitiva do País e entregar a Declaração de Saída Definitiva à Receita Federal. Assim você deixa de ser tributado como residente e evita pagar imposto duas vezes (alguns países têm acordos para isso). Também é bom avisar bancos e corretoras, rever investimentos e manter um procurador para assuntos no país.',
+      'Quem se muda de vez precisa cuidar da residência fiscal: no Solara (vida real), é preciso fazer a Comunicação de Saída Definitiva do País e entregar a Declaração de Saída Definitiva à Receita Federal. Assim você deixa de ser tributado como residente e evita pagar imposto duas vezes (alguns países têm acordos para isso). Também é bom avisar bancos e corretoras, rever investimentos e manter um procurador para assuntos no país.',
     analogy: 'Mudar a residência fiscal é como trocar de “endereço oficial” para o governo: se você não avisa, as cartas (e os impostos) continuam chegando na casa antiga.',
     illustration: ['📨 comunicar a saída', '🧾 declaração de saída', '🤝 acordos contra bitributação', '🏦 avisar bancos'],
-    situation: 'Se um personagem se mudar para Neo Kaze e continuar com ações em Solara, que obrigações ele precisa verificar nos dois países?',
+    situation: 'Se um personagem se mudar para Neo Zéfiro e continuar com ações em Solara, que obrigações ele precisa verificar nos dois países?',
     question: { q: 'Quem se muda definitivamente para outro país deve:', options: ['Comunicar a saída e entregar a declaração de saída definitiva', 'Não avisar ninguém', 'Ignorar os impostos', 'Vender tudo obrigatoriamente'], answer: 0, explanation: 'Formalizar a saída evita cobranças como residente.' },
   },
 ];

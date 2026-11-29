@@ -85,7 +85,7 @@ export default function TitleScreen() {
           </p>
           <p>
             🎓 <b>O jogo ensina você sobre investimentos nacionais e internacionais:</b> no curso <b>Investimento Nacional</b> você aprende poupança, renda fixa, ações,
-            fundos, cotas e registro aqui dentro do país; no curso <b>Investimento Internacional</b> você aprende câmbio, ações e fundos de fora, BDRs/RSDRs, offshore,
+            fundos, cotas e registro aqui dentro do país; no curso <b>Investimento Internacional</b> você aprende câmbio, ações e fundos de fora, RSDRs/RSDRs, offshore,
             tokenização e como investir no exterior com segurança — e pratica tudo viajando pelas cidades do Planeta Lume.
           </p>
           <p>

@@ -83,7 +83,7 @@ function scenarioResult(c: ScenarioCard, start = 1000) {
   const usd = start / 5;
   const usdEnd = usd * (1 + c.assetUsd);
   const rate = 5 * (1 + c.fx);
-  return { end: usdEnd * rate, lines: [`Em dólar: US$ ${usd.toFixed(2)} → US$ ${usdEnd.toFixed(2)} (${(c.assetUsd * 100).toFixed(0)}%)`, `Dólar: 5,00 → ${rate.toFixed(2)} (${c.fx > 0 ? '+' : ''}${(c.fx * 100).toFixed(0)}%)`] };
+  return { end: usdEnd * rate, lines: [`Em dólar siliciano: SD$ ${usd.toFixed(2)} → SD$ ${usdEnd.toFixed(2)} (${(c.assetUsd * 100).toFixed(0)}%)`, `Dólar Siliciano: 5,00 → ${rate.toFixed(2)} (${c.fx > 0 ? '+' : ''}${(c.fx * 100).toFixed(0)}%)`] };
 }
 
 function ScenarioCards() {

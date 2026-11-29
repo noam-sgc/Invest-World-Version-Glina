@@ -1,3 +1,4 @@
+import { fromLocal, toLocal } from '../utils';
 import { ENVS, ENV_MAP } from '../data/lessons';
 import { LEVEL_SPACES, UNLOCKS } from '../data/progression';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -105,10 +106,13 @@ export function LevelUpPopup() {
   );
 }
 
-export function NumberInput({ value, onChange, min = 0, step = 1, className = 'input', placeholder }: { value: number; onChange: (v: number) => void; min?: number; step?: number; className?: string; placeholder?: string }) {
+export function NumberInput({ value: raw, onChange: rawChange, min = 0, step = 1, className = 'input', placeholder, money: isMoney = false }: { value: number; onChange: (v: number) => void; min?: number; step?: number; className?: string; placeholder?: string; /** valor em dinheiro: mostra e recebe na moeda local da cidade */ money?: boolean }) {
+  // dinheiro: o jogo guarda em SR$, mas a pessoa vê e digita na moeda local
+  const value = isMoney ? Math.round(toLocal(raw) * 100) / 100 : raw;
+  const onChange = (v: number) => rawChange(isMoney ? fromLocal(v) : v);
   const [txt, setTxt] = useState(String(value));
   useEffect(() => {
-    if (parseFloat(txt.replace(',', '.')) !== value) setTxt(String(value));
+    if (Math.abs(parseFloat(txt.replace(',', '.')) - value) > 0.005) setTxt(String(value));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
   return (

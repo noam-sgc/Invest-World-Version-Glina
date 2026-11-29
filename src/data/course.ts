@@ -81,7 +81,7 @@ export const COURSE: CourseModule[] = [
     topics: ['investimento-nacional', 'renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'],
     lenses: {
       cotas: 'Fundos de renda fixa são divididos em cotas: o valor da cota sobe com os juros dos títulos que o fundo tem.',
-      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na B3); a corretora só intermedeia.',
+      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na Bolsa de Solara); a corretora só intermedeia.',
       blockchain: 'O Banco Central testa registrar títulos e pagamentos em redes do tipo blockchain (projeto Drex) para liquidar operações mais rápido.',
       tokenizacao: 'Já existem títulos de renda fixa tokenizados (como recebíveis e debêntures) em plataformas autorizadas pela CVM.',
       carteira: 'Renda fixa com liquidez diária é o lugar da reserva de emergência, a primeira parte da carteira.',
@@ -283,7 +283,7 @@ export const COURSE: CourseModule[] = [
       blockchain: 'Ativos digitais guardados em plataformas de fora também contam como bens no exterior.',
       tokenizacao: 'Tokens emitidos por empresas de outros países seguem as leis de lá; verifique a regulação antes de comprar.',
       carteira: 'A offshore é uma “gaveta” da carteira em outro país: útil para diversificar, mas com custos e obrigações.',
-      offshore: 'Ter é legal; esconder não é. No Brasil, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
+      offshore: 'Ter é legal; esconder não é. No Solara, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
     },
   },
   {
