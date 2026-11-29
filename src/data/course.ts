@@ -18,7 +18,7 @@ export type CourseId = 'nacional' | 'internacional';
 
 export const COURSES: { id: CourseId; title: string; icon: string; color: string; intro: string }[] = [
   { id: 'nacional', title: 'Curso de Investimento Nacional', icon: '🏠', color: '#2563eb', intro: 'Do orçamento à empresa própria: tudo o que dá para fazer e investir no seu país, na sua moeda.' },
-  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Câmbio, economia mundial, bolsas e ativos de outros países, offshore e o básico para sair do país.' },
+  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Câmbio, economia mundial, bolsas e ativos de outros países, offshore e o básico para investimento internacional.' },
 ];
 
 export interface CourseModule {
@@ -289,19 +289,19 @@ export const COURSE: CourseModule[] = [
   {
     id: 'm10d',
     course: 'internacional',
-    title: 'Básico para sair do país',
-    icon: '🛂',
+    title: 'Básico para Investimento Internacional',
+    icon: '🌍',
     color: '#0369a1',
-    intro: 'Documentos, dinheiro e impostos para viajar ou morar fora: passaporte, câmbio, cartões, remessas e saída definitiva.',
+    intro: 'Os primeiros passos para investir fora: câmbio, corretora e custódia, bolsas mundiais, cotas internacionais, custos e impostos. Tudo praticado no celular.',
     lessons: ['a20'],
-    topics: ['sair-documentos', 'sair-dinheiro', 'sair-residencia-fiscal'],
+    topics: ['intl-primeiros-passos', 'intl-corretora-custodia', 'intl-custos-impostos'],
     lenses: {
-      cotas: 'Se você tem cotas de empresas no país de origem, verifique as regras para não residentes antes de se mudar.',
-      registro: 'Mudar de país exige atualizar registros: Comunicação e Declaração de Saída Definitiva, bancos e corretoras.',
-      blockchain: 'Carteiras digitais vão com você, mas cada país trata ativos digitais de um jeito.',
-      tokenizacao: 'Tokens que você tem continuam valendo as regras de quem emitiu; confira se é permitido usá-los no novo país.',
-      carteira: 'Antes de ir, separe uma reserva na moeda do destino e reorganize a carteira para o novo objetivo.',
-      offshore: 'Ao morar fora, sua conta lá deixa de ser “offshore” e a do país de origem passa a ser: as obrigações mudam.',
+      cotas: 'Cotas internacionais são de empresas fechadas de outros países, pagas em moeda estrangeira: o risco é a empresa e a moeda, e a liquidez é menor.',
+      registro: 'Seus ativos de fora ficam registrados em seu nome na custódia da corretora ou da bolsa do país de origem; confira onde.',
+      blockchain: 'Tokens e cotas registrados em blockchain podem ser comprados de qualquer lugar, mas cada país tem regras próprias para eles.',
+      tokenizacao: 'Tokenizar uma empresa estrangeira facilita dividir e negociar, mas não elimina o risco do negócio nem do câmbio.',
+      carteira: 'Veja o patrimônio em várias moedas: na moeda da casa ele é fixo; nas outras, muda com o câmbio.',
+      offshore: 'Conta ou empresa no exterior é legal se declarada; é um jeito de organizar investimentos lá fora, com custos e obrigações.',
     },
   },
 ];

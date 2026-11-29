@@ -3,9 +3,9 @@ import { mkQ } from './questionBank1';
 
 const off = mkQ('offshore');
 const nac = mkQ('nacional');
-const sair = mkQ('sairpais');
+const sair = mkQ('intlbasico');
 
-/** Banco de questões — parte 3: offshore, investimento nacional e básico para sair do país. */
+/** Banco de questões — parte 3: offshore, investimento nacional e básico para investimento internacional. */
 export const BANK_3: BankQuestion[] = [
   // ---------------- Offshore ----------------
   off(1, 'O que significa "offshore"?', ['Ter conta, investimento ou empresa fora do país', 'Um investimento proibido', 'Um tipo de ação nacional', 'Uma taxa da bolsa'], 'Offshore = "fora da costa", em outro país.'),
@@ -31,15 +31,15 @@ export const BANK_3: BankQuestion[] = [
   nac(9, 'O imposto de renda sobre CDB e Tesouro segue a tabela regressiva, que:', ['Diminui a alíquota quanto mais tempo o dinheiro fica aplicado', 'Aumenta com o tempo', 'É sempre zero', 'Depende do banco'], 'De 22,5% (até 180 dias) a 15% (acima de 2 anos).'),
   nac(10, 'Onde ficam registrados os títulos e ações que você compra no país?', ['Na custódia/escrituração em seu nome', 'Na gaveta da corretora', 'No contrato social da empresa', 'Em lugar nenhum'], 'A custódia separa seus ativos dos da corretora.'),
 
-  // ---------------- Básico para sair do país ----------------
-  sair(1, 'Antes de comprar a passagem para morar fora, o mais importante é verificar:', ['Documentos, visto, seguro e custo de vida no destino', 'Só o preço da passagem', 'Só o clima', 'Nada, é só ir'], 'Planejamento evita surpresas caras.'),
-  sair(2, 'Levar dinheiro em espécie acima de SD$ 10 mil (ou equivalente) ao sair ou entrar no Solara exige:', ['Declarar à Receita Federal', 'Esconder na mala', 'Autorização do banco', 'Nada'], 'Valores acima do limite devem ser declarados.'),
-  sair(3, 'Comparando formas de levar dinheiro, o custo total inclui:', ['Câmbio, spread, IOF e tarifas', 'Só o câmbio do dia', 'Só a tarifa do cartão', 'Nada além da passagem'], 'Some todas as partes para comparar.'),
-  sair(4, 'Uma conta global ou cartão pré-pago em moeda estrangeira tem a vantagem de:', ['Travar o câmbio no momento da compra da moeda', 'Não ter nenhum custo', 'Render juros altos', 'Dispensar documentos'], 'Você sabe quanto pagou pela moeda.'),
-  sair(5, 'Quem se muda definitivamente do Solara deve fazer:', ['A Comunicação e a Declaração de Saída Definitiva do País', 'Nada, basta viajar', 'Um novo CPF', 'Uma conta poupança'], 'Assim deixa de ser tributado como residente.'),
-  sair(6, 'Acordos para evitar a bitributação servem para:', ['Evitar pagar imposto duas vezes sobre a mesma renda em dois países', 'Pagar o dobro de imposto', 'Dispensar a declaração', 'Fechar fronteiras'], 'Cada acordo define qual país tributa o quê.'),
-  sair(7, 'Morando fora, é recomendado ter uma reserva de emergência:', ['Na moeda do país onde você vive', 'Só na moeda do país de origem', 'Só em criptomoedas', 'Nenhuma'], 'Evita depender do câmbio em uma emergência.'),
-  sair(8, 'Seguro viagem ou de saúde no exterior é importante porque:', ['Atendimento médico lá fora pode ser muito caro e alguns países exigem', 'É sempre gratuito', 'Substitui o passaporte', 'Rende juros'], 'Um imprevisto de saúde pode custar uma fortuna.'),
-  sair(9, 'Enviar dinheiro para fora deve ser feito por:', ['Bancos e empresas autorizadas pelo Banco Central', 'Qualquer pessoa que ofereça câmbio na rua', 'Mensagem de aplicativo de desconhecidos', 'Envelope pelo correio'], 'Instituições autorizadas são seguras e registram a operação.'),
-  sair(10, 'Ao se mudar, o que fazer com os investimentos no país de origem?', ['Revisar, avisar bancos e corretoras e verificar regras e impostos', 'Esquecer deles', 'Vender tudo obrigatoriamente', 'Deixar sem declarar'], 'Alguns investimentos têm regras diferentes para não residentes.'),
+  // ---------------- Básico para Investimento Internacional ----------------
+  sair(1, 'Para comprar uma ação cotada em outra moeda, o que você precisa ter antes?', ['Saldo nessa moeda (comprada no Câmbio)', 'Nada, a bolsa converte sozinha sem custo', 'Só um bom palpite', 'Uma conta poupança'], 'Ativos de outros países são pagos na moeda da sua bolsa; por isso o câmbio vem primeiro.'),
+  sair(2, 'O resultado de um investimento no exterior depende:', ['Do ativo e da variação da moeda', 'Só do ativo', 'Só da moeda', 'De nenhum dos dois'], 'O risco cambial soma-se ao risco do ativo.'),
+  sair(3, 'O que é o spread do câmbio?', ['A diferença entre o preço de compra e o de venda da moeda', 'Um imposto sobre ações', 'O lucro garantido do investidor', 'Um tipo de bolsa'], 'Quem compra paga um pouco mais e quem vende recebe um pouco menos; esse é o custo da casa de câmbio.'),
+  sair(4, 'Trocar a moeda e depois voltar para a original custa:', ['O spread duas vezes', 'Nada', 'Só a taxa da corretora', 'Um bônus'], 'Cada troca paga o spread: ida e volta pagam duas vezes.'),
+  sair(5, 'Qual é o papel da corretora?', ['Levar suas ordens até a bolsa e intermediar a compra e a venda', 'Garantir que o ativo vai subir', 'Emitir a moeda', 'Cobrar o imposto da bolsa'], 'A corretora é intermediária: ela não garante resultado.'),
+  sair(6, 'O que é custódia?', ['A guarda dos ativos, registrada em nome do investidor', 'Uma taxa de câmbio', 'Um tipo de ação', 'Um empréstimo'], 'A custódia registra quem é o dono do ativo.'),
+  sair(7, 'O Mercado de Cotas Mundial negocia:', ['Cotas de empresas fechadas de outros países, em moeda estrangeira', 'Apenas ações de grandes bolsas', 'Só moedas', 'Imóveis'], 'Funciona como o mercado de cotas local, mas com moeda estrangeira e liquidez menor.'),
+  sair(8, 'Seu patrimônio na moeda da casa fica fixo, mas em outras moedas:', ['Muda quando o câmbio muda', 'Também fica fixo sempre', 'Some', 'Dobra todo mês'], 'A cotação entre moedas oscila; só o número na moeda da casa permanece.'),
+  sair(9, 'Como comparar duas formas de investir no exterior?', ['Somando câmbio, spread, taxas e impostos', 'Só pelo nome da corretora', 'Só pelo preço do ativo', 'Pela cor do app'], 'O custo real soma todas as partes.'),
+  sair(10, 'Uma corretora que promete lucro garantido no exterior deve ser vista como:', ['Sinal de alerta de golpe', 'Uma ótima oportunidade', 'Uma corretora regulada', 'Sem risco'], 'Nenhum investimento tem lucro garantido; confira se a corretora é regulada.'),
 ];

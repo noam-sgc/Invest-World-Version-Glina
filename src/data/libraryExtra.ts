@@ -1,6 +1,6 @@
 import type { Topic } from './library';
 
-/** Temas novos da Biblioteca: juros no dia a dia, carteira, Ltda × S.A., registro, offshore, investimento nacional e sair do país. */
+/** Temas novos da Biblioteca: juros no dia a dia, carteira, Ltda × S.A., registro, offshore, investimento nacional e básico para investimento internacional. */
 export const EXTRA_TOPICS: Topic[] = [
   {
     id: 'juros-compostos-dia',
@@ -69,36 +69,36 @@ export const EXTRA_TOPICS: Topic[] = [
     question: { q: 'Ter uma conta ou empresa offshore é:', options: ['Legal, desde que declarada e com os impostos pagos', 'Sempre crime', 'Um jeito garantido de não pagar impostos', 'Proibido para qualquer pessoa'], answer: 0, explanation: 'A ilegalidade está em esconder, não em ter.' },
   },
   {
-    id: 'sair-documentos',
-    title: 'Sair do país: documentos e planejamento',
-    icon: '🛂',
+    id: 'intl-primeiros-passos',
+    title: 'Investimento internacional: o que é e como começar',
+    icon: '🌍',
     explanation:
-      'Antes de viajar ou morar fora: passaporte válido (com folga de validade), visto quando o país exige, seguro viagem/saúde (alguns países exigem), vacinas, cópias digitais dos documentos e um orçamento com custo de vida, moradia e transporte no destino. Para morar fora, pesquise as regras de residência e trabalho do país e mantenha uma reserva de emergência em moeda local.',
-    analogy: 'Sair do país é como uma mudança de casa grande: com checklist, nada fica esquecido.',
-    illustration: ['🛂 passaporte e visto', '🩺 seguro', '📋 checklist', '💰 orçamento no destino'],
-    situation: 'Monte um orçamento de 1 mês em Fiordelux: moradia, comida, transporte e lazer na moeda local, convertendo pelo câmbio do jogo.',
-    question: { q: 'O que geralmente vem ANTES de comprar a passagem para morar fora?', options: ['Ver documentos, visto, seguro e custo de vida', 'Gastar todo o dinheiro em compras', 'Fechar todas as contas sem planejar', 'Nada, é só ir'], answer: 0, explanation: 'Planejamento evita surpresas caras.' },
+      'Investir no exterior é comprar ativos de outros países (ações, ETFs, títulos, cotas de empresas) em outra moeda. O resultado soma duas coisas: o que o ativo faz (sobe ou desce) e o que a moeda faz (se valoriza ou não frente à sua). Primeiros passos: 1) tenha uma reserva de emergência no seu país; 2) defina objetivo, prazo e quanto risco aceita; 3) entenda o risco cambial; 4) escolha uma corretora regulada; 5) troque a sua moeda pela do ativo (câmbio); 6) compre aos poucos e diversifique; 7) acompanhe custos, impostos e a carteira em várias moedas.',
+    analogy: 'É como abrir uma segunda loja em outra cidade: você ganha novos clientes e novas chances, mas também enfrenta outra moeda, outras regras e custos extras.',
+    illustration: ['🏠 reserva no seu país', '💱 câmbio', '🌐 corretora e bolsa mundial', '📊 carteira em várias moedas'],
+    situation: 'No celular, abra o Câmbio, troque uma parte pequena do seu saldo por outra moeda e compre 1 ação na Bolsa Mundial. Depois veja, na Carteira, o patrimônio em várias moedas.',
+    question: { q: 'Ao investir em um ativo de outro país, o seu resultado depende de:', options: ['Do ativo E da variação da moeda', 'Só do ativo', 'Só da moeda', 'De nada, é garantido'], answer: 0, explanation: 'O risco cambial soma-se ao risco do ativo.' },
   },
   {
-    id: 'sair-dinheiro',
-    title: 'Sair do país: dinheiro, câmbio e cartões',
-    icon: '💳',
+    id: 'intl-corretora-custodia',
+    title: 'Corretora, conta e custódia para investir fora',
+    icon: '🏦',
     explanation:
-      'Formas de levar dinheiro: cartão de crédito internacional (prático, mas com IOF e câmbio do dia do fechamento), cartão pré-pago ou conta global em moeda estrangeira (câmbio travado na compra), dinheiro em espécie (risco de perda; valores acima de SD$ 10 mil precisam ser declarados à Receita na saída e na entrada) e remessas por bancos e empresas autorizadas pelo Banco Central. Compare o custo total: câmbio + spread + IOF + tarifas.',
-    analogy: 'É como escolher a mala certa: cada uma (cartão, conta global, espécie) tem vantagens e custos diferentes.',
-    illustration: ['💳 cartão', '🌐 conta global', '💵 espécie (declarar se > SD$ 10 mil)', '🏦 remessa autorizada'],
-    situation: 'No Centro de Câmbio, compare converter tudo de uma vez × aos poucos e veja o efeito do spread.',
-    question: { q: 'Antes de escolher como levar dinheiro, o que comparar?', options: ['O custo total: câmbio, spread, IOF e tarifas', 'Só a cor do cartão', 'Só o limite do cartão', 'Nada, são todos iguais'], answer: 0, explanation: 'O custo real soma várias partes.' },
+      'Há dois caminhos: (1) usar a corretora do seu país que dá acesso a bolsas de fora (mais simples: você paga em moeda local e a corretora cuida do câmbio e da custódia) ou (2) abrir uma conta direto no exterior (mais opções, mais burocracia, mais obrigações de declaração). Em qualquer caso confira se a corretora é regulada, onde ficam guardados os seus ativos (custódia, em seu nome) e quais as taxas. Opções de produto: ações diretas, ETFs que acompanham índices estrangeiros, recibos negociados no seu país (RSDRs), títulos e cotas de empresas fechadas. Desconfie de promessas de lucro garantido.',
+    analogy: 'A corretora é a agência de viagens: leva você até a bolsa. A custódia é o cofre onde o ativo fica guardado no seu nome.',
+    illustration: ['🏦 corretora regulada', '🗄️ custódia em seu nome', '🌐 bolsa mundial', '🧾 taxas e contrato'],
+    situation: 'Compare no jogo: IW Investimentos (mercado local) e Bolsa Mundial (bolsas de Techvânia, Valorum e Zefíria). O que muda na moeda, nos custos e no risco?',
+    question: { q: 'O que é custódia?', options: ['A guarda dos ativos registrada em nome do investidor', 'Uma taxa de câmbio', 'Um tipo de ação', 'Um imposto'], answer: 0, explanation: 'A corretora intermedia; a custódia registra quem é o dono.' },
   },
   {
-    id: 'sair-residencia-fiscal',
-    title: 'Sair do país: residência fiscal e saída definitiva',
-    icon: '🏠',
+    id: 'intl-custos-impostos',
+    title: 'Custos e impostos de investir no exterior',
+    icon: '🧾',
     explanation:
-      'Quem se muda de vez precisa cuidar da residência fiscal: no Solara (vida real), é preciso fazer a Comunicação de Saída Definitiva do País e entregar a Declaração de Saída Definitiva à Receita Federal. Assim você deixa de ser tributado como residente e evita pagar imposto duas vezes (alguns países têm acordos para isso). Também é bom avisar bancos e corretoras, rever investimentos e manter um procurador para assuntos no país.',
-    analogy: 'Mudar a residência fiscal é como trocar de “endereço oficial” para o governo: se você não avisa, as cartas (e os impostos) continuam chegando na casa antiga.',
-    illustration: ['📨 comunicar a saída', '🧾 declaração de saída', '🤝 acordos contra bitributação', '🏦 avisar bancos'],
-    situation: 'Se um personagem se mudar para Neo Zéfiro e continuar com ações em Solara, que obrigações ele precisa verificar nos dois países?',
-    question: { q: 'Quem se muda definitivamente para outro país deve:', options: ['Comunicar a saída e entregar a declaração de saída definitiva', 'Não avisar ninguém', 'Ignorar os impostos', 'Vender tudo obrigatoriamente'], answer: 0, explanation: 'Formalizar a saída evita cobranças como residente.' },
+      'Custos: spread do câmbio (diferença entre comprar e vender a moeda), taxas de negociação da bolsa e da corretora, tarifas de custódia e remessa. Trocar a moeda ida e volta paga o spread duas vezes. Impostos: o ganho ao vender costuma ser tributado, dividendos de ativos estrangeiros podem ter retenção na fonte no país de origem, e é preciso declarar patrimônio e rendimentos no exterior. Acordos contra a bitributação evitam pagar imposto duas vezes sobre a mesma renda. Some todas as partes antes de decidir e consulte as regras do seu país.',
+    analogy: 'É como importar um produto: além do preço, entram frete, taxas e impostos. O custo real é a soma de tudo.',
+    illustration: ['💱 spread', '🧾 taxas da bolsa', '📑 declaração', '🤝 acordos contra bitributação'],
+    situation: 'No Câmbio do jogo, converta uma quantia e depois reconverta na hora: quanto sobrou? Esse é o custo do spread ida e volta.',
+    question: { q: 'Para comparar duas formas de investir fora, o que somar?', options: ['Câmbio, spread, taxas e impostos', 'Só o preço do ativo', 'Só a taxa da corretora', 'Nada'], answer: 0, explanation: 'O custo real soma várias partes.' },
   },
 ];
