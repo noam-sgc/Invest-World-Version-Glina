@@ -567,19 +567,19 @@ function CompareCotas({ all }: { all: CotaListing[] }) {
 
 export function TypesComparison() {
   const rows: [string, string, string, string][] = [
-    ['O que é', 'Valor mobiliário que pode representar participação em uma empresa', 'Representação digital de participação econômica FICTÍCIA no jogo', 'Unidade digital que pode representar diferentes coisas'],
-    ['Quem define os direitos', 'A classe da ação e as regras aplicáveis do mercado', 'As regras do Invest World', 'O sistema/emissor em que ele existe'],
-    ['Regulação', 'Mercado regulado (ex.: CVM, B3 na vida real)', 'Nenhuma: é educativo', 'Varia muito; pode não haver'],
-    ['Onde é registrado', 'Escrituração e custódia em instituições autorizadas', 'Registro educativo do jogo (Mundo Digital)', 'Geralmente uma blockchain'],
-    ['Liquidez', 'Em geral alta para ações negociadas em bolsa', 'Depende de outros jogadores e do caixa da empresa', 'Pode ser alta, baixa ou nenhuma'],
-    ['Riscos', 'Mercado, empresa, liquidez', 'Mercado, empresa, liquidez (simulados)', 'Mercado, tecnológico, operacional, emissor, golpes'],
-    ['Vale fora do jogo?', '—', 'NÃO. Sem valor real', 'Depende do sistema'],
+    ['O que é', 'Parte do capital de uma sociedade anônima (S.A.)', 'Parte do capital de uma Ltda (ou de um fundo); tokenizada = registrada em blockchain', 'Unidade digital que pode representar diferentes coisas'],
+    ['Quem define os direitos', 'Estatuto da empresa, classe da ação (ON/PN) e lei das S.A.', 'Contrato social (ou regulamento do fundo) e regras da oferta', 'Quem emitiu o token e as regras do sistema'],
+    ['Regulação', 'CVM e bolsa de valores', 'Junta Comercial (Ltda); ofertas públicas e tokenizadas seguem regras da CVM', 'Varia muito; pode não haver'],
+    ['Onde é registrado', 'Escrituração e custódia em instituições autorizadas', 'Contrato social; se tokenizada, também em blockchain', 'Geralmente uma blockchain'],
+    ['Como vender', 'Na bolsa, por corretora, em segundos', 'Negociando com comprador e alterando o contrato (ou em plataforma autorizada, se tokenizada)', 'Depende da plataforma'],
+    ['Liquidez', 'Em geral alta', 'Em geral baixa', 'Pode ser alta, baixa ou nenhuma'],
+    ['Riscos', 'Mercado, empresa, liquidez', 'Empresa, liquidez, contrato; se tokenizada, também tecnológico', 'Mercado, tecnológico, operacional, emissor, golpes'],
   ];
   return (
     <div className="card-light tbl-wrap">
       <table className="tbl">
         <thead>
-          <tr><th></th><th>📄 Ação</th><th>🎮 Cota IW</th><th>🪙 Token</th></tr>
+          <tr><th></th><th>📄 Ação</th><th>🤝 Cota</th><th>🪙 Token</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (

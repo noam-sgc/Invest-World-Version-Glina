@@ -155,8 +155,8 @@ export function StepCota({ onNext }: { onNext: () => void }) {
   return (
     <>
       <Lume>
-        Esta é a <b>Mundo Tech</b>, uma startup fictícia. Ela foi dividida em <b>100 cotas</b> iguais — cada uma representa <b>1%</b> da participação econômica definida pelas
-        regras do jogo. A dona, Ana, ficou com 60 e ofereceu 40 no mercado, a IW$ {l.price.toFixed(2)} cada.
+        Esta é a <b>Mundo Tech</b>, uma startup (empresa limitada). O capital dela foi dividido em <b>100 cotas</b> iguais: cada uma é <b>1%</b> da empresa e dá direito a 1% dos
+        lucros (e das perdas). A dona, Ana, ficou com 60 e ofereceu 40, a IW$ {l.price.toFixed(2)} cada.
       </Lume>
       <div className="card-light col">
         <CotaGrid total={100} owner={60} mine={mine} others={Math.max(0, 40 - l.available - mine)} />
@@ -552,11 +552,11 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
 }
 
 const STATEMENTS = [
-  { t: 'É um valor mobiliário com direitos definidos pela sua classe e por regras do mercado regulado.', a: 'acao' },
-  { t: 'Representa uma participação econômica fictícia definida pelas regras do jogo.', a: 'cota' },
-  { t: 'Unidade digital que pode representar diferentes coisas, dependendo do sistema.', a: 'token' },
-  { t: 'Não tem valor fora do Invest World.', a: 'cota' },
-  { t: 'É negociada em bolsa (como a Bolsa de Solara) por meio de corretoras.', a: 'acao' },
+  { t: 'É uma parte do capital de uma sociedade anônima (S.A.).', a: 'acao' },
+  { t: 'É uma parte do capital de uma empresa limitada (Ltda); os sócios ficam no contrato social.', a: 'cota' },
+  { t: 'Unidade digital que pode representar diferentes coisas, dependendo de quem o emitiu.', a: 'token' },
+  { t: 'Para vender, normalmente é preciso alterar o contrato da empresa e combinar com os outros sócios.', a: 'cota' },
+  { t: 'Em empresas de capital aberto, é negociada na bolsa (como a Bolsa de Solara) por meio de corretoras.', a: 'acao' },
   { t: 'Seu significado e seus direitos dependem de quem o emitiu e das regras da rede.', a: 'token' },
 ];
 
@@ -566,12 +566,12 @@ export function StepCompare({ onNext }: { onNext: () => void }) {
   const done = Object.keys(ans).length === STATEMENTS.length;
   return (
     <>
-      <Lume>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota tokenizada do jogo</b> ou <b>Token genérico</b>.</Lume>
+      <Lume>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota</b> ou <b>Token</b>.</Lume>
       {STATEMENTS.map((st, i) => (
         <div key={i} className="card-light col" style={{ gap: 6 }}>
           <div className="small bold">{st.t}</div>
           <div className="row wrap" style={{ gap: 6 }}>
-            {[['acao', '📄 Ação'], ['cota', '🎮 Cota IW'], ['token', '🪙 Token']].map(([id, label]) => (
+            {[['acao', '📄 Ação'], ['cota', '🤝 Cota'], ['token', '🪙 Token']].map(([id, label]) => (
               <button
                 key={id}
                 className={`btn xs ${ans[i] ? (id === st.a ? 'green' : ans[i] === id ? 'red' : 'light') : 'light'}`}

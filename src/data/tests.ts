@@ -15,7 +15,7 @@ export const CONCEPT_LABEL: Record<TestQuestion['concept'], string> = {
   carteira: 'Carteira',
   registro: 'Registro',
   risco: 'Risco',
-  comparacao: 'Ações × cotas × tokens',
+  comparacao: 'Ação × cota',
   papeis: 'Emissor, custódia, rede e contratos',
   diversificacao: 'Perfil e diversificação',
 };
@@ -26,7 +26,7 @@ export const LEARNING_TEST: TestQuestion[] = [
   { concept: 'registro', q: '🔗 Um registro em blockchain garante…', options: ['Lucro certo', 'Dinheiro de volta se der errado', 'Que mudanças no registro fiquem visíveis'], answer: 2, explanation: 'O registro protege a informação, não o resultado do investimento.' },
   { concept: 'carteira', q: '👛 Para que serve a carteira?', options: ['Garantir rendimento', 'Acompanhar ativos e resultados', 'Escolher investimentos sozinha'], answer: 1, explanation: 'A carteira reúne e mostra seus ativos, saldos e resultados.' },
   { concept: 'risco', q: '📉 A empresa das suas cotas perdeu o maior cliente. A cota…', options: ['Pode cair de valor', 'Sobe sozinha', 'Não muda nunca'], answer: 0, explanation: 'Problemas na empresa afetam o valor da participação.' },
-  { concept: 'comparacao', q: '📊 Ação × cota do Invest World:', options: ['São exatamente iguais', 'A cota do jogo tem mais direitos', 'A ação segue regras do mercado; a cota é fictícia'], answer: 2, explanation: 'Ações seguem regras e regulação do mercado; a cota do jogo é educativa.' },
+  { concept: 'comparacao', q: '📊 Qual a diferença entre ação e cota de uma empresa?', options: ['São a mesma coisa com nomes diferentes', 'Ação é de S.A. e pode ser negociada na bolsa; cota é de empresa Ltda e muda de dono por contrato', 'Cota sempre dá mais lucro que ação'], answer: 1, explanation: 'Ação é uma parte do capital de uma sociedade anônima (S.A.): quando a empresa é aberta, é negociada na bolsa e regulada. Cota é uma parte do capital de uma sociedade limitada (Ltda): é transferida por alteração do contrato social, sem bolsa, por isso costuma ser mais difícil de vender.' },
   { concept: 'papeis', q: '🔐 Quem guarda o ativo para o investidor?', options: ['O emissor', 'A custódia', 'O índice da bolsa'], answer: 1, explanation: 'Custódia é a guarda do ativo ou de suas chaves.' },
   { concept: 'risco', q: '🚨 "Lucro garantido de 40% ao mês!" Isso é…', options: ['Sinal de golpe', 'Uma ótima chance', 'Normal para tokens'], answer: 0, explanation: 'Ninguém garante lucro alto em ativo com risco: é alerta de golpe.' },
   { concept: 'diversificacao', q: '🧺 Diversificar entre países e ativos…', options: ['Garante lucro', 'Acaba com o risco do câmbio', 'Reduz riscos concentrados'], answer: 2, explanation: 'Diversificar equilibra riscos, mas não garante ganhos.' },

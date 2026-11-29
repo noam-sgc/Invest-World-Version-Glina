@@ -209,7 +209,7 @@ function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
   if (/cota/.test(t) && nums.length >= 2) {
     const [a, b] = nums[0] < nums[1] ? [nums[0], nums[1]] : [nums[1], nums[0]];
     const p = (a / b) * 100;
-    return { text: `${a} cotas de um total de ${b} representam ${fmt(p)}% da participação econômica definida pelas regras (${a} ÷ ${b} = ${fmt(a / b)}). Se a empresa distribuir resultados, essa fatia recebe ${fmt(p)}% do valor distribuído.`, chips: ['O que é uma cota?', 'Cota tokenizada é ação?'], topicId: 'o-que-e-cota' };
+    return { text: `${a} cotas de um total de ${b} representam ${fmt(p)}% da empresa (e dos lucros e perdas) (${a} ÷ ${b} = ${fmt(a / b)}). Se a empresa distribuir resultados, essa fatia recebe ${fmt(p)}% do valor distribuído.`, chips: ['O que é uma cota?', 'Cota tokenizada é ação?'], topicId: 'o-que-e-cota' };
   }
 
   // Inflação: "com inflação de 5% quanto vale 100 daqui a 3 anos"
