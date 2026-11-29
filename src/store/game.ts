@@ -21,7 +21,7 @@ import type {
   TxCategory,
 } from '../types';
 import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../data/assets';
-import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS } from '../data/company';
+import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, type ProductionMode } from '../data/company';
 import { COUNTRY_MAP } from '../data/countries';
 import { setLocalSymbol } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
@@ -334,7 +334,9 @@ export interface GameActions {
   buyAsset: (id: string, qty: number) => Result;
   sellAsset: (id: string, qty: number) => Result;
   convert: (from: 'BRL' | Currency, to: 'BRL' | Currency, amount: number) => Result;
-  createCompany: (name: string, segment: Segment, locationId: string, capital: number, color: string) => Result;
+  createCompany: (name: string, segment: Segment, locationId: string, capital: number, color: string, productName?: string, production?: ProductionMode) => Result;
+  /** troca o produto ou o modo de produção da empresa ativa */
+  setProductSetup: (productName: string, production: ProductionMode) => Result;
   setProductPrice: (price: number) => void;
   restock: (qty: number) => Result;
   buyUpgrade: (id: string) => Result;
@@ -614,26 +616,29 @@ export const useGame = create<GameState & GameActions>()(
         return ok(`Você recebeu ${got.toFixed(2)} ${t}. Note: o spread foi cobrado duas vezes.`);
       },
 
-      createCompany: (name, segment, locationId, capital, color) => {
+      createCompany: (name, segment, locationId, capital, color, productName, production = 'fornecedor') => {
         const s = get();
         const seg = SEGMENT_MAP[segment];
+        const prod = PRODUCTS[segment]?.find((p) => p.name === productName) ?? { name: productName?.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 1 };
+        const mode = PRODUCTION[production];
+        const unitCost = Math.round(prod.unitCost * mode.costMult * 100) / 100;
         const loc = LOCATIONS.find((l) => l.id === locationId) ?? LOCATIONS[1];
-        const total = capital + loc.cost;
+        const total = capital + loc.cost + mode.setup;
         if (capital < 500) return fail('Capital social mínimo: IW$ 500.');
         if (s.cash < total) return fail(`Você precisa de ${total.toFixed(0)} (capital + ponto comercial).`);
-        const initialStock = Math.min(40, Math.floor((capital * 0.4) / seg.unitCost));
+        const initialStock = Math.min(40, Math.floor((capital * 0.4) / Math.max(0.5, unitCost)));
         const company: Company = {
           id: `p-${uid()}`,
           name: name.trim() || 'Minha Empresa',
           segment,
           location: loc.id,
           color,
-          product: { name: seg.product, unitCost: seg.unitCost, price: seg.refPrice, stock: initialStock },
-          cash: capital - initialStock * seg.unitCost,
+          product: { name: prod.name, unitCost, price: prod.refPrice, stock: initialStock, production, demand: prod.demand },
+          cash: capital - initialStock * unitCost,
           upgrades: [],
           history: [],
           createdDay: s.day,
-          decisions: [{ day: s.day, text: `Empresa criada em ${loc.name} com capital social de ${capital}.` }],
+          decisions: [{ day: s.day, text: `Empresa criada em ${loc.name} com capital social de ${capital}, vendendo ${prod.name} (${mode.label.toLowerCase()}).` }],
           cotasEnabled: false,
           totalCotas: 100,
           ownerCotas: 100,
@@ -645,6 +650,7 @@ export const useGame = create<GameState & GameActions>()(
         set({ cash: s.cash - total, company, otherCompanies: s.company ? [...(s.otherCompanies ?? []), s.company] : s.otherCompanies ?? [] });
         get().tx(`Capital social da empresa ${company.name}`, -capital, 'empresa');
         get().tx(`Ponto comercial: ${loc.name}`, -loc.cost, 'empresa');
+        if (mode.setup) get().tx(`Equipamentos para fabricação própria`, -mode.setup, 'empresa');
         get().addBlock(`EMPRESA_CRIADA ${company.name} capital=${capital}`);
         return ok('Empresa criada! Defina preços e abasteça o estoque.');
       },
@@ -848,6 +854,21 @@ export const useGame = create<GameState & GameActions>()(
       },
       markQuestions: (ids) => set((s) => ({ seenQuestions: [...new Set([...(s.seenQuestions ?? []), ...ids])].slice(-2000) })),
       addLearned: (f) => set((s) => ({ learned: [f, ...(s.learned ?? []).filter((x) => x.title !== f.title)].slice(0, 80) })),
+      setProductSetup: (productName, production) => {
+        const s = get();
+        const c = s.company;
+        if (!c) return fail('Crie uma empresa primeiro.');
+        const seg = SEGMENT_MAP[c.segment];
+        const prod = PRODUCTS[c.segment]?.find((p) => p.name === productName) ?? { name: productName.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 1 };
+        const mode = PRODUCTION[production];
+        const needsSetup = production === 'propria' && (c.product.production !== 'propria' || prod.name !== c.product.name);
+        const setup = needsSetup ? mode.setup : 0;
+        if (c.cash < setup) return fail(`A empresa precisa de ${setup.toFixed(2)} no caixa para comprar os equipamentos.`);
+        const unitCost = Math.round(prod.unitCost * mode.costMult * 100) / 100;
+        const changedProduct = prod.name !== c.product.name;
+        set({ company: { ...c, cash: c.cash - setup, product: { ...c.product, name: prod.name, unitCost, production, demand: prod.demand, price: changedProduct ? prod.refPrice : c.product.price, stock: changedProduct ? 0 : c.product.stock }, decisions: [...c.decisions, { day: s.day, text: `Passou a vender ${prod.name} (${mode.label.toLowerCase()}).` }].slice(-60) } });
+        return ok(`${c.name} agora vende ${prod.name} com ${mode.label.toLowerCase()}. Custo por unidade: ${unitCost.toFixed(2)}.${changedProduct ? ' Compre estoque do novo produto.' : ''}`);
+      },
       switchCompany: (id) => {
         const s = get();
         const others = s.otherCompanies ?? [];
@@ -1214,12 +1235,12 @@ function simulateCompany(c: Company, day: number, demandMod: number): Company {
   const seg = SEGMENT_MAP[c.segment];
   const loc = LOCATIONS.find((l) => l.id === c.location) ?? LOCATIONS[1];
   const upgradeBoost = c.upgrades.reduce((a, id) => a + (UPGRADES.find((u) => u.id === id)?.demand ?? 0), 0);
-  const priceFactor = Math.pow(seg.refPrice / Math.max(0.5, c.product.price), 1.6);
-  const raw = seg.baseDemand * loc.demandMult * (1 + upgradeBoost) * priceFactor * (1 + demandMod) * (0.8 + Math.random() * 0.4);
+  const refPrice = PRODUCTS[c.segment]?.find((p) => p.name === c.product.name)?.refPrice ?? seg.refPrice;
+  const raw = seg.baseDemand * (c.product.demand ?? 1) * loc.demandMult * (1 + upgradeBoost) * Math.pow(refPrice / Math.max(0.5, c.product.price), 1.6) * (1 + demandMod) * (0.8 + Math.random() * 0.4);
   const demand = Math.max(0, Math.round(raw));
   const sales = Math.min(demand, c.product.stock);
   const revenue = sales * c.product.price;
-  const rent = seg.rent * loc.rentMult;
+  const rent = seg.rent * loc.rentMult + (c.product.production === 'propria' ? PRODUCTION.propria.dailyFixed : 0);
   const cogs = sales * c.product.unitCost;
   const profit = revenue - cogs - rent;
   const record = { day, sales, revenue, costs: cogs + rent, profit };

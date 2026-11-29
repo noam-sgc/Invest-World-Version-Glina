@@ -21,6 +21,53 @@ export const SEGMENTS: SegmentDef[] = [
   { id: 'sustentavel', label: 'Sustentável', icon: '♻️', product: 'Garrafa reutilizável', unitCost: 9, refPrice: 28, baseDemand: 16, rent: 60, audience: 'Pessoas preocupadas com o meio ambiente' },
 ];
 
+/** Produtos que cada segmento pode vender (custo de fornecedor e preço de referência). */
+export const PRODUCTS: Record<string, { name: string; unitCost: number; refPrice: number; demand: number }[]> = {
+  alimentacao: [
+    { name: 'Lanche artesanal', unitCost: 6, refPrice: 15, demand: 1 },
+    { name: 'Açaí na tigela', unitCost: 5, refPrice: 14, demand: 1.1 },
+    { name: 'Marmita fitness', unitCost: 9, refPrice: 22, demand: 0.85 },
+    { name: 'Bolo de pote', unitCost: 3, refPrice: 9, demand: 1.15 },
+  ],
+  tecnologia: [
+    { name: 'Assinatura de app', unitCost: 3, refPrice: 22, demand: 1 },
+    { name: 'Capinha de celular', unitCost: 7, refPrice: 25, demand: 1.1 },
+    { name: 'Conserto de celular', unitCost: 20, refPrice: 70, demand: 0.6 },
+    { name: 'Curso on-line', unitCost: 2, refPrice: 40, demand: 0.7 },
+  ],
+  moda: [
+    { name: 'Camiseta estampada', unitCost: 18, refPrice: 45, demand: 1 },
+    { name: 'Boné', unitCost: 12, refPrice: 35, demand: 1.05 },
+    { name: 'Tênis customizado', unitCost: 60, refPrice: 150, demand: 0.55 },
+    { name: 'Bolsa de tecido', unitCost: 10, refPrice: 30, demand: 0.95 },
+  ],
+  servicos: [
+    { name: 'Aula de reforço', unitCost: 8, refPrice: 35, demand: 1 },
+    { name: 'Passeio com cachorros', unitCost: 4, refPrice: 25, demand: 1.1 },
+    { name: 'Lavagem de carro', unitCost: 10, refPrice: 40, demand: 0.9 },
+    { name: 'Design de convites', unitCost: 5, refPrice: 45, demand: 0.7 },
+  ],
+  games: [
+    { name: 'Jogo indie', unitCost: 4, refPrice: 28, demand: 1 },
+    { name: 'Itens para jogos', unitCost: 1, refPrice: 8, demand: 1.4 },
+    { name: 'Campeonato com inscrição', unitCost: 6, refPrice: 20, demand: 0.9 },
+    { name: 'Console retrô', unitCost: 90, refPrice: 220, demand: 0.4 },
+  ],
+  sustentavel: [
+    { name: 'Garrafa reutilizável', unitCost: 9, refPrice: 28, demand: 1 },
+    { name: 'Sabonete natural', unitCost: 3, refPrice: 12, demand: 1.15 },
+    { name: 'Horta em vaso', unitCost: 8, refPrice: 30, demand: 0.85 },
+    { name: 'Roupa de brechó', unitCost: 6, refPrice: 25, demand: 0.95 },
+  ],
+};
+
+/** Como o produto é obtido. */
+export const PRODUCTION = {
+  fornecedor: { label: 'Comprar de um fornecedor', icon: '🚚', costMult: 1, setup: 0, dailyFixed: 0, desc: 'Sem investimento inicial: você paga o custo do fornecedor por unidade.' },
+  propria: { label: 'Fabricação própria', icon: '🏭', costMult: 0.55, setup: 1500, dailyFixed: 25, desc: 'Investe em equipamentos e paga custos fixos todo dia, mas cada unidade sai bem mais barata.' },
+} as const;
+export type ProductionMode = keyof typeof PRODUCTION;
+
 export const SEGMENT_MAP = Object.fromEntries(SEGMENTS.map((s) => [s.id, s])) as Record<Segment, SegmentDef>;
 
 export const LOCATIONS = [

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
+import { SCREEN_TIPS } from './lume/brain';
 import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
 import { ExitModal } from './components/SavesModal';
@@ -137,6 +138,15 @@ export default function App() {
   useDayClock(screen === 'world');
   useProgressWatcher();
 
+  // o Lume explica a dinâmica de cada tela (a próxima missão aparece só na rua)
+  useEffect(() => {
+    const tip = SCREEN_TIPS[screen];
+    if (tip) {
+      useUI.getState().setHintChips([]);
+      useUI.getState().setHint(tip);
+    }
+  }, [screen]);
+
   // link de convite: ?sala=CODIGO abre direto a tela de amigos
   useEffect(() => {
     if (new URLSearchParams(location.search).get('sala')) useUI.getState().go('friends');
@@ -162,6 +172,7 @@ export default function App() {
         {screen === 'library' && <LibraryScreen />}
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
+        {screen !== 'title' && screen !== 'world' && screen !== 'library' && <LumeWidget />}
       </Suspense>
       </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}

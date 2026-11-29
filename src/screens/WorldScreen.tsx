@@ -185,14 +185,18 @@ export default function WorldScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // na rua, o Lume mostra a próxima missão (dentro dos prédios e telas ele explica o que fazer)
   useEffect(() => {
-    if (questActive) useUI.getState().setHint(qStep.lume);
+    if (ui.building || ui.phoneOpen) return;
+    if (questActive) useUI.getState().setHint(`🎯 Próximo passo: ${qStep.title}. ${qStep.lume}`);
+    else if (mission) useUI.getState().setHint(`🎯 Próxima missão: ${mission.title}. ${mission.hint}`);
     else {
       const c = COUNTRY_MAP[country];
-      useUI.getState().setHint(`Bem-vindo a ${c.city} (${c.name})! Aqui os investidores são ${c.profile}s e os destaques são ${c.sectors.slice(0, 2).join(' e ')}. Siga o farol amarelo para o próximo passo.`);
+      useUI.getState().setHint(`Bem-vindo a ${c.city}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
     }
+    useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id]);
 
   // atalho de teclado: E/Enter para entrar, C para celular, M para mapa
   useEffect(() => {

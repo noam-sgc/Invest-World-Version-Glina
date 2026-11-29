@@ -140,6 +140,10 @@ export interface Product {
   unitCost: number;
   price: number;
   stock: number;
+  /** como o produto é obtido: fornecedor ou fabricação própria */
+  production?: 'fornecedor' | 'propria';
+  /** multiplicador de procura do produto escolhido */
+  demand?: number;
 }
 
 export interface CompanyDay {
