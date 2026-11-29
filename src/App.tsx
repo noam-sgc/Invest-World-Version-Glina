@@ -6,9 +6,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
 import { ExitModal } from './components/SavesModal';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
-import { useGame } from './store/game';
+import { localRateOf, useGame } from './store/game';
 import { clockSpeed, toast, useUI } from './store/ui';
-import { levelFromXp, setLocalSymbol } from './utils';
+import { levelFromXp, setLocalCurrency } from './utils';
 import { COUNTRY_MAP } from './data/countries';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
@@ -127,7 +127,9 @@ function useProgressWatcher() {
 
 export default function App() {
   const country = useGame((s) => s.country);
-  setLocalSymbol(COUNTRY_MAP[country]?.symbol ?? 'RS$'); // antes de desenhar: preços na moeda da cidade
+  const fxKey = useGame((s) => (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
+  // antes de desenhar: valores convertidos para a moeda da cidade pela cotação do dia
+  setLocalCurrency(COUNTRY_MAP[country]?.symbol ?? 'RS$', fxKey, COUNTRY_MAP[country]?.fx.tie ?? null);
   const textScale = useGame((s) => s.settings.textScale ?? 1);
   useEffect(() => {
     (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);

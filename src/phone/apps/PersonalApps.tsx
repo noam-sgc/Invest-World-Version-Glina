@@ -249,7 +249,7 @@ export function BancoApp() {
       <div className="card-light col">
         <div className="bold">🐷 Poupança</div>
         <div className="row">
-          <NumberInput value={amount} onChange={setAmount} />
+          <NumberInput money value={amount} onChange={setAmount} />
           <button
             className="btn green sm"
             onClick={() => {
@@ -330,7 +330,7 @@ export function MetasApp() {
         <div className="row">
           <label className="field grow">
             Valor alvo (IW$)
-            <NumberInput value={target} onChange={setTarget} />
+            <NumberInput money value={target} onChange={setTarget} />
           </label>
         </div>
         <div className="row wrap">
@@ -372,7 +372,7 @@ export function MetasApp() {
               <div className="notice ok small">🎉 Meta alcançada! Você pode resgatar o valor guardado.</div>
             ) : (
               <div className="row">
-                <NumberInput value={contrib[g.id] ?? 50} onChange={(v) => setContrib({ ...contrib, [g.id]: v })} />
+                <NumberInput money value={contrib[g.id] ?? 50} onChange={(v) => setContrib({ ...contrib, [g.id]: v })} />
                 <button
                   className="btn sm"
                   disabled={cash <= 0}

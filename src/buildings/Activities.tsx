@@ -123,7 +123,7 @@ export function BudgetActivity() {
       <div className="card-light col">
         <label className="field">
           Receita mensal (mesada, salário…)
-          <NumberInput value={plan.income} onChange={(v) => setPlan({ ...plan, income: v })} />
+          <NumberInput money value={plan.income} onChange={(v) => setPlan({ ...plan, income: v })} />
         </label>
         {plan.items.map((it, i) => (
           <div key={it.name} className="row small">
@@ -131,7 +131,7 @@ export function BudgetActivity() {
               {it.kind === 'necessario' ? '🏠' : it.kind === 'superfluo' ? '🎉' : '🐷'} {it.name}
             </span>
             <div style={{ width: 110 }}>
-              <NumberInput value={it.amount} onChange={(v) => upd(i, v)} />
+              <NumberInput money value={it.amount} onChange={(v) => upd(i, v)} />
             </div>
           </div>
         ))}

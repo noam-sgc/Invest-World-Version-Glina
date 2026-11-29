@@ -41,6 +41,8 @@ export interface Country {
   currency: string;
   /** símbolo da moeda local mostrado nos preços e no saldo */
   symbol: string;
+  /** câmbio: quantos RS$ vale 1 unidade local (base) ou moeda internacional que ela acompanha */
+  fx: { base: number; tie?: 'USD' | 'EUR' | 'GBP' | 'JPY' };
   risk: 'baixo' | 'médio' | 'alto';
   sectors: string[];
   companies: { name: string; ticker?: string; sector: string }[];
@@ -63,6 +65,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 2,5% ao ano',
     currency: 'Real Solar (RS$)',
     symbol: 'RS$',
+    fx: { base: 1 },
     risk: 'médio',
     sectors: ['Agronegócio', 'Energia limpa', 'Bancos', 'Varejo'],
     companies: [
@@ -88,6 +91,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício alto · crescimento de 4% ao ano',
     currency: 'Dólar Digital (US$*)',
     symbol: 'D$',
+    fx: { base: 5.1, tie: 'USD' },
     risk: 'alto',
     sectors: ['Tecnologia', 'Inteligência artificial', 'Games', 'Cripto e tokens'],
     companies: [
@@ -113,6 +117,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício muito alto · crescimento de 1,2% ao ano',
     currency: 'Euro Valor (€*)',
     symbol: '€V',
+    fx: { base: 5.55, tie: 'EUR' },
     risk: 'baixo',
     sectors: ['Bancos', 'Seguros', 'Luxo', 'Títulos públicos'],
     companies: [
@@ -138,6 +143,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 3% ao ano',
     currency: 'Peso Montês',
     symbol: '$M',
+    fx: { base: 0.29 },
     risk: 'médio',
     sectors: ['Mineração', 'Indústria', 'Automotivo', 'Infraestrutura'],
     companies: [
@@ -162,6 +168,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio-alto · crescimento de 2% ao ano',
     currency: 'Dólar Coral',
     symbol: 'C$',
+    fx: { base: 3.7 },
     risk: 'médio',
     sectors: ['Turismo', 'Imobiliário', 'Restaurantes', 'Serviços'],
     companies: [
@@ -186,6 +193,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício alto · crescimento de 1% ao ano',
     currency: 'Iene Kaze (¥*)',
     symbol: '¥K',
+    fx: { base: 0.034, tie: 'JPY' },
     risk: 'médio',
     sectors: ['Robótica', 'Automóveis', 'Eletrônicos', 'Exportação'],
     companies: [
@@ -210,6 +218,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício muito alto · crescimento de 1,5% ao ano',
     currency: 'Coroa Boreal',
     symbol: 'kr',
+    fx: { base: 0.48 },
     risk: 'baixo',
     sectors: ['Energia renovável', 'Fundo soberano', 'Pesca', 'Seguros'],
     companies: [
@@ -234,6 +243,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício alto · depende do preço do petróleo',
     currency: 'Dinar das Dunas',
     symbol: 'DD',
+    fx: { base: 1.38 },
     risk: 'médio',
     sectors: ['Petróleo', 'Energia solar', 'Turismo', 'Logística'],
     companies: [
@@ -258,6 +268,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 3,5% ao ano',
     currency: 'Folha Verde',
     symbol: 'F$',
+    fx: { base: 0.86 },
     risk: 'médio',
     sectors: ['Bioeconomia', 'Alimentos', 'Créditos de carbono', 'Turismo ecológico'],
     companies: [
@@ -282,6 +293,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício por pessoa muito alto · depende do comércio mundial',
     currency: 'Dólar do Porto',
     symbol: 'P$',
+    fx: { base: 1.05 },
     risk: 'médio',
     sectors: ['Logística', 'Bancos', 'Comércio exterior', 'Tecnologia financeira'],
     companies: [
@@ -306,6 +318,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 2,8% ao ano',
     currency: 'Rublo da Estepe',
     symbol: '₽E',
+    fx: { base: 0.062 },
     risk: 'alto',
     sectors: ['Grãos', 'Mineração', 'Ferrovias', 'Fertilizantes'],
     companies: [
@@ -330,6 +343,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio-alto · crescimento de 6% ao ano (e muita volatilidade)',
     currency: 'Lua de Prata',
     symbol: 'L$',
+    fx: { base: 2.2 },
     risk: 'alto',
     sectors: ['Espaço e satélites', 'Games', 'Startups', 'Tokens'],
     companies: [
