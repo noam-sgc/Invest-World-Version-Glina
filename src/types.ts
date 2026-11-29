@@ -17,6 +17,8 @@ export interface AvatarConfig {
   preset?: CharacterPreset;
   /** Cor dos óculos na ilustração ('' = original). */
   glassesColor?: string;
+  /** Personagem montado peça por peça (tem prioridade sobre a ilustração). */
+  look?: import('./art/look').Look;
 }
 
 export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado';

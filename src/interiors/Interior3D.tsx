@@ -6,6 +6,7 @@ import type { AvatarConfig } from '../types';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
 import { CHARACTERS } from '../art/characters';
+import { randomLook } from '../art/look';
 
 export interface InteriorInput {
   joy: { x: number; y: number };
@@ -396,9 +397,10 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       spots.push({ id: s.id, x: ix, z: iz, ring, beacon, label });
       // atendente
       if (s.staff) {
-        // atendente: um dos personagens ilustrados (em 3D), com a camisa da cor do lugar
-        const base = CHARACTERS[(spots.length * 5 + s.id.length) % CHARACTERS.length].avatar;
-        const npc = makeCharacter({ ...base, shirt: interior.accent }, 2.9);
+        // atendente: cada um com um visual diferente, usando a cor do lugar como uniforme
+        const seed = spots.length * 31 + s.id.length * 7 + interior.accent.charCodeAt(2);
+        const look = randomLook(seed);
+        const npc = makeCharacter({ ...CHARACTERS[0].avatar, look: { ...look, topColor: /^#[0-9a-f]{6}$/i.test(interior.accent) ? interior.accent : look.topColor, top: look.top === 'regata' ? 'polo' : look.top } }, 2.9);
         const zz = Math.abs(x) > 8.5 && z > -4 ? z : z - 1.4;
         const xx = Math.abs(x) > 8.5 && z > -4 ? x + Math.sign(x) * 1.4 : x;
         npc.group.position.set(xx, 0, zz);

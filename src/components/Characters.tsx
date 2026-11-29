@@ -199,7 +199,7 @@ export function GuideBubble({ text, compact = false }: { guide?: 'Lume'; text: s
 /** Retrato redondo: usa a ilustração do personagem (com as cores escolhidas) ou o avatar desenhado. */
 export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
   const url = useCharacterImage(a);
-  if (a.preset && url)
+  if ((a.preset || a.look) && url)
     return (
       <img
         src={url}
@@ -215,7 +215,7 @@ export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
 /** Corpo inteiro: ilustração do personagem ou avatar desenhado. */
 export function CharacterArt({ a, height = 300, className }: { a: AvatarConfig; height?: number; className?: string }) {
   const url = useCharacterImage(a);
-  if (a.preset && url)
+  if ((a.preset || a.look) && url)
     return <img src={url} alt="Seu personagem" className={className} style={{ height, width: 'auto', display: 'block', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.35))' }} />;
   return <AvatarSVG a={a} size={height / 1.65} />;
 }
