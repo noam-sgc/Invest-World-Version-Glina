@@ -685,3 +685,38 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .globe-toggle { position: absolute; top: 10px; right: 10px; z-index: 2; }
 .globe-travel { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(11,26,74,0.85); color: #fff; padding: 6px 14px; border-radius: 999px; font-weight: 800; animation: lq-pop .3s ease-out; }
 @media (max-width: 900px) { .globe-wrap { aspect-ratio: 1 / 1; } }
+
+/* botões rápidos do balão do Lume (ex.: lugares dentro do prédio) */
+.lume-hint-chips { position: fixed; right: 92px; bottom: calc(40px + var(--safe-b)); z-index: 26; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: min(420px, calc(100vw - 110px)); }
+.lume-hint-chips .chip-btn { font-size: 12px; padding: 6px 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+@media (max-width: 800px) { .lume-hint-chips { right: 84px; bottom: calc(12px + var(--safe-b)); max-width: calc(100vw - 96px); } }
+.quest-subs { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.quest-subs li { font-size: 12.5px; opacity: 0.65; display: flex; gap: 6px; align-items: flex-start; }
+.quest-subs li.now { opacity: 1; font-weight: 800; color: #fde68a; }
+.quest-subs li.done { opacity: 0.8; text-decoration: line-through; }
+.qs-n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,0.2); font-size: 11px; flex: none; }
+.quest-subs li.now .qs-n { background: var(--yellow); color: #0f172a; }
+.quest-subs li.done .qs-n { background: #22c55e; color: #fff; }
+@media (max-width: 800px) { .quest-subs li { font-size: 11px; } .quest-subs li:not(.now) { display: none; } }
+
+/* Acessibilidade: títulos só para leitores de tela, link para pular ao conteúdo, foco visível */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; left: 8px; top: -60px; z-index: 1000; background: #fde047; color: #0f172a; font-weight: 800; padding: 10px 14px; border-radius: 10px; transition: top .15s; }
+.skip-link:focus { top: 8px; }
+.page-head h1 { font-size: 22px; margin: 0; }
+:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+
+/* celular: o topo da cidade quebra em duas linhas em vez de cortar botões */
+@media (max-width: 800px) {
+  .hud-top { flex-wrap: wrap; row-gap: 4px; }
+  .hud-top .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+  .lume-hint-chips { bottom: calc(150px + var(--safe-b)); right: 8px; left: 8px; max-width: none; justify-content: center; }
+  .lume-hint-chips .chip-btn:nth-child(n + 4) { display: none; }
+  .interior-top { flex-wrap: wrap; }
+}
+@media (max-width: 800px) {
+  /* abre espaço para a 2ª linha de botões do topo */
+  .screen > .quest-banner, .quest-banner:not(.interior .quest-banner) { top: calc(126px + var(--safe-t)); }
+  .mission-card { top: calc(126px + var(--safe-t)); }
+  .interior .lume-hint-chips, .lume-hint-chips { bottom: calc(205px + var(--safe-b)); }
+}

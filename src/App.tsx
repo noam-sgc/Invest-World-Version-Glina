@@ -1,13 +1,15 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
+import { SCREEN_TIPS } from './lume/brain';
 import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
 import { ExitModal } from './components/SavesModal';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
 import { clockSpeed, toast, useUI } from './store/ui';
-import { levelFromXp } from './utils';
+import { levelFromXp, setLocalSymbol } from './utils';
+import { COUNTRY_MAP } from './data/countries';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
 import NewWorldScreen from './screens/NewWorldScreen';
@@ -34,13 +36,13 @@ function ReportScreen() {
   const [testing, setTesting] = useState(false);
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2>📊 Relatório de aprendizagem</h2>
+        <h1>📊 Relatório de aprendizagem</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col" style={{ maxWidth: 760 }}>
           {testing ? (
             <LearningTest
@@ -124,11 +126,26 @@ function useProgressWatcher() {
 }
 
 export default function App() {
+  const country = useGame((s) => s.country);
+  setLocalSymbol(COUNTRY_MAP[country]?.symbol ?? 'RS$'); // antes de desenhar: preços na moeda da cidade
+  const textScale = useGame((s) => s.settings.textScale ?? 1);
+  useEffect(() => {
+    (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);
+  }, [textScale]);
   const screen = useUI((s) => s.screen);
   const settingsOpen = useUI((s) => s.settingsOpen);
   const exitOpen = useUI((s) => s.exitOpen);
   useDayClock(screen === 'world');
   useProgressWatcher();
+
+  // o Lume explica a dinâmica de cada tela (a próxima missão aparece só na rua)
+  useEffect(() => {
+    const tip = SCREEN_TIPS[screen];
+    if (tip) {
+      useUI.getState().setHintChips([]);
+      useUI.getState().setHint(tip);
+    }
+  }, [screen]);
 
   // link de convite: ?sala=CODIGO abre direto a tela de amigos
   useEffect(() => {
@@ -137,6 +154,7 @@ export default function App() {
 
   return (
     <>
+      <a className="skip-link" href="#conteudo" onClick={(e) => { const el = document.getElementById('conteudo'); if (el) { e.preventDefault(); el.focus(); } }}>Pular para o conteúdo</a>
       <ErrorBoundary resetKey={screen}>
       <Suspense fallback={<Loading />}>
         {screen === 'title' && (
@@ -154,6 +172,7 @@ export default function App() {
         {screen === 'library' && <LibraryScreen />}
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
+        {screen !== 'title' && screen !== 'world' && screen !== 'library' && <LumeWidget />}
       </Suspense>
       </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}

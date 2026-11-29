@@ -44,13 +44,13 @@ export default function JourneyScreen() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Sair da jornada">
           ✕
         </button>
         <div className="grow">
           <div className="tiny bold" style={{ color: 'var(--yellow)' }}>MISSÃO ESPECIAL · {step + 1}/{STEPS.length} · {STEPS[step]}</div>
-          <h2 style={{ fontSize: 19 }}>🌍 Meu Primeiro Investimento Internacional</h2>
+          <h1 style={{ fontSize: 19 }}>🌍 Meu Primeiro Investimento Internacional</h1>
         </div>
       </div>
       <div style={{ padding: '8px 14px' }}>
@@ -60,7 +60,7 @@ export default function JourneyScreen() {
           ))}
         </div>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col" style={{ gap: 14, maxWidth: 760 }}>
           {step === 0 && <Intro onNext={() => (pre ? setStep(2) : next())} />}
           {step === 1 && (

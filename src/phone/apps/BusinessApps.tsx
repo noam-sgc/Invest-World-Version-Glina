@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
-import { LOCATIONS, SEGMENTS, SEGMENT_MAP, UPGRADES } from '../../data/company';
+import { LOCATIONS, PRODUCTION, PRODUCTS, SEGMENTS, SEGMENT_MAP, UPGRADES, type ProductionMode } from '../../data/company';
 import { EXCHANGE_FEES, ipoFees, tradeFee } from '../../data/exchange';
 import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
@@ -45,12 +45,17 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
   const [loc, setLoc] = useState('centro');
   const [capital, setCapital] = useState(1500);
   const [color, setColor] = useState(COLORS[0]);
+  const [product, setProduct] = useState('');
+  const [production, setProduction] = useState<ProductionMode>('fornecedor');
   const seg = SEGMENT_MAP[segment];
   const location = LOCATIONS.find((l) => l.id === loc)!;
-  const total = capital + location.cost;
+  const prods = PRODUCTS[segment] ?? [];
+  const chosen = prods.find((p) => p.name === product) ?? prods[0];
+  const unit = (chosen?.unitCost ?? seg.unitCost) * PRODUCTION[production].costMult;
+  const total = capital + location.cost + PRODUCTION[production].setup;
   return (
     <>
-      <div className="notice info small">🏗️ Aula 5 na prática: escolha um segmento, dê nome e identidade, escolha o ponto e invista o capital social inicial.</div>
+      <div className="notice info small">🏗️ Na prática (Empresas e sociedades): escolha um segmento, dê nome e identidade, escolha o ponto e invista o capital social inicial.</div>
       <div className="card-light col">
         <label className="field">
           Nome da empresa
@@ -64,8 +69,30 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
             </button>
           ))}
         </div>
+        <div className="bold small">O que sua empresa vai vender</div>
+        <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          {prods.map((p) => (
+            <button key={p.name} className={`opt ${(chosen?.name ?? '') === p.name ? 'sel' : ''}`} onClick={() => setProduct(p.name)} aria-pressed={(chosen?.name ?? '') === p.name} style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+              <b>{p.name}</b>
+              <span className="tiny">custo {money(p.unitCost)} · preço de ref. {money(p.refPrice)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="bold small">Como você vai obter o produto</div>
+        {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
+          <button key={k} className={`opt ${production === k ? 'sel' : ''}`} onClick={() => setProduction(k)} aria-pressed={production === k} style={{ flexDirection: 'row', justifyContent: 'flex-start', gap: 8 }}>
+            <span style={{ fontSize: 20 }}>{PRODUCTION[k].icon}</span>
+            <span style={{ textAlign: 'left' }}>
+              {PRODUCTION[k].label}
+              {PRODUCTION[k].setup > 0 && ` · equipamentos ${money(PRODUCTION[k].setup, false)} + ${money(PRODUCTION[k].dailyFixed, false)}/dia`}
+              <br />
+              <span className="tiny" style={{ fontWeight: 600 }}>{PRODUCTION[k].desc}</span>
+            </span>
+          </button>
+        ))}
         <div className="small">
-          Produto: <b>{seg.product}</b> · custo ≈ {money(seg.unitCost)} · preço de referência {money(seg.refPrice)}<br />
+          Custo por unidade: <b>{money(unit)}</b> · preço de referência {money(chosen?.refPrice ?? seg.refPrice)}
+          <br />
           Público-alvo: <i>{seg.audience}</i>
         </div>
         <div className="bold small">Ponto comercial</div>
@@ -88,11 +115,11 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
             <button key={c} className={`swatch ${color === c ? 'sel' : ''}`} style={{ background: c, width: 28, height: 28 }} onClick={() => setColor(c)} aria-label={`Cor ${c}`} />
           ))}
         </div>
-        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + ponto). Seu saldo: {money(cash)}.</div>
+        <div className="notice warn small">Total necessário: <b>{money(total)}</b> (capital + ponto{PRODUCTION[production].setup ? ' + equipamentos' : ''}). Seu saldo: {money(cash)}.</div>
         <button
           className="btn green big"
           onClick={() => {
-            const r = useGame.getState().createCompany(name, segment, loc, capital, color);
+            const r = useGame.getState().createCompany(name, segment, loc, capital, color, chosen?.name, production);
             toast({ icon: r.ok ? '🏗️' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' });
             if (r.ok) onDone?.();
           }}
@@ -112,7 +139,7 @@ function CreateCompany({ onDone, onCancel }: { onDone?: () => void; onCancel?: (
 export function EmpresaApp() {
   const c = useGame((s) => s.company);
   const cash = useGame((s) => s.cash);
-  const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'bolsa' | 'historico'>('loja');
+  const [tab, setTab] = useState<'loja' | 'resultados' | 'cotas' | 'bolsa' | 'gestao' | 'historico'>('loja');
   const [restockQty, setRestockQty] = useState(30);
   const [transfer, setTransfer] = useState(500);
   const others = useGame((s) => s.otherCompanies);
@@ -156,15 +183,16 @@ export function EmpresaApp() {
           ＋ Nova empresa
         </button>
       </div>
-      <div className="tabs">
-        {(['loja', 'resultados', 'cotas', 'bolsa', 'historico'] as const).map((t) => (
-          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {{ loja: '🏪 Loja', resultados: '📊 Resultados', cotas: '🪙 Cotas', bolsa: '📈 Ações na Bolsa', historico: '📜 Decisões' }[t]}
+      <div className="tabs" role="tablist" aria-label="Seções">
+        {(['loja', 'resultados', 'cotas', 'bolsa', 'gestao', 'historico'] as const).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+            {{ loja: '🏪 Loja', resultados: '📊 Resultados', cotas: '🪙 Cotas', bolsa: '📈 Ações na Bolsa', gestao: '💼 Vender e cotas', historico: '📜 Decisões' }[t]}
           </button>
         ))}
       </div>
       {tab === 'loja' && (
         <>
+          <ProductSetup />
           <div className="card-light col">
             <div className="bold">🏷️ Preço de venda — {c.product.name}</div>
             <div className="row">
@@ -274,6 +302,7 @@ export function EmpresaApp() {
       )}
       {tab === 'cotas' && <CompanyCotas />}
       {tab === 'bolsa' && <CompanyIpo />}
+      {tab === 'gestao' && <CompanyControls />}
       {tab === 'historico' && (
         <div className="col" style={{ gap: 6 }}>
           {[...c.decisions].reverse().map((d, i) => (
@@ -284,6 +313,58 @@ export function EmpresaApp() {
         </div>
       )}
     </>
+  );
+}
+
+/** Mudar a distribuição das cotas, desfazer a divisão em cotas e vender a empresa inteira. */
+function CompanyControls() {
+  const c = useGame((s) => s.company)!;
+  const [withdraw, setWithdraw] = useState(0);
+  const [confirmSell, setConfirmSell] = useState(false);
+  const sold = c.shareholders.reduce((a, h) => a + h.qty, 0);
+  const mineValue = c.ipo ? c.ipo.ownerShares * c.ipo.price : c.cotasEnabled ? c.ownerCotas * c.cotaPrice + (c.ownerCotas / c.totalCotas) * c.cash : companyValuation(c);
+  return (
+    <div className="col">
+      {c.cotasEnabled && (
+        <div className="card-light col">
+          <div className="bold small">🎚️ Distribuição das cotas</div>
+          <div className="small">
+            Você: <b>{c.ownerCotas}</b> · À venda: <b>{c.offered}</b> · Com outros sócios: <b>{sold}</b> (de {c.totalCotas})
+          </div>
+          <CotaGrid total={c.totalCotas} owner={c.ownerCotas} mine={0} others={sold} />
+          {c.offered > 0 && (
+            <>
+              <label className="field">
+                Recolher {withdraw} cotas que ainda estão à venda (voltam para você)
+                <input type="range" min={0} max={c.offered} value={withdraw} onChange={(e) => setWithdraw(+e.target.value)} />
+              </label>
+              <button className="btn sm" disabled={!withdraw} onClick={() => { toastR(useGame.getState().withdrawOfferedCotas(withdraw)); setWithdraw(0); }}>
+                ↩️ Recolher cotas
+              </button>
+            </>
+          )}
+          <div className="tiny muted">Para oferecer mais cotas, use “Disponibilizar mais cotas” acima. Para desfazer tudo, recompre as cotas dos sócios:</div>
+          <button className="btn sm red" onClick={() => toastR(useGame.getState().untokenizeCompany())}>
+            🧩 Desfazer a divisão em cotas (recomprar {sold} cotas por {money(sold * c.cotaPrice)})
+          </button>
+        </div>
+      )}
+      <div className="card-light col">
+        <div className="bold small">💼 Vender a empresa inteira</div>
+        <div className="small">
+          Sua parte vale cerca de <b>{money(mineValue)}</b>. Na venda, uma assessoria cobra 3%: você recebe <b>{money(mineValue * 0.97)}</b>.
+        </div>
+        {!confirmSell ? (
+          <button className="btn sm red" onClick={() => setConfirmSell(true)}>Vender {c.name}</button>
+        ) : (
+          <div className="notice err small">
+            Tem certeza? A empresa deixa de ser sua.{' '}
+            <button className="btn xs red" onClick={() => { toastR(useGame.getState().sellWholeCompany()); setConfirmSell(false); }}>Sim, vender</button>{' '}
+            <button className="btn xs ghost" onClick={() => setConfirmSell(false)}>Cancelar</button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -301,7 +382,7 @@ function CompanyCotas() {
   if (!c.cotasEnabled)
     return (
       <>
-        <div className="notice info small">🪙 Aula 7 na prática: divida sua empresa em cotas tokenizadas fictícias. Quem comprar passa a ter participação proporcional e o dinheiro da venda entra no caixa da empresa.</div>
+        <div className="notice info small">🪙 Na prática (Cotas e tokenização): divida sua empresa em cotas tokenizadas fictícias. Quem comprar passa a ter participação proporcional e o dinheiro da venda entra no caixa da empresa.</div>
         <div className="card-light col">
           <label className="field">
             Quantidade total de cotas: {total}
@@ -395,9 +476,10 @@ export function CotasApp() {
   const [sel, setSel] = useState<string | null>(params.company ?? null);
   const [tab, setTab] = useState<'mercado' | 'comparar' | 'tipos'>('mercado');
   const remote = Object.values(net.listings);
-  const own: CotaListing[] = s.company?.cotasEnabled
-    ? [{ id: s.company.id, name: s.company.name, segment: SEGMENT_MAP[s.company.segment].label, ownerName: `${s.profile.name} (você)`, totalCotas: s.company.totalCotas, ownerCotas: s.company.ownerCotas, available: s.company.offered, price: s.company.cotaPrice, history: s.company.cotaHistory, shareholders: [{ id: 'owner', name: s.profile.name, qty: s.company.ownerCotas }, ...s.company.shareholders], description: 'Sua empresa tokenizada.', valuation: s.company.cotaPrice * s.company.totalCotas, lastProfit: s.company.history.at(-1)?.profit ?? 0, npc: false }]
-    : [];
+  // todas as suas empresas divididas em cotas aparecem aqui (não só a que você está gerenciando)
+  const own: CotaListing[] = [s.company, ...(s.otherCompanies ?? [])]
+    .filter((c): c is NonNullable<typeof c> => !!c && c.cotasEnabled)
+    .map((c) => ({ id: c.id, name: c.name, segment: SEGMENT_MAP[c.segment].label, ownerName: `${s.profile.name} (você)`, totalCotas: c.totalCotas, ownerCotas: c.ownerCotas, available: c.offered, price: c.cotaPrice, history: c.cotaHistory, shareholders: [{ id: 'owner', name: s.profile.name, qty: c.ownerCotas }, ...c.shareholders], description: 'Sua empresa tokenizada.', valuation: c.cotaPrice * c.totalCotas, lastProfit: c.history.at(-1)?.profit ?? 0, npc: false }));
   const all = [...remote, ...s.cotaMarket, ...own];
   const listing = all.find((l) => l.id === sel);
 
@@ -405,9 +487,9 @@ export function CotasApp() {
 
   return (
     <>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['mercado', 'comparar', 'tipos'] as const).map((t) => (
-          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {{ mercado: '🪙 Empresas', comparar: '⚖️ Comparar', tipos: '🔀 Ação × Cota × Token' }[t]}
           </button>
         ))}
@@ -523,7 +605,12 @@ function CotaDetail({ l, isRemote, isOwn, onBack }: { l: CotaListing; isRemote: 
           </div>
         </div>
       ) : (
-        <div className="notice info small">Esta é a sua empresa. Gerencie as cotas no app Minha Empresa.</div>
+        <div className="card-light col">
+          <div className="small">Esta é a sua empresa. Sócios atuais: {l.shareholders.map((h) => `${h.name} (${h.qty})`).join(', ')}.</div>
+          <button className="btn yellow" onClick={() => { const g = useGame.getState(); if (g.company?.id !== l.id) g.switchCompany(l.id); useUI.getState().openPhone('empresa'); }}>
+            🏢 Gerenciar esta empresa
+          </button>
+        </div>
       )}
     </>
   );
@@ -633,6 +720,9 @@ function CompanyIpo() {
           <div className="tiny muted">Inclui a abertura de capital e a anuidade de manutenção ({(EXCHANGE_FEES.annualRate * 100).toFixed(1)}% do valor de mercado ao ano, mínimo {money(EXCHANGE_FEES.annualMin, false)}), descontada do caixa da empresa aos poucos.</div>
         </div>
         <OwnerSharesControl />
+        <button className="btn sm red" onClick={() => toastR(useGame.getState().delistCompany())}>
+          🔕 Fechar o capital (tirar da Bolsa): recomprar as ações dos investidores com 10% de prêmio
+        </button>
         <div className="notice info small">Empresa de capital aberto precisa prestar contas aos acionistas e pagar taxas todo ano. Em troca, consegue dinheiro para crescer sem pegar empréstimo.</div>
       </div>
     );
@@ -713,6 +803,47 @@ function OwnerSharesControl() {
       {target < 50 && <div className="notice warn small">Com menos de 50%, você deixa de ter o controle sozinho(a): os outros acionistas juntos têm mais votos.</div>}
       <button className="btn yellow" disabled={delta === 0} onClick={() => toastR(useGame.getState().adjustOwnerShares(-delta))}>
         {delta < 0 ? '📤 Vender ações' : delta > 0 ? '📥 Recomprar ações' : 'Escolha uma nova porcentagem'}
+      </button>
+    </div>
+  );
+}
+
+/** Trocar o produto e o modo de produção (fornecedor × fabricação própria). */
+function ProductSetup() {
+  const c = useGame((s) => s.company)!;
+  const prods = PRODUCTS[c.segment] ?? [];
+  const [product, setProduct] = useState(c.product.name);
+  const [production, setProduction] = useState<ProductionMode>(c.product.production ?? 'fornecedor');
+  const chosen = prods.find((p) => p.name === product);
+  const unit = (chosen?.unitCost ?? c.product.unitCost) * PRODUCTION[production].costMult;
+  const changed = product !== c.product.name || production !== (c.product.production ?? 'fornecedor');
+  return (
+    <div className="card-light col">
+      <div className="bold">📦 Produto e produção</div>
+      <label className="field">
+        Produto
+        <select className="input" value={product} onChange={(e) => setProduct(e.target.value)}>
+          {prods.map((p) => (
+            <option key={p.name} value={p.name}>
+              {p.name} (custo {p.unitCost.toFixed(2)} · ref. {p.refPrice.toFixed(2)})
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="row wrap" role="radiogroup" aria-label="Modo de produção">
+        {(Object.keys(PRODUCTION) as ProductionMode[]).map((k) => (
+          <button key={k} role="radio" aria-checked={production === k} className={`btn sm ${production === k ? 'yellow' : 'light'}`} onClick={() => setProduction(k)}>
+            {PRODUCTION[k].icon} {PRODUCTION[k].label}
+          </button>
+        ))}
+      </div>
+      <div className="small">
+        Custo por unidade: <b>{money(unit)}</b>
+        {production === 'propria' && <> · custo fixo de produção {money(PRODUCTION.propria.dailyFixed)}/dia{(c.product.production !== 'propria' || product !== c.product.name) && <> · equipamentos {money(PRODUCTION.propria.setup)} (pagos com o caixa da empresa)</>}</>}
+      </div>
+      <div className="tiny muted">Fabricar barateia cada unidade, mas cria custos fixos: compensa quando você vende bastante. Trocar de produto zera o estoque.</div>
+      <button className="btn sm yellow" disabled={!changed} onClick={() => toastR(useGame.getState().setProductSetup(product, production))}>
+        Aplicar mudança
       </button>
     </div>
   );

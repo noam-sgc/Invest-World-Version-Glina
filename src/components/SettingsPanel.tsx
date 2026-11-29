@@ -104,15 +104,15 @@ export default function SettingsPanel() {
   return (
     <Modal title="⚙️ Configurações" onClose={close}>
       <div className="tabs mb">
-        <button className={`tab ${tab === 'voz' ? 'active' : ''}`} onClick={() => setTab('voz')}>
+        <button role="tab" aria-selected={tab === 'voz'} className={`tab ${tab === 'voz' ? 'active' : ''}`} onClick={() => setTab('voz')}>
           🗣️ Voz do Lume
         </button>
         {started && (
-          <button className={`tab ${tab === 'salvar' ? 'active' : ''}`} onClick={() => setTab('salvar')}>
+          <button role="tab" aria-selected={tab === 'salvar'} className={`tab ${tab === 'salvar' ? 'active' : ''}`} onClick={() => setTab('salvar')}>
             💾 Salvar
           </button>
         )}
-        <button className={`tab ${tab === 'jogo' ? 'active' : ''}`} onClick={() => setTab('jogo')}>
+        <button role="tab" aria-selected={tab === 'jogo'} className={`tab ${tab === 'jogo' ? 'active' : ''}`} onClick={() => setTab('jogo')}>
           🎮 Jogo
         </button>
       </div>
@@ -125,6 +125,10 @@ export default function SettingsPanel() {
           <label className="field">
             Duração de um dia de jogo: {Math.min(settings.dayLength, 5)} s (1 mês ≈ {Math.round(Math.min(settings.dayLength, 5) * 30)} s)
             <input type="range" min={0.5} max={5} step={0.5} value={Math.min(settings.dayLength, 5)} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
+          </label>
+          <label className="field">
+            🔠 Tamanho do texto: {Math.round((settings.textScale ?? 1) * 100)}%
+            <input type="range" min={1} max={1.5} step={0.05} value={settings.textScale ?? 1} onChange={(e) => setSettings({ textScale: +e.target.value })} aria-label="Tamanho do texto" />
           </label>
           <div className="notice dark small">As cotações mudam todo dia e chegam cerca de 3 notícias por mês. O jogo salva automaticamente no seu navegador.</div>
           <div className="row wrap">

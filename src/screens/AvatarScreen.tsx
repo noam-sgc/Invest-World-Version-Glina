@@ -59,21 +59,21 @@ export default function AvatarScreen() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={back} aria-label="Voltar">
           ←
         </button>
-        <h2>Personalizar seu Avatar</h2>
+        <h1>Personalizar seu Avatar</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16 }}>
           <div className="avatar-stage">
             <CharacterArt a={a} height={360} />
           </div>
           <div className="card-light col" style={{ gap: 12 }}>
-            <div className="tabs">
+            <div className="tabs" role="tablist" aria-label="Seções">
               {(['personagens', 'pele', 'cabelo', 'roupa', 'misturar'] as const).map((t) => (
-                <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+                <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
                   {{ personagens: '⭐ Personagens', pele: '🙂 Pele', cabelo: '💇 Cabelo', roupa: '👕 Roupa e tênis', misturar: '🎨 Misturar estilos' }[t]}
                 </button>
               ))}

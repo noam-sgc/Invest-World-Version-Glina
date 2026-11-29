@@ -155,13 +155,20 @@ export default function WorldScreen() {
   const questActive = mode === 'compacta' && !state.journey.done;
   const qStep = questStep(state.journey.step);
   // destino do farol: passo da missão (jornada curta) ou próxima missão (jornada completa)
-  const beacon: PlaceId | 'cidade' | null = questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
+  const guideGoal = useUI((u) => u.guideGoal);
+  const beacon: PlaceId | 'cidade' | null = guideGoal ? (guideGoal.place as PlaceId) : questActive ? qStep.place : mission ? (mission.env === 'cidade' ? 'cidade' : (mission.env as PlaceId)) : null;
   const guide = () => {
     if (beacon) {
       input.current.walkTo = beacon;
       useUI.getState().toast({ icon: '🧭', title: 'Siga o farol amarelo!', body: 'Seu personagem está indo até lá.', kind: 'info' });
     }
   };
+
+  // o Lume pediu para andar até um lugar
+  const walkReq = useUI((u) => u.walkRequest);
+  useEffect(() => {
+    if (walkReq?.place) input.current.walkTo = walkReq.place as PlaceId;
+  }, [walkReq]);
 
   const enter = (id: PlaceId) => {
     const env = PLACE_MAP[id].env;
@@ -178,14 +185,18 @@ export default function WorldScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // na rua, o Lume mostra a próxima missão (dentro dos prédios e telas ele explica o que fazer)
   useEffect(() => {
-    if (questActive) useUI.getState().setHint(qStep.lume);
+    if (ui.building || ui.phoneOpen) return;
+    if (questActive) useUI.getState().setHint(`🎯 Próximo passo: ${qStep.title}. ${qStep.lume}`);
+    else if (mission) useUI.getState().setHint(`🎯 Próxima missão: ${mission.title}. ${mission.hint}`);
     else {
       const c = COUNTRY_MAP[country];
-      useUI.getState().setHint(`Bem-vindo a ${c.city} (${c.name})! Aqui os investidores são ${c.profile}s e os destaques são ${c.sectors.slice(0, 2).join(' e ')}. Siga o farol amarelo para o próximo passo.`);
+      useUI.getState().setHint(`Bem-vindo a ${c.city}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
     }
+    useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id]);
 
   // atalho de teclado: E/Enter para entrar, C para celular, M para mapa
   useEffect(() => {
@@ -206,6 +217,7 @@ export default function WorldScreen() {
         setSpotOpen(spot);
       }
       if (e.key === 'c') u.openPhone();
+      if (e.key === 'v') u.toggleFirstPerson();
       if (e.key === 'm') u.setMap(true);
     };
     window.addEventListener('keydown', h);
@@ -236,13 +248,14 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
 
       {/* HUD superior */}
-      <div className="hud-top">
+      <div className="hud-top" role="banner" aria-label="Painel do jogador">
+        <h1 className="sr-only">Cidade de {COUNTRY_MAP[country].city}</h1>
         <button className="hud-player" onClick={() => ui.openPhone('jornada')} style={{ border: '2px solid #5b84ee', color: '#fff' }} aria-label="Minha jornada">
           <div className="hud-portrait">
             <Portrait a={profile.avatar} size={46} />
@@ -263,7 +276,7 @@ export default function WorldScreen() {
         </div>
         <div className="hud-money">
           <span className="coin">$</span>
-          <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace('IW$ ', '')}</button>
+          <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace(/^\S+ /, '')}</button>
           <button className="plus" onClick={() => ui.openPhone('banco')} aria-label="Banco">+</button>
         </div>
         <button className="icon-btn" onClick={() => ui.openPhone()} aria-label="Abrir celular" title="Celular (C)">
@@ -272,13 +285,31 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>
+        <button className="icon-btn" onClick={() => ui.toggleFirstPerson()} aria-pressed={ui.firstPerson} aria-label={ui.firstPerson ? 'Voltar para a vista de cima' : 'Ver em primeira pessoa'} title={ui.firstPerson ? 'Vista de cima (V)' : 'Primeira pessoa (V)'}>
+          {ui.firstPerson ? '🗺️' : '👁️'}
+        </button>
         <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
           🚪
         </button>
       </div>
 
+      {/* guia escolhido conversando com o Lume */}
+      {guideGoal && !quizOpen && (
+        <div className="mission-card" role="status" style={{ borderColor: '#22c55e' }}>
+          <div className="bulb">🧭</div>
+          <div className="grow">
+            <h4>Guia do Lume:</h4>
+            <div className="bold">Indo para {PLACE_MAP[guideGoal.place]?.name ?? guideGoal.label}</div>
+            <div className="small" style={{ opacity: 0.85 }}>Você pediu ao Lume. Siga o farol amarelo e entre quando chegar.</div>
+            <div className="row" style={{ gap: 6 }}>
+              <button className="btn xs yellow mt" onClick={guide}>🧭 Me leve até lá</button>
+              <button className="btn xs ghost mt" onClick={() => ui.setGuideGoal(null)}>Voltar para a missão</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* próximo passo, sempre visível */}
-      {questActive ? (
+      {guideGoal ? null : questActive ? (
         !quizOpen && <QuestBanner here={false} onDoNow={() => (qStep.id === 'pretest' || qStep.id === 'final' ? setQuizOpen(true) : setQuestOpen(true))} onGuide={guide} />
       ) : (
         mission && (
@@ -360,7 +391,7 @@ export default function WorldScreen() {
       )}
 
       {/* botões inferiores */}
-      <div className="hud-bottom">
+      <nav className="hud-bottom" aria-label="Atalhos do jogo">
         <button className="hud-btn" onClick={() => ui.openPhone('carteira')}>
           <span className="ico">👛</span>Minha Carteira
         </button>
@@ -382,7 +413,7 @@ export default function WorldScreen() {
             {unread > 0 && !ui.chatOpen && <span className="badge">{unread}</span>}
           </button>
         )}
-      </div>
+      </nav>
 
       {ui.chatOpen && netStatus === 'online' && (
         <div className="mp-chat">
@@ -430,13 +461,13 @@ export default function WorldScreen() {
             const g = useGame.getState();
             if (qStep.id === 'pretest') {
               g.savePreTest(r);
-              g.setJourney({ step: 1, started: true });
+              g.setJourney({ step: 1, started: true, startedAtMs: Date.now() });
               const ns = QUEST[1];
               useUI.getState().toast({ icon: '⭐', title: `Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
               useUI.getState().setHint(ns.lume);
             } else {
               g.savePostTest(r);
-              g.setJourney({ done: true, step: QUEST.length });
+              g.setJourney({ done: true, step: QUEST.length, endedAtMs: Date.now() });
               g.award('investidor-global');
             }
           }}

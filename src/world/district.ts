@@ -135,7 +135,9 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
 
   // fachadas: 8 de cada lado
   const avenueList: (Storefront | PlayerCompanyInfo)[] = STOREFRONTS.filter((s) => s.zone === 'avenida');
-  companies.filter((c) => c.zone === 'avenida').slice(0, 2).forEach((c, i) => avenueList.splice(3 + i * 4, 0, c));
+  // suas empresas sempre ganham uma vaga; as fachadas que sobrarem vão para a Rua do Bairro
+  companies.filter((c) => c.zone === 'avenida').forEach((c, i) => avenueList.splice(Math.min(3 + i * 3, avenueList.length), 0, c));
+  const avenueOverflow = avenueList.splice(16);
   const slotsF = [5, 10.5, 16, 21.5, 27, 32.5, 38, 43.5];
   let k = 0;
   for (const f of slotsF) {
@@ -171,7 +173,8 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
   groundPlane(STREET_F + 3, PLAZA_F - 6, -2.4, 2.4, sidewalk, 0.027);
 
   const bairroShops: (Storefront | PlayerCompanyInfo | 'casa' | 'house')[] = STOREFRONTS.filter((s) => s.zone === 'bairro');
-  companies.filter((c) => c.zone === 'bairro').slice(0, 4).forEach((c) => bairroShops.push(c));
+  companies.filter((c) => c.zone === 'bairro').forEach((c) => bairroShops.push(c));
+  avenueOverflow.forEach((x) => bairroShops.push(x));
   // lado de cá (frente para +f) e lado de lá (frente para -f)
   const near = [-16, 16, -22.5, 22.5, -29, 29];
   const far = [-9, 9, -15.5, 15.5, -22, 22, -28.5, 28.5];

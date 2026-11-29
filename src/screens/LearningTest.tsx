@@ -2,6 +2,7 @@ import { LESSONS } from '../data/lessons';
 import { usePauseClock } from '../store/ui';
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
+import { TARGET_SENTENCES } from '../data/hackathon';
 import { bankProgress, CONCEPT_LABEL, CORE, drawTest, type QuizItem } from '../lume/quiz';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -71,10 +72,10 @@ export function PreTestScreen() {
   const [done, setDone] = useState<TestResult | null>(null);
   return (
     <div className="page">
-      <div className="page-head">
-        <h2>Antes de começar…</h2>
+      <div className="page-head" role="banner">
+        <h1>Antes de começar…</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container" style={{ maxWidth: 640 }}>
           {!done ? (
             <LearningTest
@@ -159,6 +160,20 @@ export function ReportView() {
           </tbody>
         </table>
       </div>
+      <section className="card-light col" style={{ gap: 6 }} aria-labelledby="frases-alvo">
+        <h3 id="frases-alvo">🎯 Agora tente dizer com as suas palavras</h3>
+        {TARGET_SENTENCES.map((t) => (
+          <div key={t.concept} className="small">
+            <b>{t.icon} {t.concept}:</b> {t.sentence}
+          </div>
+        ))}
+        {s.journey.keyAnswers && (
+          <div className="small mt">
+            🔑 Pergunta-chave (câmbio × preço × registro): {s.journey.keyAnswers.q1 ? '✓' : '✗'} saldo pode cair · {s.journey.keyAnswers.q2 ? '✓' : '✗'} blockchain não impede a perda
+            {s.journey.keyAnswers.explanation && <> · sua explicação: “{s.journey.keyAnswers.explanation}”</>}
+          </div>
+        )}
+      </section>
       <div className="card-light col" style={{ gap: 6 }}>
         <h3>🧠 Banco de questões do Lume</h3>
         <div className="small">

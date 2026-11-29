@@ -5,8 +5,9 @@ import { NumberInput } from '../components/Common';
 import { LessonPlayer, QuestionCard, TopicCard } from '../components/Lesson';
 import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
-import { COURSE, COURSE_MAP, LENSES } from '../data/course';
-import { LESSONS, LESSON_MAP, ENV_MAP } from '../data/lessons';
+import Desafio from '../components/Desafio';
+import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
+import { LESSONS, LESSON_MAP, ENV_MAP, lessonRange } from '../data/lessons';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { InflationActivity, PortfolioCompare } from '../buildings/Activities';
@@ -14,14 +15,18 @@ import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApp
 import { money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
-type Tab = 'modulos' | 'nacional' | 'internacional' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'modulos' | 'nacional' | 'internacional' | 'desafio' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
   const [tab, setTab] = useState<Tab>((ui.libraryTab as Tab) ?? 'modulos');
   const [mod, setMod] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(ui.libraryTopic);
-  const [video, setVideo] = useState<string | null>(null);
+  const [video, setVideo] = useState<string | null>(() => {
+    const l = useUI.getState().libraryLesson;
+    if (l) useUI.setState({ libraryLesson: null });
+    return l;
+  });
   const read = useGame((s) => s.topicsRead);
 
   const leave = () => {
@@ -33,31 +38,32 @@ export default function LibraryScreen() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={leave} aria-label="Voltar">
           ←
         </button>
-        <h2 className="grow">📚 Biblioteca Financeira</h2>
+        <h1 className="grow">📚 Biblioteca Financeira</h1>
         <span className="chip">{read.length}/{Object.keys(TOPIC_MAP).length} lidos</span>
       </div>
       <div style={{ padding: '8px 14px 0' }}>
-        <div className="tabs">
-          {(['modulos', 'nacional', 'internacional', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+        <div className="tabs" role="tablist" aria-label="Seções">
+          {(['modulos', 'nacional', 'internacional', 'desafio', 'videos', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
-              className={`tab ${tab === t ? 'active' : ''}`}
+              role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
               onClick={() => {
                 setTab(t);
                 setTopic(null);
                 setVideo(null);
+                setMod(null);
               }}
             >
-              {{ modulos: '📘 Módulos', nacional: '🏠 Investimento Nacional', internacional: '🌍 Investimento Internacional', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
+              {{ modulos: '📘 Cursos e módulos', nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', desafio: '🎯 Desafio 01', videos: '🎬 Mini-aulas', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }[t]}
             </button>
           ))}
         </div>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col" style={{ gap: 12 }}>
           {topic ? (
             <>
@@ -81,26 +87,24 @@ export default function LibraryScreen() {
                   <LumeSVG size={70} talking />
                   <div className="speech left" style={{ marginBottom: 20 }}>Cada módulo junta as aulas do tema e sempre tem os mesmos 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore.</div>
                 </div>
-                <div className="grid c3">
-                  {MODULES.map((m, i) => {
-                    const done = m.topics.filter((t) => read.includes(t)).length;
-                    return (
-                      <button key={m.id} className="module-card" style={{ background: `linear-gradient(135deg, ${m.color}, #1e3a8a)` }} onClick={() => setMod(m.id)}>
-                        <span className="mi">{m.icon}</span>
-                        <span className="tiny bold" style={{ opacity: 0.85 }}>MÓDULO {i + 1}</span>
-                        <span className="bold" style={{ fontSize: 17 }}>{m.title}</span>
-                        <div className="progress" style={{ width: '100%' }}>
-                          <div style={{ width: `${(done / m.topics.length) * 100}%` }} />
-                        </div>
-                        <span className="tiny">{COURSE_MAP[m.id]?.lessons.length ?? 0} {COURSE_MAP[m.id]?.lessons.length === 1 ? 'aula' : 'aulas'} · {done}/{m.topics.length} leituras · 6 conteúdos</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                {COURSES.map((c) => (
+                  <CoursePage key={c.id} course={c.id} onModule={setMod} compact />
+                ))}
               </>
             )
           ) : tab === 'nacional' || tab === 'internacional' ? (
-            <ModulePage id={tab === 'nacional' ? 'm3' : 'm10'} onTopic={setTopic} onLesson={(l) => { setTab('videos'); setVideo(l); }} />
+            module ? (
+              <>
+                <button className="btn sm ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setMod(null)}>
+                  ← {tab === 'nacional' ? 'Curso de Investimento Nacional' : 'Curso de Investimento Internacional'}
+                </button>
+                <ModulePage id={module.id} onTopic={setTopic} onLesson={(l) => { setTab('videos'); setVideo(l); }} />
+              </>
+            ) : (
+              <CoursePage course={tab} onModule={setMod} />
+            )
+          ) : tab === 'desafio' ? (
+            <Desafio />
           ) : tab === 'videos' ? (
             video ? (
               <div className="panel">
@@ -109,9 +113,9 @@ export default function LibraryScreen() {
             ) : (
               <>
                 <div className="notice dark small">🎬 Mini-aulas narradas pelo Lume (ative o som). Cada uma termina com um quiz e conta como aula concluída.</div>
-                {COURSE.map((m, i) => (
+                {COURSE.map((m) => (
                   <div key={m.id} className="col" style={{ gap: 8 }}>
-                    <div className="bold">MÓDULO {i + 1} · {m.icon} {m.title}</div>
+                    <div className="bold">{m.course === 'nacional' ? '🏠 Curso Nacional' : '🌍 Curso Internacional'} · Módulo {COURSE.filter((x) => x.course === m.course).indexOf(m) + 1} · {m.icon} {m.title} · {lessonRange(m.lessons)}</div>
                     <div className="grid c2">
                       {m.lessons.map((l) => (
                         <VideoCard key={l} id={l} onPlay={() => setVideo(l)} />
@@ -166,7 +170,7 @@ function VideoCard({ id, onPlay }: { id: string; onPlay: () => void }) {
     <button className={`activity-card ${done ? 'done' : ''}`} onClick={onPlay}>
       <div className="ico" style={{ background: env.accent, fontSize: 26 }}>{done ? '✅' : '▶️'}</div>
       <div className="grow">
-        <div className="tiny bold" style={{ color: env.color }}>AULA {l.number} · {env.name}</div>
+        <div className="tiny bold" style={{ color: env.color }}>CURSO {l.course?.toUpperCase()} · AULA {l.number} · {env.name}</div>
         <div className="bold">{l.title}</div>
         <div className="tiny muted">{l.topics.length * 3} cenas · {l.topics.length} perguntas</div>
       </div>
@@ -200,9 +204,9 @@ function Simulators() {
   const [sim, setSim] = useState<'juros' | 'inflacao' | 'cambio' | 'carteira' | 'cotas'>('juros');
   return (
     <>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['juros', 'inflacao', 'cambio', 'carteira', 'cotas'] as const).map((t) => (
-          <button key={t} className={`tab ${sim === t ? 'active' : ''}`} onClick={() => { setSim(t); useGame.getState().markSimulator(t); }}>
+          <button key={t} role="tab" aria-selected={sim === t} className={`tab ${sim === t ? 'active' : ''}`} onClick={() => { setSim(t); useGame.getState().markSimulator(t); }}>
             {{ juros: '❄️ Juros', inflacao: '📈 Inflação', cambio: '💱 Câmbio', carteira: '🧺 Carteira', cotas: '🪙 Cotas' }[t]}
           </button>
         ))}
@@ -375,11 +379,11 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
   const m = COURSE_MAP[id];
   const read = useGame((s) => s.topicsRead);
   const done = useGame((s) => s.completedLessons);
-  const idx = COURSE.findIndex((x) => x.id === id);
+  const idx = COURSE.filter((x) => x.course === m.course).findIndex((x) => x.id === id);
   return (
     <div className="col" style={{ gap: 12 }}>
       <div className="card-light" style={{ background: `linear-gradient(135deg, ${m.color}, #1e3a8a)`, color: '#fff' }}>
-        <div className="tiny bold" style={{ opacity: 0.85 }}>MÓDULO {idx + 1}</div>
+        <div className="tiny bold" style={{ opacity: 0.85 }}>CURSO {m.course === 'nacional' ? 'NACIONAL' : 'INTERNACIONAL'} · MÓDULO {idx + 1} · {lessonRange(m.lessons)}</div>
         <h2 style={{ margin: '2px 0' }}>{m.icon} {m.title}</h2>
         <div className="small">{m.intro}</div>
       </div>
@@ -391,7 +395,7 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
             <button key={l} className={`activity-card ${done.includes(l) ? 'done' : ''}`} onClick={() => onLesson(l)}>
               <div className="ico" style={{ background: '#e0e7ff' }}>{done.includes(l) ? '✅' : '▶️'}</div>
               <div className="grow">
-                <div className="tiny bold" style={{ color: '#6366f1' }}>AULA {ls.number}</div>
+                <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO {ls.course?.toUpperCase()} · AULA {ls.number}</div>
                 <div className="bold">{ls.title}</div>
                 <div className="tiny muted">{ls.topics.length} conteúdos · quiz</div>
               </div>
@@ -419,6 +423,43 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
             </div>
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** Curso (Nacional ou Internacional): apresentação e os módulos dele. */
+function CoursePage({ course, onModule, compact }: { course: 'nacional' | 'internacional'; onModule: (id: string) => void; compact?: boolean }) {
+  const c = COURSES.find((x) => x.id === course)!;
+  const read = useGame((s) => s.topicsRead);
+  const done = useGame((s) => s.completedLessons);
+  const mods = COURSE.filter((m) => m.course === course);
+  const lessons = mods.flatMap((m) => m.lessons);
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="card-light" style={{ background: `linear-gradient(135deg, ${c.color}, #0b1a4a)`, color: '#fff' }}>
+        <h2 style={{ margin: 0 }}>{c.icon} {c.title}</h2>
+        {!compact && <div className="small" style={{ marginTop: 4 }}>{c.intro}</div>}
+        <div className="tiny" style={{ marginTop: 6, opacity: 0.9 }}>
+          {mods.length} módulos · {lessons.length} aulas · {lessons.filter((l) => done.includes(l)).length} concluídas · cada módulo com os 6 conteúdos (cotas, registro, blockchain, tokenização, carteira e offshore)
+        </div>
+      </div>
+      <div className="grid c3">
+        {mods.map((m) => {
+          const i = mods.indexOf(m);
+          const r = m.topics.filter((t) => read.includes(t)).length;
+          return (
+            <button key={m.id} className="module-card" style={{ background: `linear-gradient(135deg, ${m.color}, #1e3a8a)` }} onClick={() => onModule(m.id)}>
+              <span className="mi">{m.icon}</span>
+              <span className="tiny bold" style={{ opacity: 0.85 }}>MÓDULO {i + 1}</span>
+              <span className="bold" style={{ fontSize: 17 }}>{m.title}</span>
+              <div className="progress" style={{ width: '100%' }}>
+                <div style={{ width: `${(r / m.topics.length) * 100}%` }} />
+              </div>
+              <span className="tiny">{lessonRange(m.lessons)} · {r}/{m.topics.length} leituras · 6 conteúdos</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -77,15 +77,15 @@ export default function FriendsScreen() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2>Chamar Amigos</h2>
+        <h1>Chamar Amigos</h1>
         <div className="spacer" />
         {net.status === 'online' && <span className="chip" style={{ background: '#16a34a' }}>● Online · sala {net.room}</span>}
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col" style={{ gap: 14 }}>
           <div className="notice dark">
             🔗 <b>Multiplayer peer-to-peer:</b> os navegadores se conectam diretamente (WebRTC). Vocês se veem na cidade, conversam no chat e podem comprar e vender cotas

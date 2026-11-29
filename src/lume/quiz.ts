@@ -1,3 +1,4 @@
+import { localSymbol } from '../utils';
 import { ASSETS, KIND_LABEL } from '../data/assets';
 import { EXCHANGE_FEES } from '../data/exchange';
 import { GLOSSARY } from '../data/library';
@@ -61,7 +62,7 @@ const shuffle = <T>(a: T[]) => {
 };
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const rint = (a: number, b: number) => Math.round(a + Math.random() * (b - a));
-const money = (v: number) => `IW$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const money = (v: number) => `${localSymbol()} ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pctf = (v: number, d = 1) => `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })}%`;
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
 
@@ -215,7 +216,7 @@ const GENERATORS: Partial<Record<Concept, () => QuizItem | null>> = {
     const buy = rint(800, 4000) / 100;
     const sell = buy * (1 + rint(-30, 40) / 100);
     const res = (sell - buy) * qty;
-    return numericQ('acao', `📄 Você comprou ${qty} ações a IW$ ${buy.toFixed(2)} e vendeu a IW$ ${sell.toFixed(2)}. O resultado, sem taxas, foi:`, res === 0 ? 0.01 : res, [sell - buy, sell * qty - buy, (sell - buy) * qty * 1.5], (v) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v)).replace('IW$ ', 'IW$ ')}`, `(${sell.toFixed(2)} − ${buy.toFixed(2)}) × ${qty}.`);
+    return numericQ('acao', `📄 Você comprou ${qty} ações a ${money(buy)} e vendeu a ${money(sell)}. O resultado, sem taxas, foi:`, res === 0 ? 0.01 : res, [sell - buy, sell * qty - buy, (sell - buy) * qty * 1.5], (v) => `${v >= 0 ? '+' : '−'}${money(Math.abs(v)).replace('IW$ ', 'IW$ ')}`, `(${sell.toFixed(2)} − ${buy.toFixed(2)}) × ${qty}.`);
   },
   diversificacao: () => {
     const wa = rint(2, 8) / 10;

@@ -38,7 +38,8 @@ export default function Phone() {
       return;
     }
     const tip = ENTRY_TIPS[app === 'cambio' ? 'cambio_app' : app];
-    if (tip && first) useUI.getState().setHint(tip);
+    // o Lume sempre explica como o app funciona ao abrir
+    if (tip) useUI.getState().setHint(first ? tip : `${tip}`);
   }, [app]);
 
   useEffect(() => {

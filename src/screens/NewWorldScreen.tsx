@@ -18,13 +18,13 @@ export default function NewWorldScreen() {
 
   return (
     <div className="page">
-      <div className="page-head">
+      <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
         </button>
-        <h2>Novo Mundo de Investidor</h2>
+        <h1>Novo Mundo de Investidor</h1>
       </div>
-      <div className="page-body">
+      <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col" style={{ gap: 16 }}>
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <LumeSVG size={90} talking />

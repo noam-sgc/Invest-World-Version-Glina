@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { CONCEPT_LABEL, drawTest, type QuizItem } from '../lume/quiz';
+import { KEY_QUESTION } from '../data/hackathon';
 import { useGame } from '../store/game';
 import { usePauseClock } from '../store/ui';
 import type { TestResult } from '../types';
@@ -49,6 +50,7 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
   const [answers, setAnswers] = useState<number[]>([]);
   const [sel, setSel] = useState<number | null>(null);
   const [result, setResult] = useState<TestResult | null>(null);
+  const [keyDone, setKeyDone] = useState(false);
   const [test] = useState<QuizItem[]>(() => drawTest(useGame.getState().seenQuestions ?? [], useGame.getState().learned ?? []));
   const q = test[i];
   const reveal = kind === 'post' && sel !== null;
@@ -66,6 +68,7 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
     }
   };
 
+  if (result && kind === 'post' && !keyDone) return <KeyStage onDone={(ka) => { useGame.getState().setJourney({ keyAnswers: ka }); setKeyDone(true); }} />;
   if (result) {
     const stars = result.correct >= 9 ? 3 : result.correct >= 6 ? 2 : 1;
     return (
@@ -109,6 +112,8 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
             return (
               <button key={k} className={`lq-opt ${cls}`} onClick={() => !reveal && setSel(k)} disabled={reveal && k !== sel && k !== q.answer}>
                 <span className="lq-letter">{String.fromCharCode(65 + k)}</span> {o}
+                {reveal && k === q.answer && <b> — ✓ correta</b>}
+                {reveal && k === sel && k !== q.answer && <b> — ✗ sua resposta</b>}
               </button>
             );
           })}
@@ -118,6 +123,48 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
         <button className="btn green block" disabled={sel === null} onClick={next}>
           {i + 1 < test.length ? 'Próxima ➜' : 'Concluir ✓'}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** Pergunta que revela compreensão: câmbio × preço × registro, com explicação opcional nas próprias palavras. */
+function KeyStage({ onDone }: { onDone: (k: { q1: boolean; q2: boolean; explanation: string }) => void }) {
+  const [a1, setA1] = useState<number | null>(null);
+  const [a2, setA2] = useState<number | null>(null);
+  const [txt, setTxt] = useState('');
+  const k = KEY_QUESTION;
+  const cur = a1 === null ? k.q1 : k.q2;
+  const sel = a1 === null ? null : a2;
+  return (
+    <div className="lume-quiz" role="dialog" aria-label="Pergunta-chave">
+      <LumeSVG size={64} mood="think" talking />
+      <div className="grow col" style={{ gap: 8, minWidth: 0 }}>
+        <span className="chip blue">🔑 Pergunta-chave · {a1 === null ? '1' : '2'}/2</span>
+        <div className="small">{k.scenario}</div>
+        <div className="lq-q">{cur.q}</div>
+        {a2 === null && (
+          <div className="lq-opts">
+            {cur.options.map((o, i) => (
+              <button key={i} className={`lq-opt ${sel === i ? 'sel' : ''}`} onClick={() => (a1 === null ? setA1(i) : setA2(i))}>
+                <span className="lq-letter">{String.fromCharCode(65 + i)}</span> {o}
+              </button>
+            ))}
+          </div>
+        )}
+        {a1 !== null && a2 !== null && (
+          <>
+            <div className="lq-feedback">{a1 === k.q1.answer ? '✓' : '✗'} {k.q1.explanation}</div>
+            <div className="lq-feedback">{a2 === k.q2.answer ? '✓' : '✗'} {k.q2.explanation}</div>
+            <label className="field" style={{ color: '#fff' }}>
+              Explique com as suas palavras por que escolheu assim (opcional)
+              <textarea className="input" rows={2} maxLength={300} value={txt} onChange={(e) => setTxt(e.target.value)} />
+            </label>
+            <button className="btn green block" onClick={() => onDone({ q1: a1 === k.q1.answer, q2: a2 === k.q2.answer, explanation: txt.trim() })}>
+              Ver meu resultado ✓
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

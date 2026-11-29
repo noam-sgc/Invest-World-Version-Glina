@@ -38,7 +38,7 @@ function LessonPicker({ env }: { env: string }) {
         <button key={l.id} className={`activity-card ${done.includes(l.id) ? 'done' : ''}`} onClick={() => setPlaying(l.id)}>
           <div className="ico" style={{ background: '#e0e7ff' }}>{done.includes(l.id) ? '✅' : '▶️'}</div>
           <div className="grow">
-            <div className="tiny bold" style={{ color: '#6366f1' }}>AULA {l.number}</div>
+            <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO {l.course?.toUpperCase()} · AULA {l.number}</div>
             <div className="bold">{l.title}</div>
             <div className="tiny muted">{l.topics.length} conteúdos · quiz</div>
           </div>
@@ -127,16 +127,24 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const glEpoch = useUI((u) => u.glEpoch);
   const myCompany = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
-  const shopCo = place === 'shopping' ? [myCompany, ...(myOthers ?? [])].find((c) => c && zoneOfLocation(c.location) === 'shopping') : null;
-  const shopKey = shopCo ? `${shopCo.id}|${shopCo.name}|${shopCo.color}` : '';
-  const interior = useMemo(
-    () =>
-      shopCo
-        ? { ...baseInterior, stations: [...baseInterior.stations, { id: 'minhaloja', label: shopCo.name, icon: '⭐', verb: 'Ver a minha loja', hint: 'Sua empresa tem uma loja aqui no shopping!', model: 'boutique' as const, pos: [0, 0.2] as [number, number], panel: 'mycompany', color: shopCo.color }] }
-        : baseInterior,
+  // suas empresas no shopping ganham lojas (ocupando o lugar das marcas, se precisar)
+  const shopCos = place === 'shopping' ? [myCompany, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && zoneOfLocation(c.location) === 'shopping') : [];
+  const shopKey = shopCos.map((c) => `${c.id}|${c.name}|${c.color}`).join(',');
+  const interior = useMemo(() => {
+    if (!shopCos.length) return baseInterior;
+    const slots: [number, number][] = [[0, 0.2], [10, 0.2], [-10, 0.2], [5, 0.2], [-5, 0.2]];
+    const used = shopCos.slice(0, slots.length).map((c, i) => ({ c, pos: slots[i] }));
+    const taken = new Set(used.map((u) => u.pos.join()));
+    const stations = baseInterior.stations.filter((st) => st.model !== 'boutique' || !taken.has(st.pos.join()));
+    return {
+      ...baseInterior,
+      stations: [
+        ...stations,
+        ...used.map(({ c, pos }) => ({ id: `minhaloja-${c.id}`, label: c.name, icon: '⭐', verb: 'Ver a minha loja', hint: 'Sua empresa tem uma loja aqui no shopping!', model: 'boutique' as const, pos, panel: `mycompany:${c.id}`, color: c.color })),
+      ],
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseInterior, shopKey],
-  );
+  }, [baseInterior, shopKey]);
   const def = PLACE_MAP[place];
   const profile = useGame((s) => s.profile);
   const cash = useGame((s) => s.cash);
@@ -168,6 +176,10 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       return;
     }
     if (s.panel === 'friends') return useUI.getState().go('friends');
+    if (s.panel.startsWith('mycompany:')) {
+      const cid = s.panel.slice(10);
+      if (useGame.getState().company?.id !== cid) useGame.getState().switchCompany(cid);
+    }
     if (s.panel === 'avatar') return useUI.getState().go('avatar');
     if (s.panel === 'report') return useUI.getState().go('report');
     if (s.panel === 'rest') {
@@ -180,9 +192,22 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     setUsed((u) => (u.includes(s.id) ? u : [...u, s.id]));
   };
 
+  // o Lume pediu para andar até um ponto
+  const walkReq = useUI((u) => u.walkRequest);
+  useEffect(() => {
+    if (walkReq?.station) input.current.walkTo = walkReq.station;
+  }, [walkReq]);
+
   useEffect(() => {
     useGame.getState().markVisit(def.env);
-    useUI.getState().setHint(questHere ? step.lume : interior.intro);
+    const opts = interior.stations.filter((x) => x.panel !== 'exit');
+    useUI.getState().setHint(
+      questHere
+        ? `${step.lume} Toque em "📍 ${interior.stations.find((x) => x.id === questHere)?.label}" que eu te levo.`
+        : `${interior.intro} Onde você quer ir? Toque em um lugar que eu te levo até lá.`,
+    );
+    useUI.getState().setHintChips((questHere ? [interior.stations.find((x) => x.id === questHere)!, ...opts.filter((x) => x.id !== questHere)] : opts).slice(0, 6).map((x) => `Quero ir: ${x.label}`));
+    return () => useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place]);
 
@@ -218,7 +243,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         <Interior3D key={glEpoch} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
       </Suspense>
 
-      <div className="interior-top">
+      <div className="interior-top" role="banner" aria-label="Topo do prédio">
         <button className="btn yellow" onClick={exit} aria-label="Sair">
           🚪 Sair
         </button>
@@ -233,7 +258,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         {cartCount > 0 && <div className="hud-day">🛒 {cartCount}</div>}
         <div className="hud-money">
           <span className="coin">$</span>
-          <span>{money(cash, false).replace('IW$ ', '')}</span>
+          <span>{money(cash, false).replace(/^\S+ /, '')}</span>
         </div>
         <button className="icon-btn" onClick={() => useUI.getState().openPhone()} aria-label="Celular">
           📱
@@ -245,7 +270,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 
       {questActive && <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} />}
 
-      <div className="todo-card">
+      <nav className="todo-card" aria-label="O que fazer aqui">
         <div className="bold" style={{ color: 'var(--yellow)' }}>📋 O que fazer aqui</div>
         {interior.stations.map((s) => (
           <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''}`} onClick={(e) => { input.current.walkTo = s.id; e.currentTarget.blur(); }} title="Ir até lá">
@@ -254,7 +279,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           </button>
         ))}
         <div className="tiny muted">Toque em um item para ir até ele.</div>
-      </div>
+      </nav>
 
       {nearStation && !paused && (
         <div className="interact-prompt">
@@ -293,7 +318,22 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 /** Faixa fixa da missão: passo atual, instrução e botão de ação. */
 export function QuestBanner({ here, onDoNow, onGuide }: { here: boolean; onDoNow: () => void; onGuide?: () => void }) {
   const j = useGame((s) => s.journey);
+  const building = useUI((u) => u.building);
   const step = questStep(j.step);
+  const placeName = step.place ? PLACE_MAP[step.place]?.name : null;
+  const stationLabel = step.place && step.station ? INTERIORS[step.place]?.stations.find((x) => x.id === step.station)?.label : null;
+  const inside = !!step.place && building === step.place;
+  // passo a passo em linguagem simples, marcando o que já foi feito
+  const subs: { text: string; done: boolean; now: boolean }[] = step.place
+    ? [
+        { text: `Vá até o ${placeName} (siga o farol amarelo 🧭)`, done: inside, now: !inside },
+        { text: `Lá dentro, vá até “${stationLabel}” (toque no 📍 ou no balão do Lume)`, done: false, now: inside },
+        { text: 'Aperte Espaço ou o botão “Fazer a missão”', done: false, now: false },
+      ]
+    : [
+        { text: 'Toque em “Fazer agora”', done: false, now: true },
+        { text: 'Siga as instruções do Lume na tela', done: false, now: false },
+      ];
   return (
     <div className="quest-banner" role="status">
       <LumeSVG size={46} talking />
@@ -302,7 +342,13 @@ export function QuestBanner({ here, onDoNow, onGuide }: { here: boolean; onDoNow
           MISSÃO · PASSO {Math.min(j.step + 1, QUEST.length)} DE {QUEST.length}
         </div>
         <div className="bold">{step.title}</div>
-        <div className="small">{step.instruction}</div>
+        <ol className="quest-subs">
+          {subs.map((x, i) => (
+            <li key={i} className={x.done ? 'done' : x.now ? 'now' : ''}>
+              <span className="qs-n">{x.done ? '✓' : i + 1}</span> {x.text}
+            </li>
+          ))}
+        </ol>
         <div className="quest-progress">
           {QUEST.map((_, k) => (
             <div key={k} className={k < j.step ? 'done' : k === j.step ? 'on' : ''} />
@@ -311,7 +357,7 @@ export function QuestBanner({ here, onDoNow, onGuide }: { here: boolean; onDoNow
       </div>
       {!step.place || here ? (
         <button className="btn green" onClick={onDoNow}>
-          {step.place ? 'Fazer aqui' : 'Fazer agora'}
+          {step.place ? 'Fazer a missão' : 'Fazer agora'}
         </button>
       ) : (
         onGuide && (

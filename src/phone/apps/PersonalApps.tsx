@@ -58,9 +58,9 @@ export function CarteiraApp() {
           <span>Investido: <b>{money(invested)}</b></span>
         </div>
       </div>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['resumo', 'ativos', 'cotas', 'historico'] as const).map((t) => (
-          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {{ resumo: 'Resumo', ativos: 'Ativos', cotas: 'Cotas', historico: 'Histórico' }[t]}
           </button>
         ))}
@@ -475,9 +475,9 @@ export function JornadaApp() {
           🌍 Missão internacional
         </button>
       </div>
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label="Seções">
         {(['aulas', 'missoes', 'conquistas'] as const).map((t) => (
-          <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {{ aulas: 'Aulas', missoes: 'Missões', conquistas: 'Conquistas' }[t]}
           </button>
         ))}
@@ -490,7 +490,7 @@ export function JornadaApp() {
             <div key={l.id} className="list-item">
               <div className="asset-logo" style={{ background: done ? '#16a34a' : ENV_MAP[l.env].color }}>{done ? '✓' : l.number}</div>
               <div className="grow">
-                <div className="bold small">Aula {l.number} — {l.title}</div>
+                <div className="bold small">{l.course} · Aula {l.number} — {l.title}</div>
                 <div className="tiny muted">{ENV_MAP[l.env].icon} {ENV_MAP[l.env].name}{r ? ` · quiz ${r.correct}/${r.total}` : ''}</div>
               </div>
             </div>
