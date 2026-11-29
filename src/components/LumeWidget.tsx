@@ -1,3 +1,4 @@
+import { envUnlocked } from '../data/progression';
 import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
 import { firstSentence } from '../lume/quiz';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -7,7 +8,6 @@ import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
 import { defaultChips, setLearned, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
 import { nextMission } from '../data/missions';
-import { ENV_MAP } from '../data/lessons';
 import { levelFromXp } from '../utils';
 import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
@@ -27,7 +27,7 @@ export function useLumeContext(): () => LumeContext {
     const s = useGame.getState();
     const ui = useUI.getState();
     const level = levelFromXp(s.xp);
-    const unlocked = (env: EnvId) => s.mode === 'compacta' || level >= ENV_MAP[env].unlockLevel;
+    const unlocked = (env: EnvId) => s.mode === 'compacta' || s.journey.done || envUnlocked(env, level, s.visited);
     const m = nextMission(s, unlocked);
     const q = s.mode === 'compacta' && !s.journey.done ? questStep(s.journey.step) : null;
     return {

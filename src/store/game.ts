@@ -23,6 +23,7 @@ import type {
 import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../data/assets';
 import { NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, FACTORY, productsOf, withProducts, customProductDef, OWN_POINT_UPKEEP, type CustomProduct, type PointMode, type ProductionMode } from '../data/company';
 import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
+import { lotLevel } from '../data/progression';
 import { COUNTRY_MAP } from '../data/countries';
 import { setLocalSymbol } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
@@ -425,6 +426,7 @@ export const useGame = create<GameState & GameActions>()(
         const lot = LOT_MAP[id];
         if (!lot) return fail('Terreno não encontrado.');
         if ((s.ownedLots ?? []).some((x) => x.id === id)) return fail('Esse terreno já é seu.');
+        if (s.mode === 'completa' && !s.journey.done && levelFromXp(s.xp) < lotLevel(lot.street)) return fail(`Os lotes da ${lot.street} liberam no nível ${lotLevel(lot.street)}. Continue aprendendo para ganhar XP!`);
         const fee = Math.round(lot.price * 0.04 * 100) / 100; // escritura e registro
         if (s.cash < lot.price + fee) return fail(`Você precisa de ${(lot.price + fee).toFixed(2)} (terreno + ${fee.toFixed(2)} de escritura e registro).`);
         set({ cash: s.cash - lot.price - fee, ownedLots: [...(s.ownedLots ?? []), { id, price: lot.price, boughtDay: s.day }] });

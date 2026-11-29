@@ -8,6 +8,7 @@ import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
 import CityTutorial from '../components/CityTutorial';
 import { LotCard } from '../components/LotCard';
+import { envUnlocked, lockText } from '../data/progression';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
@@ -155,7 +156,9 @@ export default function WorldScreen() {
   const [lowQ] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches);
 
   const journeyDone = state.journey.done;
-  const unlocked = useCallback((env: EnvId) => mode === 'compacta' || journeyDone || level >= ENV_MAP[env].unlockLevel, [mode, level, journeyDone]);
+  const visited = useGame((s) => s.visited);
+  const unlocked = useCallback((env: EnvId) => mode === 'compacta' || journeyDone || envUnlocked(env, level, visited), [mode, level, journeyDone, visited]);
+  const lockOf = useCallback((env: EnvId) => lockText(env, level, visited), [level, visited]);
   const mission = nextMission(state, unlocked);
 
   const questActive = mode === 'compacta' && !state.journey.done;
@@ -179,7 +182,7 @@ export default function WorldScreen() {
   const enter = (id: PlaceId) => {
     const env = PLACE_MAP[id].env;
     if (!unlocked(env)) {
-      useUI.getState().toast({ icon: '🔒', title: `${PLACE_MAP[id].name} libera no nível ${ENV_MAP[env].unlockLevel}`, body: 'Conclua aulas e missões para ganhar XP.', kind: 'warn' });
+      useUI.getState().toast({ icon: '🔒', title: `${PLACE_MAP[id].name} ainda está fechado`, body: `Para liberar: ${lockText(env, level, visited)}. Uma coisa desbloqueia a outra: conclua aulas e missões para ganhar XP e visite os lugares na ordem das setas azuis.`, kind: 'warn' });
       return;
     }
     ui.enterBuilding(id);
@@ -194,15 +197,24 @@ export default function WorldScreen() {
   // na rua, o Lume mostra a próxima missão (dentro dos prédios e telas ele explica o que fazer)
   useEffect(() => {
     if (ui.building || ui.phoneOpen) return;
+    // setas azuis: lugares liberados que ainda não foram visitados (na ordem da trilha)
+    const order: EnvId[] = ['cidade', 'banco', 'financeiro', 'empresarial', 'digital', 'cambio', 'global', 'conectada', 'biblioteca'];
+    const nextOpen = order.find((e) => unlocked(e) && !visited.includes(e));
+    const nextLocked = order.find((e) => !unlocked(e));
+    const arrows = nextOpen
+      ? ` 🔵 Siga a seta azul: ${visited.length ? 'agora você pode ir a' : 'comece pela'} ${ENV_MAP[nextOpen].name}.`
+      : '';
+    const lock = nextLocked ? ` 🔒 Próximo a liberar: ${ENV_MAP[nextLocked].name} (${lockOf(nextLocked)}).` : '';
     if (questActive) useUI.getState().setHint(`🎯 Próximo passo: ${qStep.title}. ${qStep.lume}`);
-    else if (mission) useUI.getState().setHint(`🎯 Próxima missão: ${mission.title}. ${mission.hint}`);
+    else if (mission) useUI.getState().setHint(`🎯 Próxima missão: ${mission.title}. ${mission.hint}${arrows}${lock}`);
+    else if (arrows || lock) useUI.getState().setHint(`Você pode explorar livremente!${arrows}${lock}`);
     else {
       const c = COUNTRY_MAP[country];
       useUI.getState().setHint(`Bem-vindo a ${c.city}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
     }
     useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id]);
+  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id, visited.length, level]);
 
   // atalho de teclado: E/Enter para entrar, C para celular, M para mapa
   useEffect(() => {
@@ -255,7 +267,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
@@ -351,7 +363,7 @@ export default function WorldScreen() {
           <div className="enter-info">
             <div className="enter-title">{PLACE_MAP[near].name}</div>
             <div className="tiny">
-              {questActive && qStep.place === near ? `⭐ Missão: ${qStep.title}` : unlocked(PLACE_MAP[near].env) ? PLACE_MAP[near].subtitle : `🔒 Libera no nível ${ENV_MAP[PLACE_MAP[near].env].unlockLevel}`}
+              {questActive && qStep.place === near ? `⭐ Missão: ${qStep.title}` : unlocked(PLACE_MAP[near].env) ? PLACE_MAP[near].subtitle : `🔒 Para liberar: ${lockOf(PLACE_MAP[near].env)}`}
             </div>
           </div>
           <button className="btn yellow" onClick={() => enter(near)} disabled={!unlocked(PLACE_MAP[near].env)}>

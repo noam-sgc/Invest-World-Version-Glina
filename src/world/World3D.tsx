@@ -24,6 +24,10 @@ interface Props {
   name: string;
   level: number;
   unlocked: (env: EnvId) => boolean;
+  /** o que falta para liberar cada lugar */
+  lockOf?: (env: EnvId) => string;
+  /** lugares já visitados (setas azuis nos liberados ainda não visitados) */
+  visited?: string[];
   input: React.MutableRefObject<WorldInput>;
   onNear: (place: PlaceId | null) => void;
   paused: boolean;
@@ -60,12 +64,13 @@ const SPEED = 7.5;
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
+export default function World3D({ avatar, name, level, unlocked, lockOf, visited = [], input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson });
   propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson };
   const rigRef = useRef<CharacterRig | null>(null);
   const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
+  const markersRef = useRef<{ obj: THREE.Object3D; y: number; kind: 'arrow' | 'lock' }[]>([]);
   const nameLabelRef = useRef<THREE.Sprite | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
 
@@ -566,6 +571,13 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       raf = requestAnimationFrame(loop);
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      // setas azuis (para onde ir) e cadeados (ainda bloqueado)
+      for (const m of markersRef.current) {
+        if (m.kind === 'arrow') {
+          m.obj.position.y = m.y + Math.sin(t * 3) * 0.7;
+          m.obj.rotation.y = t * 1.6;
+        } else m.obj.rotation.y = Math.sin(t * 0.8) * 0.5;
+      }
       const p = propsRef.current;
       const pl = rig.group.position;
 
@@ -900,7 +912,7 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       const isUnlocked = unlocked(env.id);
       const key = `${env.id}:${isUnlocked}`;
       if (old.userData.key === key) continue;
-      const label = makeLabel(env.name, { bg: isUnlocked ? '#ffffff' : '#e2e8f0', border: isUnlocked ? env.color : '#64748b', sub: isUnlocked ? undefined : `🔒 Nível ${env.unlockLevel}` });
+      const label = makeLabel(env.name, { bg: isUnlocked ? '#ffffff' : '#e2e8f0', border: isUnlocked ? env.color : '#64748b', sub: isUnlocked ? undefined : `🔒 ${lockOf ? lockOf(env.id) : `Nível ${env.unlockLevel}`}` });
       label.position.copy(old.position);
       label.userData.key = key;
       scene.remove(old);
@@ -908,6 +920,27 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
       labelsRef.current.set(env.id, label);
     }
   }, [level, unlocked]);
+
+  // seta azul sobre os lugares liberados que você ainda não visitou; cadeado grande nos bloqueados
+  const visitedKey = visited.join(',');
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    markersRef.current.forEach((m) => scene.remove(m.obj));
+    markersRef.current = [];
+    for (const env of ENVS) {
+      const lb = labelsRef.current.get(env.id);
+      if (!lb) continue;
+      const isUnlocked = unlocked(env.id);
+      if (isUnlocked && visited.includes(env.id)) continue;
+      const g = isUnlocked ? makeBlueArrow(env.id === 'cidade' && !visited.length ? 1.5 : 1) : makePadlock();
+      const y = lb.position.y + (isUnlocked ? 4.2 : 3.4);
+      g.position.set(lb.position.x, y, lb.position.z);
+      scene.add(g);
+      markersRef.current.push({ obj: g, y, kind: isUnlocked ? 'arrow' : 'lock' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, unlocked, visitedKey]);
 
   return <div ref={mountRef} className="world-canvas" />;
 }
@@ -950,3 +983,34 @@ function mulberry(seed: number) {
   };
 }
 
+
+/** Seta azul 3D apontando para baixo: "você pode ir aqui". */
+function makeBlueArrow(scale = 1) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: '#2563eb', emissive: '#1d4ed8', emissiveIntensity: 0.6, roughness: 0.35 });
+  const head = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.9, 24), m);
+  head.rotation.x = Math.PI;
+  head.position.y = -1.1;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.8, 20), m);
+  shaft.position.y = 0.7;
+  const glow = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 32), new THREE.MeshBasicMaterial({ color: '#93c5fd' }));
+  glow.rotation.x = Math.PI / 2;
+  glow.position.y = -2.2;
+  g.add(head, shaft, glow);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/** Cadeado 3D grande: "ainda bloqueado". */
+function makePadlock() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.1, 1), new THREE.MeshStandardMaterial({ color: '#facc15', metalness: 0.6, roughness: 0.3 }));
+  const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.24, 10, 24, Math.PI), new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.9, roughness: 0.2 }));
+  shackle.position.y = 1.05;
+  const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.05, 12), new THREE.MeshBasicMaterial({ color: '#1f2937' }));
+  hole.rotation.x = Math.PI / 2;
+  hole.position.y = 0.1;
+  g.add(body, shackle, hole);
+  g.scale.setScalar(1.25);
+  return g;
+}

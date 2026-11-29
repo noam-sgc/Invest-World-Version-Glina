@@ -2,7 +2,8 @@ import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { LOCATIONS } from '../data/company';
 import { useGame } from '../store/game';
 import { toast, useUI } from '../store/ui';
-import { money } from '../utils';
+import { levelFromXp, money } from '../utils';
+import { lotLevel } from '../data/progression';
 
 /** Terreno vazio: comprar, vender ou construir a sede de uma empresa. */
 export function LotCard({ id, onClose }: { id: string; onClose: () => void }) {
@@ -10,6 +11,8 @@ export function LotCard({ id, onClose }: { id: string; onClose: () => void }) {
   const owned = useGame((s) => (s.ownedLots ?? []).find((l) => l.id === id));
   const day = useGame((s) => s.day);
   const cash = useGame((s) => s.cash);
+  const xp = useGame((s) => s.xp);
+  const mode = useGame((s) => s.mode);
   if (!lot) return null;
   const fee = Math.round(lot.price * 0.04 * 100) / 100;
   const value = owned ? lotValue(owned.price, owned.boughtDay, day) : lot.price;
@@ -45,6 +48,7 @@ export function LotCard({ id, onClose }: { id: string; onClose: () => void }) {
         💡 Comprar um terreno é investir em <b>imóvel</b>: ele pode valorizar com o tempo, mas tem <b>pouca liquidez</b> (demora e custa para vender — comissão de {Math.round(LOT_SALE_FEE * 100)}%) e não rende nada parado.
         Se você construir a sede de uma empresa aqui ({money(BUILD_COST)} de obra), ela não paga aluguel (na Rua do Bairro o aluguel seria ≈ {money(rentBairro.rentMult * 60)}–{money(rentBairro.rentMult * 90)} por dia).
       </div>
+      {!owned && mode === 'completa' && levelFromXp(xp) < lotLevel(lot.street) && <div className="notice warn small">🔒 Os lotes da {lot.street} liberam no <b>nível {lotLevel(lot.street)}</b> (você está no nível {levelFromXp(xp)}).</div>}
       {!owned && (
         <button className="btn green" onClick={() => r(useGame.getState().buyLot(id))}>
           🏗️ Comprar terreno ({money(lot.price + fee)})
