@@ -6,6 +6,7 @@ import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen, { QuestBanner } from '../interiors/InteriorScreen';
 import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
+import ErrorBoundary from '../components/ErrorBoundary';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import QuestComplete from '../journey/QuestComplete';
@@ -217,7 +218,9 @@ export default function WorldScreen() {
   if (ui.building)
     return (
       <>
-        <InteriorScreen place={ui.building} />
+        <ErrorBoundary resetKey={ui.building}>
+          <InteriorScreen place={ui.building} />
+        </ErrorBoundary>
         {ui.phoneOpen && <Phone />}
         {showComplete && <QuestComplete />}
       </>
@@ -233,7 +236,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} />
       </Suspense>
 
       <Ticker />

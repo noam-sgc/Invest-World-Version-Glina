@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarConfig } from '../types';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
@@ -276,6 +277,12 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     renderer.toneMappingExposure = 0.95;
     renderer.shadowMap.enabled = !mobile;
     mount.appendChild(renderer.domElement);
+    // se o aparelho perder a placa de vídeo (pouca memória), recria a cena em vez de ficar uma tela vazia
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setTimeout(() => useUI.getState().bumpGl(), 300);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(interior.wall).multiplyScalar(0.55);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -562,7 +569,9 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       pmrem.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
       renderer.dispose();
+      renderer.forceContextLoss();
       mount.removeChild(renderer.domElement);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

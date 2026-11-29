@@ -4,7 +4,7 @@
  */
 import { create } from 'zustand';
 import type { AvatarConfig, JourneyMode } from '../types';
-import { useGame } from './game';
+import { repairState, useGame } from './game';
 import { levelFromXp, uid } from '../utils';
 
 export interface SlotMeta {
@@ -123,7 +123,7 @@ export const useSaves = create<SavesState>((set, get) => {
         const data = JSON.parse(raw);
         // salva a partida atual antes de trocar
         if (get().active && get().active !== id) get().saveNow();
-        useGame.setState(data);
+        useGame.setState(repairState(data));
         persist(get().slots, id);
         return true;
       } catch {

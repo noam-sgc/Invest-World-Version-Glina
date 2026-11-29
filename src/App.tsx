@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
+import ErrorBoundary from './components/ErrorBoundary';
 import SettingsPanel from './components/SettingsPanel';
 import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { useGame } from './store/game';
@@ -134,6 +135,7 @@ export default function App() {
 
   return (
     <>
+      <ErrorBoundary resetKey={screen}>
       <Suspense fallback={<Loading />}>
         {screen === 'title' && (
           <>
@@ -151,6 +153,7 @@ export default function App() {
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
       </Suspense>
+      </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}
       <Toasts />
       <AchievementPopup />

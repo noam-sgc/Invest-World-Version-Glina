@@ -124,6 +124,7 @@ function panelContent(panel: string, close: () => void): ReactNode | null {
 
 export default function InteriorScreen({ place }: { place: PlaceId }) {
   const baseInterior = INTERIORS[place];
+  const glEpoch = useUI((u) => u.glEpoch);
   const myCompany = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
   const shopCo = place === 'shopping' ? [myCompany, ...(myOthers ?? [])].find((c) => c && zoneOfLocation(c.location) === 'shopping') : null;
@@ -214,7 +215,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
+        <Interior3D key={glEpoch} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={questHere} />
       </Suspense>
 
       <div className="interior-top">

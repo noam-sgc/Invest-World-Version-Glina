@@ -64,6 +64,15 @@ export interface BudgetPlan {
   items: { name: string; amount: number; kind: 'necessario' | 'superfluo' | 'poupanca' }[];
 }
 
+export interface LearnedFact {
+  title: string;
+  extract: string;
+  url: string;
+  source: string;
+  query: string;
+  day: number;
+}
+
 export interface GameState {
   started: boolean;
   profile: Profile;
@@ -79,6 +88,10 @@ export interface GameState {
   company: Company | null;
   /** outras empresas do jogador (a ativa fica em `company`) */
   otherCompanies: Company[];
+  /** questões já respondidas (ids do banco ou das geradas pelo Lume) */
+  seenQuestions: string[];
+  /** o que o Lume aprendeu pesquisando na internet */
+  learned: LearnedFact[];
   cotaMarket: CotaListing[];
   goals: Goal[];
   budget: BudgetPlan | null;
@@ -116,6 +129,26 @@ export interface GameState {
     lumeSpeaks?: boolean;
   };
   lastSaved: number;
+}
+
+/**
+ * Completa uma partida salva com o que foi adicionado ao jogo depois (novos ativos, campos novos),
+ * para que saves antigos nunca quebrem as telas.
+ */
+export function repairState<T extends Partial<GameState>>(p: T): T {
+  if (!p) return p;
+  const m = p.market;
+  if (m) {
+    for (const a of ASSETS) {
+      if (m.prices[a.id] === undefined) m.prices[a.id] = a.basePrice;
+      if (!m.open || m.open[a.id] === undefined) (m.open ??= {})[a.id] = m.prices[a.id];
+      if (!m.history || !Array.isArray(m.history[a.id]) || !m.history[a.id].length) (m.history ??= {})[a.id] = Array.from({ length: 20 }, () => m.prices[a.id]);
+    }
+  }
+  if (!Array.isArray(p.otherCompanies)) (p as Partial<GameState>).otherCompanies = [];
+  if (!Array.isArray(p.seenQuestions)) (p as Partial<GameState>).seenQuestions = [];
+  if (!Array.isArray(p.learned)) (p as Partial<GameState>).learned = [];
+  return p;
 }
 
 const initialMarket = (): MarketState => {
@@ -169,6 +202,8 @@ const freshWorld = (profile: Profile, mode: JourneyMode): GameState => ({
   cotaHoldings: [],
   company: null,
   otherCompanies: [],
+  seenQuestions: [],
+  learned: [],
   cotaMarket: NPC_COTA_COMPANIES.map((c) => ({ ...c, history: seedHistory(c.price), shareholders: [...c.shareholders] })),
   goals: [],
   budget: null,
@@ -308,6 +343,8 @@ export interface GameActions {
   receiveDividend: (companyName: string, amount: number) => void;
   buyNpcCota: (companyId: string, qty: number) => Result;
   switchCompany: (id: string) => void;
+  markQuestions: (ids: string[]) => void;
+  addLearned: (f: LearnedFact) => void;
   ipoCompany: (ticker: string, totalShares: number, sellShares: number, price: number) => Result;
   sellNpcCota: (companyId: string, qty: number) => Result;
   canAfford: (amount: number) => boolean;
@@ -730,6 +767,8 @@ export const useGame = create<GameState & GameActions>()(
         set((s) => ({ cash: s.cash + amount }));
         get().tx(`Resultados recebidos de ${companyName}`, amount, 'cotas');
       },
+      markQuestions: (ids) => set((s) => ({ seenQuestions: [...new Set([...(s.seenQuestions ?? []), ...ids])].slice(-2000) })),
+      addLearned: (f) => set((s) => ({ learned: [f, ...(s.learned ?? []).filter((x) => x.title !== f.title)].slice(0, 80) })),
       switchCompany: (id) => {
         const s = get();
         const others = s.otherCompanies ?? [];
@@ -846,11 +885,12 @@ export const useGame = create<GameState & GameActions>()(
     }),
     {
       name: 'invest-world-save-v1',
-      version: 2,
+      version: 3,
+      merge: (persisted, current) => repairState({ ...current, ...(persisted as object) }) as GameState & GameActions,
       migrate: (persisted) => {
         const p = persisted as GameState;
         if (p?.settings && p.settings.dayLength > 5) p.settings.dayLength = 1;
-        return p as unknown as GameState & GameActions;
+        return repairState(p) as unknown as GameState & GameActions;
       },
       partialize: (s) => {
         // não persiste funções
@@ -1012,7 +1052,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   const market = t ? applyNewsEffect(base, t) : base;
   const nextCota = t ? applyCotaEffect(cotaMarket, t) : cotaMarket;
   // registra o preço final do dia (pós-notícia) no histórico
-  for (const a of ASSETS) market.history[a.id] = [...market.history[a.id].slice(0, -1), market.prices[a.id]];
+  for (const a of ASSETS) market.history[a.id] = [...(market.history[a.id] ?? []).slice(0, -1), market.prices[a.id]];
   (Object.keys(fx) as Currency[]).forEach((c) => (market.fxHistory[c] = [...market.fxHistory[c].slice(0, -1), market.fx[c]]));
 
   set({

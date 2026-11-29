@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENVS } from '../data/lessons';
 import type { AvatarConfig, EnvId, PlaceId } from '../types';
@@ -78,6 +79,12 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = theme.exposure;
     mount.appendChild(renderer.domElement);
+    // se o aparelho perder a placa de vídeo (pouca memória), recria a cena em vez de ficar uma tela vazia
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setTimeout(() => useUI.getState().bumpGl(), 300);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onLost);
 
     const scene = new THREE.Scene();
     sceneRef.current = scene;
@@ -786,7 +793,9 @@ export default function World3D({ avatar, name, level, unlocked, input, onNear, 
         });
       });
       pmrem.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
       renderer.dispose();
+      renderer.forceContextLoss();
       mount.removeChild(renderer.domElement);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

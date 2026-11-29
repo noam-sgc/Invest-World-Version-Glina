@@ -33,6 +33,9 @@ interface UIState {
   paused: boolean;
   /** quantos testes/quizzes estão abertos (o relógio do jogo para) */
   testing: number;
+  /** muda quando a cena 3D precisa ser recriada */
+  glEpoch: number;
+  bumpGl: () => void;
   setTesting: (delta: number) => void;
   go: (s: Screen) => void;
   back: () => void;
@@ -74,6 +77,8 @@ export const useUI = create<UIState>((set, get) => ({
   levelUp: null,
   paused: false,
   testing: 0,
+  glEpoch: 0,
+  bumpGl: () => set((st) => ({ glEpoch: st.glEpoch + 1 })),
   setTesting: (delta) => set((st) => ({ testing: Math.max(0, st.testing + delta) })),
   // navegação com histórico: "Voltar" sempre retorna para a tela de origem
   go: (screen) => {
