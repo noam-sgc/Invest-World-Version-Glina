@@ -4,6 +4,7 @@ import { useGame } from '../store/game';
 import type { AppId } from '../types';
 import { ENTRY_TIPS } from '../lume/brain';
 import { dateLabel } from '../utils';
+import LibraryHelp, { APP_TOPIC } from '../components/LibraryHelp';
 import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
 import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
 import { EmpresaApp, CotasApp } from './apps/BusinessApps';
@@ -16,6 +17,8 @@ export const APPS: { id: AppId; name: string; icon: string; color: string }[] = 
   { id: 'cambio', name: 'Câmbio', icon: '💱', color: 'linear-gradient(135deg,#facc15,#ca8a04)' },
   { id: 'empresa', name: 'Minha Empresa', icon: '🏢', color: 'linear-gradient(135deg,#fb923c,#c2410c)' },
   { id: 'cotas', name: 'Mercado de Cotas', icon: '🪙', color: 'linear-gradient(135deg,#22d3ee,#0e7490)' },
+  { id: 'bolsaint', name: 'Bolsa Mundial', icon: '🌐', color: 'linear-gradient(135deg,#06b6d4,#4338ca)' },
+  { id: 'cotasint', name: 'Cotas Mundiais', icon: '🌍', color: 'linear-gradient(135deg,#34d399,#0f766e)' },
   { id: 'noticias', name: 'Notícias', icon: '📰', color: 'linear-gradient(135deg,#f43f5e,#be123c)' },
   { id: 'metas', name: 'Metas', icon: '🎯', color: 'linear-gradient(135deg,#f472b6,#be185d)' },
   { id: 'jornada', name: 'Minha Jornada', icon: '🧭', color: 'linear-gradient(135deg,#818cf8,#4338ca)' },
@@ -27,6 +30,8 @@ export default function Phone() {
   const close = useUI((s) => s.closePhone);
   const day = useGame((s) => s.day);
   const clockBadge = useClockBadge();
+  const track = useGame((s) => s.track ?? 'internacional');
+  const apps = APPS.filter((a) => track === 'internacional' || (a.id !== 'bolsaint' && a.id !== 'cotasint'));
   const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
 
   useEffect(() => {
@@ -69,7 +74,7 @@ export default function Phone() {
                 </button>
               </div>
               <div className="phone-home">
-                {APPS.map((a) => (
+                {apps.map((a) => (
                   <button key={a.id} className="app-icon" onClick={() => useUI.getState().openPhone(a.id)}>
                     <div className="ai" style={{ background: a.color, position: 'relative' }}>
                       {a.icon}
@@ -80,7 +85,7 @@ export default function Phone() {
                 ))}
               </div>
               <div className="notice dark tiny" style={{ margin: 12 }}>
-                Os dados são integrados: compras na cidade, cotas, ações e resultados da empresa aparecem na Minha Carteira. Tudo fictício.
+                Modalidade: <b>{track === 'internacional' ? '🌍 Investimento Internacional' : '🏠 Investimento Nacional'}</b>. Os dados são integrados: compras, cotas, ações e resultados da empresa aparecem na Minha Carteira. Tudo fictício.
               </div>
             </>
           ) : (
@@ -98,14 +103,17 @@ export default function Phone() {
               <div className="app-body">
                 {app === 'carteira' && <CarteiraApp />}
                 {app === 'banco' && <BancoApp />}
-                {app === 'bolsa' && <BolsaApp />}
+                {app === 'bolsa' && <BolsaApp scope="local" />}
+                {app === 'bolsaint' && <BolsaApp scope="global" />}
                 {app === 'tesouro' && <TesouroApp />}
                 {app === 'cambio' && <CambioApp />}
                 {app === 'empresa' && <EmpresaApp />}
-                {app === 'cotas' && <CotasApp />}
+                {app === 'cotas' && <CotasApp scope="local" />}
+                {app === 'cotasint' && <CotasApp scope="global" />}
                 {app === 'noticias' && <NoticiasApp />}
                 {app === 'metas' && <MetasApp />}
                 {app === 'jornada' && <JornadaApp />}
+                <LibraryHelp topic={APP_TOPIC[app]} />
               </div>
               <div className="app-nav">
                 <button onClick={() => useUI.getState().openPhone(null)}>

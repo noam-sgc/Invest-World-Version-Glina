@@ -48,6 +48,9 @@ export const CURRENCY_NAME: Record<string, string> = {
 };
 export const CURRENCY_FLAG: Record<string, string> = { BRL: '☀️', USD: '💠', EUR: '🏛️', GBP: '❄️', JPY: '🌬️' };
 
+/** Preço de uma ação listada: na moeda da listagem (se estrangeira) ou na moeda da casa. */
+export const priceMoney = (ipo: { currency?: string } | undefined, v: number) => (ipo?.currency ? fxMoney(v, ipo.currency) : money(v));
+
 export const fxMoney = (v: number, c: string) =>
   `${CURRENCY_SYMBOL[c] ?? c} ${c === 'JPY' ? nf0.format(v) : nf2.format(v)}`;
 

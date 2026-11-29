@@ -127,7 +127,7 @@ function useProgressWatcher() {
 
 export default function App() {
   const country = useGame((s) => s.country);
-  const fxKey = useGame((s) => (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
+  const fxKey = useGame((s) => s.homeRate ?? (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
   // antes de desenhar: valores convertidos para a moeda da cidade pela cotação do dia
   setLocalCurrency(COUNTRY_MAP[country]?.symbol ?? 'SR$', fxKey, COUNTRY_MAP[country]?.fx.tie ?? null);
   const textScale = useGame((s) => s.settings.textScale ?? 1);

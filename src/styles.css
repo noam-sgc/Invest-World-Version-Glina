@@ -748,3 +748,7 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 @media (prefers-reduced-motion: reduce) {
   .tut-spot, .tut-icon, .tut-lume, .tut-bubble, .tut-dim { animation: none; transition: none; }
 }
+
+/* ---------- Atalho para a Biblioteca em cada painel/app ---------- */
+.lib-help { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; margin-top: 10px; border: 2px dashed rgba(99, 102, 241, 0.45); border-radius: 12px; background: rgba(99, 102, 241, 0.07); font-size: 13px; }
+.lib-help.compact { margin-top: 6px; padding: 6px 8px; }

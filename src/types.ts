@@ -108,6 +108,7 @@ export interface CotaHolding {
   avgPrice: number;
   remote: boolean; // empresa de outro jogador (P2P)
   ownerPeerId?: string;
+  currency?: Currency;
 }
 
 export interface Shareholder {
@@ -133,6 +134,8 @@ export interface CotaListing {
   lastProfit: number;
   npc: boolean;
   troubled?: boolean;
+  /** mercado de cotas internacional: preço em moeda estrangeira (fictícia) */
+  currency?: Currency;
 }
 
 export type Segment = 'alimentacao' | 'tecnologia' | 'moda' | 'servicos' | 'games' | 'sustentavel' | 'outro';
@@ -204,6 +207,8 @@ export interface CompanyIpo {
   price: number;
   history: number[];
   listedDay: number;
+  /** moeda em que as ações são cotadas (padrão: moeda interna SR$); preço, histórico e valores ficam nessa moeda */
+  currency?: Currency;
   raised: number; // valor arrecadado na oferta
   feesPaid: number; // taxas pagas à Bolsa e ao coordenador
 }
@@ -269,6 +274,8 @@ export interface ChatMessage {
 }
 
 export type JourneyMode = 'compacta' | 'completa';
+/** Modalidade: investir só no país (moeda local) ou também no exterior (várias moedas). */
+export type Track = 'nacional' | 'internacional';
 
 export type EnvId =
   | 'cidade'
@@ -292,6 +299,8 @@ export type AppId =
   | 'cambio'
   | 'empresa'
   | 'cotas'
+  | 'bolsaint'
+  | 'cotasint'
   | 'noticias'
   | 'metas'
   | 'jornada'

@@ -3,45 +3,67 @@ import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
-import { ASSETS, ASSET_MAP, FIXED_INCOME, FI_MAP, KIND_LABEL, MARKET_LABEL } from '../../data/assets';
+import { ASSETS, ASSET_MAP, EXCHANGES, EXCHANGE_OF, FIXED_INCOME, FI_MAP, KIND_LABEL, MARKET_LABEL } from '../../data/assets';
 import { fxAsk, fxBid, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { AssetDef, Currency, Market } from '../../types';
-import { CURRENCY_CODE, CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fromLocal, fxMoney, localRate, localSymbol, localTie, money, num, pct } from '../../utils';
+import { GlobalExchangeGuide, MiniCard } from './Explainers';
+import { CURRENCY_SYMBOL, CURRENCY_CODE, CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fromLocal, fxMoney, localRate, localSymbol, localTie, money, num, pct, priceMoney } from '../../utils';
 
 const MARKET_COLOR: Record<Market, string> = { BR: '#16a34a', EUA: '#2563eb', EUROPA: '#7c3aed', ASIA: '#dc2626' };
 
 const localFmt = (a: AssetDef, v: number) => (a.currency === 'BRL' ? money(v) : fxMoney(v, a.currency));
 
-export function BolsaApp() {
+export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {}) {
   const params = useUI((s) => s.phoneParams);
+  const global = scope === 'global';
   const [sel, setSel] = useState<string | null>(params.asset ?? null);
-  const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar'>('BR');
+  const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar' | 'ensina'>(global ? 'EUA' : 'BR');
+  const fxBalance = useGame((s) => s.fxBalance);
   const market = useGame((s) => s.market);
   const positions = useGame((s) => s.positions);
   const myCo = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
-  const myListed = [myCo, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && !!c.ipo);
+  const myListed = [myCo, ...(myOthers ?? [])].filter((c): c is NonNullable<typeof c> => !!c && !!c.ipo && !!c.ipo.currency === global);
 
   if (sel) return <AssetDetail id={sel} onBack={() => setSel(null)} />;
 
   const list = ASSETS.filter((a) => {
-    if (tab === 'indices') return a.kind === 'indice';
-    if (tab === 'fundos') return a.kind === 'etf' || a.kind === 'fii';
-    if (tab === 'comparar') return false;
+    if (tab === 'comparar' || tab === 'ensina') return false;
+    if (tab === 'indices') return a.kind === 'indice' && (global ? a.market !== 'BR' : a.market === 'BR');
+    if (tab === 'fundos') return (a.kind === 'etf' || a.kind === 'fii') && (global ? a.market !== 'BR' : a.market === 'BR');
     return a.market === tab && a.kind !== 'indice' && (tab !== 'BR' || (a.kind !== 'etf' && a.kind !== 'fii'));
   });
 
   return (
     <>
-      <div className="card-light row" style={{ background: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', color: '#fff', alignItems: 'center' }}>
-        <span style={{ fontSize: 30 }}>💹</span>
-        <div className="grow">
-          <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
-          <div className="tiny" style={{ opacity: 0.85 }}>Sua corretora: leva suas ordens à Bolsa de Solara e às bolsas de outros países. A IW também tem ações na Bolsa: IWIN3.</div>
+      {global ? (
+        <>
+          <div className="card-light row" style={{ background: 'linear-gradient(135deg,#0e7490,#1e1b4b)', color: '#fff', alignItems: 'center' }}>
+            <span style={{ fontSize: 30 }}>🌐</span>
+            <div className="grow">
+              <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Bolsa Mundial · corretora internacional</div>
+              <div className="tiny" style={{ opacity: 0.85 }}>Compre ações e ETFs das bolsas de Techvânia, Valorum e Zefíria. Você paga na moeda de cada bolsa: compre-a antes no Câmbio.</div>
+            </div>
+          </div>
+          <div className="card-light row wrap small" style={{ gap: 8 }}>
+            <b>Seus saldos:</b>
+            {(Object.keys(fxBalance) as Currency[]).map((c) => (
+              <span key={c} className="chip">{CURRENCY_FLAG[c]} {fxMoney(fxBalance[c] ?? 0, c)}</span>
+            ))}
+            <button className="btn xs yellow" onClick={() => useUI.getState().openPhone('cambio')}>💱 Ir ao Câmbio</button>
+          </div>
+        </>
+      ) : (
+        <div className="card-light row" style={{ background: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', color: '#fff', alignItems: 'center' }}>
+          <span style={{ fontSize: 30 }}>💹</span>
+          <div className="grow">
+            <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
+            <div className="tiny" style={{ opacity: 0.85 }}>Sua corretora no mercado local: leva suas ordens à Bolsa de Solara. A IW também tem ações na Bolsa: IWIN3.</div>
+          </div>
+          <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
         </div>
-        <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
-      </div>
+      )}
       {myListed.length > 0 && (
         <div className="card-light col" style={{ gap: 6 }}>
           <div className="bold small">⭐ Minhas empresas na Bolsa</div>
@@ -52,19 +74,20 @@ export function BolsaApp() {
                 <div className="bold small">{c.ipo!.ticker} · {c.name}</div>
                 <div className="tiny muted">Você tem {((c.ipo!.ownerShares / c.ipo!.totalShares) * 100).toFixed(0)}% · {c.ipo!.totalShares} ações</div>
               </div>
-              <div className="right small bold">{money(c.ipo!.price)}</div>
+              <div className="right small bold">{priceMoney(c.ipo, c.ipo!.price)}</div>
             </button>
           ))}
         </div>
       )}
       <div className="tabs" role="tablist" aria-label="Seções">
-        {(['BR', 'EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'comparar'] as const).map((t) => (
+        {((global ? ['EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'ensina'] : ['BR', 'fundos', 'indices', 'comparar', 'ensina']) as ('BR' | 'EUA' | 'EUROPA' | 'ASIA' | 'fundos' | 'indices' | 'comparar' | 'ensina')[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {t === 'fundos' ? '🧺 ETFs/FIIs' : t === 'indices' ? '🌡️ Índices' : t === 'comparar' ? '⚖️ Comparar' : MARKET_LABEL[t]}
+            {t === 'fundos' ? '🧺 ETFs/FIIs' : t === 'indices' ? '🌡️ Índices' : t === 'comparar' ? '⚖️ Comparar' : t === 'ensina' ? '🎓 Como funciona' : MARKET_LABEL[t]}
           </button>
         ))}
       </div>
-      {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && (
+      {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
+      {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
           Ativos {tab === 'EUA' ? 'de Techvânia' : tab === 'EUROPA' ? 'de Valorum' : 'de Zefíria'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio — ou compare com os RSDRs (aba ☀️), negociados em SR$.
         </div>
@@ -129,6 +152,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <div className={`bold ${ch >= 0 ? 'up' : 'down'}`}>{ch >= 0 ? '▲' : '▼'} {pct(ch)} hoje</div>
         </div>
         {a.currency !== 'BRL' && <div className="tiny muted">≈ {money(brl)} pela cotação fictícia de hoje</div>}
+        {EXCHANGE_OF[id] && <div className="tiny muted">🏛️ Listada na {EXCHANGES[EXCHANGE_OF[id]].code} · {EXCHANGES[EXCHANGE_OF[id]].name}</div>}
         <LineChart data={hist} height={130} labels format={(v) => (a.kind === 'indice' ? num(v, 0) : v.toFixed(2))} />
         <div className="row tiny muted">
           <span className="grow">Últimos {hist.length} dias</span>
@@ -159,7 +183,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <div className="small">
             Valor: <b>{localFmt(a, cost)}</b> · Taxa da Bolsa ({(EXCHANGE_FEES.trade * 100).toFixed(2)}%): <b>{localFmt(a, tradeFee(cost))}</b>
             <br />
-            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'em SR$' : `em ${a.currency}`}: <b>{localFmt(a, balance)}</b>
+            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'na moeda local' : `em ${CURRENCY_SYMBOL[a.currency]}`}: <b>{localFmt(a, balance)}</b>
           </div>
           <div className="row">
             <button className="btn green grow" onClick={() => trade('buy')}>
@@ -245,6 +269,7 @@ function CompareAssets() {
 
 export function TesouroApp() {
   const s = useGame();
+  const track = s.track ?? "internacional";
   const [sel, setSel] = useState<string>('tselic');
   const [amount, setAmount] = useState(1000);
   const [view, setView] = useState<'aplicar' | 'comparar' | 'minhas'>('aplicar');
@@ -271,7 +296,7 @@ export function TesouroApp() {
       {view === 'aplicar' && (
         <>
           <div className="col" style={{ gap: 6 }}>
-            {FIXED_INCOME.filter((f) => f.id !== 'poup').map((f) => (
+            {FIXED_INCOME.filter((f) => f.id !== 'poup' && (track === 'internacional' || !f.currency)).map((f) => (
               <button key={f.id} className="list-item" style={{ outline: sel === f.id ? '3px solid #2563eb' : 'none' }} onClick={() => setSel(f.id)}>
                 <div className="asset-logo" style={{ background: f.issuer.includes('Tesouro') ? '#0f766e' : '#1d4ed8' }}>{f.kind.toUpperCase().slice(0, 4)}</div>
                 <div className="grow">
@@ -323,7 +348,7 @@ export function TesouroApp() {
               </tr>
             </thead>
             <tbody>
-              {FIXED_INCOME.map((f) => (
+              {FIXED_INCOME.filter((f) => track === 'internacional' || !f.currency).map((f) => (
                 <tr key={f.id}>
                   <td className="bold">{f.name}</td>
                   <td>{f.rateType}</td>

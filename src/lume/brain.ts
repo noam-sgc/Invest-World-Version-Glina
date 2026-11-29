@@ -661,4 +661,6 @@ export const ENTRY_TIPS: Record<string, string> = {
   cambio_app: 'Converter ida e volta custa o spread duas vezes!',
   empresa: 'Defina um preço que cubra o custo e o aluguel diário. Acompanhe o lucro no gráfico.',
   cotas: 'Compare empresas: preço, participação disponível, histórico e se são de outros jogadores (P2P).',
+  bolsaint: 'Esta é a Bolsa Mundial: ações e ETFs de bolsas de outros países. Para comprar, você precisa da moeda da bolsa: compre antes no Câmbio. A aba 🎓 Como funciona explica tudo, passo a passo.',
+  cotasint: 'Aqui ficam as cotas de empresas de outros países, em moeda estrangeira. Compre a moeda no Câmbio primeiro e lembre: o risco é duplo (empresa e moeda).',
 };
