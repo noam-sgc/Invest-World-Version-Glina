@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import { speak, stopSpeaking } from '../components/Common';
+import { speak, stopSpeaking, whenSpeechDone } from '../components/Common';
 import { useGame } from '../store/game';
 
 /**
@@ -127,9 +127,11 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // o filme anda sozinho
   useEffect(() => {
     if (!started) return;
-    const id = setTimeout(next, f.secs * 1000);
-    return () => clearTimeout(id);
-  }, [i, f.secs, next, started]);
+    // passa o quadro quando o tempo mínimo acabou E o Lume terminou de falar
+    let cancel = () => {};
+    const id = setTimeout(() => { cancel = lumeSpeaks ? whenSpeechDone(next, 25000) : (next(), () => {}); }, f.secs * 1000);
+    return () => { clearTimeout(id); cancel(); };
+  }, [i, f.secs, next, started, lumeSpeaks]);
 
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
