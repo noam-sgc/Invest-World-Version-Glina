@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useUI } from '../store/ui';
 import { ACH_MAP } from '../data/missions';
 import { useGame } from '../store/game';
+import { translate } from '../i18n';
 
 export function Modal({ children, onClose, wide = false, title, light = false }: { children: ReactNode; onClose?: () => void; wide?: boolean; title?: ReactNode; light?: boolean }) {
   useEffect(() => {
@@ -160,11 +161,28 @@ export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | u
   return pool.find((v) => QUALITY_HINTS.some((h) => v.name.toLowerCase().includes(h))) ?? pool[0];
 }
 
-export function speak(text: string, enabled = true) {
+let currentKind: 'main' | 'hint' = 'main';
+let pending: { text: string; kind: 'main' | 'hint' } | null = null;
+/** Dicas do Lume (balão/guia): não interrompem aula, abertura ou resposta em andamento. */
+export function speakHint(text: string) {
+  if (useGame.getState().settings.lumeSpeaks === false) return;
+  if (useSpeech.getState().speaking && currentKind === 'main') return;
+  speak(text, true, 'hint');
+}
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    if (pending) { const p = pending; pending = null; speak(p.text, true, p.kind); }
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
+}
+export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main') {
   if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings };
   if (st.voiceVolume <= 0) return;
   window.speechSynthesis.cancel();
+  currentKind = kind;
+  if (st.lang && st.lang !== 'pt') text = translate(text, st.lang);
   const clean = text
     .replace(/[*_#]/g, '')
     .replace(/\p{Extended_Pictographic}/gu, '')
@@ -174,7 +192,10 @@ export function speak(text: string, enabled = true) {
   const u = new SpeechSynthesisUtterance(clean);
   u.onstart = () => useSpeech.setState({ speaking: true, paused: false });
   u.onend = () => useSpeech.setState({ speaking: false, paused: false });
-  u.onerror = () => useSpeech.setState({ speaking: false, paused: false });
+  u.onerror = (e) => {
+    useSpeech.setState({ speaking: false, paused: false });
+    if ((e as SpeechSynthesisErrorEvent).error === 'not-allowed') pending = { text, kind };
+  };
   u.lang = st.voiceLang;
   u.volume = st.voiceVolume;
   u.rate = st.voiceRate;

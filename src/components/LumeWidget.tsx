@@ -6,7 +6,7 @@ import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
 import { firstSentence } from '../lume/quiz';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { Rich, SpeechControls, speak } from './Common';
+import { Rich, SpeechControls, speak, speakHint } from './Common';
 import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
 import { defaultChips, setLearned, think, type LumeAction, type LumeContext, type LumeMemory } from '../lume/brain';
@@ -80,6 +80,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     if (!hint) return;
     const last = useGame.getState().lumeChat.slice(-1)[0];
     if (last?.text !== hint) addChat({ from: 'lume', text: hint });
+    speakHint(hint);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hint]);
   const learned = useGame((s) => s.learned);

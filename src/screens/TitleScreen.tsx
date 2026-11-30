@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CharacterArt, LumeSVG } from '../components/Characters';
-import { Modal } from '../components/Common';
+import { Modal, speakHint, stopSpeaking } from '../components/Common';
 import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -11,6 +11,7 @@ import { useSaves } from '../store/saves';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
+  useEffect(() => { const t = setTimeout(() => speakHint('Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?'), 600); return () => { clearTimeout(t); stopSpeaking(); }; }, []);
   const started = useGame((s) => s.started);
   const profile = useGame((s) => s.profile);
   const go = useUI((s) => s.go);
