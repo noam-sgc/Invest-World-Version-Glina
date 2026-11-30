@@ -26,7 +26,7 @@ import { INTL_COTA_COMPANIES, NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIO
 import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { lotLevel } from '../data/progression';
 import { currentNation, econOf, econOfBorn, homeNationOf, hubCity, nationOfCity } from '../data/places';
-import { CITY_MAP } from '../data/worldAtlas';
+import { CITY_MAP, CITY_OF_ASSET, cityPulse } from '../data/worldAtlas';
 import { money, setLocalCurrency } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
@@ -1441,7 +1441,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const prev = m.prices[a.id];
     // leve retorno ao valor de referência evita que choques acumulados distorçam demais os preços
     const meanRevert = ((a.basePrice - prev) / a.basePrice) * 0.01;
-    let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0);
+    let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0) + cityPulse(CITY_OF_ASSET[a.id], s.day);
     if (a.id === 'NUVM34') {
       // RSDR acompanha a ação em Techvânia e o câmbio
       continue;

@@ -152,6 +152,54 @@ export const CITIES: AtlasCity[] = [
   { id: 'oclandia', name: 'Oclândia', country: 'Ilhas Kiwi', lon: 174.8, lat: -36.8, exch: 'BCOR', market: 'ASIA', companies: [co('Fontterra Laticínios', 'FTRA', 'Alimentos')], assets: [] },
 ];
 
+// ---------- mais empresas em todas as cidades (o radar do Lume compara as bolsas de cada lugar) ----------
+const SECTOR_POOL = ['Financeiro', 'Energia', 'Consumo', 'Tecnologia', 'Saúde', 'Indústria', 'Telecomunicações', 'Logística', 'Agronegócio', 'Construção', 'Varejo', 'Mineração', 'Alimentos', 'Mídia'];
+const NAME_TPL: Record<string, ((s: string, c: string) => string)[]> = {
+  Financeiro: [(s) => `Banco ${s}`, (s) => `${s} Capital`, (_s, c) => `Caixa ${c}`],
+  Energia: [(s) => `Petro${s}`, (s) => `${s} Energia`, (s) => `Volt ${s}`],
+  Consumo: [(s) => `Super ${s}`, (s) => `${s} Marcas`, (s) => `Casa ${s}`],
+  Tecnologia: [(s) => `${s}Tech`, (s) => `Nuvem ${s}`, (s) => `Digi${s}`],
+  Saúde: [(s) => `${s} Saúde`, (s) => `Lab ${s}`, (s) => `Clínicas ${s}`],
+  Indústria: [(s) => `${s} Industrial`, (s) => `Aço ${s}`, (s) => `Metal ${s}`],
+  Telecomunicações: [(s) => `Tele${s}`, (s) => `${s} Conecta`, (s) => `Fibra ${s}`],
+  Logística: [(s) => `${s} Log`, (s) => `Transportes ${s}`, (s) => `Porto ${s}`],
+  Agronegócio: [(s) => `Agro${s}`, (s) => `${s} Grãos`, (s) => `Fazendas ${s}`],
+  Construção: [(s) => `${s} Obras`, (s) => `Cimento ${s}`, (s) => `Lar ${s}`],
+  Varejo: [(s) => `Magazine ${s}`, (s) => `Lojas ${s}`, (s) => `${s} Mall`],
+  Mineração: [(s) => `Mina${s}`, (s) => `${s} Minérios`, (s) => `Ferro ${s}`],
+  Alimentos: [(s) => `${s} Foods`, (s) => `Sabor ${s}`, (s) => `Padarias ${s}`],
+  Mídia: [(s) => `${s} Studios`, (s) => `TV ${s}`, (s) => `${s} Play`],
+};
+const hashS = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+{
+  const used = new Set(CITIES.flatMap((c) => c.companies.map((x) => x.ticker)));
+  const letters = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z]/g, '').toUpperCase();
+  for (const city of CITIES) {
+    const h = hashS(city.id);
+    const stem = city.name.split(' ').slice(-1)[0];
+    const have = new Set(city.companies.map((x) => x.sector));
+    const picks: string[] = [];
+    for (let k = 0; picks.length < 2 && k < SECTOR_POOL.length; k++) {
+      const sec = SECTOR_POOL[(h + k * 5) % SECTOR_POOL.length];
+      if (!have.has(sec) && !picks.includes(sec)) picks.push(sec);
+    }
+    picks.forEach((sec, i) => {
+      const tpl = NAME_TPL[sec][(h >>> (3 + i)) % 3];
+      const name = tpl(stem, city.name);
+      let base = letters(name).slice(0, 4).padEnd(4, 'X');
+      let n = 5 + ((h + i) % 5);
+      let ticker = `${base}${n}`;
+      while (used.has(ticker)) {
+        n = n >= 9 ? 5 : n + 1;
+        if (used.has(`${base}${n}`)) base = base.slice(0, 3) + String.fromCharCode(65 + ((h + n) % 26));
+        ticker = `${base}${n}`;
+      }
+      used.add(ticker);
+      city.companies.push({ name, ticker, sector: sec });
+    });
+  }
+}
+
 export const CITY_MAP = Object.fromEntries(CITIES.map((c) => [c.id, c])) as Record<string, AtlasCity>;
 
 // ---------- ativos gerados das empresas das cidades ----------
@@ -216,3 +264,12 @@ export const WORLD_ASSETS: AssetDef[] = CITIES.flatMap((city) => city.companies.
 export const WORLD_EXCHANGE_OF: Record<string, string> = Object.fromEntries(CITIES.flatMap((city) => city.companies.map((c) => [c.ticker, city.exch])));
 /** cidade-sede de cada empresa */
 export const CITY_OF_ASSET: Record<string, string> = Object.fromEntries(CITIES.flatMap((city) => [...city.companies.map((c) => c.ticker), ...city.assets].map((a) => [a, city.id])));
+
+/** Ciclo econômico de cada cidade: ora aquece, ora esfria (por isso a melhor oportunidade muda de lugar ao longo dos dias). */
+export const cityPulse = (cityId: string | undefined, day: number): number => {
+  if (!cityId) return 0;
+  const h = hashS(cityId);
+  const p1 = (h % 628) / 100;
+  const p2 = ((h >>> 5) % 628) / 100;
+  return 0.0032 * (0.6 * Math.sin(day / 8 + p1) + 0.4 * Math.sin(day / 21 + p2));
+};

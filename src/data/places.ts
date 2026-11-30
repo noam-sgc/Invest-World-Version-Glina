@@ -84,7 +84,7 @@ for (const city of CITIES) {
         tie,
         cityIds: [],
         sectors: [],
-        flag: [PALETTE[h % 10], PALETTE[(h >> 3) % 10], PALETTE[(h >> 6) % 10]],
+        flag: [PALETTE[h % 10], PALETTE[(h >>> 3) % 10], PALETTE[(h >>> 6) % 10]],
       };
     }
     NATIONS[city.country] = n;
@@ -138,8 +138,8 @@ export function cityTheme(city: AtlasCity): CityTheme {
   return {
     ...base,
     towerTints: [...base.towerTints.slice(rot), ...base.towerTints.slice(0, rot)],
-    towerCount: Math.max(28, base.towerCount + ((h >> 4) % 17) - 8),
-    towerHeight: base.towerHeight * (0.85 + ((h >> 8) % 40) / 100),
+    towerCount: Math.max(28, base.towerCount + ((h >>> 4) % 17) - 8),
+    towerHeight: base.towerHeight * (0.85 + ((h >>> 8) % 40) / 100),
     exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange,
   };
 }

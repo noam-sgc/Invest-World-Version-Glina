@@ -9,6 +9,7 @@ import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 import { fxMoney, money } from '../utils';
+import { SIGNAL_LABEL, assetSignal, radarCities, radarLocal } from '../lume/radar';
 
 
 function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] }; size?: number }) {
@@ -46,6 +47,8 @@ export default function WorldMapScreen() {
     const n = q.trim().toLowerCase();
     return CITIES.filter((c) => (!countryF || c.country === countryF) && (!n || c.name.toLowerCase().includes(n) || c.country.toLowerCase().includes(n)));
   }, [q, countryF]);
+  const day = useGame((s) => s.day);
+  const radar = useMemo(() => radarCities(market), [day]); // eslint-disable-line react-hooks/exhaustive-deps
   const ex = EXCHANGES[city.exch];
   const ids = [...city.companies.map((c) => c.ticker), ...city.assets];
   const flag = nation.flag;
@@ -134,6 +137,35 @@ export default function WorldMapScreen() {
                 </div>
               </>
             )}
+            {track === 'nacional' && (
+              <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
+                <div className="bold">📡 Radar do Lume · mercado local · dia {day}</div>
+                {radarLocal(market, 3).map((sg) => (
+                  <div key={sg.id} className="tiny">{SIGNAL_LABEL[sg.level].icon} <b>{ASSET_MAP[sg.id].name}</b>: {sg.reasons.join('; ') || 'condições equilibradas'}</div>
+                ))}
+                <div className="tiny" style={{ opacity: 0.85 }}>Na modalidade Nacional o radar olha só o seu mercado local. Mude para Internacional para comparar bolsas de várias cidades.</div>
+              </div>
+            )}
+            {track !== 'nacional' && (
+              <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
+                <div className="bold">📡 Radar do Lume · dia {day}</div>
+                <div className="tiny" style={{ opacity: 0.9 }}>Melhores oportunidades de bolsa hoje (o ranking muda a cada dia). Seu dinheiro só é convertido quando você chega na cidade.</div>
+                {radar.slice(0, 3).map((p, i) => {
+                  const a = ASSET_MAP[p.best.id];
+                  return (
+                    <button key={p.city.id} className="list-item" style={{ color: '#0f172a' }} onClick={() => setSel(p.city.id)}>
+                      <b>{i + 1}º</b>
+                      <div className="grow" style={{ minWidth: 0 }}>
+                        <div className="bold small">{p.city.name} · {a.name} ({a.ticker})</div>
+                        <div className="tiny muted">{p.best.reasons.join('; ') || 'condições equilibradas'}</div>
+                      </div>
+                      <span className="chip green">{SIGNAL_LABEL[p.best.level].icon} {SIGNAL_LABEL[p.best.level].text}</span>
+                    </button>
+                  );
+                })}
+                <div className="tiny" style={{ opacity: 0.85 }}>Sinais simples sobre dados fictícios, só para treinar o olhar — não é recomendação.</div>
+              </div>
+            )}
             <div className="card-light small">
               <div className="bold">⚖️ Ganho × gasto em {nation.short}</div>
               <div className="row wrap" style={{ gap: 6, margin: '4px 0' }}>
@@ -158,10 +190,11 @@ export default function WorldMapScreen() {
                 const p = market.prices[id] ?? a.basePrice;
                 const ch = p / (market.open[id] ?? p) - 1;
                 const blocked = track === 'nacional' && a.market !== 'BR';
+                const sig = assetSignal(market, id);
                 return (
                   <div key={id} className="row wrap" style={{ gap: 6 }}>
                     <div className="grow">
-                      <b>{a.name}</b> <span className="chip blue">{a.ticker}</span>
+                      <b>{a.name}</b> <span className="chip blue">{a.ticker}</span>{sig && <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sig.level].color }}>{SIGNAL_LABEL[sig.level].icon} {SIGNAL_LABEL[sig.level].text}</span>}
                       <div className="tiny muted">
                         {a.sector}{EXCHANGE_OF[id] ? ` · ${EXCHANGE_OF[id]}` : ''} · {a.currency === 'BRL' ? money(p) : fxMoney(p, a.currency)}{' '}
                         <span style={{ color: ch >= 0 ? '#16a34a' : '#dc2626' }}>{ch >= 0 ? '▲' : '▼'}{Math.abs(ch * 100).toFixed(2)}%</span>

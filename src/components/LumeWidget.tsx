@@ -1,3 +1,4 @@
+import { radarChat } from '../lume/radar';
 import { currentStep } from '../phone/guide';
 import { envUnlocked } from '../data/progression';
 import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
@@ -49,6 +50,7 @@ export function useLumeContext(): () => LumeContext {
       stations: ui.building ? INTERIORS[ui.building]?.stations.filter((x) => x.panel !== 'exit').map((x) => ({ id: x.id, label: x.label, verb: x.verb })) : undefined,
       screen: ui.screen,
       track: s.track,
+      radar: radarChat(s.market, s.track, s.city),
       guide: (() => {
         const c = currentStep(s);
         if (!c) return null;
@@ -164,6 +166,11 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         if (ui.screen === 'world' && !ui.building) ui.requestWalk({ place: a.target });
         else if (ui.building && ui.building !== a.target) ui.setHint(`Para ir até lá, saia deste prédio pela porta: o farol amarelo vai te mostrar o caminho.`);
       }
+      ui.setLume(false);
+      return;
+    }
+    if (a.kind === 'screen') {
+      ui.go(a.target as Parameters<typeof ui.go>[0]);
       ui.setLume(false);
       return;
     }

@@ -9,6 +9,7 @@
  *  4. Memória de contexto (último tema) para "explica melhor", "dá um exemplo", "e o risco?"
  *  5. Consciência do estado do jogo (missões, saldo, empresa, ambiente atual)
  */
+import { RADAR_EXPLAIN } from './radar';
 import { FAQ } from './faq';
 import { GLOSSARY, TOPICS, TOPIC_MAP } from '../data/library';
 import { normalize } from '../utils';
@@ -54,6 +55,8 @@ export interface LumeContext {
   /** modalidade escolhida */
   track?: 'nacional' | 'internacional';
   /** passo atual da trilha do celular */
+  /** resposta pronta do radar de bolsa (calculada com os preços de hoje) */
+  radar?: { text: string; chips: string[] };
   guide?: { title: string; lume: string; todo: string; app: string; index: number; total: number; warn?: string } | null;
 }
 
@@ -371,6 +374,7 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
 
   // Pedido de explicação: o Lume pergunta se explica no chat ou leva para a Biblioteca
   const pr = plain(raw);
+  if (/como funciona o radar|o que e o radar/.test(pr)) return { text: `📡 ${RADAR_EXPLAIN}`, chips: ['📡 Radar de bolsa', 'O que é diversificação?'] };
   if (mem.pendingExplain) {
     const pe = mem.pendingExplain;
     if (/biblioteca|leva|abr(e|ir)|modul|aula/.test(pr)) {
@@ -495,6 +499,18 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
       ? `Sua próxima missão é: **${ctx.nextMissionTitle}**.\n👉 ${ctx.nextMissionHint}`
       : 'Você concluiu todas as missões disponíveis! Explore a Biblioteca, jogue com amigos ou crie novos negócios.';
     return { text: `${mission}\n\nDica: abra o Mapa (botão 🗺️) para ver os prédios e tocar em um deles para ir até lá.`, chips: ['Como eu ando pela cidade?', 'Para que serve o celular?'] };
+  }
+
+  // Radar de bolsa: bom momento para comprar e melhores cidades
+  if (has(t, 'como funciona o radar', 'o que e o radar')) {
+    return { text: `📡 ${RADAR_EXPLAIN}`, chips: ['Radar de bolsa', 'O que é diversificação?'] };
+  }
+  if (ctx.radar && has(t, 'radar', 'bom momento', 'melhor momento', 'momento de comprar', 'qual acao comprar', 'qual acao devo', 'onde investir', 'melhor cidade', 'para onde ir', 'melhor oportunidade', 'melhor bolsa', 'qual cidade', 'vale comprar', 'hora de comprar')) {
+    return {
+      text: ctx.radar.text,
+      chips: ctx.radar.chips,
+      action: ctx.track === 'nacional' ? { label: 'Abrir IW Investimentos', kind: 'app', target: 'bolsa' } : { label: 'Abrir o Planeta Lume', kind: 'screen', target: 'worldmap' },
+    };
   }
 
   // Estado do jogador
@@ -630,10 +646,10 @@ function capitalize(s: string) {
 }
 
 function contextChips(ctx: LumeContext): string[] {
-  const base = [...EXPLAIN_CHIPS, 'Qual minha próxima missão?', 'Me faz uma pergunta'];
+  const base = [...EXPLAIN_CHIPS, '📡 Radar de bolsa', 'Qual minha próxima missão?', 'Me faz uma pergunta'];
   if (ctx.building === 'cambio') return ['O que é spread?', 'Quanto é 100 dólares silicianos em reais solarios?', 'Por que o dólar siliciano sobe?'];
   if (ctx.building === 'banco') return ['O que é liquidez?', 'Quanto rende 1000 a 10% por 3 anos?', 'O que é CDB?'];
-  if (ctx.building === 'financeiro') return ['O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
+  if (ctx.building === 'financeiro') return ['📡 Radar de bolsa', 'O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
   if (ctx.building === 'empresarial') return ['Como vendo cotas da minha empresa?', 'Como definir o preço?', 'O que é capital de giro?'];
   if (ctx.building === 'digital') return ['O que a blockchain garante?', 'O que é hash?', 'Como identificar um golpe?'];
   if (ctx.building === 'global') return ['Como investir no exterior?', 'O que é RSDR?', 'O que é risco cambial?'];

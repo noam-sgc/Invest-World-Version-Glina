@@ -19,7 +19,8 @@ import QuestComplete from '../journey/QuestComplete';
 import { QUEST, questStep } from '../journey/quest';
 import { DEFAULT_COUNTRY } from '../data/countries';
 import { cityTheme, currentCity, currentNation, homeNationOf } from '../data/places';
-import { ASSETS } from '../data/assets';
+import { ASSETS, ASSET_MAP } from '../data/assets';
+import { radarCities, radarLocal } from '../lume/radar';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
@@ -230,7 +231,18 @@ export default function WorldScreen() {
       useUI.getState().setHint(`🛂 ${ex ? 'Você está no exterior' : 'Você está em casa'}: tem ${here.length} atividade(s) do Passaporte em ${place.name}. Abra o celular e toque em Passaporte!`);
     }
     else {
-      useUI.getState().setHint(`Bem-vindo a ${place.name}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
+      const gs2 = useGame.getState();
+      let radarTip = '';
+      if (gs2.day > 1) {
+        if (gs2.track === 'internacional') {
+          const top = radarCities(gs2.market)[0];
+          if (top) radarTip = ` 📡 Radar: hoje a melhor oportunidade está em ${top.city.name} (${ASSET_MAP[top.best.id].name}). Pergunte "radar de bolsa" para ver o ranking.`;
+        } else {
+          const top = radarLocal(gs2.market, 1)[0];
+          if (top) radarTip = ` 📡 Radar: no seu mercado, hoje o melhor sinal é ${ASSET_MAP[top.id].name}.`;
+        }
+      }
+      useUI.getState().setHint(`Bem-vindo a ${place.name}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.${radarTip}`);
     }
     useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps

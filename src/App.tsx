@@ -128,6 +128,7 @@ function useProgressWatcher() {
 }
 
 export default function App() {
+  const started = useGame((s) => s.started);
   const country = useGame((s) => s.country);
   const cityId = useGame((s) => s.city);
   const homeNationName = useGame((s) => s.homeNation);
@@ -146,7 +147,8 @@ export default function App() {
   const screen = useUI((s) => s.screen);
   const settingsOpen = useUI((s) => s.settingsOpen);
   const exitOpen = useUI((s) => s.exitOpen);
-  useDayClock(screen === 'world');
+  // o tempo continua passando enquanto você decide para onde ir (o dinheiro só muda quando chega na cidade)
+  useDayClock(screen === 'world' || (screen === 'worldmap' && started));
   useProgressWatcher();
 
   // o Lume explica a dinâmica de cada tela (a próxima missão aparece só na rua)
