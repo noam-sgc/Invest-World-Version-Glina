@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarConfig } from '../types';
+import { isRunning, moveFlags, RUN_MULT, stepJump } from '../world/moveFlags';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
 import { CHARACTERS } from '../art/characters';
@@ -423,11 +424,14 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.type === 'keydown') keys.add(e.key.toLowerCase());
-      else keys.delete(e.key.toLowerCase());
+      if (e.type === 'keydown') {
+        keys.add(e.key.toLowerCase());
+        if (e.key.toLowerCase() === 'j' && !e.repeat && !e.ctrlKey && !e.metaKey) moveFlags.jump = true;
+      } else keys.delete(e.key.toLowerCase());
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
+    const jumpSt = { y: 0, v: 0 };
     let target: THREE.Vector3 | null = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -550,12 +554,15 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
           mz = dz / d;
         }
       }
+      const jumpY = stepJump(jumpSt, dt);
+      pl.y = jumpY;
       const len = Math.hypot(mx, mz);
       const moving = len > 0.01 && !p.paused;
       if (moving) {
-        let nx = pl.x + (mx / len) * SPEED * Math.min(1, len) * dt;
-        let nz = pl.z + (mz / len) * SPEED * Math.min(1, len) * dt;
-        const stepLen = SPEED * Math.min(1, len) * dt;
+        const spd = SPEED * (isRunning(keys) ? RUN_MULT : 1);
+        let nx = pl.x + (mx / len) * spd * Math.min(1, len) * dt;
+        let nz = pl.z + (mz / len) * spd * Math.min(1, len) * dt;
+        const stepLen = spd * Math.min(1, len) * dt;
         for (const cl of colliders) {
           const ddx = nx - cl.x;
           const ddz = nz - cl.z;
@@ -612,8 +619,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
           fpYaw += diff * Math.min(1, dt * 6);
         }
         rig.group.visible = false;
-        camera.position.set(pl.x, 2.3, pl.z); // sem atraso: a câmera lenta fazia o caminho parecer torto
-        camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.3 + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
+        camera.position.set(pl.x, 2.3 + jumpY, pl.z); // sem atraso: a câmera lenta fazia o caminho parecer torto
+        camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.3 + jumpY + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 72) {
           camera.fov = 72;
           camera.updateProjectionMatrix();

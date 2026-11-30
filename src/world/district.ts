@@ -5,6 +5,7 @@ import { STOREFRONTS, type Storefront } from '../data/storefronts';
 import type { PlaceId } from '../types';
 import { cylM, facade, glass, holoSign, makeBuilding, makeLabel, makeLamp, makeTree, mat, metal, neon, rbox, sph } from './builders';
 import { makeGate, styleBuilding } from './styles';
+import { buildEscapeStreet, ESCAPE_F1 } from './escapeStreet';
 import { LOTS, RUA_NOVA_F, TRAVESSA_L, type Lot } from '../data/lots';
 
 /**
@@ -90,7 +91,7 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
       const rz = z - az;
       const f = rx * ux + rz * uz;
       const l = rx * px + rz * pz;
-      return f > -3 && f < RUA_NOVA_F + 11 && Math.abs(l) < 52;
+      return f > -3 && f < ESCAPE_F1 + 10 && Math.abs(l) < 52;
     },
   };
 
@@ -300,6 +301,9 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
     }
     placeLot(lot, c, rot, ownedLots.includes(lot.id));
   }
+
+  // ---------- Rua Wall Street: o Escape Room (4 prédios, um por fase) ----------
+  buildEscapeStreet({ scene, P, face, u: [ux, uz], p: [px, pz], res, groundPlane, asphalt, sidewalk });
 
   // ---------- grafo de caminhada dos moradores ----------
   const node = (f: number, l: number, stop = false) => {

@@ -27,7 +27,7 @@ import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { lotLevel } from '../data/progression';
 import { currentNation, econOf, econOfBorn, homeNationOf, hubCity, nationOfCity } from '../data/places';
 import { CITY_MAP, CITY_OF_ASSET, cityPulse } from '../data/worldAtlas';
-import { money, setLocalCurrency } from '../utils';
+import { localRate, money, setLocalCurrency } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
@@ -130,6 +130,8 @@ export interface GameState {
   budget: BudgetPlan | null;
   purchases: { itemId: string; store: string; price: number; essential: boolean; cheapest: boolean; day: number }[];
   xp: number;
+  /** Escape Room de Wall Street: melhor resultado de cada fase */
+  escape?: Record<string, { stars: number; best: number; plays: number }>;
   achievements: string[];
   missionsDone: string[];
   completedLessons: string[];
@@ -438,6 +440,8 @@ export interface GameActions {
   setCity: (id: string) => void;
   tick: (days?: number) => NewsItem | null;
   addXp: (n: number) => void;
+  /** registra o resultado de uma fase do Escape Room; paga só pelas estrelas novas. Retorna o prêmio em moeda local. */
+  completeEscape: (id: string, stars: number, score: number) => { xp: number; local: number };
   award: (id: string) => boolean;
   completeMission: (id: string, xp: number) => void;
   completeLesson: (id: string, res: QuizResult) => void;
@@ -655,6 +659,21 @@ export const useGame = create<GameState & GameActions>()(
       },
 
       addXp: (n) => set((s) => ({ xp: s.xp + n })),
+      completeEscape: (id, stars, score) => {
+        const s = get();
+        const prev = s.escape?.[id] ?? { stars: 0, best: 0, plays: 0 };
+        const gain = Math.max(0, stars - prev.stars);
+        const xp = gain * 25 + (prev.plays === 0 ? 15 : 0);
+        const local = gain * Math.round(180 * econOf(currentNation(s).name).inc);
+        const amount = local * localRate();
+        set({
+          escape: { ...(s.escape ?? {}), [id]: { stars: Math.max(prev.stars, stars), best: Math.max(prev.best, score), plays: prev.plays + 1 } },
+          xp: s.xp + xp,
+          cash: s.cash + amount,
+          ...(amount > 0 ? { transactions: [{ id: uid(), day: s.day, description: `Prêmio do Escape Room (${id})`, amount, category: 'premio' as const }, ...s.transactions].slice(0, 300) } : {}),
+        });
+        return { xp, local };
+      },
       award: (id) => {
         if (get().achievements.includes(id)) return false;
         set((s) => ({ achievements: [...s.achievements, id], xp: s.xp + 50 }));
@@ -1454,6 +1473,9 @@ function applyCotaEffect(list: CotaListing[], t: NewsTemplate): CotaListing[] {
   });
 }
 
+/** Salário mensal-base, em unidades da moeda local (multiplicado pela renda da nação). */
+export const SALARY_LOCAL = 2400;
+
 type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;
 
 function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem | null {
@@ -1500,6 +1522,14 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   // 4) dividendos simplificados (a cada 20 dias)
   let cash = s.cash;
   const newTx: Transaction[] = [];
+  // 4a) salário mensal (a cada 30 dias) pago na MOEDA LOCAL de onde você vive, ajustado ao custo de renda da nação
+  if (s.started && day % 30 === 0) {
+    const ec = econOf(currentNation(s).name);
+    const localAmount = Math.round(SALARY_LOCAL * ec.inc);
+    const amount = localAmount * localRate();
+    cash += amount;
+    newTx.push({ id: uid(), day, description: `Salário do mês (${money(amount, false)})`, amount, category: 'receita' });
+  }
   if (day % 20 === 0) {
     for (const [id, pos] of Object.entries(s.positions)) {
       const a = ASSET_MAP[id];

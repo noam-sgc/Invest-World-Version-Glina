@@ -33,6 +33,7 @@ import type { WorldInput } from '../world/World3D';
 import Phone from '../phone/Phone';
 import { ChatBox } from './FriendsScreen';
 
+const EscapeRoom = lazy(() => import('../escape/EscapeRoom'));
 const World3D = lazy(() => import('../world/World3D'));
 
 export function Joystick({ input }: { input: { current: { joy: { x: number; y: number } } } }) {
@@ -284,7 +285,7 @@ export default function WorldScreen() {
     return (
       <>
         <ErrorBoundary resetKey={ui.building}>
-          <InteriorScreen place={ui.building} />
+          {ui.building.startsWith('escape') ? <Suspense fallback={null}><EscapeRoom place={ui.building} /></Suspense> : <InteriorScreen place={ui.building} />}
         </ErrorBoundary>
         {ui.phoneOpen && <Phone />}
         {showComplete && <QuestComplete />}
