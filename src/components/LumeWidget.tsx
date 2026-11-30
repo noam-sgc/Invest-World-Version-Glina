@@ -221,7 +221,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
       {!open && (
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
           <div className="bob">
-            <LumeSVG size={72} talking={!!hint} />
+            <LumeSVG size={108} talking={!!hint} />
           </div>
           {hint && <div className="speech bubble">{hint}</div>}
         </button>

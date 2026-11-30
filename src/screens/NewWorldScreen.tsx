@@ -28,7 +28,7 @@ export default function NewWorldScreen() {
         <h1>Novo Mundo de Investidor</h1>
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
-        <div className="container col" style={{ gap: 16 }}>
+        <div className="container col newworld" style={{ gap: 16 }}>
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <LumeSVG size={90} talking />
             <div className="speech left" style={{ marginBottom: 30 }}>
