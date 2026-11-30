@@ -9,8 +9,9 @@ import { ACHIEVEMENT_RULES, MISSIONS } from './data/missions';
 import { localRateOf, useGame } from './store/game';
 import { GuideWatcher } from './phone/GuideCard';
 import { clockSpeed, toast, useUI } from './store/ui';
-import { levelFromXp, setLocalCurrency } from './utils';
-import { COUNTRY_MAP } from './data/countries';
+import { levelFromXp, setLocalCurrency, setLocalNation } from './utils';
+import { currentNation, homeNationOf } from './data/places';
+import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
 import NewWorldScreen from './screens/NewWorldScreen';
@@ -128,9 +129,16 @@ function useProgressWatcher() {
 
 export default function App() {
   const country = useGame((s) => s.country);
-  const fxKey = useGame((s) => s.homeRate ?? (s.country === 'solara' ? 1 : localRateOf(s, s.country)));
+  const cityId = useGame((s) => s.city);
+  const homeNationName = useGame((s) => s.homeNation);
+  const homeCountry = useGame((s) => s.homeCountry);
+  const nation = currentNation({ country, city: cityId });
+  const fxKey = useGame((s) => s.homeRate ?? localRateOf(s, s.country, s.city));
   // antes de desenhar: valores convertidos para a moeda da cidade pela cotação do dia
-  setLocalCurrency(COUNTRY_MAP[country]?.symbol ?? 'SR$', fxKey, COUNTRY_MAP[country]?.fx.tie ?? null, COUNTRY_MAP[country]?.currency);
+  setLocalCurrency(nation.sym, fxKey, nation.tie ?? null, nation.curName);
+  const home = homeNationOf({ country, homeNation: homeNationName, homeCountry });
+  setLocalNation(home.name, home.short);
+  applyHomeNation(home.name, home.short);
   const textScale = useGame((s) => s.settings.textScale ?? 1);
   useEffect(() => {
     (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);

@@ -17,7 +17,8 @@ import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo'
 import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import QuestComplete from '../journey/QuestComplete';
 import { QUEST, questStep } from '../journey/quest';
-import { COUNTRY_MAP, DEFAULT_COUNTRY } from '../data/countries';
+import { DEFAULT_COUNTRY } from '../data/countries';
+import { cityTheme, currentCity, currentNation, homeNationOf } from '../data/places';
 import { ASSETS } from '../data/assets';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
@@ -129,6 +130,8 @@ export default function WorldScreen() {
   const day = useGame((s) => s.day);
   const mode = useGame((s) => s.mode);
   const country = useGame((s) => s.country) ?? DEFAULT_COUNTRY;
+  const cityId = useGame((s) => s.city);
+  const place = currentCity({ country, city: cityId });
   const state = useGame();
   const level = levelFromXp(xp);
   const ui = useUI();
@@ -222,16 +225,16 @@ export default function WorldScreen() {
     // atividades do país onde você está (as nacionais ficam em casa; as internacionais, no exterior)
     const here = activitiesHere(useGame.getState()).filter((a) => useGame.getState().countryDone?.[a.id] === undefined);
     if (here.length && !questActive && !mission) {
-      const ex = useGame.getState().country !== (useGame.getState().homeCountry ?? 'solara');
-      useUI.getState().setHint(`🛂 ${ex ? 'Você está no exterior' : 'Você está em casa'}: tem ${here.length} atividade(s) do Passaporte em ${COUNTRY_MAP[country].city}. Abra o celular e toque em Passaporte!`);
+      const gs = useGame.getState();
+      const ex = currentNation(gs).name !== homeNationOf(gs).name;
+      useUI.getState().setHint(`🛂 ${ex ? 'Você está no exterior' : 'Você está em casa'}: tem ${here.length} atividade(s) do Passaporte em ${place.name}. Abra o celular e toque em Passaporte!`);
     }
     else {
-      const c = COUNTRY_MAP[country];
-      useUI.getState().setHint(`Bem-vindo a ${c.city}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
+      useUI.getState().setHint(`Bem-vindo a ${place.name}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
     }
     useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id, visited.length, level, country]);
+  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id, visited.length, level, country, cityId]);
 
   // atalho de teclado: E/Enter para entrar, C para celular, M para mapa
   useEffect(() => {
@@ -284,14 +287,14 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={COUNTRY_MAP[country].theme} key={country + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
 
       {/* HUD superior */}
       <div className="hud-top" role="banner" aria-label="Painel do jogador">
-        <h1 className="sr-only">Cidade de {COUNTRY_MAP[country].city}</h1>
+        <h1 className="sr-only">Cidade de {place.name}</h1>
         <button className="hud-player" onClick={() => ui.openPhone('jornada')} style={{ border: '2px solid #5b84ee', color: '#fff' }} aria-label="Minha jornada">
           <div className="hud-portrait">
             <Portrait a={profile.avatar} size={46} />
@@ -305,7 +308,7 @@ export default function WorldScreen() {
           </div>
         </button>
         <div className="spacer" />
-        <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {COUNTRY_MAP[country].city}</button>
+        <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {place.name}</button>
         <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo na cidade (3× mais lento dentro dos prédios e no celular, e parado durante os testes); as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
           {clockBadge && <span className="lbl tiny" style={{ opacity: 0.85 }}> · {clockBadge}</span>}

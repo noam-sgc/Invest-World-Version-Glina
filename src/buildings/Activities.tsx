@@ -2,6 +2,7 @@ import { usePauseClock } from '../store/ui';
 import { useMemo, useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../components/Charts';
 import { NumberInput } from '../components/Common';
+import { currentNation, econOf } from '../data/places';
 import { ASSETS, ASSET_MAP, SHOP_ITEMS, MARKET_LABEL } from '../data/assets';
 import { NEWS_POOL } from '../data/news';
 import { useGame, type BudgetPlan } from '../store/game';
@@ -16,7 +17,8 @@ export function MarketActivity() {
   const [store, setStore] = useState<'mercado' | 'shopping' | 'restaurante'>('mercado');
   const cash = useGame((s) => s.cash);
   const purchases = useGame((s) => s.purchases);
-  const items = SHOP_ITEMS.filter((i) => i.store === store);
+  const k = useGame((s) => econOf(currentNation(s).name).cost);
+  const items = SHOP_ITEMS.filter((i) => i.store === store).map((i) => ({ ...i, prices: i.prices.map((p) => ({ ...p, price: Math.round(p.price * k * 100) / 100 })) }));
   const spentEssential = purchases.filter((p) => p.essential).reduce((a, p) => a + p.price, 0);
   const spentSuper = purchases.filter((p) => !p.essential).reduce((a, p) => a + p.price, 0);
   return (

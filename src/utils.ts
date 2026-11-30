@@ -14,6 +14,15 @@ let LOCAL_SYMBOL = 'SR$';
 let LOCAL_RATE = 1; // quantos SR$ vale 1 unidade da moeda local
 let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR em Valorum)
 let LOCAL_NAME = 'Real Solario (SR$)'; // nome completo da moeda da casa
+let HOME_FULL = 'República de Solara'; // nação de casa (para trocar "Solara" nos textos)
+let HOME_SHORT = 'Solara';
+export const homeNationName = () => HOME_FULL;
+export function setLocalNation(full: string, short: string) {
+  if (full === HOME_FULL) return;
+  HOME_FULL = full;
+  HOME_SHORT = short;
+  relocalizeAll();
+}
 export const localSymbol = () => LOCAL_SYMBOL;
 export const localRate = () => LOCAL_RATE;
 export const localTie = () => LOCAL_TIE;
@@ -31,8 +40,13 @@ export function setLocalCurrency(sym: string, rate = 1, tie: string | null = nul
  * os textos são escritos em Real Solario (SR$) e aqui trocamos símbolo e nome pela moeda da casa.
  */
 export function localize(s: string): string {
-  if (!s || LOCAL_SYMBOL === 'SR$') return s;
+  if (!s || (LOCAL_SYMBOL === 'SR$' && HOME_SHORT === 'Solara')) return s;
   return s
+    .replace(/República de Solara/g, HOME_FULL)
+    .replace(/Bolsa de Solara/g, `Bolsa de ${HOME_SHORT}`)
+    .replace(/\bsolarenses\b/g, 'nacionais')
+    .replace(/\bsolarense\b/g, 'nacional')
+    .replace(/\bSolara\b/g, HOME_SHORT)
     .replace(/Real Solario \(SR\$\)/g, LOCAL_NAME)
     .replace(/(\d[\d.,]*)\s+reais solarios/g, `${LOCAL_SYMBOL} $1`)
     .replace(/SR\$/g, LOCAL_SYMBOL)

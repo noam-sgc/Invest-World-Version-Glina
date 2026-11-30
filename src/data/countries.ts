@@ -95,7 +95,7 @@ export const COUNTRIES: Country[] = [
     risk: 'alto',
     sectors: ['Tecnologia', 'Inteligência artificial', 'Games', 'Cripto e tokens'],
     companies: [
-      { name: 'Amazun Cloud Inc.', ticker: 'CLDM', sector: 'Nuvem' },
+      { name: 'Selvanet Cloud Inc.', ticker: 'CLDM', sector: 'Nuvem' },
       { name: 'Totvsol', ticker: 'TECH3', sector: 'Software' },
       { name: 'Pixel Games Studio', sector: 'Games (cotas tokenizadas)' },
       { name: 'ETF Tecnologia', ticker: 'TCTX', sector: 'Índice' },
@@ -174,7 +174,7 @@ export const COUNTRIES: Country[] = [
     companies: [
       { name: 'FII Shoppings Centro', ticker: 'SHOP11', sector: 'Imobiliário' },
       { name: 'FII Galpões Logísticos', ticker: 'LOGI11', sector: 'Imobiliário' },
-      { name: 'McDonaldo’s', ticker: 'BURG', sector: 'Restaurantes' },
+      { name: 'Big Lanche', ticker: 'BURG', sector: 'Restaurantes' },
     ],
     invest: ['Fundos imobiliários (aluguéis)', 'Empresas de turismo', 'Restaurantes e hotéis', 'Renda fixa em dólar siliciano'],
     description: 'Uma cidade-praia luminosa, com palmeiras e torres turquesa. Ideal para aprender sobre FIIs, sazonalidade, consumo e empreendedorismo.',

@@ -1,7 +1,13 @@
 import type { GameState } from '../store/game';
 import { ASSET_MAP } from './assets';
 import { COUNTRY_MAP, type CountryId } from './countries';
-import { localRateOf } from '../store/game';
+import { nationRate } from '../store/game';
+import { CITIES } from './worldAtlas';
+import { currentNation, homeNationOf, NATIONS, type Nation } from './places';
+
+/** chave do lugar: o id do país-base ou "n:" + nome da nação */
+export const placeKey = (n: Nation) => n.hub ?? `n:${n.name}`;
+export const nationByKey = (k: string): Nation => (k.startsWith('n:') ? NATIONS[k.slice(2)] : Object.values(NATIONS).find((n) => n.hub === k) ?? NATIONS['República de Solara']);
 
 /**
  * Atividades por país. Duas famílias, separadas de propósito:
@@ -17,7 +23,8 @@ export interface ActivityOption {
 
 export interface Activity {
   id: string;
-  country: CountryId;
+  /** chave do lugar (ver placeKey) */
+  country: string;
   scope: 'casa' | 'fora';
   kind: 'cenario' | 'precos' | 'missao';
   icon: string;
@@ -37,8 +44,10 @@ export interface Activity {
 type Scen = Omit<Activity, 'id' | 'country' | 'scope' | 'kind'>;
 type Mission = Scen;
 
-const co = (s: GameState, id: CountryId, segment?: string) =>
-  [s.company, ...(s.otherCompanies ?? [])].some((c) => !!c && c.bornIn === id && (!segment || c.segment === segment));
+const co = (s: GameState, key: string, segment?: string) => {
+  const n = nationByKey(key);
+  return [s.company, ...(s.otherCompanies ?? [])].some((c) => !!c && (c.bornIn === n.name || c.bornIn === n.hub) && (!segment || c.segment === segment));
+};
 const holds = (s: GameState, market: string) => Object.keys(s.positions).some((id) => ASSET_MAP[id]?.market === market);
 
 // ---------------------------------------------------------------------------------------------
@@ -181,12 +190,12 @@ const CENARIO: Record<CountryId, Scen> = {
 
 const MISSAO: Record<CountryId, Mission> = {
   solara: { icon: '🌽', title: 'Compre uma exportadora de grãos', intro: 'Quem investe em Solara pode comprar uma empresa do agronegócio exportador.', todo: 'No IW Investimentos (mercado local), compre 1 ação da SLC Agrisol (AGRO3).', app: 'bolsa', check: (s) => !!s.positions['AGRO3'], lesson: 'Exportadoras sentem o câmbio e o clima: acompanhe as notícias.', xp: 50 },
-  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Techvânia tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo de Techvânia (precisa antes de dólar siliciano, comprado no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
-  valorum: { icon: '🏛️', title: 'Um ativo de baixo risco em Valorum', intro: 'Valorum tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo de Valorum ou Aurora (precisa de euro valoriano ou libra boreal).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
+  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Techvânia tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo de Techvânia (se o dólar siliciano não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
+  valorum: { icon: '🏛️', title: 'Um ativo de baixo risco em Valorum', intro: 'Valorum tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo de Valorum ou Aurora (se não for a sua moeda local, compre a moeda antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
   montesul: { icon: '🏭', title: 'Abra uma indústria em Ferrovale', intro: 'Ferrovale é industrial: que tal abrir um negócio de lá?', todo: 'Estando em Ferrovale, crie uma empresa no segmento “Outro (você inventa)” (ex.: peças industriais).', app: 'empresa', check: (s) => co(s, 'montesul', 'outro'), lesson: 'Ter um negócio onde a economia é forte no seu setor ajuda a vender.', xp: 60 },
   coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Baía Azul', intro: 'Turismo e serviços são a força das Ilhas Coral.', todo: 'Estando na Baía Azul, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
-  nippora: { icon: '🗾', title: 'Ações de uma exportadora de Zefíria', intro: 'Neo Zéfiro tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo de Zefíria (precisa de iene zefírio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
-  aurora: { icon: '🏦', title: 'O banco de Fiordelux', intro: 'Fiordelux tem bancos estáveis, de baixo risco.', todo: 'Na Bolsa Mundial, compre 1 ação do Barclaris Bank (FRDB) (precisa de libra boreal).', app: 'bolsaint', check: (s) => !!s.positions['UKBK'], lesson: 'Bancos estáveis pagam dividendos, mas dependem dos juros.', xp: 60 },
+  nippora: { icon: '🗾', title: 'Ações de uma exportadora de Zefíria', intro: 'Neo Zéfiro tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo de Zefíria (se não for a sua moeda local, compre o iene antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
+  aurora: { icon: '🏦', title: 'O banco de Fiordelux', intro: 'Fiordelux tem bancos estáveis, de baixo risco.', todo: 'Na Bolsa Mundial, compre 1 ação do Barclaris Bank (FRDB) (se não for a sua moeda local, compre a libra antes no Câmbio).', app: 'bolsaint', check: (s) => !!s.positions['UKBK'], lesson: 'Bancos estáveis pagam dividendos, mas dependem dos juros.', xp: 60 },
   dunaria: { icon: '🏗️', title: 'Um terreno no Oásis', intro: 'Imóveis de turismo e logística valorizam em Dunária.', todo: 'Compre um terreno (lote vazio) na Cidade do Dinheiro: imóvel é investimento de longo prazo e baixa liquidez.', app: 'empresa', check: (s) => (s.ownedLots ?? []).length > 0, lesson: 'Imóveis podem valorizar, mas são difíceis de vender rápido (pouca liquidez).', xp: 60 },
   verdejo: { icon: '🌱', title: 'Um negócio sustentável em Rio Esmeralda', intro: 'Bioeconomia e alimentos movem Verdejo.', todo: 'Estando em Rio Esmeralda, crie uma empresa Sustentável (ex.: sabonete natural).', app: 'empresa', check: (s) => co(s, 'verdejo', 'sustentavel'), lesson: 'Sustentabilidade também precisa de preço, custo e margem certos.', xp: 60 },
   portomar: { icon: '💱', title: 'Faça um câmbio no porto', intro: 'Portomar vive do comércio e do câmbio.', todo: 'No Câmbio, troque parte do seu saldo por outra moeda.', app: 'cambio', check: (s) => Object.values(s.fxBalance).some((v) => v > 0.0001), lesson: 'Todo câmbio paga spread: compare antes de trocar.', xp: 50 },
@@ -219,22 +228,77 @@ export interface PriceCompare {
   cheaper: 'aqui' | 'casa' | 'igual';
 }
 
+const hashStr = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11);
+
 /** Exercício numérico gerado com o câmbio do dia: o produto custa quanto aqui × na sua casa? */
-export function priceExercise(s: GameState, id: CountryId): PriceCompare {
-  const home = s.homeCountry ?? 'solara';
-  const p = PRODUTO[id];
-  const rl = localRateOf(s, id); // SR$ por 1 unidade da moeda do país
-  const rh = localRateOf(s, home); // SR$ por 1 unidade da moeda da casa
-  const localInHome = (p.local * rl) / rh;
+export function priceExercise(s: GameState, key: string): PriceCompare {
+  const here = nationByKey(key);
+  const home = homeNationOf(s);
+  const p = PRODUTO[here.theme];
+  const rl = nationRate(s, here); // SR$ por 1 unidade da moeda do país
+  const rh = nationRate(s, home); // SR$ por 1 unidade da moeda da casa
+  // preço local de referência: nos países-base é fixo; nas outras nações segue o preço da casa convertido, com uma diferença própria
+  const local = here.hub ? p.local : Math.max(1, Math.round(((p.casaPreco * (home.base || 1)) / (here.base || 1)) * (0.8 + (hashStr(here.name) % 50) / 100) * (p.casaPreco < 20 ? 10 : 1)) / (p.casaPreco < 20 ? 10 : 1));
+  const localInHome = (local * rl) / rh;
   const homeP = p.casaPreco;
   const cheaper = Math.abs(localInHome - homeP) / homeP < 0.03 ? 'igual' : localInHome < homeP ? 'aqui' : 'casa';
-  return { produto: p.nome, localPrice: p.local, homePrice: homeP, localInHome, cheaper };
+  return { produto: p.nome, localPrice: local, homePrice: homeP, localInHome, cheaper };
 }
 
-export const FOREIGN_IDS: CountryId[] = (Object.keys(CENARIO) as CountryId[]);
+/** Atividades das nações do EXTERIOR: todas, menos a de casa. */
+export const foreignKeys = (home: Nation): string[] => Object.values(NATIONS).filter((n) => n.name !== home.name).map(placeKey);
 
-/** Atividades de um país do EXTERIOR (3: cenário, preços, missão). */
-export function foreignActivities(id: CountryId): Activity[] {
+// ---- nações que não são um dos países-base: cenário pelo setor da economia delas ----
+type SectorScen = { icon: string; title: (n: string) => string; intro: (n: string, city: string, cur: string) => string; question: string; options: ActivityOption[]; lesson: string };
+const SECTOR_SCEN: Record<string, SectorScen> = {
+  Financeiro: { icon: '🏦', title: (n) => `Os bancos de ${n}`, intro: (n, c) => `Em ${c}, os bancos de ${n} lucram com a diferença entre os juros que cobram e os que pagam.`, question: 'O que acontece com um banco quando os juros do país sobem?', options: [{ text: 'Costuma ganhar mais nos empréstimos, mas o crédito encarece e a inadimplência pode subir', best: true, result: 'Isso! Juros mais altos aumentam a margem, mas também o risco de calote.' }, { text: 'O lucro cai para zero', result: 'Não necessariamente: a margem costuma subir.' }, { text: 'Nada muda', result: 'Juros são a matéria-prima dos bancos: mexem no resultado.' }], lesson: 'Bancos sentem juros e inadimplência: olhe os dois antes de investir.' },
+  Energia: { icon: '⚡', title: (n) => `Energia em ${n}`, intro: (n, c) => `${c} depende do preço do petróleo e da energia, e as empresas de ${n} reagem a cada notícia.`, question: 'O preço da energia sobe forte no mundo. Como ficam as empresas de energia do país?', options: [{ text: 'Costumam ganhar mais, mas ficam expostas à queda do preço depois', best: true, result: 'Isso! Receita sobe com o preço, e o risco é o preço voltar a cair.' }, { text: 'Sempre perdem', result: 'Em geral, o preço mais alto ajuda quem vende energia.' }, { text: 'Não sentem nada', result: 'O preço é a principal variável do setor.' }], lesson: 'Empresas de commodities oscilam com o preço do produto: pense em diversificar.' },
+  Mineração: { icon: '⛏️', title: (n) => `Minérios de ${n}`, intro: (n, c) => `Perto de ${c}, as mineradoras de ${n} exportam o que extraem e recebem em moeda estrangeira.`, question: 'A moeda local perde valor. O que costuma acontecer com uma mineradora exportadora?', options: [{ text: 'Ganha: recebe em moeda forte e paga custos em moeda local', best: true, result: 'Isso! O câmbio ajuda quem vende para fora.' }, { text: 'Perde, porque tudo fica mais caro', result: 'Parte dos insumos pode encarecer, mas o efeito líquido costuma ser positivo.' }, { text: 'Fecha as portas', result: 'Não há motivo para isso: o câmbio fraco costuma ajudar exportadores.' }], lesson: 'Exportadoras ganham com a moeda local fraca; importadoras sofrem.' },
+  Tecnologia: { icon: '💻', title: (n) => `Tecnologia em ${n}`, intro: (n, c) => `${c} tem startups e empresas de tecnologia de ${n} que crescem rápido e oscilam muito.`, question: 'Qual cuidado faz mais sentido ao investir em tecnologia?', options: [{ text: 'Limitar a fatia da carteira e diversificar: o potencial é alto, o risco também', best: true, result: 'Isso! Crescimento rápido vem com preço mais volátil.' }, { text: 'Colocar tudo, porque sempre sobe', result: 'Não sempre: há quedas fortes.' }, { text: 'Evitar completamente', result: 'Evitar tudo também tem custo: uma fatia pequena pode fazer sentido.' }], lesson: 'Quanto maior o potencial de crescimento, maior costuma ser a oscilação.' },
+  Automotivo: { icon: '🚗', title: (n) => `Carros de ${n}`, intro: (n, c) => `As montadoras de ${n} fabricam perto de ${c} e vendem para vários países.`, question: 'Os juros sobem e o crédito para comprar carro encarece. O que acontece com as vendas?', options: [{ text: 'Tendem a cair, pois parcelas ficam mais caras', best: true, result: 'Isso! Setores que dependem de crédito sofrem com juros altos.' }, { text: 'Sobem, porque carro é essencial', result: 'Carro não é essencial para todos, e o crédito pesa.' }, { text: 'Nada muda', result: 'O crédito é central nesse setor.' }], lesson: 'Setores que vendem a prazo sentem os juros mais forte.' },
+  Consumo: { icon: '🛍️', title: (n) => `Consumo em ${n}`, intro: (n, c) => `As redes de ${c} vendem ao consumidor de ${n}.`, question: 'A inflação sobe e a renda das famílias não. O que acontece com o varejo?', options: [{ text: 'As vendas costumam cair: as pessoas cortam o que não é essencial', best: true, result: 'Isso! Inflação sem renda corrói o consumo.' }, { text: 'As vendas sobem sempre', result: 'Com menos poder de compra, as vendas tendem a cair.' }, { text: 'Nada muda', result: 'Poder de compra é o motor do consumo.' }], lesson: 'Varejo depende de renda e crédito das famílias.' },
+  Agronegócio: { icon: '🌾', title: (n) => `Campo de ${n}`, intro: (n, c) => `Em ${c}, as empresas do campo de ${n} vendem para dentro e para fora.`, question: 'Uma seca reduz a colheita. O que costuma acontecer?', options: [{ text: 'A oferta cai, o preço sobe, mas quem produziu pouco pode perder', best: true, result: 'Isso! Clima é risco central no agro.' }, { text: 'O preço cai', result: 'Com menos oferta, o preço tende a subir.' }, { text: 'Nada muda', result: 'Clima mexe com produção e preço.' }], lesson: 'No agro, clima e câmbio mandam; diversificar ajuda.' },
+  Telecomunicações: { icon: '📡', title: (n) => `Telecom de ${n}`, intro: (n, c) => `As operadoras de ${n} cobram assinaturas todos os meses em ${c}.`, question: 'Por que ações de telecom costumam oscilar menos?', options: [{ text: 'Têm receita recorrente de assinaturas, previsível', best: true, result: 'Isso! Receita previsível reduz sustos.' }, { text: 'Porque não têm concorrência', result: 'Há concorrência; o ponto é a recorrência.' }, { text: 'Porque são garantidas pelo governo', result: 'Não há garantia: o risco existe.' }], lesson: 'Receita recorrente costuma deixar a ação mais estável.' },
+};
+const DEFAULT_SCEN: SectorScen = { icon: '🌐', title: (n) => `Conhecendo ${n}`, intro: (n, c, cur) => `${c} é uma das cidades de ${n}, cuja moeda é o ${cur}.`, question: 'Ao investir em um país novo, o que vem primeiro?', options: [{ text: 'Entender a moeda, o risco e como o dinheiro entra e sai', best: true, result: 'Isso! Moeda e risco do país vêm antes do entusiasmo.' }, { text: 'Comprar o que está em alta', result: 'Moda sem análise é aposta.' }, { text: 'Ignorar a moeda', result: 'O câmbio muda o seu ganho real.' }], lesson: 'Em qualquer país novo: moeda, risco e liquidez primeiro.' };
+const SECTOR_ALIAS: Record<string, string> = { Semicondutores: 'Tecnologia', Software: 'Tecnologia', Eletrônicos: 'Tecnologia', Games: 'Tecnologia', Computadores: 'Tecnologia', Varejo: 'Consumo', Alimentos: 'Consumo', Turismo: 'Consumo', Petróleo: 'Energia', Indústria: 'Consumo', Construção: 'Consumo', Mídia: 'Consumo', Saúde: 'Consumo', Logística: 'Consumo', Aviação: 'Consumo', Conglomerado: 'Consumo', Espaço: 'Tecnologia', Bioeconomia: 'Agronegócio', Aeroespacial: 'Tecnologia' };
+
+function nationAssetIds(n: Nation): string[] {
+  return n.cityIds.flatMap((id) => {
+    const c = CITIES.find((x) => x.id === id)!;
+    return [...c.companies.map((x) => x.ticker), ...c.assets];
+  }).filter((id, i, a) => a.indexOf(id) === i && ASSET_MAP[id] && ASSET_MAP[id].kind !== 'indice');
+}
+
+function genericForeign(n: Nation): Activity[] {
+  const key = placeKey(n);
+  const city = CITIES.find((c) => c.id === n.cityIds[0])!;
+  const sec = n.sectors[0];
+  const sc = SECTOR_SCEN[sec] ?? SECTOR_SCEN[SECTOR_ALIAS[sec] ?? ''] ?? DEFAULT_SCEN;
+  const ids = nationAssetIds(n);
+  return [
+    { id: `${key}:cenario`, country: key, scope: 'fora', kind: 'cenario', icon: sc.icon, title: sc.title(n.short), xp: 40, intro: sc.intro(n.short, city.name, n.curName), question: sc.question, options: sc.options, lesson: sc.lesson },
+    {
+      id: `${key}:precos`, country: key, scope: 'fora', kind: 'precos', icon: '🛒', title: `Quanto custa em ${city.name}?`, xp: 40,
+      intro: `Em ${city.name} a moeda é o ${n.curName}. Compare um produto local com o mesmo tipo de produto na sua casa, já convertendo pela cotação de hoje.`,
+      lesson: 'Para comparar preços entre países, converta tudo para a mesma moeda (a da sua casa) e lembre do spread.',
+    },
+    {
+      id: `${key}:missao`, country: key, scope: 'fora', kind: 'missao', icon: '🧭', title: `Invista em ${n.short}`, xp: 50,
+      intro: `${n.short} tem empresas listadas na bolsa. Conhecer o país é bom; participar dele como sócio(a) é investir.`,
+      todo: ids.length ? `Estando em ${n.short}, compre 1 ação de uma empresa do país (por exemplo ${ASSET_MAP[ids[0]].name}).` : `Estando em ${n.short}, converta um valor no Câmbio.`,
+      app: ids.length ? (ASSET_MAP[ids[0]].market === 'BR' ? 'bolsa' : 'bolsaint') : 'cambio',
+      check: (st) => (ids.length ? ids.some((id) => !!st.positions[id]) : Object.values(st.fxBalance).some((v) => v > 0)),
+      lesson: 'Cada país tem moeda, bolsa e risco próprios: invista no que entende e diversifique.',
+    },
+  ];
+}
+
+/** Atividades de uma nação do EXTERIOR (3: cenário, preços, missão). */
+export function foreignActivities(key: string): Activity[] {
+  const n = nationByKey(key);
+  if (!n.hub) return genericForeign(n);
+  const id = n.hub;
   const c = COUNTRY_MAP[id];
   return [
     { id: `${id}:cenario`, country: id, scope: 'fora', kind: 'cenario', ...CENARIO[id] },
@@ -248,17 +312,20 @@ export function foreignActivities(id: CountryId): Activity[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Atividades NACIONAIS: moldadas pela república de casa
+// Atividades NACIONAIS: moldadas pela nação de casa (qualquer uma)
 // ---------------------------------------------------------------------------------------------
-export function nationalActivities(home: CountryId, s: GameState): Activity[] {
-  const c = COUNTRY_MAP[home];
-  const [s1, s2] = c.sectors;
+export function nationalActivities(home: Nation, s: GameState): Activity[] {
+  const key = placeKey(home);
+  const city = CITIES.find((c) => c.id === home.cityIds[0])!;
+  const c = { name: home.name, city: (home.hub ? CITIES.find((x) => x.hub === home.hub) ?? city : city).name };
+  const [s1 = 'serviços', s2 = 'indústria'] = home.sectors.map((x) => x.toLowerCase());
   const selic = s.market.selic;
   const infl = s.market.inflation;
   const poup = selic * 0.7;
+  const home_ = key;
   return [
     {
-      id: `${home}:n-reserva`, country: home, scope: 'casa', kind: 'cenario', icon: '🛟', title: 'Onde guardar a reserva?', xp: 40,
+      id: `${home_}:n-reserva`, country: home_, scope: 'casa', kind: 'cenario', icon: '🛟', title: 'Onde guardar a reserva?', xp: 40,
       intro: `Em ${c.name}, a Selic fictícia está em ${selic.toFixed(2)}% ao ano e a inflação em ${infl.toFixed(2)}%. Você quer montar a reserva de emergência.`,
       question: 'Qual destino faz mais sentido para a reserva?',
       options: [
@@ -269,7 +336,7 @@ export function nationalActivities(home: CountryId, s: GameState): Activity[] {
       lesson: 'Reserva de emergência: segurança e liquidez primeiro; entre as opções seguras, escolha a que mais rende.',
     },
     {
-      id: `${home}:n-setor`, country: home, scope: 'casa', kind: 'cenario', icon: '🧺', title: `A força de ${c.name}: ${s1} e ${s2}`, xp: 40,
+      id: `${home_}:n-setor`, country: home_, scope: 'casa', kind: 'cenario', icon: '🧺', title: `A força de ${c.name}: ${s1} e ${s2}`, xp: 40,
       intro: `A economia de ${c.name} é forte em ${s1} e ${s2}. Você tem dinheiro para investir no mercado local.`,
       question: 'Qual estratégia reduz mais o risco?',
       options: [
@@ -280,7 +347,7 @@ export function nationalActivities(home: CountryId, s: GameState): Activity[] {
       lesson: 'Diversificar entre setores e entre renda fixa e variável é a defesa mais simples contra o risco.',
     },
     {
-      id: `${home}:n-importados`, country: home, scope: 'casa', kind: 'cenario', icon: '📦', title: 'Dólar siliciano sobe, preço dos importados também', xp: 40,
+      id: `${home_}:n-importados`, country: home_, scope: 'casa', kind: 'cenario', icon: '📦', title: 'Dólar siliciano sobe, preço dos importados também', xp: 40,
       intro: `Em ${c.city}, os preços de aparelhos importados sobem sempre que o dólar siliciano se valoriza.`,
       question: 'Por que isso acontece?',
       options: [
@@ -291,15 +358,15 @@ export function nationalActivities(home: CountryId, s: GameState): Activity[] {
       lesson: 'Câmbio mais alto encarece os importados e pode pressionar a inflação.',
     },
     {
-      id: `${home}:n-empresa`, country: home, scope: 'casa', kind: 'missao', icon: '🏢', title: `Abra um negócio em ${c.city}`, xp: 60,
+      id: `${home_}:n-empresa`, country: home_, scope: 'casa', kind: 'missao', icon: '🏢', title: `Abra um negócio em ${c.city}`, xp: 60,
       intro: `Empreender em casa é a forma mais direta de participar da economia de ${c.name}.`,
       todo: `Estando em ${c.city}, crie uma empresa (qualquer segmento).`,
       app: 'empresa',
-      check: (st) => co(st, home),
+      check: (st) => co(st, home_),
       lesson: 'Um negócio tem custo, preço e margem: acompanhe o caixa e o estoque.',
     },
     {
-      id: `${home}:n-bolsa`, country: home, scope: 'casa', kind: 'missao', icon: '📊', title: 'Invista no mercado local', xp: 50,
+      id: `${home_}:n-bolsa`, country: home_, scope: 'casa', kind: 'missao', icon: '📊', title: 'Invista no mercado local', xp: 50,
       intro: `A bolsa de ${c.name} reúne as maiores empresas do país.`,
       todo: 'No IW Investimentos, compre 1 ação ou ETF do mercado local.',
       app: 'bolsa',
@@ -310,17 +377,18 @@ export function nationalActivities(home: CountryId, s: GameState): Activity[] {
 }
 
 /** Nome do produto equivalente na casa (para o texto da comparação de preços). */
-export const homeProductName = (id: CountryId) => PRODUTO[id].casa;
+export const homeProductName = (key: string) => PRODUTO[nationByKey(key).theme].casa;
 
-/** Atividades do país onde a pessoa está agora (nacionais em casa, internacionais fora). */
+/** Atividades do lugar onde a pessoa está agora (nacionais em casa, internacionais fora). */
 export function activitiesHere(s: GameState): Activity[] {
-  const home = (s.homeCountry ?? 'solara') as CountryId;
-  if (s.country === home) return nationalActivities(home, s);
-  return s.track === 'internacional' ? foreignActivities(s.country as CountryId) : [];
+  const home = homeNationOf(s);
+  const here = currentNation(s);
+  if (here.name === home.name) return nationalActivities(home, s);
+  return s.track === 'internacional' ? foreignActivities(placeKey(here)) : [];
 }
 
 /** Todas as atividades possíveis (para conferir as missões automáticas). */
 export function allActivities(s: GameState): Activity[] {
-  const home = (s.homeCountry ?? 'solara') as CountryId;
-  return [...nationalActivities(home, s), ...(s.track === 'internacional' ? FOREIGN_IDS.filter((x) => x !== home).flatMap(foreignActivities) : [])];
+  const home = homeNationOf(s);
+  return [...nationalActivities(home, s), ...(s.track === 'internacional' ? foreignKeys(home).flatMap(foreignActivities) : [])];
 }

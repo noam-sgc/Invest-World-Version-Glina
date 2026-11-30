@@ -10,7 +10,7 @@ import { cotaFx, cotaPriceFor, fxBid, portfolioBreakdown, priceBRL, useGame } fr
 import { toast, useUI } from '../../store/ui';
 import type { Currency } from '../../types';
 import { CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, levelFromXp, localRate, localSymbol, localTie, money, num, pct, xpInLevel } from '../../utils';
-import { COUNTRY_MAP } from '../../data/countries';
+import { currentNation } from '../../data/places';
 
 const PART_COLORS: Record<string, string> = {
   caixa: '#3b82f6',
@@ -539,13 +539,15 @@ export function JornadaApp() {
 function MultiCurrencyWealth({ total }: { total: number }) {
   const fx = useGame((s) => s.market.fx);
   const country = useGame((s) => s.country);
+  const cityId = useGame((s) => s.city);
+  const nation = currentNation({ country, city: cityId });
   const sym = localSymbol();
   const rate = localRate();
   const tie = localTie();
   const [view, setView] = useState<string>('local');
   const rows: { key: string; label: string; flag: string; value: number; fmt: (v: number) => string }[] = [
-    { key: 'local', label: `${COUNTRY_MAP[country].currency} (moeda da casa)`, flag: '🏠', value: total / rate, fmt: (v) => `${sym} ${num(v, 2)}` },
-    ...(country !== 'solara' ? [{ key: 'BRL', label: 'Real Solario (SR$)', flag: CURRENCY_FLAG.BRL, value: total, fmt: (v: number) => fxMoney(v, 'BRL') }] : []),
+    { key: 'local', label: `${nation.curName} (moeda da casa)`, flag: '🏠', value: total / rate, fmt: (v) => `${sym} ${num(v, 2)}` },
+    ...(nation.sym !== 'SR$' ? [{ key: 'BRL', label: 'Real Solario (SR$)', flag: CURRENCY_FLAG.BRL, value: total, fmt: (v: number) => fxMoney(v, 'BRL') }] : []),
     ...(Object.keys(fx) as Currency[]).filter((c) => c !== tie).map((c) => ({ key: c, label: CURRENCY_NAME[c], flag: CURRENCY_FLAG[c], value: total / fx[c], fmt: (v: number) => fxMoney(v, c) })),
   ];
   const shown = rows.find((r) => r.key === view) ?? rows[0];
