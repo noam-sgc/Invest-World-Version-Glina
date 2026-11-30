@@ -13,7 +13,7 @@ import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { InflationActivity, PortfolioCompare } from '../buildings/Activities';
 import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApps';
-import { money, normalize, pct, shuffle } from '../utils';
+import { localSymbol, money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 
 type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
@@ -228,7 +228,7 @@ function FxSim() {
   return (
     <div className="card-light col">
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <label className="field">Valor em SR$<NumberInput value={brl} onChange={setBrl} /></label>
+        <label className="field">Valor em {localSymbol()}<NumberInput value={brl} onChange={setBrl} /></label>
         <label className="field">Cotação do dólar siliciano<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
       </div>
       <label className="field">
@@ -252,7 +252,7 @@ function CotaSim() {
   const m = Math.min(mine, maxMine);
   return (
     <div className="card-light col">
-      <div className="notice info small">Exemplo do jogo: Mundo Tech tem 100 cotas a SR$ 10. A dona mantém 60 e oferece 40. Você compra 10 → 10%.</div>
+      <div className="notice info small">Exemplo do jogo: Mundo Tech tem 100 cotas a {localSymbol()} 10. A dona mantém 60 e oferece 40. Você compra 10 → 10%.</div>
       <label className="field">Total de cotas: {total}<input type="range" min={10} max={500} step={10} value={total} onChange={(e) => { setTotal(+e.target.value); setOwner(Math.min(owner, +e.target.value)); }} /></label>
       <label className="field">Cotas do dono: {owner}<input type="range" min={1} max={total} value={owner} onChange={(e) => setOwner(+e.target.value)} /></label>
       <label className="field">Cotas que você compra: {m}<input type="range" min={0} max={maxMine} value={m} onChange={(e) => setMine(+e.target.value)} /></label>

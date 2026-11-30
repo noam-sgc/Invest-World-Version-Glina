@@ -8,7 +8,7 @@ import { NEWS_POOL } from '../data/news';
 import { useGame, type BudgetPlan } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
-import { dateLabel, money, pct, randn, shuffle } from '../utils';
+import { localSymbol, dateLabel, money, pct, randn, shuffle } from '../utils';
 import type { Market } from '../types';
 
 // ================= Cidade do Dinheiro =================
@@ -178,8 +178,8 @@ export function InflationActivity() {
           <input type="range" min={1} max={20} value={years} onChange={(e) => setYears(+e.target.value)} />
         </label>
         <MultiLine series={[{ data, color: '#dc2626' }, { data: power, color: '#2563eb' }]} height={110} />
-        <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Preço de uma cesta que hoje custa SR$ 100: <b>{money(data[years])}</b></div>
-        <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> O que SR$ 100 "parados" compram em valores de hoje: <b>{money(power[years])}</b></div>
+        <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Preço de uma cesta que hoje custa {localSymbol()} 100: <b>{money(data[years])}</b></div>
+        <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> O que {localSymbol()} 100 "parados" compram em valores de hoje: <b>{money(power[years])}</b></div>
         <div className="notice warn small">Dinheiro parado perde poder de compra. Para proteger, o rendimento precisa ser maior que a inflação — mas sempre considerando riscos.</div>
         <button className="btn xs light" onClick={() => useGame.getState().markSimulator('inflacao')}>✔ Entendi</button>
       </div>
@@ -279,7 +279,7 @@ export function PortfolioCompare() {
   return (
     <div className="card-light col">
       <div className="bold">🧺 Carteira concentrada × diversificada</div>
-      <div className="small">SR$ 1.000 em uma única ação de tecnologia (vermelho) × divididos em 5 ativos: a mesma ação, um ETF, renda fixa, um FII e uma ação estrangeira (azul). No dia {sim.crashDay}, a empresa de tecnologia tem um problema grave.</div>
+      <div className="small">{localSymbol()} 1.000 em uma única ação de tecnologia (vermelho) × divididos em 5 ativos: a mesma ação, um ETF, renda fixa, um FII e uma ação estrangeira (azul). No dia {sim.crashDay}, a empresa de tecnologia tem um problema grave.</div>
       <MultiLine series={[{ data: sim.concentrated, color: '#dc2626' }, { data: sim.diversified, color: '#2563eb' }]} height={120} />
       <div className="row small"><span className="legend-dot" style={{ background: '#dc2626' }} /> Concentrada: <b>{money(fc)}</b> ({pct(fc / 1000 - 1)})</div>
       <div className="row small"><span className="legend-dot" style={{ background: '#2563eb' }} /> Diversificada: <b>{money(fd)}</b> ({pct(fd / 1000 - 1)})</div>
@@ -531,7 +531,7 @@ export function ScenarioActivity() {
         </div>
         {company && <div className="notice info small">Sua empresa ({company.name}) {scenario.effect.demand ? (scenario.effect.demand > 0 ? 'tende a vender mais' : 'tende a vender menos') : 'não é afetada diretamente'} neste cenário.</div>}
       </div>
-      <div className="bold">O que você faria com uma carteira de SR$ 10.000?</div>
+      <div className="bold">O que você faria com uma carteira de {localSymbol()} 10.000?</div>
       {CHOICES.map((c) => (
         <button key={c.id} className={`quiz-opt ${choice === c.id ? 'sel' : ''}`} disabled={!!choice} onClick={() => { setChoice(c.id); useGame.getState().addScenarioDecision(scenario.key, c.id); }}>
           {c.icon} {c.label}
