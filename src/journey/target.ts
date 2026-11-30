@@ -15,11 +15,10 @@ export interface GuideTarget {
 
 /** Cidade do Dinheiro é um bairro: cada tarefa aponta para o estabelecimento certo, não só para o arco. */
 const MISSION_TARGET: Record<string, { place: PlaceId; station?: string }> = {
-  'visit-cidade': { place: 'mercado' },
-  'compare-buy': { place: 'mercado', station: 'graos' },
-  budget: { place: 'mercado', station: 'orcamento' },
-  goal: { place: 'shopping', station: 'metas' },
-  'lesson-a1': { place: 'mercado', station: 'aula' },
+  'visit-cidade': { place: 'banco', station: 'guiche' },
+  budget: { place: 'banco', station: 'orcamento' },
+  goal: { place: 'banco', station: 'metas' },
+  'lesson-a1': { place: 'banco', station: 'aula1' },
   'visit-banco': { place: 'banco', station: 'guiche' },
   'fixed-income': { place: 'banco', station: 'tesouro' },
   'lesson-a2': { place: 'banco', station: 'aula' },
@@ -45,7 +44,7 @@ export function currentTarget(s: GameState, unlocked: (env: EnvId) => boolean): 
   const m = nextMission(s, unlocked);
   if (!m) return null;
   const t = MISSION_TARGET[m.id];
-  const place = (t?.place ?? (m.env === 'cidade' ? 'mercado' : (m.env as PlaceId))) as PlaceId;
+  const place = (t?.place ?? (m.env === 'cidade' ? 'banco' : (m.env as PlaceId))) as PlaceId;
   const station = t?.station && INTERIORS[place]?.stations.some((x) => x.id === t.station) ? t.station : null;
   return { place, station, title: m.title, quest: false };
 }

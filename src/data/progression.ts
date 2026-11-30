@@ -9,7 +9,7 @@ import { ENV_MAP } from './lessons';
 export const UNLOCKS: Record<EnvId, { level: number; after?: EnvId }> = {
   cidade: { level: 1 },
   biblioteca: { level: 1 },
-  banco: { level: 1, after: 'cidade' },
+  banco: { level: 1 },
   financeiro: { level: 2, after: 'banco' },
   empresarial: { level: 3, after: 'financeiro' },
   digital: { level: 4, after: 'empresarial' },
