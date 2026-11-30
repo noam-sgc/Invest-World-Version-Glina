@@ -255,3 +255,20 @@ export function Rich({ text }: { text: string }) {
     </>
   );
 }
+
+/** Botão grande para ligar/desligar o Radar do Lume (padrão: desligado). */
+export function RadarToggle() {
+  const on = useGame((s) => s.settings.radarOn === true);
+  return (
+    <button
+      className={`btn big block radar-toggle ${on ? 'green' : 'yellow'}`}
+      role="switch"
+      aria-checked={on}
+      onClick={() => useGame.getState().setSettings({ radarOn: !on })}
+    >
+      <span className="bold">📡 Radar do Lume: {on ? 'ligado ✓' : 'desligado'}</span>
+      <span className="small" style={{ display: 'block', fontWeight: 600 }}>Veja as melhores oportunidades de investimento a nível mundial</span>
+      <span className="tiny" style={{ display: 'block', opacity: 0.85 }}>Toque para {on ? 'desativar' : 'ativar'}</span>
+    </button>
+  );
+}

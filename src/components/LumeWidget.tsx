@@ -51,8 +51,8 @@ export function useLumeContext(): () => LumeContext {
       stations: ui.building ? INTERIORS[ui.building]?.stations.filter((x) => x.panel !== 'exit').map((x) => ({ id: x.id, label: x.label, verb: x.verb })) : undefined,
       screen: ui.screen,
       track: s.track,
-      radar: s.settings.radarOn === false ? undefined : radarChat(ui.screen === 'worldmap' ? currentRealMarket() : s.market, s.track, s.city, ui.screen === 'worldmap' ? currentRealMarket().label : undefined),
-      radarOff: s.settings.radarOn === false,
+      radar: s.settings.radarOn !== true ? undefined : radarChat(ui.screen === 'worldmap' ? currentRealMarket() : s.market, s.track, s.city, ui.screen === 'worldmap' ? currentRealMarket().label : undefined),
+      radarOff: s.settings.radarOn !== true,
       guide: (() => {
         const c = currentStep(s);
         if (!c) return null;

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { RadarToggle } from '../components/Common';
 import { LumeSVG } from '../components/Characters';
 import LumeGlobe from '../components/LumeGlobe';
 import { ASSET_MAP, EXCHANGES, EXCHANGE_OF } from '../data/assets';
@@ -49,7 +50,7 @@ export default function WorldMapScreen() {
     const n = q.trim().toLowerCase();
     return CITIES.filter((c) => (!countryF || c.country === countryF) && (!n || c.name.toLowerCase().includes(n) || c.country.toLowerCase().includes(n)));
   }, [q, countryF]);
-  const radarOn = useGame((s) => s.settings.radarOn !== false);
+  const radarOn = useGame((s) => s.settings.radarOn === true);
   const setSettings = useGame((s) => s.setSettings);
   // na hora de viajar valem as cotações do dia real (fixas o dia todo); só ao entrar na cidade vale a escala do jogo
   const [rq, setRq] = useState<RealQuotes | null>(currentQuotes());
@@ -157,12 +158,7 @@ export default function WorldMapScreen() {
                 </div>
               </>
             )}
-            {!radarOn && (
-              <div className="card-light small row" style={{ alignItems: 'center' }}>
-                <span className="grow">📡 Radar de Bolsa desligado.</span>
-                <button className="btn xs yellow" onClick={() => setSettings({ radarOn: true })}>Ativar radar</button>
-              </div>
-            )}
+            <RadarToggle />
             {radarOn && track === 'nacional' && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
                 <div className="row"><div className="bold grow">📡 Radar do Lume · mercado local · {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
