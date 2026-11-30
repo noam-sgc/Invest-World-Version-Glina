@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import type { Country, CountryId } from '../data/countries';
+import type { AtlasCity } from '../data/worldAtlas';
+import { WORLD_GEO } from '../data/worldGeo';
 import { makeLabel } from '../world/builders';
 
 /**
@@ -9,25 +10,23 @@ import { makeLabel } from '../world/builders';
  * para desdobrar o globo em um mapa plano (simulação globo → mapa).
  */
 interface Props {
-  countries: Country[];
-  selected: CountryId;
-  current?: CountryId | null;
-  onSelect: (id: CountryId) => void;
+  cities: AtlasCity[];
+  selected: string;
+  current?: string | null;
+  onSelect: (id: string) => void;
   flat: boolean;
 }
+const mapX = (c: AtlasCity) => ((c.lon + 180) / 360) * 100;
+const mapY = (c: AtlasCity) => ((90 - c.lat) / 180) * 100;
 
-const W = 2048;
-const H = 1024;
+const W = 3072;
+const H = 1536;
 
-/** Gerador pseudoaleatório com semente (continentes sempre iguais). */
-const seeded = (seed: number) => () => {
-  seed = (seed * 9301 + 49297) % 233280;
-  return seed / 233280;
-};
 const hashStr = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11);
+const LAND = ['#86c97a', '#9ed47f', '#7fbf86', '#a6d48a', '#8fcf94', '#b4d98c', '#79b872', '#c3dc92'];
 
-/** Pinta a textura do planeta: oceano, continentes grandes ao redor das cidades e nomes dos continentes. */
-function paintPlanet(countries: Country[]) {
+/** Pinta a textura do planeta: contornos do mundo (geografia do nosso planeta, nomes fictícios). */
+function paintPlanet() {
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
@@ -38,74 +37,64 @@ function paintPlanet(countries: Country[]) {
   ocean.addColorStop(1, '#1d4ed8');
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, W, H);
-  // ondinhas
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.lineWidth = 3;
-  for (let y = 40; y < H; y += 60) {
+  // linhas de latitude e longitude
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i < 12; i++) {
     ctx.beginPath();
-    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y + Math.sin(x / 60 + y) * 6);
+    ctx.moveTo(0, (i * H) / 12);
+    ctx.lineTo(W, (i * H) / 12);
     ctx.stroke();
   }
-  // terra: manchas sobrepostas formando continentes grandes
-  const land = (cx: number, cy: number, r: number, rnd: () => number, color: string) => {
-    ctx.fillStyle = color;
-    for (let k = 0; k < 18; k++) {
-      const a = rnd() * Math.PI * 2;
-      const d = rnd() * r * 0.9;
-      const rr = r * (0.35 + rnd() * 0.45);
-      for (const off of [-W, 0, W]) {
-        ctx.beginPath();
-        ctx.ellipse(cx + Math.cos(a) * d * 1.4 + off, cy + Math.sin(a) * d * 0.8, rr * 1.4, rr * 0.9, rnd() * Math.PI, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  };
-  const tint = (c: Country) => (c.theme.ground.startsWith('#e') || c.theme.ground.startsWith('#f') ? c.theme.ground : c.theme.style === 'praia' && c.id === 'dunaria' ? '#e9c98b' : '#4ade80');
-  // litoral claro primeiro, depois a terra
-  for (const pass of [0, 1]) {
-    for (const k of countries) {
-      const rnd = seeded(hashStr(k.id));
-      const cx = (k.map.x / 100) * W;
-      const cy = (k.map.y / 100) * H;
-      land(cx, cy, pass ? 120 : 136, rnd, pass ? tint(k) : '#fde68a');
-    }
-    // terras extras para os continentes ficarem maiores
-    const extra = seeded(77);
-    for (let i = 0; i < 9; i++) {
-      const k = countries[i % countries.length];
-      const cx = (k.map.x / 100) * W + (extra() - 0.5) * 300;
-      const cy = Math.min(H - 80, Math.max(80, (k.map.y / 100) * H + (extra() - 0.5) * 220));
-      land(cx, cy, pass ? 90 : 104, seeded(500 + i), pass ? '#22c55e' : '#fde68a');
-    }
+  for (let i = 1; i < 24; i++) {
+    ctx.beginPath();
+    ctx.moveTo((i * W) / 24, 0);
+    ctx.lineTo((i * W) / 24, H);
+    ctx.stroke();
   }
+  const X = (v: number) => ((v / 10 + 180) / 360) * W;
+  const Y = (v: number) => ((90 - v / 10) / 180) * H;
+  const trace = (r: number[]) => {
+    ctx.beginPath();
+    for (let i = 0; i < r.length; i += 2) (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(r[i]), Y(r[i + 1]));
+    ctx.closePath();
+  };
+  // costa clara + terra de cada país
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#fde68a';
+  ctx.lineWidth = 7;
+  for (const g of WORLD_GEO) for (const r of g.r) { trace(r); ctx.stroke(); }
+  for (const g of WORLD_GEO) {
+    ctx.fillStyle = LAND[hashStr(g.n || String(g.a)) % LAND.length];
+    for (const r of g.r) { trace(r); ctx.fill(); }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 1.6;
+  for (const g of WORLD_GEO) for (const r of g.r) { trace(r); ctx.stroke(); }
   // gelo nos polos
   ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  ctx.fillRect(0, 0, W, 34);
-  ctx.fillRect(0, H - 34, W, 34);
-  // relevo: pontinhos de floresta e montanhas
-  const dots = seeded(9);
-  for (let i = 0; i < 900; i++) {
-    const x = dots() * W;
-    const y = 60 + dots() * (H - 120);
-    const p = ctx.getImageData(x, y, 1, 1).data;
-    if (p[1] > 150 && p[2] < 150) {
-      ctx.fillStyle = dots() > 0.5 ? 'rgba(21,128,61,0.55)' : 'rgba(255,255,255,0.25)';
-      ctx.beginPath();
-      ctx.arc(x, y, 3 + dots() * 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  // nomes dos continentes
-  const conts = new Map<string, { x: number; y: number; n: number }>();
-  countries.forEach((k) => {
-    const v = conts.get(k.continent) ?? { x: 0, y: 0, n: 0 };
-    conts.set(k.continent, { x: v.x + k.map.x, y: v.y + k.map.y, n: v.n + 1 });
-  });
-  ctx.font = '800 34px "Baloo 2", Nunito, sans-serif';
+  ctx.fillRect(0, 0, W, 22);
+  ctx.fillRect(0, H - 40, W, 40);
+  // nomes dos países
   ctx.textAlign = 'center';
-  for (const [name, v] of conts) {
-    ctx.fillStyle = 'rgba(15,23,42,0.45)';
-    ctx.fillText(name.toUpperCase(), (v.x / v.n / 100) * W, (v.y / v.n / 100) * H + 120);
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  for (const g of WORLD_GEO) {
+    if (!g.n || !g.l || g.a < 25) continue;
+    const short = g.n.replace(/^(República|Federação|Reino|Principado|Emirado|Domínio|União|Cidade-Estado) (de |do |da )?/, '');
+    const size = Math.max(15, Math.min(36, Math.sqrt(g.a) * 3.6));
+    ctx.font = `800 ${size}px "Baloo 2", Nunito, sans-serif`;
+    ctx.lineWidth = size * 0.28;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.strokeText(short.toUpperCase(), X(g.l[0]), Y(g.l[1]) - size * 0.9);
+    ctx.fillStyle = '#14532d';
+    ctx.fillText(short.toUpperCase(), X(g.l[0]), Y(g.l[1]) - size * 0.9);
+  }
+  // nomes dos oceanos
+  ctx.font = '800 30px "Baloo 2", Nunito, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [t, lon, lat] of [['OCEANO ESMERALDA', -35, 5], ['OCEANO TURQUESA', 160, -10], ['OCEANO ÍNDICO LUME', 80, -20], ['MAR DE AURORA', 3, 58], ['OCEANO CORAL', -140, 10]] as [string, number, number][]) {
+    ctx.fillText(t, ((lon + 180) / 360) * W, ((90 - lat) / 180) * H);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -122,7 +111,7 @@ function spherePos(u: number, v: number, r = 1) {
 }
 const planePos = (u: number, v: number, lift = 0) => new THREE.Vector3((u - 0.5) * Math.PI * 2 * K, (0.5 - v) * Math.PI * K, lift);
 
-export default function LumeGlobe({ countries, selected, current, onSelect, flat }: Props) {
+export default function LumeGlobe({ cities, selected, current, onSelect, flat }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const state = useRef({ selected, flat, onSelect, current });
   state.current = { selected, flat, onSelect, current };
@@ -154,7 +143,7 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
     }
     geo.morphAttributes.position = [new THREE.BufferAttribute(flatPos, 3)];
     geo.morphAttributes.normal = [new THREE.BufferAttribute(flatNorm, 3)];
-    const planetMat = new THREE.MeshStandardMaterial({ map: paintPlanet(countries), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
+    const planetMat = new THREE.MeshStandardMaterial({ map: paintPlanet(), roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
     const planet = new THREE.Mesh(geo, planetMat);
     planet.morphTargetInfluences = [0];
     const spin = new THREE.Group();
@@ -199,33 +188,42 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#facc15', emissiveIntensity: 0.8 }));
     bulb.position.set(0, 1.3, 0);
     face.add(bulb);
+    // o rostinho do Lume fica pequeno sobre o Ártico, para não esconder o mapa
+    const mini = new THREE.Group();
+    for (const ch of [...face.children]) if (ch !== stalk && ch !== bulb) mini.add(ch);
+    mini.scale.setScalar(0.34);
+    mini.rotation.x = -1.15;
+    mini.position.set(0, Math.sin(1.15) * 0.69, Math.cos(1.15) * 0.69);
+    face.add(mini);
     scene.add(face);
 
     // ---------- cidades ----------
-    const pins = countries.map((k) => {
-      const u = k.map.x / 100;
-      const v = k.map.y / 100;
+    const pins = cities.map((k) => {
+      const u = mapX(k) / 100;
+      const v = mapY(k) / 100;
+      const hub = !!k.hub;
+      const color = hub ? '#facc15' : k.market === 'BR' ? '#22c55e' : k.market === 'EUA' ? '#3b82f6' : k.market === 'EUROPA' ? '#a855f7' : '#f43f5e';
       const g = new THREE.Group();
-      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 6), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
-      stick.position.y = 0.06;
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, hub ? 0.12 : 0.08, 6), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
+      stick.position.y = hub ? 0.06 : 0.04;
       g.add(stick);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshStandardMaterial({ color: k.flag[0], emissive: k.flag[0], emissiveIntensity: 0.35 }));
-      head.position.y = 0.13;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(hub ? 0.035 : 0.022, 16, 12), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 }));
+      head.position.y = hub ? 0.13 : 0.09;
       g.add(head);
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.045, 0.06, 24), new THREE.MeshBasicMaterial({ color: '#fde047', side: THREE.DoubleSide, transparent: true }));
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.005;
       g.add(ring);
-      const label = makeLabel(k.city, { bg: '#0b1a4a', fg: '#ffffff', border: k.flag[0], size: 0.27 });
-      label.position.y = 0.21;
+      const label = makeLabel(k.name, { bg: '#0b1a4a', fg: '#ffffff', border: color, size: 0.2 });
+      label.position.y = hub ? 0.21 : 0.17;
       g.add(label);
-      g.traverse((o) => (o.userData.country = k.id));
+      g.traverse((o) => (o.userData.city = k.id));
       spin.add(g);
-      return { k, u, v, g, head, ring, label, s: spherePos(u, v, 1.0), p: planePos(u, v, 0.001) };
+      return { k, u, v, g, head, ring, label, hub, s: spherePos(u, v, 1.0), p: planePos(u, v, 0.001) };
     });
 
     // ---------- interação ----------
-    let rotY = state.current.selected ? Math.PI / 2 - 2 * Math.PI * ((countries.find((k) => k.id === state.current.selected)?.map.x ?? 50) / 100) : 0;
+    let rotY = state.current.selected ? Math.PI / 2 - 2 * Math.PI * ((cities.find((k) => k.id === state.current.selected) ? mapX(cities.find((k) => k.id === state.current.selected)!) : 50) / 100) : 0;
     let rotX = 0.15;
     let targetY: number | null = null;
     let dragging = false;
@@ -259,7 +257,7 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ptr, camera);
       const hit = ray.intersectObjects(pins.map((p) => p.g), true)[0];
-      const id = hit?.object.userData.country as CountryId | undefined;
+      const id = hit?.object.userData.city as string | undefined;
       if (id) state.current.onSelect(id);
     };
     const el = renderer.domElement;
@@ -290,11 +288,11 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
       // gira até a cidade escolhida
       if (st.selected !== lastSel) {
         lastSel = st.selected;
-        const k = countries.find((c) => c.id === st.selected);
+        const k = cities.find((c) => c.id === st.selected);
         if (k) {
-          const want = Math.PI / 2 - 2 * Math.PI * (k.map.x / 100);
+          const want = Math.PI / 2 - 2 * Math.PI * (mapX(k) / 100);
           targetY = rotY + Math.atan2(Math.sin(want - rotY), Math.cos(want - rotY));
-          rotX = Math.max(-0.6, Math.min(0.6, (k.map.y / 100 - 0.5) * -1.6));
+          rotX = Math.max(-0.6, Math.min(0.6, (mapY(k) / 100 - 0.5) * -1.6));
         }
       }
       // globo ↔ mapa
@@ -337,7 +335,7 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
         // esconde nomes do outro lado do planeta
         const wp = p.g.getWorldPosition(tmp);
         const facing = wp.clone().normalize().dot(camDir);
-        p.label.visible = ease > 0.5 || facing > 0.15;
+        p.label.visible = (p.hub || sel) && (ease > 0.5 || facing > 0.15);
       }
       renderer.render(scene, camera);
     };
@@ -362,7 +360,7 @@ export default function LumeGlobe({ countries, selected, current, onSelect, flat
       mount.removeChild(el);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [countries]);
+  }, [cities]);
 
   return <div ref={mountRef} className="lume-globe" aria-label="Globo do Lume: arraste para girar e toque em uma cidade" />;
 }

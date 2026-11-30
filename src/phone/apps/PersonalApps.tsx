@@ -246,7 +246,7 @@ export function BancoApp() {
   return (
     <>
       <div className="card-light" style={{ background: 'linear-gradient(135deg,#1d4ed8,#1e3a8a)', color: '#fff' }}>
-        <div className="tiny bold" style={{ opacity: 0.8 }}>BANCO HORIZONTE · CONTA VIRTUAL</div>
+        <div className="tiny bold" style={{ opacity: 0.8 }}>BRADESCOL · CONTA VIRTUAL</div>
         <div className="small">Saldo da conta</div>
         <div className="big-number">{money(s.cash)}</div>
         <div className="small mt">Poupança: <b>{money(poupTotal)}</b> · rende 70% da Selic ({(s.market.selic * 0.7).toFixed(2)}% a.a.)</div>

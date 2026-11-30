@@ -130,7 +130,7 @@ const BASE_TOPICS: Topic[] = [
       'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. Cada país tem a sua: no jogo, a da República de Solara é a Bolsa de Solara. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
     analogy: 'A bolsa é como uma grande feira organizada: em vez de frutas, as barracas negociam pedacinhos de empresas, e o preço muda conforme a procura.',
     illustration: ['🏢 empresa abre capital', '🏛️ bolsa organiza', '🧑‍💼 corretora intermedeia', '🧑 investidor compra'],
-    situation: 'No Centro Financeiro, observe as cotações mudando. Uma notícia boa sobre a TechNova faz mais pessoas quererem comprar — o preço sobe.',
+    situation: 'No Centro Financeiro, observe as cotações mudando. Uma notícia boa sobre a Totvsol faz mais pessoas quererem comprar — o preço sobe.',
     question: { q: 'O que faz o preço de uma ação subir no curto prazo?', options: ['Um decreto do jogador', 'Mais procura (demanda) do que oferta', 'A cor do logo', 'O horário do dia'], answer: 1, explanation: 'Preços na bolsa são formados pela oferta e demanda dos investidores.' },
   },
   {
@@ -141,7 +141,7 @@ const BASE_TOPICS: Topic[] = [
       'Uma ação é uma pequena parte do capital de uma empresa. Quem tem ações se torna sócio e participa dos resultados: se a empresa cresce, a ação pode valorizar; se vai mal, pode desvalorizar. Dividendos são parte do lucro distribuída aos acionistas. Ganhos passados não garantem ganhos futuros, e é possível perder parte do dinheiro investido.',
     analogy: 'Ter uma ação é como ter uma fatia de uma pizza-empresa: se a pizzaria vende muito, sua fatia vale mais e ainda pode render "pedaços extras" (dividendos).',
     illustration: ['🍕 empresa', '🔪 dividida em ações', '🧑 você tem fatias', '💸 dividendos'],
-    situation: 'Você tem 10 ações da Energia Solar Solara a SR$ 34. Se ela pagar SR$ 0,50 por ação em dividendos, quanto você recebe? (SR$ 5.)',
+    situation: 'Você tem 10 ações da Petrosolar a SR$ 34. Se ela pagar SR$ 0,50 por ação em dividendos, quanto você recebe? (SR$ 5.)',
     question: { q: 'Dividendos são…', options: ['Uma taxa que o investidor paga', 'Parte do lucro distribuída aos acionistas', 'O preço da ação', 'Um tipo de empréstimo'], answer: 1, explanation: 'Quando a empresa lucra, pode distribuir parte do lucro aos sócios.' },
   },
   {
@@ -152,7 +152,7 @@ const BASE_TOPICS: Topic[] = [
       'Um fundo junta o dinheiro de muitos investidores, que recebem cotas do fundo. ETF é um fundo negociado na bolsa que replica um índice — com uma cota você tem um pedacinho de muitas empresas. FII (fundo imobiliário) investe em imóveis ou títulos do setor e costuma distribuir rendimentos vindos de aluguéis. Fundos têm taxas e também têm riscos.',
     analogy: 'Um ETF é como uma cesta de frutas pronta: em vez de comprar cada fruta separadamente, você leva um pouco de tudo de uma vez.',
     illustration: ['🧺 cesta = fundo', '🍎🍌🍇 várias empresas', '🏢 FII = imóveis', '💰 aluguéis distribuídos'],
-    situation: 'Compare: comprar 1 ação da TechNova ou 1 cota do ETF Índice Solara. Qual depende de uma só empresa?',
+    situation: 'Compare: comprar 1 ação da Totvsol ou 1 cota do ETF Índice Solara. Qual depende de uma só empresa?',
     question: { q: 'Qual a principal característica de um ETF?', options: ['Garante lucro', 'Replica um índice com várias empresas', 'Só investe em imóveis', 'Não pode ser vendido'], answer: 1, explanation: 'ETFs acompanham índices, reunindo vários ativos em uma única cota.' },
   },
   {
@@ -331,7 +331,7 @@ const BASE_TOPICS: Topic[] = [
       'Importar é comprar de outro país; exportar é vender para outro país. O câmbio afeta os dois: dólar siliciano alto favorece exportadores (recebem mais reais) e encarece importados; dólar siliciano baixo faz o contrário. Por isso, uma variação cambial mexe com preços no supermercado, com empresas e com a inflação.',
     analogy: 'É uma gangorra: quando o dólar siliciano sobe, quem exporta sobe junto, e quem depende de importar desce.',
     illustration: ['🚢 exportar → entra dólar siliciano', '📦 importar → sai dólar siliciano', '⚖️ gangorra cambial'],
-    situation: 'A AgroVale exporta grãos. Se o dólar siliciano sobe, o que tende a acontecer com a receita dela em reais solarios? (Aumenta.)',
+    situation: 'A SLC Agrisol exporta grãos. Se o dólar siliciano sobe, o que tende a acontecer com a receita dela em reais solarios? (Aumenta.)',
     question: { q: 'Um dólar siliciano mais alto tende a beneficiar…', options: ['Quem importa', 'Quem exporta', 'Ninguém', 'Só os bancos'], answer: 1, explanation: 'Exportadores recebem em moeda estrangeira, que vale mais reais.' },
   },
   // ---------------- Módulo 7 — Economia e investimentos globais ----------------
@@ -376,7 +376,7 @@ const BASE_TOPICS: Topic[] = [
       'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em SR$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados em Techvânia que representam ações de empresas de fora de Techvânia (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
     analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em SR$.',
     illustration: ['💠 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
-    situation: 'Compare no app IW Investimentos: CloudMax (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na Bolsa de Solara).',
+    situation: 'Compare no app IW Investimentos: Amazun Cloud (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na Bolsa de Solara).',
     question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
   },
   {

@@ -539,7 +539,7 @@ export default function WorldScreen() {
 /** Faixa de cotações ao vivo (a Bolsa é uma das mecânicas centrais). */
 function Ticker() {
   const market = useGame((s) => s.market);
-  const items = ASSETS.filter((a) => a.kind !== 'bdr').map((a) => {
+  const items = ASSETS.filter((a) => a.kind !== 'bdr').slice(0, 40).map((a) => {
     const p = market.prices[a.id];
     const ch = p / market.open[a.id] - 1;
     return { id: a.id, t: a.ticker, p: a.kind === 'indice' ? p.toLocaleString('pt-BR', { maximumFractionDigits: 0 }) : p.toFixed(2), ch };
