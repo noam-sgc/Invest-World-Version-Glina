@@ -772,3 +772,9 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 
 .view-btn .lbl-short { display: none; }
 @media (max-width: 1280px) and (min-width: 761px) { .view-btn .lbl-full { display: none; } .view-btn .lbl-short { display: inline; } }
+
+/* troca rápida de idioma */
+.lang-switch { position: fixed; top: 10px; left: 10px; z-index: 40; display: inline-flex; gap: 3px; background: rgba(15, 23, 42, 0.6); border-radius: 12px; padding: 3px; }
+.lang-btn { border: 0; border-radius: 9px; padding: 5px 9px; background: transparent; color: #e2e8f0; font-weight: 800; font-size: 12px; cursor: pointer; }
+.lang-btn.on { background: linear-gradient(180deg, #fde047, #f59e0b); color: #1e293b; }
+.lang-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

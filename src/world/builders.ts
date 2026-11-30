@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { AvatarConfig } from '../types';
 import { DEFAULT_CHARACTER, renderCharacter } from '../art/characters';
+import { translate } from '../i18n';
 
 // ------------------------------------------------------------------
 // Materiais (estilo futurista: vidro refletivo, fachadas claras, neon)
@@ -180,8 +181,10 @@ function tickerBand(text: string, w: number, h: number, color = '#4ade80') {
 }
 
 /** Etiqueta 2D desenhada em canvas, sempre virada para a câmera. */
-export function makeLabel(text: string, opts: { bg?: string; fg?: string; size?: number; border?: string; sub?: string } = {}) {
-  const { bg = '#ffffff', fg = '#0f1d4a', size = 1, border = '#1e3a8a', sub } = opts;
+export function makeLabel(textPt: string, opts: { bg?: string; fg?: string; size?: number; border?: string; sub?: string } = {}) {
+  const { bg = '#ffffff', fg = '#0f1d4a', size = 1, border = '#1e3a8a', sub: subPt } = opts;
+  const text = translate(textPt);
+  const sub = subPt ? translate(subPt) : subPt;
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   const font = '800 44px "Baloo 2", Nunito, sans-serif';

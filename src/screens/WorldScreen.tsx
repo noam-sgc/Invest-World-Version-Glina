@@ -133,6 +133,7 @@ export default function WorldScreen() {
   const mode = useGame((s) => s.mode);
   const country = useGame((s) => s.country) ?? DEFAULT_COUNTRY;
   const cityId = useGame((s) => s.city);
+  const lang = useGame((s) => s.settings.lang ?? 'pt');
   const place = currentCity({ country, city: cityId });
   const state = useGame();
   const level = levelFromXp(xp);
@@ -300,7 +301,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + (lang) + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
