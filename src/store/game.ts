@@ -25,9 +25,9 @@ import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../
 import { INTL_COTA_COMPANIES, NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, FACTORY, productsOf, withProducts, customProductDef, OWN_POINT_UPKEEP, type CustomProduct, type PointMode, type ProductionMode } from '../data/company';
 import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { lotLevel } from '../data/progression';
-import { currentNation, econOf, econOfBorn, hubCity, nationOfCity } from '../data/places';
+import { currentNation, econOf, econOfBorn, homeNationOf, hubCity, nationOfCity } from '../data/places';
 import { CITY_MAP } from '../data/worldAtlas';
-import { setLocalCurrency } from '../utils';
+import { money, setLocalCurrency } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
 import { appendBlock, genesis } from '../sim/ledger';
@@ -506,20 +506,23 @@ export const useGame = create<GameState & GameActions>()(
       setTutorialDone: (v) => set({ tutorialDone: v }),
       exchangeHome: (buy, amount) => {
         const s = get();
-        if (currentNation(s).sym === 'SR$') return fail('Aqui o Real Solario já é a moeda local.');
+        const home = homeNationOf(s);
+        if (currentNation(s).name === home.name) return fail('Aqui a moeda local já é a da sua casa.');
         if (amount <= 0) return fail('Escolha um valor.');
+        const hr = nationRate(s, home); // SR$ por 1 unidade da moeda da casa
+        const homeFmt = (v: number) => `${home.sym} ${(v / hr).toFixed(2)}`;
         if (buy) {
           if (s.cash < amount) return fail('Saldo insuficiente.');
           const got = Math.round(amount * (1 - FX_SPREAD) * 100) / 100;
           set({ cash: s.cash - amount, homeCash: (s.homeCash ?? 0) + got });
-          get().tx(`Câmbio: comprou SR$ ${got.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
-          return ok(`Você comprou SR$ ${got.toFixed(2)} (spread de ${(FX_SPREAD * 100).toFixed(0)}%).`);
+          get().tx(`Câmbio: comprou ${homeFmt(got)}`, -amount * FX_SPREAD, 'cambio');
+          return ok(`Você comprou ${homeFmt(got)} (spread de ${(FX_SPREAD * 100).toFixed(0)}%).`);
         }
-        if ((s.homeCash ?? 0) < amount) return fail('Você não tem esse tanto de SR$.');
+        if ((s.homeCash ?? 0) < amount) return fail(`Você não tem esse tanto de ${home.sym}.`);
         const got = Math.round(amount * (1 - FX_SPREAD) * 100) / 100;
         set({ cash: s.cash + got, homeCash: (s.homeCash ?? 0) - amount });
-        get().tx(`Câmbio: vendeu SR$ ${amount.toFixed(2)}`, -amount * FX_SPREAD, 'cambio');
-        return ok('Câmbio feito: seus SR$ viraram moeda local.');
+        get().tx(`Câmbio: vendeu ${homeFmt(amount)}`, -amount * FX_SPREAD, 'cambio');
+        return ok(`Câmbio feito: seus ${home.sym} viraram moeda local.`);
       },
       buyImported: (name, currency, price, payWith) => {
         const s = get();
@@ -540,12 +543,12 @@ export const useGame = create<GameState & GameActions>()(
         if ((s.ownedLots ?? []).some((x) => x.id === id)) return fail('Esse terreno já é seu.');
         if (s.mode === 'completa' && !s.journey.done && levelFromXp(s.xp) < lotLevel(lot.street)) return fail(`Os lotes da ${lot.street} liberam no nível ${lotLevel(lot.street)}. Continue aprendendo para ganhar XP!`);
         const fee = Math.round(lot.price * 0.04 * 100) / 100; // escritura e registro
-        if (s.cash < lot.price + fee) return fail(`Você precisa de ${(lot.price + fee).toFixed(2)} (terreno + ${fee.toFixed(2)} de escritura e registro).`);
+        if (s.cash < lot.price + fee) return fail(`Você precisa de ${money((lot.price + fee))} (terreno + ${money(fee)} de escritura e registro).`);
         set({ cash: s.cash - lot.price - fee, ownedLots: [...(s.ownedLots ?? []), { id, price: lot.price, boughtDay: s.day }] });
         get().tx(`Compra de terreno (${lot.street})`, -lot.price, 'investimento');
         get().tx('Escritura e registro do imóvel', -fee, 'investimento');
         get().addBlock(`TERRENO_COMPRADO ${id} preco=${lot.price}`);
-        return ok(`O terreno na ${lot.street} é seu! Pagou ${fee.toFixed(2)} de escritura e registro. Agora você pode construir a sede de uma empresa nele.`);
+        return ok(`O terreno na ${lot.street} é seu! Pagou ${money(fee)} de escritura e registro. Agora você pode construir a sede de uma empresa nele.`);
       },
       sellLot: (id) => {
         const s = get();
@@ -556,7 +559,7 @@ export const useGame = create<GameState & GameActions>()(
         const fee = Math.round(v * LOT_SALE_FEE * 100) / 100;
         set({ cash: s.cash + v - fee, ownedLots: (s.ownedLots ?? []).filter((x) => x.id !== id) });
         get().tx(`Venda de terreno`, v - fee, 'resgate');
-        return ok(`Terreno vendido por ${v.toFixed(2)} (comissão do corretor: ${fee.toFixed(2)}).`);
+        return ok(`Terreno vendido por ${money(v)} (comissão do corretor: ${money(fee)}).`);
       },
       buyCompanyPoint: () => {
         const s = get();
@@ -564,7 +567,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!c) return fail('Sem empresa.');
         if (c.point?.mode === 'proprio') return fail('O ponto desta empresa já é próprio.');
         const loc = LOCATIONS.find((l) => l.id === c.location) ?? LOCATIONS[1];
-        if (c.cash < loc.buyPrice) return fail(`O caixa da empresa precisa de ${loc.buyPrice.toFixed(2)} para comprar o ponto.`);
+        if (c.cash < loc.buyPrice) return fail(`O caixa da empresa precisa de ${money(loc.buyPrice)} para comprar o ponto.`);
         set({ company: { ...c, cash: c.cash - loc.buyPrice, point: { mode: 'proprio', value: loc.buyPrice }, decisions: [...c.decisions, { day: s.day, text: `Comprou o ponto em ${loc.name}: acabou o aluguel.` }].slice(-60) } });
         return ok(`Ponto comprado! A empresa não paga mais aluguel, só IPTU e manutenção (${Math.round(OWN_POINT_UPKEEP * 100)}% do antigo aluguel).`);
       },
@@ -589,7 +592,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!city) return;
         const nation = nationOfCity(city);
         const country = nation.theme;
-        if (nation.sym === 'SR$' && (s.homeCash ?? 0) > 0) {
+        if (nation.name === homeNationOf({ country: s.country, homeNation: s.homeNation, homeCountry: s.homeCountry }).name && (s.homeCash ?? 0) > 0) {
           // de volta para casa: o SR$ guardado volta a ser dinheiro comum
           set({ cash: s.cash + (s.homeCash ?? 0), homeCash: 0 });
         }
@@ -602,7 +605,8 @@ export const useGame = create<GameState & GameActions>()(
           const fee = Math.round(cashNow * 0.01 * 100) / 100;
           set({ country, city: cityId, cash: cashNow - fee });
           const rate = nationRate(s, nation);
-          get().tx(`Câmbio na viagem para ${city.name}: 1 ${nation.sym} = SR$ ${rate.toFixed(rate < 0.1 ? 4 : 3)} (1% de taxa)`, -fee, 'cambio');
+          const cross = nationRate(s, prevNation) / rate;
+          get().tx(`Câmbio na viagem para ${city.name}: 1 ${prevNation.sym} = ${cross.toFixed(cross < 0.1 ? 4 : 3)} ${nation.sym}. Todo o seu dinheiro foi convertido (taxa de 1%).`, -fee, 'cambio');
         } else set({ country, city: cityId });
         const g = get();
         // a moeda da casa vira a da cidade: a cotação é travada na chegada, então o seu saldo e o seu patrimônio
@@ -747,7 +751,7 @@ export const useGame = create<GameState & GameActions>()(
           set({ cash: s.cash + net, fixedIncome: s.fixedIncome.filter((x) => x.id !== holdingId) });
           get().tx(`Resgate de ${d.name}${tax > 0 ? ` (IR simulado: ${tax.toFixed(2)})` : ''}`, net, 'resgate');
         }
-        return ok(tax > 0 ? `Resgatado! Imposto simulado sobre o ganho: ${tax.toFixed(2)}.` : 'Resgatado!');
+        return ok(tax > 0 ? `Resgatado! Imposto simulado sobre o ganho: ${money(tax)}.` : 'Resgatado!');
       },
 
       buyAsset: (id, qty) => {
@@ -833,7 +837,7 @@ export const useGame = create<GameState & GameActions>()(
           const got = amount * fxBid(s, from);
           set({ cash: s.cash + got, fxBalance: { ...s.fxBalance, [from]: s.fxBalance[from] - amount } });
           get().tx(`Câmbio: vendeu ${amount.toFixed(2)} ${CURRENCY_SYMBOL[from]} a ${fxBid(s, from).toFixed(4)}`, got, 'cambio');
-          return ok(`Você recebeu SR$ ${got.toFixed(2)}.`);
+          return ok(`Você recebeu SR$ ${money(got)}.`);
         }
         // moeda estrangeira -> moeda estrangeira (passa pelo real, paga spread duas vezes)
         const f = from as Currency;
@@ -843,7 +847,7 @@ export const useGame = create<GameState & GameActions>()(
         const got = brl / fxAsk(s, t);
         set({ fxBalance: { ...s.fxBalance, [f]: s.fxBalance[f] - amount, [t]: s.fxBalance[t] + got } });
         get().tx(`Câmbio: ${amount.toFixed(2)} ${CURRENCY_SYMBOL[f]} → ${got.toFixed(2)} ${CURRENCY_SYMBOL[t]}`, 0, 'cambio');
-        return ok(`Você recebeu ${got.toFixed(2)} ${t}. Note: o spread foi cobrado duas vezes.`);
+        return ok(`Você recebeu ${money(got)} ${t}. Note: o spread foi cobrado duas vezes.`);
       },
 
       createCompany: (name, segment, locationId, capital, color, productName, production = 'fornecedor', custom, point, extras = []) => {
@@ -873,7 +877,7 @@ export const useGame = create<GameState & GameActions>()(
         if (new Set([prod.name.toLowerCase(), ...ex.map((x) => x.def.name.toLowerCase())]).size !== ex.length + 1) return fail('Há produtos repetidos: cada um precisa de um nome diferente.');
         const extraSetup = ex.reduce((a, x) => a + x.m.setup, 0);
         const total = capital + pointCost + mode.setup + extraSetup;
-        if (capital < 500) return fail('Capital social mínimo: SR$ 500.');
+        if (capital < 500) return fail(`Capital social mínimo: ${money(500)}.`);
         if (s.cash < total) return fail(`Você precisa de ${total.toFixed(0)} (capital + ${pm === 'aluguel' ? 'luvas do ponto' : pm === 'proprio' ? 'compra do ponto' : 'construção no terreno'}${mode.setup ? ' + equipamentos' : ''}).`);
         const initialStock = Math.min(40, Math.floor((capital * 0.4) / Math.max(0.5, unitCost)));
         const company: Company = {
@@ -921,7 +925,7 @@ export const useGame = create<GameState & GameActions>()(
         set({
           company: {
             ...withProducts(c, list.map((x) => (x.id === id ? { ...x, price: v } : x))),
-            decisions: [...c.decisions, { day: get().day, text: `Preço de ${p.name} alterado para ${v.toFixed(2)}.` }].slice(-60),
+            decisions: [...c.decisions, { day: get().day, text: `Preço de ${p.name} alterado para ${money(v)}.` }].slice(-60),
           },
         });
       },
@@ -939,7 +943,7 @@ export const useGame = create<GameState & GameActions>()(
           const cap = p.capacity ?? FACTORY.capacity;
           const days = Math.ceil(((p.queue ?? 0) + qty) / cap);
           set({ company: { ...withProducts(c, list.map((x) => (x.id === p.id ? { ...x, queue: (x.queue ?? 0) + qty } : x))), cash: c.cash - cost, decisions: [...c.decisions, { day: get().day, text: `Comprou matéria-prima para fabricar ${qty} ${p.name}.` }].slice(-60) } });
-          return ok(`Matéria-prima comprada (${cost.toFixed(2)}). A fábrica produz ${cap} por dia: ${qty} unidades de ${p.name} ficam prontas em cerca de ${days} dia(s).`);
+          return ok(`Matéria-prima comprada (${money(cost)}). A fábrica produz ${cap} por dia: ${qty} unidades de ${p.name} ficam prontas em cerca de ${days} dia(s).`);
         }
         set({ company: { ...withProducts(c, list.map((x) => (x.id === p.id ? { ...x, stock: x.stock + qty } : x))), cash: c.cash - cost, decisions: [...c.decisions, { day: get().day, text: `Comprou ${qty} ${p.name} do fornecedor.` }].slice(-60) } });
         return ok(`O fornecedor entregou ${qty} unidades de ${p.name}.`);
@@ -956,7 +960,7 @@ export const useGame = create<GameState & GameActions>()(
         const seg = SEGMENT_MAP[c.segment];
         const base = scaleDef(custom ? customProductDef({ ...custom, name }) : PRODUCTS[c.segment]?.find((p) => p.name === name) ?? { name, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 0.9 }, econOfBorn(c.bornIn));
         const mode = PRODUCTION[production];
-        if (c.cash < mode.setup) return fail(`A empresa precisa de ${mode.setup.toFixed(2)} no caixa para montar a fábrica deste produto.`);
+        if (c.cash < mode.setup) return fail(`A empresa precisa de ${money(mode.setup)} no caixa para montar a fábrica deste produto.`);
         const unitCost = Math.round(base.unitCost * mode.costMult * 100) / 100;
         const prod = { id: `p${uid()}`, name, unitCost, price: base.refPrice, refPrice: base.refPrice, ...(custom ? { custom: true } : {}), stock: 0, production, demand: base.demand, ...(production === 'propria' ? { queue: 0, capacity: FACTORY.capacity } : {}) };
         set({ company: { ...withProducts(c, [...list, prod]), cash: c.cash - mode.setup, decisions: [...c.decisions, { day: s.day, text: `Novo produto: ${name} (${mode.label.toLowerCase()}).` }].slice(-60) } });
@@ -988,8 +992,8 @@ export const useGame = create<GameState & GameActions>()(
         if (!p) return fail('Produto não encontrado.');
         // liquida o estoque e a matéria-prima pela metade do custo
         const back = Math.round(((p.stock + (p.queue ?? 0)) * p.unitCost * 0.5) * 100) / 100;
-        set({ company: { ...withProducts(c, list.filter((x) => x.id !== productId)), cash: c.cash + back, decisions: [...c.decisions, { day: get().day, text: `Tirou ${p.name} do catálogo (liquidação: ${back.toFixed(2)}).` }].slice(-60) } });
-        return ok(`${p.name} saiu do catálogo.${back ? ` O que sobrou foi liquidado por ${back.toFixed(2)} (metade do custo).` : ''}`);
+        set({ company: { ...withProducts(c, list.filter((x) => x.id !== productId)), cash: c.cash + back, decisions: [...c.decisions, { day: get().day, text: `Tirou ${p.name} do catálogo (liquidação: ${money(back)}).` }].slice(-60) } });
+        return ok(`${p.name} saiu do catálogo.${back ? ` O que sobrou foi liquidado por ${money(back)} (metade do custo).` : ''}`);
       },
       expandFactory: (productId) => {
         const c = get().company;
@@ -997,7 +1001,7 @@ export const useGame = create<GameState & GameActions>()(
         const list = productsOf(c);
         const p = list.find((x) => x.id === productId);
         if (!p || p.production !== 'propria') return fail('Só produtos de fabricação própria têm fábrica.');
-        if (c.cash < FACTORY.expandCost) return fail(`O caixa precisa de ${FACTORY.expandCost.toFixed(2)} para ampliar a fábrica.`);
+        if (c.cash < FACTORY.expandCost) return fail(`O caixa precisa de ${money(FACTORY.expandCost)} para ampliar a fábrica.`);
         const cap = (p.capacity ?? FACTORY.capacity) + FACTORY.expandBy;
         set({ company: { ...withProducts(c, list.map((x) => (x.id === productId ? { ...x, capacity: cap } : x))), cash: c.cash - FACTORY.expandCost, decisions: [...c.decisions, { day: get().day, text: `Ampliou a fábrica de ${p.name} para ${cap}/dia.` }].slice(-60) } });
         return ok(`Fábrica ampliada: agora produz ${cap} ${p.name} por dia.`);
@@ -1025,7 +1029,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!s.company) return fail('Sem empresa.');
         if (amount <= 0 || s.company.cash < amount) return fail('Caixa insuficiente.');
         const partners = (s.company.cotasEnabled && s.company.shareholders.length > 0) || (s.company.ipo && s.company.ipo.ownerShares < s.company.ipo.totalShares);
-        set({ cash: s.cash + amount, company: { ...s.company, cash: s.company.cash - amount, decisions: [...s.company.decisions, { day: s.day, text: `Retirou ${amount.toFixed(2)} do caixa só para o dono${partners ? ' (sem dividir com os sócios)' : ''}.` }].slice(-60) } });
+        set({ cash: s.cash + amount, company: { ...s.company, cash: s.company.cash - amount, decisions: [...s.company.decisions, { day: s.day, text: `Retirou ${money(amount)} do caixa só para o dono${partners ? ' (sem dividir com os sócios)' : ''}.` }].slice(-60) } });
         get().tx(`Retirada da empresa ${s.company.name}`, amount, 'empresa');
         return ok(partners ? 'Retirada feita. Atenção: os sócios não receberam nada, e o valor da empresa (e das cotas/ações deles) caiu.' : 'Retirada realizada.');
       },
@@ -1054,7 +1058,7 @@ export const useGame = create<GameState & GameActions>()(
             cotaPrice: price,
             cotaHistory: [price],
             shareholders: [],
-            decisions: [...c.decisions, { day: s.day, text: `Tokenizou a empresa em ${total} cotas a ${price.toFixed(2)}; manteve ${ownerKeep}.` }],
+            decisions: [...c.decisions, { day: s.day, text: `Tokenizou a empresa em ${total} cotas a ${money(price)}; manteve ${ownerKeep}.` }],
           },
           tokensMinted: s.tokensMinted + total,
         });
@@ -1078,11 +1082,11 @@ export const useGame = create<GameState & GameActions>()(
         if (c.shareholders.some((h) => !h.id.startsWith('npc:') && h.id !== 'owner')) return fail('Há amigos (P2P) com cotas: recompre as cotas deles antes de desfazer a divisão.');
         const held = c.shareholders.reduce((a, h) => a + h.qty, 0);
         const cost = held * c.cotaPrice;
-        if (s.cash < cost) return fail(`Para recomprar ${held} cotas dos outros sócios você precisa de ${cost.toFixed(2)}.`);
+        if (s.cash < cost) return fail(`Para recomprar ${held} cotas dos outros sócios você precisa de ${money(cost)}.`);
         set({ cash: s.cash - cost, company: { ...c, cotasEnabled: false, ownerCotas: c.totalCotas, offered: 0, shareholders: [], decisions: [...c.decisions, { day: s.day, text: `Recomprou ${held} cotas e desfez a divisão em cotas.` }].slice(-60) } });
         if (cost > 0) get().tx(`Recompra de cotas de ${c.name}`, -cost, 'empresa');
         get().addBlock(`DESTOKENIZACAO ${c.name} recompra=${held}`);
-        return ok(held ? `Você recomprou ${held} cotas por ${cost.toFixed(2)} e voltou a ter 100% da empresa.` : 'A divisão em cotas foi desfeita: você tem 100% da empresa.');
+        return ok(held ? `Você recomprou ${held} cotas por ${money(cost)} e voltou a ter 100% da empresa.` : 'A divisão em cotas foi desfeita: você tem 100% da empresa.');
       },
       delistCompany: () => {
         const s = get();
@@ -1094,12 +1098,12 @@ export const useGame = create<GameState & GameActions>()(
         const price = ipo.price * 1.1; // oferta de recompra costuma pagar um prêmio aos acionistas
         const value = float * price * dr;
         const fee = tradeFee(value) + EXCHANGE_FEES.listing * 0.5;
-        if (s.cash < value + fee) return fail(`Para fechar o capital você precisa recomprar ${float} ações a ${price.toFixed(2)} (+10% de prêmio) e pagar taxas: ${(value + fee).toFixed(2)}.`);
+        if (s.cash < value + fee) return fail(`Para fechar o capital você precisa recomprar ${float} ações a ${money(price)} (+10% de prêmio) e pagar taxas: ${money((value + fee))}.`);
         const { ipo: _old, ...rest } = c;
         set({ cash: s.cash - value - fee, company: { ...rest, decisions: [...c.decisions, { day: s.day, text: `Fechou o capital: recomprou ${float} ações (${ipo.ticker}) e saiu da Bolsa.` }].slice(-60) } });
         get().tx(`Fechamento de capital de ${c.name} (recompra de ações + taxas)`, -(value + fee), 'empresa');
         get().addBlock(`FECHAMENTO_CAPITAL ${c.name} ${ipo.ticker}`);
-        return ok(`${c.name} saiu da Bolsa. Você recomprou ${float} ações com 10% de prêmio e pagou ${fee.toFixed(2)} de taxas.`);
+        return ok(`${c.name} saiu da Bolsa. Você recomprou ${float} ações com 10% de prêmio e pagou ${money(fee)} de taxas.`);
       },
       sellWholeCompany: () => {
         const s = get();
@@ -1111,7 +1115,7 @@ export const useGame = create<GameState & GameActions>()(
         set({ cash: s.cash + mine - fee, company: others[0] ?? null, otherCompanies: others.slice(1) });
         get().tx(`Venda da empresa ${c.name} (já sem 3% de assessoria)`, mine - fee, 'empresa');
         get().addBlock(`VENDA_EMPRESA ${c.name} valor=${mine.toFixed(2)}`);
-        return ok(`Você vendeu ${c.name} e recebeu ${(mine - fee).toFixed(2)} (taxa de assessoria: ${fee.toFixed(2)}).`);
+        return ok(`Você vendeu ${c.name} e recebeu ${money((mine - fee))} (taxa de assessoria: ${money(fee)}).`);
       },
       distributeResults: (amount) => {
         const s = get();
@@ -1123,7 +1127,7 @@ export const useGame = create<GameState & GameActions>()(
         const holdersPart = perCota * c.shareholders.reduce((a, h) => a + h.qty, 0);
         // cotas ainda não vendidas não recebem: o valor delas permanece no caixa
         const paid = ownerPart + holdersPart;
-        set({ cash: s.cash + ownerPart, company: { ...c, cash: c.cash - paid, decisions: [...c.decisions, { day: s.day, text: `Distribuiu ${perCota.toFixed(2)} por cota.` }] } });
+        set({ cash: s.cash + ownerPart, company: { ...c, cash: c.cash - paid, decisions: [...c.decisions, { day: s.day, text: `Distribuiu ${money(perCota)} por cota.` }] } });
         get().tx(`Resultados distribuídos por ${c.name} (sua parte)`, ownerPart, 'empresa');
         get().addBlock(`DISTRIBUICAO ${c.name} por_cota=${perCota.toFixed(4)}`);
         return { ok: true, msg: `Distribuído: ${perCota.toFixed(2)} por cota.`, perCota };
@@ -1138,7 +1142,7 @@ export const useGame = create<GameState & GameActions>()(
         const idx = holders.findIndex((h) => h.id === buyerId);
         if (idx >= 0) holders[idx] = { ...holders[idx], qty: holders[idx].qty + qty, name: buyerName };
         else holders.push({ id: buyerId, name: buyerName, qty });
-        set({ company: { ...c, offered: c.offered - qty, cash: c.cash + price * qty, shareholders: holders, decisions: [...c.decisions, { day: s.day, text: `${buyerName} comprou ${qty} cotas a ${price.toFixed(2)}.` }].slice(-60) } });
+        set({ company: { ...c, offered: c.offered - qty, cash: c.cash + price * qty, shareholders: holders, decisions: [...c.decisions, { day: s.day, text: `${buyerName} comprou ${qty} cotas a ${money(price)}.` }].slice(-60) } });
         get().addBlock(`TRANSFERENCIA ${c.name} ${qty} cotas -> ${buyerName} @${price.toFixed(2)}`);
         return { ok: true, price };
       },
@@ -1199,14 +1203,14 @@ export const useGame = create<GameState & GameActions>()(
         const mode = PRODUCTION[production];
         const needsSetup = production === 'propria' && cur.production !== 'propria';
         const setup = needsSetup ? mode.setup : 0;
-        if (c.cash < setup) return fail(`A empresa precisa de ${setup.toFixed(2)} no caixa para comprar os equipamentos.`);
+        if (c.cash < setup) return fail(`A empresa precisa de ${money(setup)} no caixa para comprar os equipamentos.`);
         const unitCost = Math.round(prod.unitCost * mode.costMult * 100) / 100;
         const changedProduct = prod.name !== cur.name;
         // ao trocar para fornecedor, a matéria-prima em produção vira estoque pronto (a fábrica termina o que já começou)
         const stock = changedProduct ? 0 : cur.stock + (production === 'fornecedor' ? cur.queue ?? 0 : 0);
         const next = { ...cur, name: prod.name, unitCost, production, demand: prod.demand, refPrice: prod.refPrice, price: changedProduct ? prod.refPrice : cur.price, stock, queue: production === 'propria' && !changedProduct ? cur.queue ?? 0 : 0, capacity: production === 'propria' ? cur.capacity ?? FACTORY.capacity : undefined };
         set({ company: { ...withProducts(c, list.map((x) => (x.id === cur.id ? next : x))), cash: c.cash - setup, decisions: [...c.decisions, { day: s.day, text: `${prod.name}: ${mode.label.toLowerCase()}.` }].slice(-60) } });
-        return ok(`${prod.name} agora é ${production === 'propria' ? 'fabricado pela própria empresa' : 'comprado de um fornecedor'}. Custo por unidade: ${unitCost.toFixed(2)}.${changedProduct ? ' Compre estoque do novo produto.' : ''}`);
+        return ok(`${prod.name} agora é ${production === 'propria' ? 'fabricado pela própria empresa' : 'comprado de um fornecedor'}. Custo por unidade: ${money(unitCost)}.${changedProduct ? ' Compre estoque do novo produto.' : ''}`);
       },
       switchCompany: (id) => {
         const s = get();
@@ -1230,7 +1234,7 @@ export const useGame = create<GameState & GameActions>()(
         const r = cur ? s.market.fx[cur] : 1; // quanto vale 1 unidade da moeda da listagem na moeda interna
         const offer = sellShares * price * r;
         const fees = ipoFees(offer);
-        if (offer <= fees.total) return fail(`A oferta (${offer.toFixed(2)}) não cobre as taxas (${fees.total.toFixed(2)}). Venda mais ações ou aumente o preço.`);
+        if (offer <= fees.total) return fail(`A oferta (${money(offer)}) não cobre as taxas (${money(fees.total)}). Venda mais ações ou aumente o preço.`);
         const raised = offer - fees.total;
         set({
           company: {
@@ -1242,7 +1246,7 @@ export const useGame = create<GameState & GameActions>()(
         });
         get().tx(`Taxas de abertura de capital (${t}) pagas pela empresa`, 0, 'empresa');
         get().addBlock(`IPO ${c.name} ${t} acoes=${totalShares} oferta=${sellShares}@${price.toFixed(2)} taxas=${fees.total.toFixed(2)}`);
-        return ok(`${c.name} agora está na Bolsa como ${t}! A empresa recebeu ${raised.toFixed(2)} (já descontadas as taxas de ${fees.total.toFixed(2)}).`);
+        return ok(`${c.name} agora está na Bolsa como ${t}! A empresa recebeu ${money(raised)} (já descontadas as taxas de ${money(fees.total)}).`);
       },
       adjustOwnerShares: (qty) => {
         const s = get();
@@ -1260,7 +1264,7 @@ export const useGame = create<GameState & GameActions>()(
           const price = Math.max(0.05, Math.round(ipo.price * (1 - Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100);
           set({ cash: s.cash + value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Vendeu ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
           get().tx(`Venda de ${n} ações da própria empresa (${ipo.ticker}), já sem a taxa da Bolsa`, value - fee, 'resgate');
-          return ok(`Você vendeu ${n} ações e recebeu ${(value - fee).toFixed(2)} (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
+          return ok(`Você vendeu ${n} ações e recebeu ${money((value - fee))} (taxa da Bolsa: ${money(fee)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
         }
         const free = ipo.totalShares - ipo.ownerShares;
         if (n > free) return fail(`Só há ${free} ações nas mãos de outros investidores.`);
@@ -1269,7 +1273,7 @@ export const useGame = create<GameState & GameActions>()(
         const price = Math.round(ipo.price * (1 + Math.min(0.08, (n / ipo.totalShares) * 0.3)) * 100) / 100;
         set({ cash: s.cash - value - fee, company: { ...c, ipo: { ...ipo, ownerShares: owner, price, feesPaid: ipo.feesPaid + fee }, decisions: [...c.decisions, { day: s.day, text: `Recomprou ${n} ações (${ipo.ticker}); agora tem ${((owner / ipo.totalShares) * 100).toFixed(0)}%.` }].slice(-60) } });
         get().tx(`Recompra de ${n} ações da própria empresa (${ipo.ticker}) + taxa da Bolsa`, -(value + fee), 'investimento');
-        return ok(`Você recomprou ${n} ações (taxa da Bolsa: ${fee.toFixed(2)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
+        return ok(`Você recomprou ${n} ações (taxa da Bolsa: ${money(fee)}). Agora tem ${((owner / ipo.totalShares) * 100).toFixed(1)}% da empresa.`);
       },
       buyNpcCota: (companyId, qty) => {
         const s = get();
@@ -1320,7 +1324,7 @@ export const useGame = create<GameState & GameActions>()(
         });
         get().tx(`Venda de ${qty} cotas de ${l.name}${cur2 ? ` (${price * qty} ${CURRENCY_SYMBOL[cur2]})` : ''}`, cur2 ? 0 : price * qty, 'cotas');
         get().addBlock(`TRANSFERENCIA ${l.name} ${qty} cotas <- ${s.profile.name} @${price.toFixed(2)}`);
-        return ok(`Venda realizada a ${price.toFixed(2)} por cota (com spread de 3%).`);
+        return ok(`Venda realizada a ${money(price)} por cota (com spread de 3%).`);
       },
 
       addBlock: (data) => set((s) => ({ ledger: appendBlock(s.ledger, data, s.day) })),
@@ -1567,7 +1571,7 @@ function npcTrade(c: Company, day: number): Company {
     const h = holders.find((x) => x.id === `npc:${id}`);
     if (h) h.qty += qty;
     else holders.push({ id: `npc:${id}`, name: `${name} (moradora/o)`, qty });
-    return { ...c, offered: c.offered - qty, cash: c.cash + qty * c.cotaPrice, shareholders: holders.map((x) => ({ ...x })), decisions: [...c.decisions, { day, text: `${name} comprou ${qty} cotas a ${c.cotaPrice.toFixed(2)}.` }].slice(-60) };
+    return { ...c, offered: c.offered - qty, cash: c.cash + qty * c.cotaPrice, shareholders: holders.map((x) => ({ ...x })), decisions: [...c.decisions, { day, text: `${name} comprou ${qty} cotas a ${money(c.cotaPrice)}.` }].slice(-60) };
   }
   // venda: se a empresa vai mal, algum morador devolve cotas ao mercado
   const npcHolders = c.shareholders.filter((x) => x.id.startsWith('npc:') && x.qty > 0);

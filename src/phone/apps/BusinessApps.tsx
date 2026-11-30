@@ -8,7 +8,7 @@ import { useNet } from '../../net/multiplayer';
 import { companyValuation, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { CotaListing, Product, Segment } from '../../types';
-import { CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, money, pct, priceMoney } from '../../utils';
+import { localSymbol, CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fxMoney, money, pct, priceMoney } from '../../utils';
 import { MiniCard } from './Explainers';
 import type { Currency } from '../../types';
 
@@ -485,7 +485,7 @@ function CompanyCotas() {
             <input type="range" min={Math.ceil(total * 0.01)} max={total} value={keep} onChange={(e) => setKeep(+e.target.value)} />
           </label>
           <label className="field">
-            Valor inicial por cota (SR$)
+            Valor inicial por cota ({localSymbol()})
             <NumberInput money value={price} onChange={setPrice} />
           </label>
           <CotaGrid total={total} owner={keep} mine={0} others={0} />

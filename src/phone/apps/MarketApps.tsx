@@ -1,10 +1,10 @@
-import { currentCity, currentNation } from '../../data/places';
+import { currentCity, currentNation, homeNationOf } from '../../data/places';
 import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
 import { ASSETS, ASSET_MAP, EXCHANGES, EXCHANGE_OF, FIXED_INCOME, FI_MAP, KIND_LABEL, MARKET_LABEL } from '../../data/assets';
-import { fxAsk, fxBid, priceBRL, useGame } from '../../store/game';
+import { fxAsk, fxBid, nationRate, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { AssetDef, Currency, Market } from '../../types';
 import { GlobalExchangeGuide, MiniCard } from './Explainers';
@@ -408,7 +408,7 @@ export function CambioApp() {
   const s = useGame();
   const place = currentCity(s);
   const nation = currentNation(s);
-  const away = nation.sym !== 'SR$';
+  const away = nation.name !== homeNationOf(s).name;
   const tie = localTie() as Currency | null;
   const rate = localRate(); // SR$ por 1 unidade local
   // moedas que dá para comprar aqui: todas menos a própria moeda local
@@ -429,7 +429,7 @@ export function CambioApp() {
     <>
       <div className="notice info small">
         📍 Você está em <b>{place.name}</b> ({nation.short}): a moeda local é o <b>{nation.curName}</b>.
-        {away && <> Seu saldo e seu patrimônio em {sym} ficam fixos (a moeda da casa foi fixada na chegada, a {num(rate, dec(rate))} SR$ por {sym}); o que muda todo dia é o câmbio com as outras moedas.</>} As cotações abaixo estão em {sym}.
+        {away && <> Seu saldo e seu patrimônio em {sym} ficam fixos (todo o seu dinheiro foi convertido na chegada, pela cotação do dia); o que muda todo dia é o câmbio com as outras moedas.</>} As cotações abaixo estão em {sym}.
       </div>
       {away && <HomeCurrency />}
       <div className="col" style={{ gap: 6 }}>
@@ -507,16 +507,20 @@ export function CambioApp() {
 /** No exterior: trocar moeda local por Real Solario (a moeda de casa) também é câmbio. */
 function HomeCurrency() {
   const cash = useGame((s) => s.cash);
-  const home = useGame((s) => s.homeCash ?? 0);
+  const homeCash = useGame((s) => s.homeCash ?? 0);
+  const hn = useGame((s) => homeNationOf(s));
+  const day = useGame((s) => s.day);
+  const marketFx = useGame((s) => s.market);
   const [amt, setAmt] = useState(() => fromLocal(200));
   const rate = localRate();
   const sym = localSymbol();
-  const perRs = 1 / rate; // unidades locais por 1 SR$
+  const hr = nationRate({ market: marketFx, day }, hn); // SR$ por 1 unidade da moeda da casa
+  const perHome = hr / rate; // unidades locais por 1 unidade da casa
   return (
-    <section className="card-light col" aria-label="Real Solario">
-      <div className="bold">☀️ Real Solario (SR$) — sua moeda de casa</div>
+    <section className="card-light col" aria-label="Moeda da casa">
+      <div className="bold">🏠 {hn.curName} — sua moeda de casa</div>
       <div className="small">
-        1 SR$ = {sym} {num(perRs, perRs < 0.1 ? 4 : 3)} · você tem <b>SR$ {num(home, 2)}</b> guardados. Comprar SR$ aqui também é câmbio: paga spread.
+        1 {hn.sym} = {sym} {num(perHome, perHome < 0.1 ? 4 : 3)} · você tem <b>{hn.sym} {num(homeCash / hr, 2)}</b> guardados. Comprar a moeda da casa aqui também é câmbio: paga spread.
       </div>
       <label className="field">
         Valor em {sym} (saldo {money(cash)})
@@ -524,13 +528,13 @@ function HomeCurrency() {
       </label>
       <div className="row wrap">
         <button className="btn sm yellow" onClick={() => { const r = useGame.getState().exchangeHome(true, amt); toast({ icon: r.ok ? '💱' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' }); }}>
-          {sym} → SR$
+          {sym} → {hn.sym}
         </button>
-        <button className="btn sm light" disabled={home <= 0} onClick={() => { const r = useGame.getState().exchangeHome(false, Math.min(home, amt)); toast({ icon: r.ok ? '💱' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' }); }}>
-          SR$ → {sym}
+        <button className="btn sm light" disabled={homeCash <= 0} onClick={() => { const r = useGame.getState().exchangeHome(false, Math.min(homeCash, amt)); toast({ icon: r.ok ? '💱' : '⚠️', title: r.msg, kind: r.ok ? 'success' : 'warn' }); }}>
+          {hn.sym} → {sym}
         </button>
       </div>
-      <div className="tiny muted">{localize('Ao voltar para Solara, os SR$ guardados voltam a ser dinheiro comum.')}</div>
+      <div className="tiny muted">Ao voltar para {hn.short}, a moeda da casa guardada volta a ser dinheiro comum.</div>
     </section>
   );
 }

@@ -7,7 +7,7 @@ import { CotaGrid, CotaLegend, TypesComparison } from '../phone/apps/BusinessApp
 import { fxAsk, useGame } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
-import { money, pct, pushHistory } from '../utils';
+import { localSymbol, money, pct, pushHistory } from '../utils';
 import { LearningTest, ReportView } from './LearningTest';
 
 const STEPS = ['Início', 'Teste inicial', 'Cota', 'Tokenização', 'Carteira', 'Risco', 'Internacional', 'Comparar', 'Explique', 'Teste final', 'Relatório'];
@@ -156,7 +156,7 @@ export function StepCota({ onNext }: { onNext: () => void }) {
     <>
       <Lume>
         Esta é a <b>Mundo Tech</b>, uma startup (empresa limitada). O capital dela foi dividido em <b>100 cotas</b> iguais: cada uma é <b>1%</b> da empresa e dá direito a 1% dos
-        lucros (e das perdas). A dona, Ana, ficou com 60 e ofereceu 40, a SR$ {l.price.toFixed(2)} cada.
+        lucros (e das perdas). A dona, Ana, ficou com 60 e ofereceu 40, a {localSymbol()} {l.price.toFixed(2)} cada.
       </Lume>
       <div className="card-light col">
         <CotaGrid total={100} owner={60} mine={mine} others={Math.max(0, 40 - l.available - mine)} />
@@ -186,13 +186,13 @@ export function StepCota({ onNext }: { onNext: () => void }) {
       </div>
       {mine > 0 && (
         <div className="card-light col">
-          <div className="bold">Se a Mundo Tech distribuir SR$ 1.000 de resultados entre as cotas, quanto você recebe?</div>
+          <div className="bold">Se a Mundo Tech distribuir {localSymbol()} 1.000 de resultados entre as cotas, quanto você recebe?</div>
           {[mine * 1, mine * 10, mine * 100].map((v, i) => (
             <button key={i} className={`quiz-opt ${ans !== null ? (i === 1 ? 'right' : ans === i ? 'wrong' : '') : ''}`} disabled={ans !== null} onClick={() => setAns(i)}>
               {money(v)}
             </button>
           ))}
-          {ans !== null && <div className={`notice ${ans === 1 ? 'ok' : 'warn'}`}>SR$ 1.000 ÷ 100 cotas = SR$ 10 por cota. Com {mine} cotas: {money(mine * 10)}. Participação proporcional!</div>}
+          {ans !== null && <div className={`notice ${ans === 1 ? 'ok' : 'warn'}`}>{localSymbol()} 1.000 ÷ 100 cotas = {localSymbol()} 10 por cota. Com {mine} cotas: {money(mine * 10)}. Participação proporcional!</div>}
         </div>
       )}
       <button className="btn yellow big" disabled={mine === 0 || ans === null} onClick={onNext}>
@@ -372,7 +372,7 @@ export function StepRisk({ onNext }: { onNext: () => void }) {
       {phase >= 1 && (
         <div className="card-light col" style={{ borderLeft: '6px solid #dc2626' }}>
           <div className="bold">📰 Mundo Tech perde seu principal cliente</div>
-          <div className="small">A startup fictícia perdeu o contrato que gerava metade da receita. O valor simulado da cota caiu de SR$ 12 para <b>SR$ 7</b> (−42%).</div>
+          <div className="small">A startup fictícia perdeu o contrato que gerava metade da receita. O valor simulado da cota caiu de {localSymbol()} 12 para <b>{localSymbol()} 7</b> (−42%).</div>
           <div className="small">Suas {qty} cotas: {money(qty * 12)} → <b className="down">{money(qty * 7)}</b> (perda simulada de {money(qty * 5)} em relação ao pico, {pct(7 / (holding?.avgPrice || 10) - 1)} sobre o que você pagou).</div>
         </div>
       )}
@@ -493,7 +493,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
                 if (r.ok) setConverted(true);
               }}
             >
-              Converter SR$ 1.000 em dólares silicianos fictícios
+              Converter {localSymbol()} 1.000 em dólares silicianos fictícios
             </button>
           ) : (
             <div className="notice ok small">Feito! Você tem SD$ {s.fxBalance.USD.toFixed(2)}. Note o custo do spread: na volta, você receberia um pouco menos mesmo sem variação.</div>
@@ -502,7 +502,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
       )}
       {converted && (
         <div className="card-light col">
-          <div className="bold">🧺 Passo 2: monte uma carteira internacional demonstrativa com SR$ {amount}</div>
+          <div className="bold">🧺 Passo 2: monte uma carteira internacional demonstrativa com {localSymbol()} {amount}</div>
           {OPTIONS.map((o) => (
             <label key={o.id} className="field">
               {o.label}: {alloc[o.id]}%

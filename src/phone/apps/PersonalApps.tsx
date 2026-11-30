@@ -334,7 +334,7 @@ export function MetasApp() {
         <input className="input" placeholder="Ex.: Fone novo, viagem, reserva de emergência" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
         <div className="row">
           <label className="field grow">
-            Valor alvo (SR$)
+            Valor alvo ({localSymbol()})
             <NumberInput money value={target} onChange={setTarget} />
           </label>
         </div>
