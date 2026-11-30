@@ -89,6 +89,10 @@ export interface GameState {
   mode: JourneyMode;
   /** modalidade escolhida: nacional (moeda local) ou internacional (várias moedas) */
   track: Track;
+  /** república de casa (a primeira escolhida): as atividades nacionais acontecem nela; as dos outros países são internacionais */
+  homeCountry?: CountryId;
+  /** atividades dos países concluídas (id → escolheu a melhor opção?) */
+  countryDone?: Record<string, boolean>;
   /** cotação travada da moeda da casa (SR$ por 1 unidade local): definida ao chegar na cidade, não oscila durante a estadia */
   homeRate?: number;
   /** passos da trilha do Lume no celular já concluídos */
@@ -181,6 +185,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (!Array.isArray(p.ownedLots)) (p as Partial<GameState>).ownedLots = [];
   if (!(p as Partial<GameState>).track) (p as Partial<GameState>).track = 'internacional'; // saves antigos tinham tudo liberado
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
+  if (!p.homeCountry && p.country) p.homeCountry = p.country as CountryId;
+  if (!p.countryDone) p.countryDone = {};
   // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
   if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
   if (!p.homeRate && p.market && p.country) p.homeRate = localRateOf(p as GameState, p.country);
@@ -235,7 +241,9 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'naciona
   mode,
   track,
   homeRate: 1,
+  homeCountry: undefined,
   guideDone: [],
+  countryDone: {},
   country: DEFAULT_COUNTRY,
   day: 1,
   cash: 5000,
@@ -371,6 +379,7 @@ const fail = (msg: string): Result => ({ ok: false, msg });
 export interface GameActions {
   newWorld: (mode: JourneyMode, track?: Track) => void;
   setTrack: (t: Track) => void;
+  completeActivity: (id: string, xp: number, best: boolean) => void;
   markGuide: (id: string) => void;
   setGuideOff: (off: boolean) => void;
   setTutorialDone: (v: boolean) => void;
@@ -543,6 +552,11 @@ export const useGame = create<GameState & GameActions>()(
         set({ ...freshWorld(profile, mode, track), lumeChat: [] });
       },
       setTrack: (track) => set({ track }),
+      completeActivity: (id, xp, best) => {
+        const s = get();
+        if (s.countryDone?.[id] !== undefined) return;
+        set({ countryDone: { ...(s.countryDone ?? {}), [id]: best }, xp: s.xp + (best ? xp : Math.round(xp / 2)) });
+      },
       markGuide: (id) => set((s) => ((s.guideDone ?? []).includes(id) ? s : { guideDone: [...(s.guideDone ?? []), id] })),
       setGuideOff: (off) => set({ guideOff: off }),
       setProfile: (p) => set({ profile: p }),
@@ -553,6 +567,8 @@ export const useGame = create<GameState & GameActions>()(
           // de volta para casa: o SR$ guardado volta a ser dinheiro comum
           set({ cash: s.cash + (s.homeCash ?? 0), homeCash: 0 });
         }
+        // a primeira república escolhida vira a de casa
+        if (!get().homeCountry) set({ homeCountry: country });
         const cashNow = get().cash;
         if (s.started && s.country && s.country !== country && cashNow > 0) {
           // viajar troca o dinheiro para a moeda local da nova cidade, com custo de câmbio
@@ -822,6 +838,7 @@ export const useGame = create<GameState & GameActions>()(
           cotaPrice: 0,
           cotaHistory: [],
           shareholders: [],
+          bornIn: s.country,
           point: pm === 'aluguel' ? { mode: 'aluguel', value: 0 } : { mode: 'proprio', value: pm === 'proprio' ? loc.buyPrice : BUILD_COST, ...(lot ? { lotId: lot.id } : {}) },
         };
         company.products = [

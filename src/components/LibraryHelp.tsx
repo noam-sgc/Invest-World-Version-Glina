@@ -12,6 +12,7 @@ export const APP_TOPIC: Record<string, string | null> = {
   cotas: 'o-que-e-cota',
   bolsaint: 'bolsas-internacionais',
   cotasint: 'acoes-cotas-tokens',
+  passaporte: 'economia-mundial',
   noticias: 'analise-informacoes',
   metas: 'consumo-metas',
   jornada: null,
