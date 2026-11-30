@@ -67,3 +67,7 @@ export function applyHomeNation(full: string, short: string) {
   }
   void ASSETS;
 }
+
+snapshot();
+/** nome original (de Solara) de uma ação, mesmo quando o mercado local foi renomeado para outra nação */
+export const originalName = (id: string): string => orig.get(id)?.name ?? ASSET_MAP[id]?.name ?? id;

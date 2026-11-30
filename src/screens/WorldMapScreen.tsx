@@ -1,15 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import LumeGlobe from '../components/LumeGlobe';
 import { ASSET_MAP, EXCHANGES, EXCHANGE_OF } from '../data/assets';
 import { COUNTRY_MAP, type Country } from '../data/countries';
 import { CITIES, CITY_MAP } from '../data/worldAtlas';
 import { currentCity, econOf, nationOfCity } from '../data/places';
+import { originalName } from '../data/localMarket';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 import { fxMoney, money } from '../utils';
 import { realMarket } from '../lume/realMarket';
+import { applyRealQuotes, currentQuotes, loadRealQuotes, REAL_MIRROR, type RealQuotes } from '../lume/realQuotes';
 import { SIGNAL_LABEL, assetSignal, radarCities, radarLocal } from '../lume/radar';
 
 
@@ -50,8 +52,23 @@ export default function WorldMapScreen() {
   const radarOn = useGame((s) => s.settings.radarOn !== false);
   const setSettings = useGame((s) => s.setSettings);
   // na hora de viajar valem as cotações do dia real (fixas o dia todo); só ao entrar na cidade vale a escala do jogo
-  const real = useMemo(() => realMarket(), []);
+  const [rq, setRq] = useState<RealQuotes | null>(currentQuotes());
+  const [rqTried, setRqTried] = useState(!!currentQuotes());
+  useEffect(() => {
+    let alive = true;
+    void loadRealQuotes().then((q) => {
+      if (!alive) return;
+      if (q) setRq(q);
+      setRqTried(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const real = useMemo(() => applyRealQuotes(realMarket(), rq), [rq]);
   const radar = useMemo(() => radarCities(real), [real]);
+  const cotas = useGame((s) => s.cotaMarket);
+  const cityCotas = cotas.filter((l) => l.cityId === sel);
   const ex = EXCHANGES[city.exch];
   const ids = [...city.companies.map((c) => c.ticker), ...city.assets];
   const flag = nation.flag;
@@ -165,7 +182,7 @@ export default function WorldMapScreen() {
                     <button key={p.city.id} className="list-item" style={{ color: '#0f172a' }} onClick={() => setSel(p.city.id)}>
                       <b>{i + 1}º</b>
                       <div className="grow" style={{ minWidth: 0 }}>
-                        <div className="bold small">{p.city.name} · {a.name} ({a.ticker})</div>
+                        <div className="bold small">{p.city.name} · {a.market === 'BR' ? originalName(a.id) : a.name} ({a.ticker})</div>
                         <div className="tiny muted">{p.best.reasons.join('; ') || 'condições equilibradas'}</div>
                       </div>
                       <span className="chip green">{SIGNAL_LABEL[p.best.level].icon} {SIGNAL_LABEL[p.best.level].text}</span>
@@ -190,6 +207,48 @@ export default function WorldMapScreen() {
                 {ex.kind}. {ex.desc}
               </div>
             )}
+            {sel === 'porto-solar' && (
+              <div className="card-light small col" style={{ borderLeft: '5px solid #16a34a' }}>
+                <div className="bold">📈 São Paulo hoje — ações da bolsa de Porto Solar com cotação real</div>
+                {rq ? (
+                  (() => {
+                    const rows = Object.keys(REAL_MIRROR).filter((id) => rq[id]).sort((a, b) => rq[b].pct - rq[a].pct);
+                    const best = rows[0];
+                    return (
+                      <>
+                        {rows.map((id) => (
+                          <div key={id} className="row" style={{ gap: 6 }}>
+                            <span className="grow"><b>{originalName(id)}</b> <span className="chip blue">{ASSET_MAP[id].ticker}</span></span>
+                            <span className="bold" style={{ color: rq[id].pct >= 0 ? '#16a34a' : '#dc2626' }}>{rq[id].pct >= 0 ? '▲' : '▼'} {Math.abs(rq[id].pct).toFixed(2).replace('.', ',')}%</span>
+                          </div>
+                        ))}
+                        <div className="tiny muted">{rq[best].pct >= 0 ? `Destaque positivo de hoje: ${originalName(best)}.` : 'Nenhuma está no positivo hoje; a menos pior é ' + originalName(best) + '.'} São empresas que existem de verdade, com outro nome aqui: a variação é a real do dia (fixada na primeira consulta de hoje).</div>
+                      </>
+                    );
+                  })()
+                ) : (
+                  <div className="tiny muted">{rqTried ? 'Não consegui buscar a cotação real agora (sem conexão com a fonte pública). Usando a cotação simulada do dia.' : 'Buscando a cotação real do dia…'}</div>
+                )}
+              </div>
+            )}
+            <div className="card-light small col">
+              <div className="bold">🪙 Mercado de Cotas de {city.name}</div>
+              {cityCotas.length === 0 && <span className="muted">Nenhuma empresa listada.</span>}
+              {cityCotas.map((l) => {
+                const blocked = track === 'nacional' && !!l.currency;
+                return (
+                  <div key={l.id} className="row wrap" style={{ gap: 6 }}>
+                    <div className="grow">
+                      <b>{l.name}</b>
+                      <div className="tiny muted">{l.segment} · {l.available} cotas à venda · {l.currency ? fxMoney(l.price, l.currency) : money(l.price)} cada</div>
+                    </div>
+                    <button className="btn xs yellow" disabled={blocked} title={blocked ? 'Disponível na modalidade Internacional' : undefined} onClick={() => useUI.getState().openPhone(l.currency ? 'cotasint' : 'cotas')}>
+                      {blocked ? '🔒 Internacional' : 'Ver cotas'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
             <div className="card-light small col">
               <div className="bold">🏢 Empresas para investir <span className="tiny muted">· cotações reais de {real.label}</span></div>
               {ids.length === 0 && <span className="muted">Sem empresas listadas.</span>}
@@ -203,7 +262,7 @@ export default function WorldMapScreen() {
                 return (
                   <div key={id} className="row wrap" style={{ gap: 6 }}>
                     <div className="grow">
-                      <b>{a.name}</b> <span className="chip blue">{a.ticker}</span>{sig && <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sig.level].color }}>{SIGNAL_LABEL[sig.level].icon} {SIGNAL_LABEL[sig.level].text}</span>}
+                      <b>{a.market === 'BR' ? originalName(id) : a.name}</b> <span className="chip blue">{a.ticker}</span>{sig && <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sig.level].color }}>{SIGNAL_LABEL[sig.level].icon} {SIGNAL_LABEL[sig.level].text}</span>}
                       <div className="tiny muted">
                         {a.sector}{EXCHANGE_OF[id] ? ` · ${EXCHANGE_OF[id]}` : ''} · {a.currency === 'BRL' ? money(p) : fxMoney(p, a.currency)}{' '}
                         <span style={{ color: ch >= 0 ? '#16a34a' : '#dc2626' }}>{ch >= 0 ? '▲' : '▼'}{Math.abs(ch * 100).toFixed(2)}%</span>

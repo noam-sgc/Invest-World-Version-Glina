@@ -1,4 +1,5 @@
-import type { Company, CotaListing, Product, Segment } from '../types';
+import type { Company, CotaListing, Currency, Product, Segment } from '../types';
+import { CITIES } from './worldAtlas';
 
 export interface SegmentDef {
   id: Segment;
@@ -126,6 +127,53 @@ export const INTL_COTA_COMPANIES: CotaListing[] = [
   { id: 'i-fiorde', name: 'Fiorde Energia Verde', segment: 'Energia (Aurora)', ownerName: 'Ingrid Sol (NPC)', totalCotas: 300, ownerCotas: 180, available: 120, price: 9, currency: 'GBP', history: [9], shareholders: [{ id: 'owner', name: 'Ingrid Sol (NPC)', qty: 180 }], description: 'Parques de energia limpa de Aurora, cotas em Libra Boreal. Crescimento lento e constante.', valuation: 2700, lastProfit: 9, npc: true },
   { id: 'i-lotus', name: 'Lótus Robótica', segment: 'Tecnologia (Zefíria)', ownerName: 'Haru Ito (NPC)', totalCotas: 100, ownerCotas: 60, available: 40, price: 1800, currency: 'JPY', history: [1800], shareholders: [{ id: 'owner', name: 'Haru Ito (NPC)', qty: 60 }], description: 'Robôs de Zefíria, cotas em Iene Zefírio (números grandes: a moeda vale pouco por unidade).', valuation: 180000, lastProfit: 11, npc: true },
 ];
+
+// ---------- Mercado de Cotas de cada cidade: startups e pequenos negócios locais, com cotas na moeda da bolsa ----------
+const CITY_SEG: { seg: string; label: string; name: (s: string) => string; desc: string }[] = [
+  { seg: 'Tecnologia', label: 'Tecnologia', name: (s) => `${s} Labs`, desc: 'Startup de software local.' },
+  { seg: 'Alimentos', label: 'Alimentos', name: (s) => `Padaria ${s}`, desc: 'Padaria e cafeteria da cidade, com várias filiais pequenas.' },
+  { seg: 'Moda', label: 'Moda', name: (s) => `Atelier ${s}`, desc: 'Marca local de roupas feitas por costureiros da região.' },
+  { seg: 'Sustentável', label: 'Sustentável', name: (s) => `Eco ${s}`, desc: 'Negócio de reciclagem e energia limpa em pequena escala.' },
+  { seg: 'Games', label: 'Games', name: (s) => `${s} Games`, desc: 'Estúdio independente de jogos.' },
+  { seg: 'Serviços', label: 'Serviços', name: (s) => `${s} Serviços`, desc: 'Prestadora de serviços para famílias e empresas.' },
+];
+const NPC_OWNERS = ['Ana', 'Bruno', 'Carla', 'Davi', 'Elis', 'Fabio', 'Gina', 'Hugo', 'Iris', 'Joel', 'Lia', 'Mateus', 'Nina', 'Otto', 'Pia', 'Rui', 'Sara', 'Tito'];
+const CITY_PRICE: Record<string, [number, number]> = { BR: [4, 30], EUA: [8, 40], EUROPA: [6, 35], ASIA: [700, 3500] };
+const CITY_CUR: Record<string, Currency | undefined> = { BR: undefined, EUA: 'USD', EUROPA: 'EUR', ASIA: 'JPY' };
+const hs = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 5);
+/** Duas empresas do Mercado de Cotas em cada cidade (quatro nas cidades-base). */
+export const CITY_COTA_COMPANIES: CotaListing[] = CITIES.flatMap((city) => {
+  const stem = city.name.split(' ').slice(-1)[0];
+  const h = hs(city.id);
+  const n = city.hub ? 3 : 2;
+  return Array.from({ length: n }, (_, i) => {
+    const seg = CITY_SEG[(h + i * 2) % CITY_SEG.length];
+    const [lo, hi] = CITY_PRICE[city.market];
+    const cur = city.exch === 'BFDX' ? ('GBP' as Currency) : CITY_CUR[city.market];
+    const price = Math.round((lo + (((h >>> (i * 3)) % 100) / 100) * (hi - lo)) * 100) / 100;
+    const total = 100 + ((h >>> (i + 2)) % 4) * 50;
+    const owner = Math.round(total * 0.6);
+    const owner_name = `${NPC_OWNERS[(h + i * 5) % NPC_OWNERS.length]} (NPC)`;
+    return {
+      id: `c-${city.id}-${i + 1}`,
+      name: seg.name(stem),
+      segment: `${seg.label} (${city.name})`,
+      ownerName: owner_name,
+      totalCotas: total,
+      ownerCotas: owner,
+      available: total - owner,
+      price,
+      ...(cur ? { currency: cur } : {}),
+      history: [price],
+      shareholders: [{ id: 'owner', name: owner_name, qty: owner }],
+      description: `${seg.desc} Nasceu em ${city.name} (${city.country}) e negocia cotas no Mercado de Cotas da cidade.`,
+      valuation: Math.round(total * price),
+      lastProfit: Math.round(total * price * 0.01),
+      npc: true,
+      cityId: city.id,
+    } as CotaListing;
+  });
+});
 
 /** Empresas fictícias do Mercado de Cotas controladas pelo jogo. */
 export const NPC_COTA_COMPANIES: CotaListing[] = [

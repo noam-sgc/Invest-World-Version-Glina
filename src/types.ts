@@ -155,6 +155,8 @@ export interface CotaListing {
   troubled?: boolean;
   /** mercado de cotas internacional: preço em moeda estrangeira (fictícia) */
   currency?: Currency;
+  /** cidade do atlas onde a empresa nasceu (Mercado de Cotas da cidade) */
+  cityId?: string;
 }
 
 export type Segment = 'alimentacao' | 'tecnologia' | 'moda' | 'servicos' | 'games' | 'sustentavel' | 'outro';
