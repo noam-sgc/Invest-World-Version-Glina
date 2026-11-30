@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { speak, stopSpeaking } from './Common';
 import { LumeSVG } from './Characters';
 import { usePauseClock } from '../store/ui';
 
@@ -53,6 +54,9 @@ export default function CityTutorial({ onClose }: { onClose: () => void }) {
       window.removeEventListener('resize', find);
     };
   }, [step]);
+
+  useEffect(() => { speak(`${step.title}. ${step.text}`, true); }, [step]);
+  useEffect(() => () => stopSpeaking(), []);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

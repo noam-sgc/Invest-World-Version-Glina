@@ -6,9 +6,9 @@ import { SaveControls } from './SavesModal';
 import { LANGS as UI_LANGS, type Lang } from '../i18n';
 
 const LANGS = [
-  { id: 'pt-BR', label: '☀️ Português (Solara)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
+  { id: 'pt-BR', label: '🇧🇷 Português (Brasil)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
   { id: 'pt-PT', label: '🇵🇹 Português (Portugal)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
-  { id: 'en-US', label: '💠 English (US)', sample: "Hi! I'm Lume. Let's learn about money together?" },
+  { id: 'en-US', label: '🇺🇸 English (US)', sample: "Hi! I'm Lume. Let's learn about money together?" },
   { id: 'es-ES', label: '🇪🇸 Español', sample: '¡Hola! Soy Lume. ¿Aprendemos sobre finanzas juntos?' },
 ];
 
