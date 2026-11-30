@@ -268,7 +268,10 @@ function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
 const has = (t: string, ...words: string[]) => words.some((w) => t.includes(w));
 
 
+import { smallTalk, stripGreeting, type TalkMem } from './smalltalk';
+
 export interface LumeMemory {
+  talk?: TalkMem;
   lastTopic?: string;
   pendingQuiz?: string; // topicId
   pendingItem?: QuizItem; // questão do banco aguardando resposta
@@ -371,6 +374,18 @@ function lessonIntent(t: string) {
 export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeReply {
   const raw = input.trim();
   index();
+  // Conversa natural: cumprimentos, humor, agradecimentos, curiosidades, bate-papo
+  if (!mem.pendingExplain && !mem.pendingItem && !mem.pendingQuiz) {
+    const tm = (mem.talk ??= { n: 0 });
+    const st = smallTalk(raw, ctx.playerName, tm);
+    if (st) return { text: st.text, chips: st.chips ?? defaultChips(ctx) };
+    // "Oi, o que é inflação?" → cumprimenta e responde a pergunta
+    const sg = stripGreeting(raw);
+    if (sg.greeted) {
+      const r = think(sg.rest, ctx, mem);
+      return { ...r, text: `${(raw.match(/^(boa tarde|boa noite|bom dia|good \w+|buen\w+ \w+|hola|hello|hi|hey)/i)?.[0] ?? 'Oi').replace(/^./, (c) => c.toUpperCase())}, ${tm.name ?? ctx.playerName}! 😄 ${r.text}` };
+    }
+  }
   const t = understand(raw);
   if (!t) return { text: 'Pode perguntar! Estou aqui para ajudar com educação financeira e com o jogo. 🌍', chips: defaultChips(ctx) };
 
@@ -447,13 +462,6 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
     };
   }
 
-  // Saudações e agradecimentos
-  if (/^(oi|ola|eai|e ai|opa|bom dia|boa tarde|boa noite|hey|salve)\b/.test(t) && t.split(' ').length <= 4) {
-    return { text: `Olá, ${ctx.playerName}! 👋 Eu sou o Lume, seu guia no Invest World. Posso explicar conceitos financeiros, fazer contas, te dar o próximo passo no jogo ou te testar com perguntas. O que você quer saber?`, chips: defaultChips(ctx) };
-  }
-  if (/^(obrigad|valeu|vlw|brigad|show|legal|massa|top|entendi|beleza|ok)\b/.test(t) && t.split(' ').length <= 4) {
-    return { text: 'Por nada! 😄 Quando quiser, é só chamar. Aprender sobre dinheiro é um superpoder!', chips: defaultChips(ctx) };
-  }
   if (has(t, 'quem e voce', 'quem e vc', 'seu nome', 'o que voce faz', 'voce e uma ia', 'voce e um robo')) {
     return { text: 'Eu sou o Lume, um globinho curioso e o guia do Invest World! 🌍 Sou uma inteligência local: funciono aqui no seu aparelho, sem enviar suas perguntas para servidores. Conheço os conteúdos da Biblioteca Financeira, faço cálculos e acompanho seu progresso no jogo. Não recomendo investimentos — te ajudo a entender e decidir melhor.', chips: defaultChips(ctx) };
   }
@@ -606,7 +614,7 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   return {
     text: suggestions.length
       ? `Hmm, não tenho certeza se entendi. 🤔 Você quis dizer algo sobre: ${suggestions.join(', ')}? Tente perguntar de outro jeito, por exemplo "o que é ${suggestions[0].toLowerCase()}?"`
-      : 'Hmm, essa eu não sei responder. 🤔 Sou especialista em educação financeira e no Invest World. Tente perguntar sobre orçamento, juros, renda fixa, ações, cotas tokenizadas, blockchain, câmbio ou investimentos internacionais!',
+      : 'Hmm, essa eu não sei responder, mas adoro conversar! 🤔 Sou especialista em educação financeira e no Invest World. Tente perguntar sobre orçamento, juros, renda fixa, ações, cotas tokenizadas, blockchain, câmbio ou investimentos internacionais!',
     chips: [...(suggestions.length ? suggestions.slice(0, 2).map((s) => `O que é ${s.toLowerCase()}?`) : defaultChips(ctx).slice(0, 2)), `🔎 Pesquisar: ${raw.slice(0, 50)}`],
   };
 }
