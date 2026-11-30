@@ -325,6 +325,7 @@ export type AppId =
   | 'bolsaint'
   | 'cotasint'
   | 'passaporte'
+  | 'lugares'
   | 'noticias'
   | 'metas'
   | 'jornada'

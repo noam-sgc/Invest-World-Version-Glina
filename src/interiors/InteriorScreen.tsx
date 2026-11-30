@@ -57,7 +57,7 @@ function LessonPicker({ env }: { env: string }) {
 const App = ({ children }: { children: ReactNode }) => <div className="panel-app">{children}</div>;
 
 /** Conteúdo do painel de cada ponto de interação. */
-function panelContent(panel: string, close: () => void): ReactNode | null {
+export function panelContent(panel: string, close: () => void): ReactNode | null {
   const [kind, arg] = panel.split(':');
   switch (kind) {
     case 'shelf':

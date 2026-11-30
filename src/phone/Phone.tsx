@@ -10,6 +10,7 @@ import { currentStep } from './guide';
 import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
 import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
 import { EmpresaApp, CotasApp } from './apps/BusinessApps';
+import { LugaresApp } from './apps/LugaresApp';
 import { PassaporteApp } from './apps/PassaporteApp';
 
 export const APPS: { id: AppId; name: string; icon: string; color: string }[] = [
@@ -22,6 +23,7 @@ export const APPS: { id: AppId; name: string; icon: string; color: string }[] = 
   { id: 'cotas', name: 'Mercado de Cotas', icon: '🪙', color: 'linear-gradient(135deg,#22d3ee,#0e7490)' },
   { id: 'bolsaint', name: 'Bolsa Mundial', icon: '🌐', color: 'linear-gradient(135deg,#06b6d4,#4338ca)' },
   { id: 'cotasint', name: 'Cotas Mundiais', icon: '🌍', color: 'linear-gradient(135deg,#34d399,#0f766e)' },
+  { id: 'lugares', name: 'Lugares', icon: '📍', color: 'linear-gradient(135deg,#f59e0b,#b45309)' },
   { id: 'passaporte', name: 'Passaporte', icon: '🛂', color: 'linear-gradient(135deg,#14b8a6,#1d4ed8)' },
   { id: 'noticias', name: 'Notícias', icon: '📰', color: 'linear-gradient(135deg,#f43f5e,#be123c)' },
   { id: 'metas', name: 'Metas', icon: '🎯', color: 'linear-gradient(135deg,#f472b6,#be185d)' },
@@ -119,6 +121,7 @@ export default function Phone() {
                 {app === 'cotas' && <CotasApp scope="local" />}
                 {app === 'cotasint' && <CotasApp scope="global" />}
                 {app === 'passaporte' && <PassaporteApp />}
+                {app === 'lugares' && <LugaresApp />}
                 {app === 'noticias' && <NoticiasApp />}
                 {app === 'metas' && <MetasApp />}
                 {app === 'jornada' && <JornadaApp />}
