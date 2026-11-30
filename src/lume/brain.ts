@@ -300,7 +300,7 @@ const EXPLAIN_TEXT: { test: RegExp; text: string; chips: string[] }[] = [
 
 /** Lugares da cidade e o que o jogador costuma querer fazer em cada um. */
 export const NAV: { place: string; name: string; does: string; words: string[] }[] = [
-  { place: 'banco', name: 'Banco e Tesouro', does: 'guardar dinheiro, abrir conta, renda fixa, Tesouro e juros compostos', words: ['banco', 'tesouro', 'poupar', 'guardar dinheiro', 'renda fixa', 'cdb', 'reserva', 'juros', 'deposit', 'sacar', 'poupanca', 'lci', 'lca'] },
+  { place: 'banco', name: 'Banco e Tesouro', does: 'planejar o orçamento e as metas, assistir às aulas de planejamento e renda fixa, guardar dinheiro, abrir conta, Tesouro e juros compostos', words: ['banco', 'orcamento', 'planejamento', 'metas', 'inflacao', 'aula', 'tesouro', 'poupar', 'guardar dinheiro', 'renda fixa', 'cdb', 'reserva', 'juros', 'deposit', 'sacar', 'poupanca', 'lci', 'lca'] },
   { place: 'financeiro', name: 'Centro Financeiro', does: 'comprar e vender ações, ver cotações e notícias da Bolsa', words: ['acoes', 'acao', 'bolsa', 'cotac', 'investir', 'comprar acoes', 'vender acoes', 'etf', 'fii', 'carteira', 'pregao'] },
   { place: 'empresarial', name: 'Distrito Empresarial', does: 'criar e gerenciar sua empresa, tokenizar e negociar cotas', words: ['empresa', 'negocio', 'empreend', 'startup', 'cotas', 'cota', 'tokenizar', 'socio', 'abrir capital', 'minha empresa'] },
   { place: 'digital', name: 'Mundo Digital', does: 'ver o registro em blockchain, criar um token e treinar segurança', words: ['blockchain', 'token', 'bloco', 'hash', 'cripto', 'seguranca', 'golpe', 'registro'] },
@@ -308,7 +308,7 @@ export const NAV: { place: string; name: string; does: string; words: string[] }
   { place: 'global', name: 'Centro Global', does: 'investir no exterior, ver bolsas internacionais e offshore', words: ['exterior', 'internacional', 'offshore', 'outro pais', 'mundo', 'global', 'rsdr', 'fora do pais'] },
   { place: 'conectada', name: 'Economia Global Conectada', does: 'acompanhar notícias e cenários econômicos', words: ['noticia', 'economia', 'cenario', 'crise', 'telao'] },
   { place: 'biblioteca', name: 'Biblioteca Financeira', does: 'estudar os módulos, assistir às aulas e fazer quizzes', words: ['biblioteca', 'estudar', 'ler', 'modulo', 'livro', 'glossario'] },
-  { place: 'mercado', name: 'Mercado', does: 'fazer compras comparando preços e pagar no caixa', words: ['mercado', 'supermercado', 'compras', 'comida', 'feira', 'comparar preco'] },
+  { place: 'mercado', name: 'Mercado', does: 'fazer compras comparando preços e pagar no caixa (as aulas e o planejamento ficam no Banco)', words: ['mercado', 'supermercado', 'compras', 'comida', 'feira', 'comparar preco'] },
   { place: 'shopping', name: 'Shopping', does: 'comprar roupas, brinquedos e celulares e ver lojas de marcas', words: ['shopping', 'roupa', 'tenis', 'brinquedo', 'celular novo', 'loja', 'parcel'] },
   { place: 'restaurante', name: 'Restaurante', does: 'servir-se no buffet, comer e pagar a conta', words: ['restaurante', 'comer', 'almocar', 'jantar', 'fome', 'buffet', 'lanche'] },
   { place: 'casa', name: 'Minha Casa', does: 'descansar, organizar o orçamento, cofrinho e trocar de visual', words: ['casa', 'quarto', 'dormir', 'descansar', 'cama', 'cofrinho', 'guarda roupa'] },

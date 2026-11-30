@@ -235,6 +235,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 
   useEffect(() => {
     useGame.getState().markVisit(def.env);
+    if (def.env === 'banco') useGame.getState().markVisit('cidade'); // o Banco abre a Cidade do Dinheiro: não é preciso passar pelo Mercado
     const opts = interior.stations.filter((x) => x.panel !== 'exit');
     const stLabel = (id: string | null | undefined) => interior.stations.find((x) => x.id === id)?.label;
     useUI.getState().setHint(
