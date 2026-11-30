@@ -1,0 +1,54 @@
+// Função da Vercel: converte texto em voz com a ElevenLabs sem expor a chave no navegador.
+// Variáveis (Vercel → Settings → Environment Variables):
+//   ELEVENLABS_API_KEY (obrigatória)
+//   ELEVEN_VOICE_PT_F, ELEVEN_VOICE_PT_M, ELEVEN_VOICE_EN_F, ELEVEN_VOICE_EN_M, ELEVEN_VOICE_ES_F, ELEVEN_VOICE_ES_M (opcionais: IDs das vozes)
+//   ELEVEN_MODEL (opcional, padrão eleven_multilingual_v2)
+
+// Vozes padrão (vozes prontas da ElevenLabs, que falam os 3 idiomas com o modelo multilingual).
+const DEFAULT_VOICES = {
+  F: 'EXAVITQu4vr4xnSDxMaL', // Sarah
+  M: 'onwK4e9ZLuTAKqWW03F9', // Daniel
+};
+const MAX_CHARS = 1000;
+
+function voiceFor(lang, gender) {
+  const key = `ELEVEN_VOICE_${lang.toUpperCase()}_${gender}`;
+  return process.env[key] || DEFAULT_VOICES[gender];
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return res.status(503).json({ error: 'no-key' });
+  // só aceita chamadas feitas pelo próprio site
+  const origin = req.headers.origin || '';
+  const host = req.headers.host || '';
+  if (origin && !origin.endsWith(`//${host}`)) return res.status(403).json({ error: 'origin' });
+
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  const text = String((body && body.text) || '').trim().slice(0, MAX_CHARS);
+  const lang = ['pt', 'en', 'es'].includes(body && body.lang) ? body.lang : 'pt';
+  const gender = body && body.gender === 'M' ? 'M' : 'F';
+  if (!text) return res.status(400).json({ error: 'empty' });
+
+  try {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceFor(lang, gender)}?output_format=mp3_44100_64`, {
+      method: 'POST',
+      headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({
+        text,
+        model_id: process.env.ELEVEN_MODEL || 'eleven_multilingual_v2',
+        voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true },
+      }),
+    });
+    if (!r.ok) return res.status(r.status === 401 || r.status === 402 || r.status === 429 ? r.status : 502).json({ error: 'upstream' });
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    return res.status(200).send(buf);
+  } catch {
+    return res.status(502).json({ error: 'fetch' });
+  }
+}
