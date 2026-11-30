@@ -3,7 +3,7 @@ import { SIGNAL_LABEL, assetSignal, radarCities, radarLocal } from '../../lume/r
 import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
-import { NumberInput } from '../../components/Common';
+import { NumberInput, RadarToggle } from '../../components/Common';
 import { ASSETS, ASSET_MAP, EXCHANGES, EXCHANGE_OF, FIXED_INCOME, FI_MAP, KIND_LABEL, MARKET_LABEL } from '../../data/assets';
 import { fxAsk, fxBid, nationRate, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
@@ -20,7 +20,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
   const global = scope === 'global';
   const [sel, setSel] = useState<string | null>(params.asset ?? null);
   const [search, setSearch] = useState('');
-  const radarOn = useGame((s) => s.settings.radarOn !== false);
+  const radarOn = useGame((s) => s.settings.radarOn === true);
   const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar' | 'ensina'>(global ? 'EUA' : 'BR');
   const fxBalance = useGame((s) => s.fxBalance);
   const market = useGame((s) => s.market);
@@ -82,12 +82,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           ))}
         </div>
       )}
-      {!radarOn && (
-        <div className="card-light row small" style={{ alignItems: 'center' }}>
-          <span className="grow">📡 Radar de Bolsa desligado.</span>
-          <button className="btn xs yellow" onClick={() => useGame.getState().setSettings({ radarOn: true })}>Ativar radar</button>
-        </div>
-      )}
+      <RadarToggle />
       {radarOn && <section className="card-light col" aria-label="Radar do Lume" style={{ gap: 6, background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
         <div className="row"><div className="bold grow">📡 Radar do Lume · dia {useGame.getState().day} do jogo</div><button className="btn xs light" onClick={() => useGame.getState().setSettings({ radarOn: false })}>Desativar</button></div>
         {(global ? radarCities(market).slice(0, 3).map((p) => ({ id: p.best.id, sub: p.city.name, level: p.best.level, why: p.best.reasons[0] })) : radarLocal(market, 3).map((x) => ({ id: x.id, sub: 'mercado local', level: x.level, why: x.reasons[0] }))).map((r) => (
@@ -166,7 +161,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
         ← Voltar à lista
       </button>
       {(() => {
-        const sg = a.kind === 'indice' || s.settings.radarOn === false ? null : assetSignal(s.market, id);
+        const sg = a.kind === 'indice' || s.settings.radarOn !== true ? null : assetSignal(s.market, id);
         if (!sg) return null;
         const L = SIGNAL_LABEL[sg.level];
         return (
