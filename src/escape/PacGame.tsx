@@ -25,6 +25,9 @@ const GHOSTS = [
 const DURATION = 80; // segundos
 const START_CASH = 2000;
 const price = (s: number) => 100 + 26 * Math.sin(s / 6.5) + 9 * Math.sin(s / 2.4 + 1);
+/** Pastilhas (mesma ordem do cenário 3D): a lógica do jogo não depende do 3D. */
+const PELLETS: [number, number, boolean][] = [];
+GRID.rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === '.' || c === 'o') PELLETS.push([x, y, c === 'o']); }));
 const DIRS: [number, number][] = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 
 export default function PacGame({ onFinish, onExit }: PhaseProps) {
@@ -101,8 +104,7 @@ export default function PacGame({ onFinish, onExit }: PhaseProps) {
       if ((dx || dy) && !isWall(GRID, s.px + dx, s.py + dy)) { s.px += dx; s.py += dy; mid = [s.px, s.py]; if ((runOnRef.current || shiftRun.current) && !isWall(GRID, s.px + dx, s.py + dy)) { s.px += dx; s.py += dy; } }
       api.current?.setPlayer(s.px, s.py, Math.atan2(dx, dy));
       // coleta
-      const pel = api.current!.pellets;
-      pel.forEach(([x, y, power], i) => {
+      PELLETS.forEach(([x, y, power], i) => {
         if (((x === s.px && y === s.py) || (mid && x === mid[0] && y === mid[1])) && !s.eaten.has(i)) {
           s.eaten.add(i);
           api.current?.hidePellet(i);

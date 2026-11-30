@@ -465,6 +465,10 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
     window.addEventListener('blur', blur);
 
     const jumpSt = { y: 0, v: 0 };
+    if (typeof navigator !== 'undefined' && navigator.webdriver) {
+      // gancho só para testes automatizados
+      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; } };
+    }
     let target: THREE.Vector3 | null = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();

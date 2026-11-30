@@ -57,7 +57,7 @@ const QS: Q[] = [
 
 export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   const api = useRef<TaxApi | null>(null);
-  const [pos, setPos] = useState<[number, number]>([1, 1]);
+  const [, setPos] = useState<[number, number]>([1, 1]);
   const [open, setOpen] = useState<boolean[]>([false, false, false]);
   const [qIdx, setQIdx] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
@@ -65,43 +65,50 @@ export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   const [say, setSay] = useState('Bem-vindo ao Labirinto dos Impostos! 🧭 Use as setas (ou os botões) para andar. Os portões dourados só abrem se você responder certo. Procure também as dicas escondidas nos cantinhos!');
   const [tips, setTips] = useState<string[]>([]);
   const done = useRef(false);
+  // estado lido pelas teclas fica em ref (teclas rápidas não podem ler um valor antigo)
+  const S = useRef({ pos: [1, 1] as [number, number], open: [false, false, false], q: null as number | null, mistakes: 0, tips: [] as string[] });
   const [runOn, setRunOn] = useState(false);
   const hop = useCallback(() => api.current?.hop(), []);
   const shiftRun = useRunJump(hop);
 
   const move = useCallback((dx: number, dy: number) => {
-    if (qIdx !== null || done.current) return;
+    const st = S.current;
+    if (st.q !== null || done.current) return;
+    const { pos, open, mistakes, tips } = st;
     const nx = pos[0] + dx, ny = pos[1] + dy;
     if (isWall(GRID, nx, ny)) { api.current?.bump(); return; }
     const gi = GATES.findIndex(([x, y]) => x === nx && y === ny);
-    if (gi >= 0 && !open[gi]) { setQIdx(gi); setPicked(null); setSay(QS[gi].lume); return; }
+    if (gi >= 0 && !open[gi]) { st.q = gi; setQIdx(gi); setPicked(null); setSay(QS[gi].lume); return; }
     let fx = nx, fy = ny;
     if ((runOn || shiftRun.current) && !isWall(GRID, nx + dx, ny + dy) && !GATES.some(([x, y]) => x === nx + dx && y === ny + dy) && !TIPS[`${nx + dx},${ny + dy}`] && GRID.rows[ny + dy][nx + dx] !== 'E') { fx = nx + dx; fy = ny + dy; }
+    st.pos = [fx, fy];
     setPos([fx, fy]);
     api.current?.setPlayer(fx, fy);
     const key = `${nx},${ny}`;
-    if (TIPS[key] && !tips.includes(key)) { setTips([...tips, key]); setSay(TIPS[key]); }
+    if (TIPS[key] && !tips.includes(key)) { st.tips = [...tips, key]; setTips(st.tips); setSay(TIPS[key]); }
     if (GRID.rows[ny][nx] === 'E') {
       done.current = true;
       const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
       setSay('Você escapou do Labirinto dos Impostos! 🎉');
       setTimeout(() => onFinish(stars, Math.max(0, 300 - mistakes * 50) + tips.length * 20, `Você atravessou o labirinto com ${mistakes} erro(s) e ${tips.length} dica(s) escondida(s).`), 900);
     }
-  }, [pos, open, qIdx, mistakes, tips, onFinish, runOn, shiftRun]);
-  useArrowKeys(move, qIdx === null);
+  }, [onFinish, runOn, shiftRun]);
+  useArrowKeys(move, true);
 
   const answer = (k: number) => {
     if (qIdx === null || picked !== null) return;
     setPicked(k);
     const q = QS[qIdx];
     if (q.opts[k].ok) setSay(`Porta certa! ${q.why}`);
-    else { setMistakes((m) => m + 1); api.current?.bump(); setSay(`Essa porta estava trancada. ${q.why}`); }
+    else { S.current.mistakes++; setMistakes((m) => m + 1); api.current?.bump(); setSay(`Essa porta estava trancada. ${q.why}`); }
   };
   const proceed = () => {
     if (qIdx === null) return;
     if (QS[qIdx].opts[picked ?? 0].ok) {
-      setOpen((o) => o.map((v, i) => (i === qIdx ? true : v)));
+      S.current.open = S.current.open.map((v, i) => (i === qIdx ? true : v));
+      setOpen(S.current.open);
       api.current?.openGate(qIdx);
+      S.current.q = null;
       setQIdx(null);
       setSay('O portão se abriu! Siga em frente. 🚪');
     } else setPicked(null);
