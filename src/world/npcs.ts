@@ -68,6 +68,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1) {
     scene.add(rig.group);
     const label = makeLabel(c.name, { bg: '#ffffff', fg: '#0f1d4a', border: '#22c55e', size: 0.5 });
     label.position.y = 3.55;
+    label.visible = false;
     rig.group.add(label);
     return { c, rig, label, bubble: null, bubbleText: '', pos, path: [], node: start, idle: 1 + rnd() * 4, line: i, lineTimer: rnd() * 6 };
   });
@@ -140,7 +141,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1) {
         }
         const show = !moving && distPlayer < 16 && n.c.id !== talkingTo;
         setBubble(n, show ? n.c.lines[n.line % n.c.lines.length] : null);
-        n.label.visible = distPlayer < 34;
+        n.label.visible = false; // o nome só aparece na rua para quem é gente jogando (não para os bots)
       }
     },
     /** morador mais próximo do jogador (para conversar) */
