@@ -18,6 +18,7 @@ import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import QuestComplete from '../journey/QuestComplete';
 import { QUEST, questStep } from '../journey/quest';
 import { DEFAULT_COUNTRY } from '../data/countries';
+import { ViewButtons } from '../components/ViewButtons';
 import { cityTheme, currentCity, currentNation, homeNationOf } from '../data/places';
 import { ASSETS, ASSET_MAP } from '../data/assets';
 import { radarCities, radarLocal } from '../lume/radar';
@@ -339,9 +340,7 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>
-        <button className="icon-btn" onClick={() => ui.toggleFirstPerson()} aria-pressed={ui.firstPerson} aria-label={ui.firstPerson ? 'Voltar para a vista de cima' : 'Ver em primeira pessoa'} title={ui.firstPerson ? 'Vista de cima (V)' : 'Primeira pessoa (V)'}>
-          {ui.firstPerson ? '🗺️' : '👁️'}
-        </button>
+        <ViewButtons />
         <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
           🚪
         </button>

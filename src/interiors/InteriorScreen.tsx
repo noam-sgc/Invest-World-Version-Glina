@@ -29,6 +29,7 @@ import { GenericShopPanel, OwnShelfPanel } from './StoreParts';
 import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import { ASSET_MAP } from '../data/assets';
 import { priceBRL } from '../store/game';
+import { ViewButtons } from '../components/ViewButtons';
 import { StepInternational } from '../screens/JourneyScreen';
 
 const Interior3D = lazy(() => import('./Interior3D'));
@@ -301,9 +302,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           <span className="coin">$</span>
           <span>{money(cash, false).replace(/^\S+ /, '')}</span>
         </div>
-        <button className="icon-btn" onClick={() => useUI.getState().toggleFirstPerson()} aria-pressed={firstPerson} aria-label={firstPerson ? 'Voltar para a vista de cima' : 'Ver em primeira pessoa'} title={firstPerson ? 'Vista de cima (V)' : 'Primeira pessoa (V)'}>
-          {firstPerson ? '🗺️' : '👁️'}
-        </button>
+        <ViewButtons />
         <button className="icon-btn" onClick={() => useUI.getState().openPhone()} aria-label="Celular">
           📱
         </button>

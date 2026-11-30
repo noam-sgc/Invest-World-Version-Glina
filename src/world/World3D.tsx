@@ -474,6 +474,11 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
     };
     const onLook = (e: PointerEvent) => {
       if (!lookLast || !propsRef.current.firstPerson || propsRef.current.paused) return;
+      // só gira o olhar enquanto o botão/dedo está apertado (senão a visão derivava sozinha ao mover o mouse)
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+        lookLast = null;
+        return;
+      }
       fpYaw -= (e.clientX - lookLast.x) * 0.005;
       fpPitch = Math.max(-0.35, Math.min(0.35, fpPitch - (e.clientY - lookLast.y) * 0.003));
       rig.group.rotation.y = fpYaw;
@@ -600,7 +605,7 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
         if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
           fwd += -j.y;
           // no celular o joystick para os lados vira o corpo suavemente (e anda junto)
-          turn += -j.x * 0.9;
+          if (Math.abs(j.x) > 0.35) turn += -Math.sign(j.x) * (Math.abs(j.x) - 0.35) * 1.4;
         }
         fpYaw += turn * dt * 2.2;
         if (Math.abs(fwd) > 0.05 || Math.abs(side) > 0.05) {
@@ -755,8 +760,8 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       if (p.firstPerson) {
         rig.group.visible = false;
         const eye = new THREE.Vector3(pl.x, 2.5, pl.z);
-        camera.position.lerp(eye, Math.min(1, dt * 10));
-        camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.5 + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
+        camera.position.copy(eye); // sem atraso: a câmera lenta fazia o caminho parecer torto
+        camera.lookAt(eye.x + Math.sin(fpYaw) * 10, 2.5 + fpPitch * 10, eye.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 70) {
           camera.fov = 70;
           camera.updateProjectionMatrix();

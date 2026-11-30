@@ -762,3 +762,13 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .guide-card .card-light { color: #0f172a; }
 
 .mission-pill { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 40; padding: 8px 14px; border-radius: 999px; border: 2px solid #facc15; background: #1e3a8a; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+
+/* botões de visão: aérea e primeira pessoa */
+.view-btns { display: inline-flex; gap: 4px; background: rgba(15, 23, 42, 0.55); border-radius: 14px; padding: 3px; }
+.view-btn { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 11px; padding: 6px 10px; background: transparent; color: #e2e8f0; font-weight: 800; font-size: 13px; cursor: pointer; }
+.view-btn.on { background: linear-gradient(180deg, #fde047, #f59e0b); color: #1e293b; box-shadow: 0 2px 0 #b45309; }
+.view-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 760px) { .view-btn .lbl { display: none; } .view-btn { padding: 6px 8px; font-size: 18px; } }
+
+.view-btn .lbl-short { display: none; }
+@media (max-width: 1280px) and (min-width: 761px) { .view-btn .lbl-full { display: none; } .view-btn .lbl-short { display: inline; } }
