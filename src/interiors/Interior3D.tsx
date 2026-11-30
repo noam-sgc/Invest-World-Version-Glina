@@ -442,6 +442,11 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     };
     const onLook = (e: PointerEvent) => {
       if (!lookLast || !propsRef.current.firstPerson || propsRef.current.paused) return;
+      // só gira o olhar enquanto o botão/dedo está apertado (senão a visão derivava sozinha ao mover o mouse)
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+        lookLast = null;
+        return;
+      }
       fpYaw -= (e.clientX - lookLast.x) * 0.005;
       fpPitch = Math.max(-0.5, Math.min(0.35, fpPitch - (e.clientY - lookLast.y) * 0.003));
       lookLast = { x: e.clientX, y: e.clientY };
@@ -508,7 +513,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         const j = input.current.joy;
         if (Math.abs(j.x) + Math.abs(j.y) > 0.15) {
           fwd += -j.y;
-          turn += -j.x * 0.9;
+          if (Math.abs(j.x) > 0.35) turn += -Math.sign(j.x) * (Math.abs(j.x) - 0.35) * 1.4;
         }
         fpYaw += turn * dt * 2.2;
         if (Math.abs(fwd) > 0.05 || Math.abs(side) > 0.05) {
@@ -607,7 +612,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
           fpYaw += diff * Math.min(1, dt * 6);
         }
         rig.group.visible = false;
-        camera.position.lerp(new THREE.Vector3(pl.x, 2.3, pl.z), Math.min(1, dt * 12));
+        camera.position.set(pl.x, 2.3, pl.z); // sem atraso: a câmera lenta fazia o caminho parecer torto
         camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.3 + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 72) {
           camera.fov = 72;
