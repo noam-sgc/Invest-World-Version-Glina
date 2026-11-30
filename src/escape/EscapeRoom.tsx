@@ -1,4 +1,5 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { Stars } from './common';
@@ -23,6 +24,13 @@ export default function EscapeRoom({ place }: { place: string }) {
   const [run, setRun] = useState(0);
   const [result, setResult] = useState<{ stars: number; summary: string; xp: number; local: number } | null>(null);
   const best = useGame((s) => s.escape?.[def?.key ?? '']);
+  // avisa os amigos que você está nesta fase (presença; o minijogo é individual)
+  useEffect(() => {
+    const send = () => useNet.getState().sendState({ x: 0, z: 0, rot: 0, moving: false, env: `escape:${place}` });
+    send();
+    const id = setInterval(send, 4000);
+    return () => clearInterval(id);
+  }, [place]);
   const close = () => { stopSpeaking(); useUI.getState().enterBuilding(null); };
   if (!def) return null;
   const Game = def.Game;

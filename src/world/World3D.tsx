@@ -857,7 +857,7 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       // envia posição (~8x/s)
       if (t - lastSend > 0.12) {
         lastSend = t;
-        useNet.getState().sendState({ x: +pl.x.toFixed(2), z: +pl.z.toFixed(2), rot: +rig.group.rotation.y.toFixed(2), moving, env: p.paused ? 'inside' : null });
+        useNet.getState().sendState({ x: +pl.x.toFixed(2), z: +pl.z.toFixed(2), rot: +rig.group.rotation.y.toFixed(2), moving, env: null });
       }
 
       renderer.render(scene, camera);

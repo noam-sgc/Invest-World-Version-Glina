@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { useUI } from '../store/ui';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { AvatarConfig } from '../types';
+import { useNet } from '../net/multiplayer';
+import type { CharacterRig } from '../world/builders';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from '../world/moveFlags';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
@@ -495,6 +497,10 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     let lastNear: string | null = null;
     const pl = rig.group.position;
     camera.position.set(pl.x, camOffset.y, pl.z + camOffset.z);
+    // jogadores remotos que estão neste mesmo lugar
+    const remotes = new Map<string, { rig: CharacterRig; avatarKey: string }>();
+    let lastSend = -1;
+    if (typeof navigator !== 'undefined' && navigator.webdriver) (window as unknown as Record<string, unknown>).__iwInt = { remotes, id: interior.id };
     const loop = () => {
       setCharacterCameraYaw(0);
       raf = requestAnimationFrame(loop);
@@ -631,6 +637,40 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         camera.position.lerp(desired, Math.min(1, dt * 4));
         camera.lookAt(pl.x * 0.6, 1, pl.z * 0.5 - 1.5);
         if (camera.fov === 72) onResize();
+      }
+      // outros jogadores no mesmo ambiente (multiplayer)
+      const players = useNet.getState().players;
+      for (const [id, rp] of Object.entries(players)) {
+        if (rp.env !== interior.id) continue;
+        let r = remotes.get(id);
+        const key = JSON.stringify(rp.avatar);
+        if (!r) {
+          const rr = makeCharacter(rp.avatar);
+          const label = makeLabel(`${rp.name} · Nv ${rp.level}`, { bg: '#7c3aed', fg: '#fff', border: '#fbbf24', size: 0.65 });
+          label.position.y = 3.9;
+          rr.group.add(label);
+          rr.group.position.set(rp.x, 0, rp.z);
+          scene.add(rr.group);
+          r = { rig: rr, avatarKey: key };
+          remotes.set(id, r);
+        }
+        if (r.avatarKey !== key) { r.rig.update(rp.avatar); r.avatarKey = key; }
+        const g = r.rig.group;
+        const ddx = (rp.x - g.position.x) * Math.min(1, dt * 10);
+        const ddz = (rp.z - g.position.z) * Math.min(1, dt * 10);
+        g.position.x += ddx;
+        g.position.z += ddz;
+        let dr = rp.rot - g.rotation.y;
+        dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+        g.rotation.y += dr * Math.min(1, dt * 10);
+        animateCharacter(r.rig, t, rp.moving, ddx * 20);
+      }
+      for (const [id, r] of remotes) {
+        if (players[id]?.env !== interior.id) { scene.remove(r.rig.group); remotes.delete(id); }
+      }
+      if (t - lastSend > 0.12) {
+        lastSend = t;
+        useNet.getState().sendState({ x: +pl.x.toFixed(2), z: +pl.z.toFixed(2), rot: +rig.group.rotation.y.toFixed(2), moving, env: interior.id });
       }
       renderer.render(scene, camera);
     };
