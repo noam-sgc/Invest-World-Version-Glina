@@ -161,6 +161,8 @@ export interface GameState {
     voicePitch?: number;
     voiceLang?: string;
     voiceName?: string;
+    /** voz do Lume: F = feminina, M = masculina */
+    voiceGender?: 'F' | 'M';
     lumeSpeaks?: boolean;
     /** o Lume lê as leituras da Biblioteca em voz alta (ligado por padrão) */
     lumeReads?: boolean;

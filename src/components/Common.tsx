@@ -144,7 +144,7 @@ export function Stat({ label, value, sub, color }: { label: string; value: React
 }
 
 /** Narração por voz (Web Speech API), com volume, idioma, voz, velocidade e tom configuráveis. */
-export const VOICE_DEFAULTS = { voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '' };
+export const VOICE_DEFAULTS = { voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', voiceGender: 'F' as 'F' | 'M' };
 
 const QUALITY_HINTS = ['natural', 'neural', 'online', 'google', 'francisca', 'luciana', 'thalita', 'antonio', 'premium', 'enhanced'];
 
@@ -177,35 +177,116 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
 }
-export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main') {
-  if (!enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings };
-  if (st.voiceVolume <= 0) return;
-  window.speechSynthesis.cancel();
-  currentKind = kind;
-  mainUntil = Date.now() + Math.min(60000, 3000 + text.length * 90);
-  if (st.lang && st.lang !== 'pt') text = translate(text, st.lang);
-  const clean = text
+// ---------------------------------------------------------------- voz: ElevenLabs (via /api/tts) com a voz do aparelho como reserva
+let speakToken = 0;
+let audioEl: HTMLAudioElement | null = null;
+let elevenOffUntil = 0; // se a função/chave não estiver disponível, usa a voz do aparelho por um tempo
+const audioCache = new Map<string, string>();
+
+const cleanText = (text: string) =>
+  text
     .replace(/[*_#]/g, '')
     .replace(/\p{Extended_Pictographic}/gu, '')
     .replace(/IW\$\s?([\d.,]+)/g, '$1 moedas IW').replace(/IW\$/g, 'moedas IW')
     .replace(/\s+/g, ' ')
     .trim();
+
+/** Divide em pedaços de até ~600 caracteres, cortando nas frases. */
+function chunkText(t: string, max = 600): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const sent of t.split(/(?<=[.!?…:;])\s+/)) {
+    if ((cur + ' ' + sent).trim().length > max && cur) { out.push(cur.trim()); cur = sent; } else cur = `${cur} ${sent}`;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.flatMap((c) => (c.length > max + 200 ? c.match(new RegExp(`.{1,${max}}(\\s|$)`, 'g')) ?? [c] : [c]));
+}
+
+async function fetchVoice(chunk: string, lang: string, gender: string): Promise<string> {
+  const key = `${lang}|${gender}|${chunk}`;
+  const hit = audioCache.get(key);
+  if (hit) return hit;
+  const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk, lang, gender }) });
+  if (!r.ok) throw new Error(`tts ${r.status}`);
+  const blob = await r.blob();
+  if (!blob.type.includes('audio')) throw new Error('tts type');
+  const url = URL.createObjectURL(blob);
+  audioCache.set(key, url);
+  if (audioCache.size > 60) { const first = audioCache.keys().next().value as string; URL.revokeObjectURL(audioCache.get(first)!); audioCache.delete(first); }
+  return url;
+}
+
+function speakBrowser(clean: string, kind: 'main' | 'hint', st: typeof VOICE_DEFAULTS & Record<string, unknown>) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) { useSpeech.setState({ speaking: false, paused: false }); return; }
+  window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(clean);
   u.onstart = () => useSpeech.setState({ speaking: true, paused: false });
   u.onend = () => useSpeech.setState({ speaking: false, paused: false });
   u.onerror = (e) => {
     useSpeech.setState({ speaking: false, paused: false });
-    if ((e as SpeechSynthesisErrorEvent).error === 'not-allowed') pending = { text, kind };
+    if ((e as SpeechSynthesisErrorEvent).error === 'not-allowed') pending = { text: clean, kind };
   };
-  u.lang = st.voiceLang;
-  u.volume = st.voiceVolume;
-  u.rate = st.voiceRate;
-  u.pitch = st.voicePitch;
-  const voice = pickVoice(st.voiceLang, st.voiceName);
+  u.lang = st.voiceLang as string;
+  u.volume = st.voiceVolume as number;
+  u.rate = st.voiceRate as number;
+  u.pitch = st.voicePitch as number;
+  const g = (st.voiceGender as string) === 'M';
+  const pool = (window.speechSynthesis.getVoices() ?? []).filter((v) => v.lang.toLowerCase().startsWith(String(st.voiceLang).slice(0, 2).toLowerCase()));
+  const byGender = pool.find((v) => (g ? /male|masc|ant[oô]nio|daniel|felipe|jorge|diego|david|mark|george/i : /female|fem|francisca|luciana|thalita|maria|paulina|helena|zira|samantha/i).test(v.name) && (g ? !/female|fem/i.test(v.name) : true));
+  const voice = byGender ?? pickVoice(String(st.voiceLang));
   if (voice) u.voice = voice;
-  // alguns navegadores descartam a fala se ela vier no mesmo instante do cancel()
   setTimeout(() => window.speechSynthesis.speak(u), 60);
+}
+
+export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main') {
+  if (!enabled || typeof window === 'undefined') return;
+  const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
+  if (st.voiceVolume <= 0) return;
+  stopSpeaking();
+  const token = ++speakToken;
+  currentKind = kind;
+  mainUntil = Date.now() + Math.min(60000, 3000 + text.length * 90);
+  const lang = (String(st.lang ?? '') || String(st.voiceLang).slice(0, 2)).slice(0, 2).toLowerCase();
+  const apiLang = ['pt', 'en', 'es'].includes(lang) ? lang : 'pt';
+  if (st.lang && st.lang !== 'pt') text = translate(text, st.lang as 'en' | 'es');
+  const clean = cleanText(text);
+  if (!clean) return;
+  const gender = (st.voiceGender as string) === 'M' ? 'M' : 'F';
+  if (Date.now() < elevenOffUntil) return speakBrowser(clean, kind, st);
+
+  const chunks = chunkText(clean);
+  useSpeech.setState({ speaking: true, paused: false });
+  let first = true;
+  const playChunk = async (i: number): Promise<void> => {
+    if (token !== speakToken) return;
+    if (i >= chunks.length) { useSpeech.setState({ speaking: false, paused: false }); return; }
+    let url: string;
+    try {
+      url = await fetchVoice(chunks[i], apiLang, gender);
+      if (i + 1 < chunks.length) void fetchVoice(chunks[i + 1], apiLang, gender).catch(() => undefined); // já deixa o próximo pronto
+    } catch {
+      if (token !== speakToken) return;
+      if (first) { elevenOffUntil = Date.now() + 5 * 60 * 1000; speakBrowser(clean, kind, st); } // sem ElevenLabs: usa a voz do aparelho
+      else useSpeech.setState({ speaking: false, paused: false });
+      return;
+    }
+    if (token !== speakToken) return;
+    first = false;
+    const a = new Audio(url);
+    audioEl = a;
+    a.volume = Math.min(1, Number(st.voiceVolume));
+    a.playbackRate = Number(st.voiceRate) || 1;
+    a.onended = () => { if (token === speakToken) void playChunk(i + 1); };
+    a.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
+    try {
+      await a.play();
+    } catch (e) {
+      if (token !== speakToken) return;
+      useSpeech.setState({ speaking: false, paused: false });
+      if ((e as DOMException)?.name === 'NotAllowedError') pending = { text: clean, kind };
+    }
+  };
+  void playChunk(0);
 }
 /** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
 export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {
@@ -218,6 +299,8 @@ export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {
   return () => { done = true; unsub(); clearTimeout(cap); clearTimeout(grace); };
 }
 export const stopSpeaking = () => {
+  speakToken++;
+  if (audioEl) { audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); audioEl = null; }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   useSpeech.setState({ speaking: false, paused: false });
 };
@@ -225,13 +308,13 @@ export const stopSpeaking = () => {
 /** Estado da fala do Lume (para o botão de pausar/continuar em aulas, leituras e chat). */
 export const useSpeech = create<{ speaking: boolean; paused: boolean }>(() => ({ speaking: false, paused: false }));
 export function pauseSpeaking() {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.pause();
+  if (audioEl) audioEl.pause();
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.pause();
   useSpeech.setState({ paused: true });
 }
 export function resumeSpeaking() {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.resume();
+  if (audioEl) void audioEl.play().catch(() => undefined);
+  else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.resume();
   useSpeech.setState({ paused: false });
 }
 

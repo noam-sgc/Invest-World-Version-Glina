@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Modal, SpeechControls, VOICE_DEFAULTS, pickVoice, speak } from './Common';
+import { useState } from 'react';
+import { Modal, SpeechControls, VOICE_DEFAULTS, speak } from './Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { SaveControls } from './SavesModal';
@@ -7,22 +7,9 @@ import { LANGS as UI_LANGS, type Lang } from '../i18n';
 
 const LANGS = [
   { id: 'pt-BR', label: '🇧🇷 Português (Brasil)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
-  { id: 'pt-PT', label: '🇵🇹 Português (Portugal)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
   { id: 'en-US', label: '🇺🇸 English (US)', sample: "Hi! I'm Lume. Let's learn about money together?" },
   { id: 'es-ES', label: '🇪🇸 Español', sample: '¡Hola! Soy Lume. ¿Aprendemos sobre finanzas juntos?' },
 ];
-
-function useVoices() {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis.getVoices() : []));
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const h = () => setVoices(window.speechSynthesis.getVoices());
-    window.speechSynthesis.addEventListener('voiceschanged', h);
-    h();
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
-  }, []);
-  return voices;
-}
 
 /** Aba de tradução: português, inglês e espanhol. */
 function LanguageTab() {
@@ -57,18 +44,14 @@ function LanguageTab() {
   );
 }
 
-/** Configurações da voz do Lume: volume, idioma, voz, velocidade e tom. */
+/** Configurações da voz do Lume: volume, idioma, voz feminina ou masculina e velocidade. */
 export function VoiceSettings() {
   const raw = useGame((s) => s.settings);
   const setSettings = useGame((s) => s.setSettings);
   const st = { ...VOICE_DEFAULTS, lumeSpeaks: true, lumeReads: true, ...raw };
-  const voices = useVoices();
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const langVoices = voices.filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith(st.voiceLang.slice(0, 2).toLowerCase()));
-  const auto = pickVoice(st.voiceLang);
-  const sample = LANGS.find((l) => l.id === st.voiceLang)?.sample ?? LANGS[0].sample;
-
-  if (!supported) return <div className="notice warn">Seu navegador não oferece voz sintetizada. Tente o Chrome, Edge ou Safari.</div>;
+  const lang2 = st.voiceLang.slice(0, 2);
+  const sample = LANGS.find((l) => l.id.startsWith(lang2))?.sample ?? LANGS[0].sample;
+  const gender = st.voiceGender === 'M' ? 'M' : 'F';
 
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -78,34 +61,23 @@ export function VoiceSettings() {
       </label>
       <label className="field">
         🌐 Idioma da voz
-        <select className="input" value={st.voiceLang} onChange={(e) => setSettings({ voiceLang: e.target.value, voiceName: '' })}>
+        <select className="input" value={LANGS.find((l) => l.id.startsWith(lang2))?.id ?? 'pt-BR'} onChange={(e) => setSettings({ voiceLang: e.target.value, voiceName: '' })}>
           {LANGS.map((l) => (
             <option key={l.id} value={l.id}>{l.label}</option>
           ))}
         </select>
       </label>
-      <label className="field">
-        🗣️ Voz
-        <select className="input" value={st.voiceName} onChange={(e) => setSettings({ voiceName: e.target.value })}>
-          <option value="">Automática (melhor disponível{auto ? `: ${auto.name}` : ''})</option>
-          {langVoices.map((v) => (
-            <option key={v.name} value={v.name}>
-              {v.name} {v.localService ? '' : '· online'}
-            </option>
-          ))}
-        </select>
-        {langVoices.length === 0 && <span className="tiny muted">Nenhuma voz desse idioma instalada neste aparelho; será usada a voz padrão.</span>}
-      </label>
-      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <label className="field">
-          Velocidade: {st.voiceRate.toFixed(2)}×
-          <input type="range" min={0.6} max={1.5} step={0.05} value={st.voiceRate} onChange={(e) => setSettings({ voiceRate: +e.target.value })} />
-        </label>
-        <label className="field">
-          Tom: {st.voicePitch.toFixed(2)}
-          <input type="range" min={0.6} max={1.6} step={0.05} value={st.voicePitch} onChange={(e) => setSettings({ voicePitch: +e.target.value })} />
-        </label>
+      <div className="field" role="radiogroup" aria-label="Voz do Lume">
+        🗣️ Voz do Lume
+        <div className="row" style={{ gap: 8 }}>
+          <button role="radio" aria-checked={gender === 'F'} className={`btn grow ${gender === 'F' ? 'yellow' : 'ghost'}`} onClick={() => setSettings({ voiceGender: 'F' })}>👩 Feminina</button>
+          <button role="radio" aria-checked={gender === 'M'} className={`btn grow ${gender === 'M' ? 'yellow' : 'ghost'}`} onClick={() => setSettings({ voiceGender: 'M' })}>👨 Masculina</button>
+        </div>
       </div>
+      <label className="field">
+        Velocidade: {st.voiceRate.toFixed(2)}×
+        <input type="range" min={0.6} max={1.5} step={0.05} value={st.voiceRate} onChange={(e) => setSettings({ voiceRate: +e.target.value })} />
+      </label>
       <label className="row small">
         <input type="checkbox" checked={raw.narration} onChange={(e) => setSettings({ narration: e.target.checked })} /> Narração nas mini-aulas
       </label>
@@ -130,7 +102,7 @@ export function VoiceSettings() {
           Restaurar padrão
         </button>
       </div>
-      <div className="tiny muted">A qualidade depende das vozes instaladas no aparelho. Vozes "Natural", "Neural", "Online" ou "Google" costumam soar melhor.</div>
+      <div className="tiny muted">A voz do Lume vem da ElevenLabs, com uma voz feminina e uma masculina em cada idioma. Se ela não estiver disponível, o jogo usa a voz do seu aparelho.</div>
     </div>
   );
 }
