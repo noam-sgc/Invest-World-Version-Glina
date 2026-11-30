@@ -366,7 +366,7 @@ const BASE_TOPICS: Topic[] = [
     analogy: 'Cada índice é um termômetro diferente: um mede a febre do mercado todo, outro só da turma da tecnologia.',
     illustration: ['🌡️ IW-500', '🌡️ IW-30', '🌡️ IW-TEC', '🌡️ IW-225'],
     situation: 'Compare no app IW Investimentos a variação do IW-TEC com a do IW-30 em um dia de notícias sobre tecnologia.',
-    question: { q: 'O Índice 500 de Techvânia acompanha…', options: ['500 grandes empresas dos EUA', '30 empresas japonesas', 'Só bancos', 'O preço do ouro'], answer: 0, explanation: 'É um índice amplo de grandes empresas techvanianas.' },
+    question: { q: 'O Índice 500 de Techvânia acompanha…', options: ['500 grandes empresas de Techvânia', '30 empresas japonesas', 'Só bancos', 'O preço do ouro'], answer: 0, explanation: 'É um índice amplo de grandes empresas techvanianas.' },
   },
   {
     id: 'acoes-etfs-bdrs',
@@ -376,7 +376,7 @@ const BASE_TOPICS: Topic[] = [
       'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em SR$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados em Techvânia que representam ações de empresas de fora de Techvânia (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
     analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em SR$.',
     illustration: ['💠 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
-    situation: 'Compare no app IW Investimentos: Amazun Cloud (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na Bolsa de Solara).',
+    situation: 'Compare no app IW Investimentos: Selvanet Cloud (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na Bolsa de Solara).',
     question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
   },
   {
@@ -386,8 +386,8 @@ const BASE_TOPICS: Topic[] = [
     explanation:
       'Outros países também têm renda fixa: títulos públicos (como os títulos do Tesouro de Techvânia) e títulos de empresas (bonds). Há fundos internacionais, que investem em ativos de vários países, e investimentos imobiliários internacionais (como os REITs techvanianos, parecidos com os FIIs). Todos sofrem com os riscos do país e com a variação do câmbio.',
     analogy: 'É o mesmo cardápio de investimentos, mas em restaurantes de outros países — com outra moeda e outras regras.',
-    illustration: ['📜 títulos EUA', '🧺 fundos globais', '🏢 imóveis (REITs)', '💱 câmbio'],
-    situation: 'No Tesouro, veja o título fictício dos EUA: rende em dólar siliciano. Se o Real Solario se valorizar, o ganho em reais solarios diminui.',
+    illustration: ['📜 títulos de Techvânia', '🧺 fundos globais', '🏢 imóveis (REITs)', '💱 câmbio'],
+    situation: 'No Tesouro, veja o título fictício de Techvânia: rende em dólar siliciano. Se o Real Solario se valorizar, o ganho em reais solarios diminui.',
     question: { q: 'Um investimento em dólar siliciano pode render menos em reais solarios quando…', options: ['O dólar siliciano sobe', 'O Real Solario se valoriza frente ao dólar siliciano (dólar siliciano cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar siliciano cai, os mesmos dólares silicianos valem menos reais.' },
   },
   {

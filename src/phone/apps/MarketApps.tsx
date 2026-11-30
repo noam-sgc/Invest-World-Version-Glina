@@ -1,4 +1,4 @@
-import { COUNTRY_MAP } from '../../data/countries';
+import { currentCity, currentNation } from '../../data/places';
 import { EXCHANGE_FEES, tradeFee } from '../../data/exchange';
 import { useState } from 'react';
 import { LineChart, MultiLine, Sparkline } from '../../components/Charts';
@@ -8,7 +8,7 @@ import { fxAsk, fxBid, priceBRL, useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import type { AssetDef, Currency, Market } from '../../types';
 import { GlobalExchangeGuide, MiniCard } from './Explainers';
-import { CURRENCY_SYMBOL, CURRENCY_CODE, CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fromLocal, fxMoney, localRate, localSymbol, localTie, money, num, pct, priceMoney } from '../../utils';
+import { localize, CURRENCY_SYMBOL, CURRENCY_CODE, CURRENCY_FLAG, CURRENCY_NAME, dateLabel, fromLocal, fxMoney, localRate, localSymbol, localTie, money, num, pct, priceMoney } from '../../utils';
 
 const MARKET_COLOR: Record<Market, string> = { BR: '#16a34a', EUA: '#2563eb', EUROPA: '#7c3aed', ASIA: '#dc2626' };
 
@@ -60,7 +60,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           <span style={{ fontSize: 30 }}>💹</span>
           <div className="grow">
             <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
-            <div className="tiny" style={{ opacity: 0.85 }}>Sua corretora no mercado local: leva suas ordens à Bolsa de Solara. A IW também tem ações na Bolsa: IWIN3.</div>
+            <div className="tiny" style={{ opacity: 0.85 }}>{localize('Sua corretora no mercado local: leva suas ordens à Bolsa de Solara. A IW também tem ações na Bolsa: IWIN3.')}</div>
           </div>
           <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
         </div>
@@ -90,7 +90,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
       {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'de Techvânia e das Américas' : tab === 'EUROPA' ? 'de Valorum, Aurora, África e Golfo' : 'de Zefíria e do Oriente'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.
+          Ativos {tab === 'EUA' ? 'de Techvânia e das Américas' : tab === 'EUROPA' ? 'de Valorum, Aurora, África e Golfo' : 'de Zefíria e do Oriente'} {(({ EUA: ['USD'], EUROPA: ['EUR', 'GBP'], ASIA: ['JPY'] } as Record<string, string[]>)[tab] ?? []).includes(currentNation(useGame.getState()).tie ?? '') ? 'usam a moeda da sua cidade: dá para comprar direto com o seu saldo, sem câmbio (ativos em outra moeda do mesmo mercado ainda pedem câmbio).' : <>são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.</>}
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
@@ -131,7 +131,8 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
   const pos = s.positions[id];
   const brl = priceBRL(s, id);
   const cost = p * qty;
-  const balance = a.currency === 'BRL' ? s.cash : s.fxBalance[a.currency];
+  const isLocalFx = a.currency !== 'BRL' && currentNation(s).tie === a.currency;
+  const balance = a.currency === 'BRL' ? s.cash : isLocalFx ? s.cash / (s.homeRate ?? 1) : s.fxBalance[a.currency];
 
   const trade = (side: 'buy' | 'sell') => {
     const r = side === 'buy' ? s.buyAsset(id, qty) : s.sellAsset(id, qty);
@@ -187,7 +188,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <div className="small">
             Valor: <b>{localFmt(a, cost)}</b> · Taxa da Bolsa ({(EXCHANGE_FEES.trade * 100).toFixed(2)}%): <b>{localFmt(a, tradeFee(cost))}</b>
             <br />
-            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' ? 'na moeda local' : `em ${CURRENCY_SYMBOL[a.currency]}`}: <b>{localFmt(a, balance)}</b>
+            Na compra você paga <b>{localFmt(a, cost + tradeFee(cost))}</b>; na venda recebe <b>{localFmt(a, cost - tradeFee(cost))}</b>. Seu saldo {a.currency === 'BRL' || isLocalFx ? 'na moeda local' : `em ${CURRENCY_SYMBOL[a.currency]}`}: <b>{localFmt(a, balance)}</b>
           </div>
           <div className="row">
             <button className="btn green grow" onClick={() => trade('buy')}>
@@ -197,7 +198,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
               Vender
             </button>
           </div>
-          {a.currency !== 'BRL' && balance < cost && (
+          {a.currency !== 'BRL' && !isLocalFx && balance < cost && (
             <button className="btn sm yellow" onClick={() => useUI.getState().openPhone('cambio')}>
               💱 Converter moeda no Câmbio
             </button>
@@ -405,7 +406,9 @@ export function TesouroApp() {
 
 export function CambioApp() {
   const s = useGame();
-  const country = COUNTRY_MAP[s.country];
+  const place = currentCity(s);
+  const nation = currentNation(s);
+  const away = nation.sym !== 'SR$';
   const tie = localTie() as Currency | null;
   const rate = localRate(); // SR$ por 1 unidade local
   // moedas que dá para comprar aqui: todas menos a própria moeda local
@@ -425,10 +428,10 @@ export function CambioApp() {
   return (
     <>
       <div className="notice info small">
-        📍 Você está em <b>{country.city}</b>: a moeda local é o <b>{country.currency}</b>.
-        {s.country !== 'solara' && <> Seu saldo e seu patrimônio em {sym} ficam fixos (a moeda da casa foi fixada na chegada, a {num(rate, dec(rate))} SR$ por {sym}); o que muda todo dia é o câmbio com as outras moedas.</>} As cotações abaixo estão em {sym}.
+        📍 Você está em <b>{place.name}</b> ({nation.short}): a moeda local é o <b>{nation.curName}</b>.
+        {away && <> Seu saldo e seu patrimônio em {sym} ficam fixos (a moeda da casa foi fixada na chegada, a {num(rate, dec(rate))} SR$ por {sym}); o que muda todo dia é o câmbio com as outras moedas.</>} As cotações abaixo estão em {sym}.
       </div>
-      {s.country !== 'solara' && <HomeCurrency />}
+      {away && <HomeCurrency />}
       <div className="col" style={{ gap: 6 }}>
         {list.map((c) => {
           const v = s.market.fx[c] / rate;
@@ -527,7 +530,7 @@ function HomeCurrency() {
           SR$ → {sym}
         </button>
       </div>
-      <div className="tiny muted">Ao voltar para Solara, os SR$ guardados voltam a ser dinheiro comum.</div>
+      <div className="tiny muted">{localize('Ao voltar para Solara, os SR$ guardados voltam a ser dinheiro comum.')}</div>
     </section>
   );
 }

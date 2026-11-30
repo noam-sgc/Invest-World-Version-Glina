@@ -25,7 +25,8 @@ import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../
 import { INTL_COTA_COMPANIES, NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, FACTORY, productsOf, withProducts, customProductDef, OWN_POINT_UPKEEP, type CustomProduct, type PointMode, type ProductionMode } from '../data/company';
 import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { lotLevel } from '../data/progression';
-import { COUNTRY_MAP } from '../data/countries';
+import { currentNation, econOf, econOfBorn, hubCity, nationOfCity } from '../data/places';
+import { CITY_MAP } from '../data/worldAtlas';
 import { setLocalCurrency } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
@@ -91,6 +92,10 @@ export interface GameState {
   track: Track;
   /** república de casa (a primeira escolhida): as atividades nacionais acontecem nela; as dos outros países são internacionais */
   homeCountry?: CountryId;
+  /** cidade do atlas em que a pessoa está (o país abaixo é só o visual 3D) */
+  city?: string;
+  /** nação escolhida como casa (qualquer uma das do atlas) */
+  homeNation?: string;
   /** atividades dos países concluídas (id → escolheu a melhor opção?) */
   countryDone?: Record<string, boolean>;
   /** cotação travada da moeda da casa (SR$ por 1 unidade local): definida ao chegar na cidade, não oscila durante a estadia */
@@ -186,6 +191,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (!(p as Partial<GameState>).track) (p as Partial<GameState>).track = 'internacional'; // saves antigos tinham tudo liberado
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
   if (!p.homeCountry && p.country) p.homeCountry = p.country as CountryId;
+  if (!p.homeNation && p.homeCountry) p.homeNation = nationOfCity(hubCity(p.homeCountry as CountryId)).name;
+  if (!p.city && p.country) p.city = hubCity(p.country as CountryId).id;
   if (!p.countryDone) p.countryDone = {};
   // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
   if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
@@ -242,6 +249,8 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'naciona
   track,
   homeRate: 1,
   homeCountry: undefined,
+  homeNation: undefined,
+  city: undefined,
   guideDone: [],
   countryDone: {},
   country: DEFAULT_COUNTRY,
@@ -313,13 +322,24 @@ export const priceBRL = (s: Pick<GameState, 'market'>, assetId: string) => {
  * Cotação do dia da moeda local de um país (quantos SR$ vale 1 unidade).
  * Moedas que acompanham uma moeda internacional usam a cotação do mercado; as outras oscilam sozinhas.
  */
-export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: CountryId): number {
-  const fx = COUNTRY_MAP[country]?.fx;
-  if (!fx || country === 'solara') return 1;
-  if (fx.tie) return s.market.fx[fx.tie] ?? fx.base;
-  const seed = country.length * 1.7 + country.charCodeAt(0) / 20;
+/** preço de referência e custo dos produtos seguem a economia da nação (renda × custo de vida) */
+const scaleDef = <T extends { unitCost: number; refPrice: number }>(d: T, ec: { inc: number; cost: number }): T => ({ ...d, unitCost: Math.round(d.unitCost * ec.cost * 100) / 100, refPrice: Math.round(d.refPrice * ec.inc * 100) / 100 });
+
+/** a moeda do ativo é a mesma que a cidade usa? Então se paga com o saldo comum, sem câmbio nem spread */
+const isLocalCur = (s: GameState, cur?: string | null) => !!cur && currentNation(s).tie === cur;
+const lrate = (s: GameState) => s.homeRate ?? 1;
+
+export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: CountryId, cityId?: string): number {
+  const nation = cityId && CITY_MAP[cityId] ? nationOfCity(CITY_MAP[cityId]) : nationOfCity(hubCity(country));
+  return nationRate(s, nation);
+}
+
+export function nationRate(s: Pick<GameState, 'market' | 'day'>, nation: { sym: string; base: number; tie?: 'USD' | 'EUR' | 'GBP' | 'JPY'; name: string }): number {
+  if (nation.sym === 'SR$') return 1;
+  if (nation.tie) return s.market.fx[nation.tie] ?? nation.base;
+  const seed = nation.name.length * 1.7 + nation.name.charCodeAt(0) / 20;
   const d = s.day;
-  return fx.base * (1 + 0.07 * Math.sin(d / 11 + seed) + 0.035 * Math.sin(d / 4.3 + seed * 2) + 0.015 * Math.sin(d * 1.3 + seed));
+  return nation.base * (1 + 0.07 * Math.sin(d / 11 + seed) + 0.035 * Math.sin(d / 4.3 + seed * 2) + 0.015 * Math.sin(d * 1.3 + seed));
 }
 
 export const fxBid = (s: Pick<GameState, 'market'>, c: Currency) => s.market.fx[c] * (1 - FX_SPREAD / 2); // casa compra de você
@@ -386,6 +406,7 @@ export interface GameActions {
   setProfile: (p: Profile) => void;
   setMode: (m: JourneyMode) => void;
   setCountry: (c: CountryId) => void;
+  setCity: (id: string) => void;
   tick: (days?: number) => NewsItem | null;
   addXp: (n: number) => void;
   award: (id: string) => boolean;
@@ -485,7 +506,7 @@ export const useGame = create<GameState & GameActions>()(
       setTutorialDone: (v) => set({ tutorialDone: v }),
       exchangeHome: (buy, amount) => {
         const s = get();
-        if (s.country === 'solara') return fail('Aqui o Real Solario já é a moeda local.');
+        if (currentNation(s).sym === 'SR$') return fail('Aqui o Real Solario já é a moeda local.');
         if (amount <= 0) return fail('Escolha um valor.');
         if (buy) {
           if (s.cash < amount) return fail('Saldo insuficiente.');
@@ -509,7 +530,7 @@ export const useGame = create<GameState & GameActions>()(
           return ok(`Comprado com seu saldo na moeda de origem: sem pagar câmbio de novo!`);
         }
         // na cidade cuja moeda é a do produto, não há câmbio (nem spread)
-        const same = COUNTRY_MAP[s.country]?.fx.tie === currency;
+        const same = currentNation(s).tie === currency;
         return get().buyItem(name, 'Importados', price * (same ? s.market.fx[currency] : fxAsk(s, currency)), false, false);
       },
       buyLot: (id) => {
@@ -561,27 +582,33 @@ export const useGame = create<GameState & GameActions>()(
       setGuideOff: (off) => set({ guideOff: off }),
       setProfile: (p) => set({ profile: p }),
       setMode: (m) => set({ mode: m }),
-      setCountry: (country) => {
+      setCountry: (country) => get().setCity(hubCity(country).id),
+      setCity: (cityId) => {
         const s = get();
-        if (country === 'solara' && (s.homeCash ?? 0) > 0) {
+        const city = CITY_MAP[cityId];
+        if (!city) return;
+        const nation = nationOfCity(city);
+        const country = nation.theme;
+        if (nation.sym === 'SR$' && (s.homeCash ?? 0) > 0) {
           // de volta para casa: o SR$ guardado volta a ser dinheiro comum
           set({ cash: s.cash + (s.homeCash ?? 0), homeCash: 0 });
         }
-        // a primeira república escolhida vira a de casa
-        if (!get().homeCountry) set({ homeCountry: country });
+        // a primeira cidade escolhida define a nação de casa
+        if (!get().homeCountry) set({ homeCountry: country, homeNation: nation.name, ...(s.started && !s.journey?.done ? { cash: Math.round(get().cash * econOf(nation.name).inc * 100) / 100 } : {}) });
         const cashNow = get().cash;
-        if (s.started && s.country && s.country !== country && cashNow > 0) {
+        const prevNation = s.country ? currentNation(s) : null;
+        if (s.started && s.homeCountry && prevNation && prevNation.name !== nation.name && cashNow > 0) {
           // viajar troca o dinheiro para a moeda local da nova cidade, com custo de câmbio
           const fee = Math.round(cashNow * 0.01 * 100) / 100;
-          set({ country, cash: cashNow - fee });
-          const rate = localRateOf(s, country);
-          get().tx(`Câmbio na viagem para ${COUNTRY_MAP[country].city}: 1 ${COUNTRY_MAP[country].symbol} = SR$ ${rate.toFixed(rate < 0.1 ? 4 : 3)} (1% de taxa)`, -fee, 'cambio');
-        } else set({ country });
+          set({ country, city: cityId, cash: cashNow - fee });
+          const rate = nationRate(s, nation);
+          get().tx(`Câmbio na viagem para ${city.name}: 1 ${nation.sym} = SR$ ${rate.toFixed(rate < 0.1 ? 4 : 3)} (1% de taxa)`, -fee, 'cambio');
+        } else set({ country, city: cityId });
         const g = get();
         // a moeda da casa vira a da cidade: a cotação é travada na chegada, então o seu saldo e o seu patrimônio
         // na moeda local ficam fixos; o que oscila é o câmbio com as outras moedas
-        if (s.country !== country || !g.homeRate) set({ homeRate: localRateOf(g, country) });
-        setLocalCurrency(COUNTRY_MAP[country].symbol, get().homeRate ?? 1, COUNTRY_MAP[country].fx.tie ?? null, COUNTRY_MAP[country].currency);
+        if (!prevNation || prevNation.name !== nation.name || !g.homeRate) set({ homeRate: nationRate(g, nation) });
+        setLocalCurrency(nation.sym, get().homeRate ?? 1, nation.tie ?? null, nation.curName);
       },
 
       tick: (days = 1) => {
@@ -673,6 +700,15 @@ export const useGame = create<GameState & GameActions>()(
         if (!d) return fail('Título não encontrado.');
         if (amount < d.minAmount) return fail(`Aplicação mínima: ${d.minAmount}.`);
         if (d.currency && s.track !== 'internacional') return fail('Títulos em moeda estrangeira fazem parte do Investimento Internacional.');
+        if (d.currency && isLocalCur(s, d.currency)) {
+          if (s.cash < amount * lrate(s)) return fail('Saldo insuficiente.');
+          set({
+            cash: s.cash - amount * lrate(s),
+            fixedIncome: [...s.fixedIncome, { id: uid(), defId, principal: amount, value: amount, startDay: s.day }],
+          });
+          get().tx(`Aplicação em ${d.name} (${amount.toFixed(2)} ${CURRENCY_SYMBOL[d.currency]}, moeda local)`, -amount * lrate(s), 'investimento');
+          return ok('Aplicação realizada com a moeda local!');
+        }
         if (d.currency) {
           if (s.fxBalance[d.currency] < amount) return fail(`Saldo insuficiente em ${CURRENCY_SYMBOL[d.currency]}. Converta no Câmbio primeiro.`);
           set({
@@ -701,7 +737,10 @@ export const useGame = create<GameState & GameActions>()(
         const gain = Math.max(0, h.value - h.principal);
         const tax = d.taxFree ? 0 : gain * (elapsed < 180 ? 0.225 : elapsed < 360 ? 0.2 : 0.175);
         const net = h.value - tax;
-        if (d.currency) {
+        if (d.currency && isLocalCur(s, d.currency)) {
+          set({ cash: s.cash + net * lrate(s), fixedIncome: s.fixedIncome.filter((x) => x.id !== holdingId) });
+          get().tx(`Resgate de ${d.name} (${net.toFixed(2)} ${CURRENCY_SYMBOL[d.currency]}, moeda local)`, net * lrate(s), 'resgate');
+        } else if (d.currency) {
           set({ fxBalance: { ...s.fxBalance, [d.currency]: s.fxBalance[d.currency] + net }, fixedIncome: s.fixedIncome.filter((x) => x.id !== holdingId) });
           get().tx(`Resgate de ${d.name} (${net.toFixed(2)} ${CURRENCY_SYMBOL[d.currency]})`, 0, 'resgate');
         } else {
@@ -719,6 +758,20 @@ export const useGame = create<GameState & GameActions>()(
         if (a.market !== 'BR' && s.track !== 'internacional') return fail('Ativos de outros países fazem parte do Investimento Internacional. Na modalidade Nacional você investe no mercado local.');
         const local = s.market.prices[id];
         const fee = tradeFee(local * qty); // taxa de negociação da Bolsa (emolumentos)
+        if (a.currency !== 'BRL' && isLocalCur(s, a.currency)) {
+          // é a moeda da cidade: paga com o saldo comum, pela cotação da casa
+          const cost = local * qty + fee;
+          const cashCost = cost * lrate(s);
+          if (s.cash < cashCost) return fail('Saldo insuficiente.');
+          const pos = s.positions[id] ?? { qty: 0, avgPrice: 0 };
+          const brlPrice = priceBRL(s, id);
+          set({
+            cash: s.cash - cashCost,
+            positions: { ...s.positions, [id]: { qty: pos.qty + qty, avgPrice: (pos.avgPrice * pos.qty + brlPrice * qty) / (pos.qty + qty) } },
+          });
+          get().tx(`Compra de ${qty} ${a.ticker} (${cost.toFixed(2)} ${CURRENCY_SYMBOL[a.currency]}, moeda local)`, -cashCost, 'investimento');
+          return ok(`Compra de ${qty} ${a.ticker} realizada com a moeda local!`);
+        }
         if (a.currency !== 'BRL') {
           const cost = local * qty + fee;
           if (s.fxBalance[a.currency] < cost) return fail(`Você precisa de ${cost.toFixed(2)} em ${CURRENCY_SYMBOL[a.currency]} fictícios. Converta no Centro de Câmbio.`);
@@ -751,7 +804,10 @@ export const useGame = create<GameState & GameActions>()(
         if (pos.qty === qty) delete positions[id];
         else positions[id] = { ...pos, qty: pos.qty - qty };
         const net = local * qty - tradeFee(local * qty); // desconta a taxa de negociação da Bolsa
-        if (a.currency !== 'BRL') {
+        if (a.currency !== 'BRL' && isLocalCur(s, a.currency)) {
+          set({ positions, cash: s.cash + net * lrate(s) });
+          get().tx(`Venda de ${qty} ${a.ticker} (${net.toFixed(2)} ${CURRENCY_SYMBOL[a.currency]}, moeda local, já sem a taxa da Bolsa)`, net * lrate(s), 'resgate');
+        } else if (a.currency !== 'BRL') {
           set({ positions, fxBalance: { ...s.fxBalance, [a.currency]: s.fxBalance[a.currency] + net } });
           get().tx(`Venda de ${qty} ${a.ticker} (${net.toFixed(2)} ${CURRENCY_SYMBOL[a.currency]}, já sem a taxa da Bolsa)`, 0, 'resgate');
         } else {
@@ -794,7 +850,8 @@ export const useGame = create<GameState & GameActions>()(
         const s = get();
         const seg = SEGMENT_MAP[segment];
         if (custom && !custom.name.trim()) return fail('Dê um nome ao seu produto ou serviço.');
-        const prod = custom ? customProductDef(custom) : PRODUCTS[segment]?.find((p) => p.name === productName) ?? { name: productName?.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 1 };
+        const ec = econOf(currentNation(s).name);
+        const prod = scaleDef(custom ? customProductDef(custom) : PRODUCTS[segment]?.find((p) => p.name === productName) ?? { name: productName?.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 1 }, ec);
         const mode = PRODUCTION[production];
         const unitCost = Math.round(prod.unitCost * mode.costMult * 100) / 100;
         const pm: PointMode = point?.mode ?? 'aluguel';
@@ -807,7 +864,7 @@ export const useGame = create<GameState & GameActions>()(
         const pointCost = pm === 'aluguel' ? loc.cost : pm === 'proprio' ? loc.buyPrice : BUILD_COST;
         const extraDefs = extras.slice(0, FACTORY.maxProducts - 1).map((x) => {
           if (x.custom && !x.custom.name.trim()) return null;
-          const def = x.custom ? customProductDef(x.custom) : PRODUCTS[segment]?.find((p) => p.name === x.name) ?? { name: x.name.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 0.9 };
+          const def = scaleDef(x.custom ? customProductDef(x.custom) : PRODUCTS[segment]?.find((p) => p.name === x.name) ?? { name: x.name.trim() || seg.product, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 0.9 }, ec);
           const m = PRODUCTION[x.production];
           return { def, m, production: x.production, custom: !!x.custom, unitCost: Math.round(def.unitCost * m.costMult * 100) / 100 };
         });
@@ -838,7 +895,7 @@ export const useGame = create<GameState & GameActions>()(
           cotaPrice: 0,
           cotaHistory: [],
           shareholders: [],
-          bornIn: s.country,
+          bornIn: currentNation(s).name,
           point: pm === 'aluguel' ? { mode: 'aluguel', value: 0 } : { mode: 'proprio', value: pm === 'proprio' ? loc.buyPrice : BUILD_COST, ...(lot ? { lotId: lot.id } : {}) },
         };
         company.products = [
@@ -897,7 +954,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!name) return fail('Dê um nome ao produto.');
         if (list.some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail('Esse produto já está no seu catálogo.');
         const seg = SEGMENT_MAP[c.segment];
-        const base = custom ? customProductDef({ ...custom, name }) : PRODUCTS[c.segment]?.find((p) => p.name === name) ?? { name, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 0.9 };
+        const base = scaleDef(custom ? customProductDef({ ...custom, name }) : PRODUCTS[c.segment]?.find((p) => p.name === name) ?? { name, unitCost: seg.unitCost, refPrice: seg.refPrice, demand: 0.9 }, econOfBorn(c.bornIn));
         const mode = PRODUCTION[production];
         if (c.cash < mode.setup) return fail(`A empresa precisa de ${mode.setup.toFixed(2)} no caixa para montar a fábrica deste produto.`);
         const unitCost = Math.round(base.unitCost * mode.costMult * 100) / 100;
@@ -1137,7 +1194,8 @@ export const useGame = create<GameState & GameActions>()(
         const name = productName.trim() || cur.name;
         if (name !== cur.name && list.some((x) => x.id !== cur.id && x.name === name)) return fail('Esse produto já está no catálogo.');
         const curBase = cur.custom ? cur.unitCost / PRODUCTION[cur.production ?? 'fornecedor'].costMult : seg.unitCost;
-        const prod = PRODUCTS[c.segment]?.find((p) => p.name === name) ?? { name, unitCost: curBase, refPrice: cur.refPrice ?? seg.refPrice, demand: cur.demand ?? 1 };
+        const found = PRODUCTS[c.segment]?.find((p) => p.name === name);
+        const prod = found ? scaleDef(found, econOfBorn(c.bornIn)) : { name, unitCost: curBase, refPrice: cur.refPrice ?? seg.refPrice, demand: cur.demand ?? 1 };
         const mode = PRODUCTION[production];
         const needsSetup = production === 'propria' && cur.production !== 'propria';
         const setup = needsSetup ? mode.setup : 0;
@@ -1223,7 +1281,9 @@ export const useGame = create<GameState & GameActions>()(
         const cur = l.currency;
         if (cur) {
           if (s.track !== 'internacional') return fail('O Mercado de Cotas Internacional faz parte da modalidade Investimento Internacional.');
-          if ((s.fxBalance[cur] ?? 0) < cost) return fail(`Você precisa de ${cost.toFixed(2)} ${CURRENCY_SYMBOL[cur]}. Compre essa moeda no Câmbio primeiro.`);
+          if (isLocalCur(s, cur)) {
+            if (s.cash < cost * lrate(s)) return fail('Saldo insuficiente.');
+          } else if ((s.fxBalance[cur] ?? 0) < cost) return fail(`Você precisa de ${cost.toFixed(2)} ${CURRENCY_SYMBOL[cur]}. Compre essa moeda no Câmbio primeiro.`);
         } else if (s.cash < cost) return fail('Saldo insuficiente.');
         const holdings = [...s.cotaHoldings];
         const idx = holdings.findIndex((h) => h.companyId === companyId);
@@ -1236,7 +1296,7 @@ export const useGame = create<GameState & GameActions>()(
         if (si >= 0) shareholders[si] = { ...shareholders[si], qty: shareholders[si].qty + qty };
         else shareholders.push({ id: 'me', name: s.profile.name, qty });
         set({
-          ...(cur ? { fxBalance: { ...s.fxBalance, [cur]: s.fxBalance[cur] - cost } } : { cash: s.cash - cost }),
+          ...(cur && !isLocalCur(s, cur) ? { fxBalance: { ...s.fxBalance, [cur]: s.fxBalance[cur] - cost } } : { cash: s.cash - cost * (cur ? lrate(s) : 1) }),
           cotaHoldings: holdings,
           cotaMarket: s.cotaMarket.map((x) => (x.id === companyId ? { ...x, available: x.available - qty, shareholders } : x)),
         });
@@ -1254,7 +1314,7 @@ export const useGame = create<GameState & GameActions>()(
         const shareholders = l.shareholders.map((x) => (x.id === 'me' ? { ...x, qty: x.qty - qty } : x)).filter((x) => x.qty > 0);
         const cur2 = l.currency;
         set({
-          ...(cur2 ? { fxBalance: { ...s.fxBalance, [cur2]: s.fxBalance[cur2] + price * qty } } : { cash: s.cash + price * qty }),
+          ...(cur2 && !isLocalCur(s, cur2) ? { fxBalance: { ...s.fxBalance, [cur2]: s.fxBalance[cur2] + price * qty } } : { cash: s.cash + price * qty * (cur2 ? lrate(s) : 1) }),
           cotaHoldings: holdings,
           cotaMarket: s.cotaMarket.map((x) => (x.id === companyId ? { ...x, available: x.available + qty, shareholders } : x)),
         });
@@ -1530,7 +1590,7 @@ function simulateCompany(c: Company, day: number, demandMod: number, fx?: Record
   let revenue = 0;
   let cogs = 0;
   let sales = 0;
-  let fixed = seg.rent * loc.rentMult * (c.point?.mode === 'proprio' ? OWN_POINT_UPKEEP : 1);
+  let fixed = seg.rent * loc.rentMult * (c.point?.mode === 'proprio' ? OWN_POINT_UPKEEP : 1) * econOfBorn(c.bornIn).cost;
   const products = list.map((p) => {
     // fábrica: transforma a matéria-prima já paga em produto pronto, até a capacidade do dia
     let stock = p.stock;

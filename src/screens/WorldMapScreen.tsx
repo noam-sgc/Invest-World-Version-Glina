@@ -4,17 +4,12 @@ import LumeGlobe from '../components/LumeGlobe';
 import { ASSET_MAP, EXCHANGES, EXCHANGE_OF } from '../data/assets';
 import { COUNTRY_MAP, type Country } from '../data/countries';
 import { CITIES, CITY_MAP } from '../data/worldAtlas';
+import { currentCity, econOf, nationOfCity } from '../data/places';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 import { fxMoney, money } from '../utils';
 
-const PALETTE = ['#16a34a', '#facc15', '#2563eb', '#dc2626', '#7c3aed', '#0891b2', '#f97316', '#e5e7eb', '#0f172a', '#db2777'];
-const hashStr = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11);
-const flagOf = (country: string): [string, string, string] => {
-  const h = hashStr(country);
-  return [PALETTE[h % 10], PALETTE[(h >> 3) % 10], PALETTE[(h >> 6) % 10]];
-};
 
 function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] }; size?: number }) {
   return (
@@ -27,20 +22,24 @@ function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] 
 }
 
 const RISK_CHIP = { baixo: 'green', médio: 'yellow', alto: 'red' } as const;
-const MARKET_NAME = { BR: 'Real Solario (SR$)', EUA: 'Dólar Siliciano (SD$)', EUROPA: 'Euro Valoriano (EV€) ou Libra Boreal (LB£)', ASIA: 'Iene Zefírio (Z¥)' } as const;
 
 /** Planeta Lume: um mundo com a geografia do nosso, mas com países, cidades, bolsas e empresas de nomes fictícios. */
 export default function WorldMapScreen() {
   const current = useGame((s) => s.country);
   const track = useGame((s) => s.track);
   const market = useGame((s) => s.market);
-  const homeCity = CITIES.find((c) => c.hub === current)?.id ?? 'porto-solar';
+  const cityNow = useGame((s) => s.city);
+  const started = useGame((s) => s.started);
+  const homeCity = currentCity({ country: current, city: cityNow }).id;
   const [sel, setSel] = useState<string>(homeCity);
   const [travel, setTravel] = useState(false);
   const [flat, setFlat] = useState(false);
   const [q, setQ] = useState('');
   const [countryF, setCountryF] = useState('');
   const city = CITY_MAP[sel];
+  const nation = nationOfCity(city);
+  const eco = econOf(nation.name);
+  const ratio = eco.inc / eco.cost;
   const hubCountry = city.hub ? COUNTRY_MAP[city.hub] : null;
   const countries = useMemo(() => [...new Set(CITIES.map((c) => c.country))].sort((a, b) => a.localeCompare(b)), []);
   const list = useMemo(() => {
@@ -49,13 +48,12 @@ export default function WorldMapScreen() {
   }, [q, countryF]);
   const ex = EXCHANGES[city.exch];
   const ids = [...city.companies.map((c) => c.ticker), ...city.assets];
-  const flag = hubCountry?.flag ?? flagOf(city.country);
+  const flag = nation.flag;
 
   const go = () => {
-    if (!city.hub) return;
     setTravel(true);
     setTimeout(() => {
-      useGame.getState().setCountry(city.hub!);
+      useGame.getState().setCity(city.id);
       const ui = useUI.getState();
       ui.enterBuilding(null);
       ui.go('world');
@@ -99,7 +97,7 @@ export default function WorldMapScreen() {
               {!list.length && <span className="small muted">Nenhuma cidade encontrada.</span>}
             </div>
             <div className="tiny muted" style={{ padding: '0 10px 8px' }}>
-              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades para morar e jogar · 🟢 Solara 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, mas países, cidades, bolsas, moedas e empresas são fictícios.
+              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Solara 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, mas países, cidades, bolsas, moedas e empresas são fictícios.
             </div>
           </div>
           <div className="panel col country-card">
@@ -126,10 +124,25 @@ export default function WorldMapScreen() {
                 </div>
               </>
             ) : (
-              <p className="small" style={{ margin: 0 }}>
-                {city.name} fica em <b>{city.country}</b>. Você ainda não mora aqui, mas pode conhecer a economia da cidade e investir nas empresas dela pela Bolsa. A bolsa de {city.name} negocia em {MARKET_NAME[city.market]}.
-              </p>
+              <>
+                <p className="small" style={{ margin: 0 }}>
+                  {city.name} fica em <b>{city.country}</b>, uma nação de economia forte em {nation.sectors.slice(0, 3).join(', ').toLowerCase() || 'serviços'}. Você pode viajar para lá, jogar na cidade em 3D e investir nas empresas dela.
+                </p>
+                <div className="row wrap" style={{ gap: 6 }}>
+                  <span className="chip purple">💱 {nation.curName} ({nation.sym})</span>
+                  <span className="chip blue">🏙️ {nation.cityIds.length} cidade(s) no atlas</span>
+                </div>
+              </>
             )}
+            <div className="card-light small">
+              <div className="bold">⚖️ Ganho × gasto em {nation.short}</div>
+              <div className="row wrap" style={{ gap: 6, margin: '4px 0' }}>
+                <span className="chip green">💼 Renda ×{eco.inc.toFixed(1)}</span>
+                <span className="chip yellow">🛒 Custo de vida ×{eco.cost.toFixed(1)}</span>
+                <span className={`chip ${ratio >= 1.2 ? 'green' : ratio >= 0.95 ? 'blue' : 'red'}`}>Sobra ×{ratio.toFixed(2)}</span>
+              </div>
+              <div className="tiny muted">Comparado com Solara (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>
+            </div>
             {ex && (
               <div className="card-light small">
                 <div className="bold">📈 {ex.name} ({ex.code})</div>
@@ -174,13 +187,10 @@ export default function WorldMapScreen() {
                   : <>Empresas de países diferentes pagam em moedas diferentes: o <b>câmbio</b> entra na conta do seu ganho. Compare antes de investir!</>}
               </div>
             </div>
-            {city.hub ? (
-              <button className="btn yellow big block" disabled={travel} onClick={go}>
-                {travel ? `✈️ Viajando para ${city.name}…` : city.hub === current ? `Voltar a ${city.name}` : `Viajar para ${city.name}`}
-              </button>
-            ) : (
-              <div className="notice dark small">🧭 Para morar e jogar numa cidade em 3D, escolha uma das cidades com ⭐. As outras você explora aqui e investe pelas bolsas.</div>
-            )}
+            <button className="btn yellow big block" disabled={travel} onClick={go}>
+              {travel ? `✈️ Viajando para ${city.name}…` : city.id === homeCity ? `Entrar em ${city.name}` : started ? `Viajar para ${city.name}` : `Morar em ${city.name}`}
+            </button>
+            {!started && <div className="notice dark small">🏠 A nação da primeira cidade que você escolher vira o seu <b>país de casa</b>: o modo Nacional usa a moeda e a economia dela.</div>}
           </div>
         </div>
       </div>

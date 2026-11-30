@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { COUNTRY_MAP, type CountryId } from '../../data/countries';
-import { FOREIGN_IDS, foreignActivities, homeProductName, nationalActivities, priceExercise, type Activity } from '../../data/countryActivities';
+import { COUNTRY_MAP } from '../../data/countries';
+import { foreignActivities, foreignKeys, homeProductName, nationByKey, nationalActivities, placeKey, priceExercise, type Activity } from '../../data/countryActivities';
+import { currentNation, homeNationOf } from '../../data/places';
+import { CITIES } from '../../data/worldAtlas';
 import { useGame } from '../../store/game';
 import { toast, useUI } from '../../store/ui';
 import { money, num } from '../../utils';
@@ -8,22 +10,25 @@ import { money, num } from '../../utils';
 /** Passaporte: atividades do SEU país (nacionais) separadas das dos países do EXTERIOR (internacionais). */
 export function PassaporteApp() {
   const s = useGame();
-  const home = (s.homeCountry ?? 'solara') as CountryId;
-  const [tab, setTab] = useState<'casa' | 'fora'>(s.country === home ? 'casa' : 'fora');
-  const [sel, setSel] = useState<CountryId | null>(s.country !== home ? (s.country as CountryId) : null);
+  const home = homeNationOf(s);
+  const here = currentNation(s);
+  const atHome = here.name === home.name;
+  const [tab, setTab] = useState<'casa' | 'fora'>(atHome ? 'casa' : 'fora');
+  const [sel, setSel] = useState<string | null>(!atHome ? placeKey(here) : null);
   const done = s.countryDone ?? {};
-  const national = useMemo(() => nationalActivities(home, s), [home, s.market.selic, s.market.inflation]); // eslint-disable-line react-hooks/exhaustive-deps
-  const foreign = FOREIGN_IDS.filter((id) => id !== home);
+  const national = useMemo(() => nationalActivities(home, s), [home.name, s.market.selic, s.market.inflation]); // eslint-disable-line react-hooks/exhaustive-deps
+  const foreign = foreignKeys(home);
   const nDone = national.filter((a) => done[a.id] !== undefined).length;
-  const hc = COUNTRY_MAP[home];
+  const homeCity = cityName(home.name, true);
+  const hereCity = CITIES.find((c) => c.id === (s.city ?? ''))?.name ?? cityName(here.name);
 
   return (
     <div className="col" style={{ gap: 10 }}>
       <section className="card-light" aria-label="Seu passaporte" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
         <div className="tiny bold" style={{ opacity: 0.85 }}>PASSAPORTE</div>
         <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 19 }}>{s.profile.name}</div>
-        <div className="small">🏠 País de casa: <b>{hc.name}</b> · {hc.city} · {hc.currency}</div>
-        <div className="small">📍 Agora em: <b>{COUNTRY_MAP[s.country].city}</b>{s.country === home ? ' (em casa)' : ' (no exterior)'}</div>
+        <div className="small">🏠 País de casa: <b>{home.name}</b> · {homeCity} · {home.curName}</div>
+        <div className="small">📍 Agora em: <b>{hereCity}</b> ({here.short}){atHome ? ' · em casa' : ' · no exterior'}</div>
       </section>
       <div className="tabs" role="tablist" aria-label="Atividades">
         <button role="tab" aria-selected={tab === 'casa'} className={`tab ${tab === 'casa' ? 'active' : ''}`} onClick={() => { setTab('casa'); setSel(null); }}>
@@ -37,16 +42,16 @@ export function PassaporteApp() {
       {tab === 'casa' && (
         <>
           <div className="notice info small">
-            🏠 <b>Atividades nacionais</b>: acontecem em {hc.name}, a república que você escolheu. Aqui o foco é o seu país: reserva, setores da economia, importados, empresa e bolsa locais.
+            🏠 <b>Atividades nacionais</b>: acontecem em {home.name}, a nação que você escolheu. Aqui o foco é o seu país: reserva, setores da economia, importados, empresa e bolsa locais.
           </div>
-          {s.country !== home && (
+          {!atHome && (
             <div className="notice warn small col" style={{ gap: 4 }}>
-              <span>Você está fora de casa. Volte a {hc.city} para fazer as atividades nacionais.</span>
+              <span>Você está fora de casa. Volte a {homeCity} para fazer as atividades nacionais.</span>
               <button className="btn xs yellow" onClick={() => useUI.getState().go('worldmap')}>🌍 Abrir o Planeta Lume</button>
             </div>
           )}
           {national.map((a) => (
-            <ActivityCard key={a.id} a={a} present={s.country === home} />
+            <ActivityCard key={a.id} a={a} present={atHome} />
           ))}
         </>
       )}
@@ -60,15 +65,15 @@ export function PassaporteApp() {
                 ✈️ <b>Atividades internacionais</b>: cada país do exterior tem as suas próprias (um cenário local, uma comparação de preços com o câmbio do dia e uma missão). Viaje até lá para fazê-las.
               </div>
               {foreign.map((id) => {
-                const c = COUNTRY_MAP[id];
+                const c = nationByKey(id);
                 const acts = foreignActivities(id);
                 const d = acts.filter((x) => done[x.id] !== undefined).length;
                 return (
                   <button key={id} className="list-item" onClick={() => setSel(id)}>
                     <div className="asset-logo" style={{ background: `linear-gradient(90deg, ${c.flag[0]} 33%, ${c.flag[1]} 33% 66%, ${c.flag[2]} 66%)`, width: 40, height: 28, borderRadius: 6 }} aria-hidden="true" />
                     <div className="grow" style={{ minWidth: 0 }}>
-                      <div className="bold small">{c.name} {s.country === id && <span className="chip green">você está aqui</span>}</div>
-                      <div className="tiny muted">{c.city} · {c.sectors.slice(0, 2).join(', ')} · {c.currency}</div>
+                      <div className="bold small">{c.name} {here.name === c.name && <span className="chip green">você está aqui</span>}</div>
+                      <div className="tiny muted">{cityName(c.name, true)}{c.cityIds.length > 1 ? ` e mais ${c.cityIds.length - 1}` : ''} · {c.sectors.slice(0, 2).join(', ')} · {c.curName}</div>
                     </div>
                     <div className="right small bold">{d}/3</div>
                   </button>
@@ -83,23 +88,30 @@ export function PassaporteApp() {
   );
 }
 
-function ForeignCountry({ id, onBack }: { id: CountryId; onBack: () => void }) {
-  const country = useGame((s) => s.country);
-  const c = COUNTRY_MAP[id];
+function cityName(nationName: string, main = false): string {
+  const cs = CITIES.filter((c) => c.country === nationName);
+  return (main ? cs.find((c) => c.hub) ?? cs[0] : cs[0])?.name ?? nationName;
+}
+
+function ForeignCountry({ id, onBack }: { id: string; onBack: () => void }) {
+  const s = useGame();
+  const n = nationByKey(id);
+  const hub = n.hub ? COUNTRY_MAP[n.hub] : null;
   const acts = foreignActivities(id);
-  const here = country === id;
+  const here = currentNation(s).name === n.name;
+  const cities = CITIES.filter((c) => c.country === n.name);
   return (
     <div className="col" style={{ gap: 8 }}>
       <button className="btn xs light" style={{ alignSelf: 'flex-start' }} onClick={onBack}>← Países do exterior</button>
-      <section className="card-light col" style={{ gap: 4, borderLeft: `6px solid ${c.flag[0]}` }}>
-        <div className="bold">{c.name}</div>
-        <div className="small">{c.city} · {c.continent} · “{c.motto}”</div>
-        <div className="tiny muted">{c.description}</div>
-        <div className="tiny">Moeda: <b>{c.currency}</b> · Risco {c.risk} · Setores: {c.sectors.join(', ')}</div>
+      <section className="card-light col" style={{ gap: 4, borderLeft: `6px solid ${n.flag[0]}` }}>
+        <div className="bold">{n.name}</div>
+        <div className="small">{cities.map((c) => c.name).join(' · ')}{hub ? ` · ${hub.continent} · “${hub.motto}”` : ''}</div>
+        {hub && <div className="tiny muted">{hub.description}</div>}
+        <div className="tiny">Moeda: <b>{n.curName}</b>{hub ? ` · Risco ${hub.risk}` : ''} · Setores: {n.sectors.join(', ')}</div>
       </section>
       {!here && (
         <div className="notice warn small col" style={{ gap: 4 }}>
-          <span>Você precisa estar em {c.city} para fazer estas atividades.</span>
+          <span>Você precisa estar em {n.short} para fazer estas atividades.</span>
           <button className="btn xs yellow" onClick={() => useUI.getState().go('worldmap')}>✈️ Viajar pelo Planeta Lume</button>
         </div>
       )}
@@ -117,7 +129,7 @@ function ActivityCard({ a, present }: { a: Activity; present: boolean }) {
   const state = s.countryDone?.[a.id];
   const isDone = state !== undefined;
   const px = a.kind === 'precos' ? priceExercise(s, a.country) : null;
-  const c = COUNTRY_MAP[a.country];
+  const c = { city: cityName(nationByKey(a.country).name, true), symbol: nationByKey(a.country).sym };
 
   // missão aplicada: conclui sozinha quando o jogo confere
   useEffect(() => {

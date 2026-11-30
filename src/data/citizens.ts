@@ -146,7 +146,7 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'lu',
     name: 'Lu Andrade',
-    job: 'Dona da franquia McDonaldo’s',
+    job: 'Dona da franquia Big Lanche',
     avatar: av(9),
     profile: 'moderado',
     strategy: 'Reinvisto o lucro da lanchonete em melhorias e guardo uma parte em renda fixa para os meses fracos.',
@@ -154,7 +154,7 @@ export const CITIZENS: Citizen[] = [
     fixedIncome: 4000,
     holdings: [{ assetId: 'BURG', qty: 15 }, { assetId: 'VARJ3', qty: 40 }],
     cotas: [],
-    owns: ['Franquia McDonaldo’s'],
+    owns: ['Franquia Big Lanche'],
     lines: ['Preço baixo demais dá prejuízo; alto demais espanta cliente.', 'Lucro é receita menos custos. Faturar muito não é lucrar!', 'Toda decisão da lanchonete eu anoto no histórico.'],
   },
   {
