@@ -305,29 +305,52 @@ export const useNet = create<NetState>((set, get) => {
         startHeartbeat();
         return;
       }
-      try {
-        const Peer = await loadPeer();
-        await new Promise<void>((resolve, reject) => {
-          peer = new Peer(PREFIX + code, { debug: 0 });
-          peer.on('open', (id) => {
-            set({ myId: id, status: 'online' });
-            sysChat(`Sala ${code} criada! Envie o código para seus amigos.`);
-            resolve();
+      // o servidor público gratuito de conexão (PeerJS) às vezes está sobrecarregado: tenta até 3 vezes, com código novo
+      let lastErr: unknown = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        const useCode = attempt === 1 ? code : makeCode();
+        set({ status: 'connecting', room: useCode, error: null });
+        try {
+          const Peer = await loadPeer();
+          await new Promise<void>((resolve, reject) => {
+            const pr = new Peer(PREFIX + useCode, { debug: 0 });
+            peer = pr;
+            const to = setTimeout(() => reject({ type: 'timeout' }), 12000);
+            pr.on('open', (id) => {
+              clearTimeout(to);
+              set({ myId: id, status: 'online', room: useCode });
+              sysChat(`Sala ${useCode} criada! Envie o código para seus amigos.`);
+              resolve();
+            });
+            pr.on('connection', (c) => {
+              conns.set(c.peer, c);
+              wireConn(c);
+            });
+            // se a conexão com o servidor cair depois de aberta, reconecta sozinho
+            pr.on('disconnected', () => {
+              if (get().status === 'online' && peer === pr && !pr.destroyed) setTimeout(() => !pr.destroyed && pr.reconnect(), 1500);
+            });
+            pr.on('error', (err) => {
+              clearTimeout(to);
+              if (get().status === 'online') return; // erro de um colega: não derruba a sala
+              reject(err);
+            });
           });
-          peer.on('connection', (c) => {
-            conns.set(c.peer, c);
-            wireConn(c);
-          });
-          peer.on('error', (err) => {
-            set({ status: 'error', error: friendlyError(err) });
-            reject(err);
-          });
-          setTimeout(() => get().status === 'connecting' && reject(new Error('timeout')), 15000);
-        });
-        startHeartbeat();
-      } catch (e) {
-        set({ status: 'error', error: get().error ?? 'Não foi possível criar a sala. Verifique a internet ou use o modo local.' });
+          startHeartbeat();
+          return;
+        } catch (e) {
+          lastErr = e;
+          try {
+            peer?.destroy();
+          } catch {
+            /* ignora */
+          }
+          peer = null;
+          if ((e as { type?: string })?.type === 'browser-incompatible') break;
+          if (attempt < 3) await new Promise((r) => setTimeout(r, 1200 * attempt));
+        }
       }
+      set({ status: 'error', error: friendlyError(lastErr) });
     },
 
     join: async (rawCode, mode = 'p2p') => {
@@ -364,11 +387,11 @@ export const useNet = create<NetState>((set, get) => {
             set({ status: 'error', error: friendlyError(err) });
             reject(err);
           });
-          setTimeout(() => get().status === 'connecting' && (set({ status: 'error', error: 'Tempo esgotado. Confira o código da sala.' }), reject(new Error('timeout'))), 15000);
+          setTimeout(() => get().status === 'connecting' && (set({ status: 'error', error: 'Tempo esgotado. Confira o código da sala e se o anfitrião está com a sala aberta.' }), reject({ type: 'timeout' })), 15000);
         });
         startHeartbeat();
-      } catch {
-        if (get().status !== 'error') set({ status: 'error', error: 'Não foi possível entrar na sala.' });
+      } catch (e) {
+        if (get().status !== 'error') set({ status: 'error', error: friendlyError(e) });
       }
     },
 
@@ -445,11 +468,13 @@ export const useNet = create<NetState>((set, get) => {
 
 function friendlyError(err: unknown): string {
   const type = (err as { type?: string })?.type ?? '';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Seu aparelho está sem internet agora. Conecte-se e tente de novo (ou use o modo local).';
   if (type === 'peer-unavailable') return 'Sala não encontrada. Confira o código (o anfitrião precisa estar online).';
   if (type === 'unavailable-id') return 'Este código de sala já está em uso. Tente criar outra.';
-  if (type === 'network' || type === 'server-error' || type === 'socket-error') return 'Sem acesso ao servidor de conexão. Verifique a internet ou use o modo local.';
   if (type === 'browser-incompatible') return 'Seu navegador não suporta WebRTC.';
-  return 'Erro de conexão. Tente novamente.';
+  if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'timeout' || type === 'socket-closed')
+    return 'Sua internet e o jogo estão funcionando: quem não respondeu foi o servidor gratuito que liga os jogadores (ele fica sobrecarregado ou é bloqueado por algumas redes, como escola e empresa). Toque em "Tentar de novo" em alguns instantes, tente em outra rede (por exemplo, dados do celular) ou use o Modo local.';
+  return 'Não foi possível criar a conexão agora. Tente de novo em instantes ou use o Modo local.';
 }
 
 // Ao fechar a aba, avisa os outros.

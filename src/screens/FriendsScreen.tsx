@@ -166,7 +166,15 @@ export default function FriendsScreen() {
             </div>
           )}
 
-          {net.error && <div className="notice err">{net.error}</div>}
+          {net.error && (
+            <div className="notice err col" style={{ gap: 6 }} role="alert">
+              <span>{net.error}</span>
+              <div className="row wrap">
+                <button className="btn xs yellow" onClick={() => (net.isHost ? net.host(net.mode) : net.join(net.room, net.mode))}>🔁 Tentar de novo</button>
+                {net.mode !== 'local' && <button className="btn xs light" onClick={() => (net.isHost ? net.host('local') : net.join(net.room, 'local'))}>💻 Usar o modo local</button>}
+              </div>
+            </div>
+          )}
 
           <label className="row small" style={{ gap: 8 }}>
             <input type="checkbox" checked={local} onChange={(e) => setLocal(e.target.checked)} disabled={net.status === 'online'} />
