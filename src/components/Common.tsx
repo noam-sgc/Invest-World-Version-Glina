@@ -162,11 +162,12 @@ export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | u
 }
 
 let currentKind: 'main' | 'hint' = 'main';
+let mainUntil = 0;
 let pending: { text: string; kind: 'main' | 'hint' } | null = null;
 /** Dicas do Lume (balão/guia): não interrompem aula, abertura ou resposta em andamento. */
 export function speakHint(text: string) {
   if (useGame.getState().settings.lumeSpeaks === false) return;
-  if (useSpeech.getState().speaking && currentKind === 'main') return;
+  if (useSpeech.getState().speaking && currentKind === 'main' && Date.now() < mainUntil) return;
   speak(text, true, 'hint');
 }
 if (typeof window !== 'undefined') {
@@ -182,6 +183,7 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   if (st.voiceVolume <= 0) return;
   window.speechSynthesis.cancel();
   currentKind = kind;
+  mainUntil = Date.now() + Math.min(60000, 3000 + text.length * 90);
   if (st.lang && st.lang !== 'pt') text = translate(text, st.lang);
   const clean = text
     .replace(/[*_#]/g, '')
