@@ -18,7 +18,19 @@ npm run dev
 npm run build
 ```
 
-O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json`).
+O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json`). A pasta `api/` tem a função da Vercel que gera a voz do Lume.
+
+### Voz do Lume (ElevenLabs)
+
+A voz do Lume vem da ElevenLabs, com uma voz **feminina** e uma **masculina** em cada idioma (PT, EN, ES), escolhidas em ⚙️ Configurações → Voz. A chave nunca vai para o navegador: o jogo chama `/api/tts` e a função fala com a ElevenLabs.
+
+Na Vercel (Settings → Environment Variables):
+
+| Variável | Para quê |
+| --- | --- |
+| `ELEVENLABS_API_KEY` | Obrigatória. Sem ela o Lume usa a voz do aparelho. |
+| `ELEVEN_VOICE_PT_F`, `ELEVEN_VOICE_PT_M`, `ELEVEN_VOICE_EN_F`, `ELEVEN_VOICE_EN_M`, `ELEVEN_VOICE_ES_F`, `ELEVEN_VOICE_ES_M` | Opcionais: IDs das vozes (padrão: Sarah e Daniel). |
+| `ELEVEN_MODEL` | Opcional (padrão `eleven_multilingual_v2`). |
 
 ## O que existe no jogo
 
@@ -49,6 +61,9 @@ O build gera um site estático em `dist/`, pronto para Vercel (veja `vercel.json
 - **IW Investimentos**: a corretora do celular (antigo app Bolsa), que também tem ações na Bolsa (IWIN3).
 - **Sair salvando ou não**: botão 🚪 na cidade; "Sair sem salvar" volta ao último ponto salvo.
 - **Avaliação**: testes antes/depois por conceito, quizzes com feedback, desafios, situações de segurança digital e um relatório final com recomendações de revisão.
+- **Escape Room de Wall Street**: a *Rua Wall Street* (depois da Rua Nova) tem 4 prédios, um por fase: Monstro do Câmbio (dólar comercial, IOF e spread), Labirinto dos Impostos, Sobrevivendo ao Crash (Mãos de Diamante) e Pac-Man das Oscilações. Cada fase tem seu cenário 3D, e o guia do Lume leva até elas.
+- **Controles**: WASD/setas, **Shift** para correr, **J** para pular (também há botões na tela, para celular), **V** alterna a visão.
+- **Salário mensal** (a cada 30 dias) na moeda local de onde você vive.
 - **Salvamento automático** no navegador (localStorage).
 
 ## Estrutura
