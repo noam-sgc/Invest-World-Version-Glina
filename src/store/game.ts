@@ -22,7 +22,7 @@ import type {
   TxCategory,
 } from '../types';
 import { ASSETS, ASSET_MAP, BASE_FX, FIXED_INCOME, FI_MAP, FX_SPREAD } from '../data/assets';
-import { INTL_COTA_COMPANIES, NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, FACTORY, productsOf, withProducts, customProductDef, OWN_POINT_UPKEEP, type CustomProduct, type PointMode, type ProductionMode } from '../data/company';
+import { CITY_COTA_COMPANIES, INTL_COTA_COMPANIES, NPC_COTA_COMPANIES, SEGMENT_MAP, UPGRADES, LOCATIONS, PRODUCTS, PRODUCTION, FACTORY, productsOf, withProducts, customProductDef, OWN_POINT_UPKEEP, type CustomProduct, type PointMode, type ProductionMode } from '../data/company';
 import { BUILD_COST, LOT_MAP, LOT_SALE_FEE, lotValue } from '../data/lots';
 import { lotLevel } from '../data/progression';
 import { currentNation, econOf, econOfBorn, homeNationOf, hubCity, nationOfCity } from '../data/places';
@@ -214,7 +214,12 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
   if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
   if (!p.homeRate && p.market && p.country) p.homeRate = localRateOf(p as GameState, p.country);
-  if (Array.isArray(p.cotaMarket) && !p.cotaMarket.some((l) => l.currency)) p.cotaMarket = [...p.cotaMarket, ...INTL_COTA_COMPANIES.map((c) => ({ ...c, history: [c.price], shareholders: [...c.shareholders] }))];
+  // novas empresas do Mercado de Cotas (inclui as de cada cidade) entram também em saves antigos
+  if (Array.isArray(p.cotaMarket)) {
+    const have = new Set(p.cotaMarket.map((l) => l.id));
+    const add = [...INTL_COTA_COMPANIES, ...CITY_COTA_COMPANIES].filter((c) => !have.has(c.id)).map((c) => ({ ...c, history: [c.price], shareholders: [...c.shareholders] }));
+    if (add.length) p.cotaMarket = [...p.cotaMarket, ...add];
+  }
   // saves antigos: empresa com um só produto vira catálogo
   const fixCo = (c?: Company | null) => (c && !c.products?.length ? withProducts(c, productsOf(c)) : c);
   if (p.company) (p as Partial<GameState>).company = fixCo(p.company);
@@ -284,7 +289,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'naciona
   learned: [],
   ownedLots: [],
   tutorialDone: false,
-  cotaMarket: [...NPC_COTA_COMPANIES, ...INTL_COTA_COMPANIES].map((c) => ({ ...c, history: seedHistory(c.price), shareholders: [...c.shareholders] })),
+  cotaMarket: [...NPC_COTA_COMPANIES, ...INTL_COTA_COMPANIES, ...CITY_COTA_COMPANIES].map((c) => ({ ...c, history: seedHistory(c.price), shareholders: [...c.shareholders] })),
   goals: [],
   budget: null,
   purchases: [],

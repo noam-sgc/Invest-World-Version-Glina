@@ -53,7 +53,7 @@ export const CITIES: AtlasCity[] = [
   { id: 'torontal', name: 'Torontal', country: 'Domínio de Folhabordo', lon: -79.4, lat: 43.7, exch: 'BFOL', market: 'EUA', companies: [co('Banco Real de Folhabordo', 'RBFB', 'Financeiro'), co('Bombardia Aeronaves', 'BMBD', 'Aeroespacial')], assets: [] },
   { id: 'cidade-solmaya', name: 'Cidade Solmaya', country: 'Solmaya', lon: -99.1, lat: 19.4, exch: 'BSMA', market: 'EUA', companies: [co('Aztecamóvil Telecom', 'AZTM', 'Telecomunicações'), co('Cemexa Cimentos', 'CMXA', 'Construção')], assets: [] },
   // ---------- América do Sul ----------
-  { id: 'porto-solar', name: 'Porto Solar', country: 'República de Solara', lon: -46.6, lat: -23.6, exch: 'BSOL', market: 'BR', companies: [co('Itaúsol Holding', 'ITSO4', 'Financeiro'), co('Banco do Planalto', 'BDPL3', 'Financeiro'), co('Braskemsol Petroquímica', 'BRKS3', 'Indústria'), co('Vivosol Telecom', 'VIVS3', 'Telecomunicações'), co('Naturasol Cosméticos', 'NTRS3', 'Consumo'), co('Gerdaul Aço', 'GRDL3', 'Indústria'), co('Cemigsol Energia', 'CMGS3', 'Energia'), co('JBSol Frigoríficos', 'JBSL3', 'Agronegócio')], assets: ['ENRG3', 'BNCO4', 'AGRO3', 'TECH3', 'IBOV11', 'IWIN3'], hub: 'solara' },
+  { id: 'porto-solar', name: 'Porto Solar', country: 'República de Solara', lon: -46.6, lat: -23.6, exch: 'BSOL', market: 'BR', companies: [co('Itaúsol Holding', 'ITSO4', 'Financeiro'), co('Banco do Planalto', 'BDPL3', 'Financeiro'), co('Braskemsol Petroquímica', 'BRKS3', 'Indústria'), co('Vivosol Telecom', 'VIVS3', 'Telecomunicações'), co('Naturasol Cosméticos', 'NTRS3', 'Consumo'), co('Gerdaul Aço', 'GRDL3', 'Indústria'), co('Cemigsol Energia', 'CMGS3', 'Energia'), co('JBSol Frigoríficos', 'JBSL3', 'Agronegócio')], assets: ['ENRG3', 'BNCO4', 'MINR3', 'VARJ3', 'AGRO3', 'TECH3', 'IBOV11', 'IWIN3'], hub: 'solara' },
   { id: 'andelino', name: 'Andelino', country: 'Andelina', lon: -70.7, lat: -33.4, exch: 'BAND', market: 'EUA', companies: [co('Codelca Cobre', 'CDLC', 'Mineração'), co('Buenaventurra Minas', 'BVNT', 'Mineração')], assets: [] },
   { id: 'porto-prata', name: 'Porto Prata', country: 'Pampária', lon: -58.4, lat: -34.6, exch: 'BPRA', market: 'EUA', companies: [co('Mercado Livrio', 'MLVR', 'Comércio eletrônico')], assets: [] },
   // ---------- Europa ----------
@@ -101,8 +101,8 @@ const hashS = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) 
     const stem = city.name.split(' ').slice(-1)[0];
     const have = new Set(city.companies.map((x) => x.sector));
     const picks: string[] = [];
-    for (let k = 0; picks.length < 2 && k < SECTOR_POOL.length; k++) {
-      const sec = SECTOR_POOL[(h + k * 5) % SECTOR_POOL.length];
+    for (let k = 0; picks.length < 5 && k < SECTOR_POOL.length; k++) {
+      const sec = SECTOR_POOL[(h + k * 3) % SECTOR_POOL.length];
       if (!have.has(sec) && !picks.includes(sec)) picks.push(sec);
     }
     picks.forEach((sec, i) => {
