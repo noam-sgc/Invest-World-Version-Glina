@@ -118,7 +118,7 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'helena',
     name: 'Helena Prado',
-    job: 'Gerente do Banco Horizonte',
+    job: 'Gerente do Bradescol',
     avatar: av(10),
     profile: 'moderado',
     strategy: 'Divido em três: reserva de emergência, renda fixa para metas e um pouco em ações para o longo prazo.',
@@ -132,7 +132,7 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'kenji',
     name: 'Kenji Mori',
-    job: 'Engenheiro da Lótus Robotics',
+    job: 'Engenheiro da Fanuk Robotics',
     avatar: av(8),
     profile: 'moderado',
     strategy: 'Diversifico entre países: um pouco em Solara, Zefíria e Techvânia, para não depender de uma só moeda.',
@@ -146,7 +146,7 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'lu',
     name: 'Lu Andrade',
-    job: 'Dona da franquia Burger Planet',
+    job: 'Dona da franquia McDonaldo’s',
     avatar: av(9),
     profile: 'moderado',
     strategy: 'Reinvisto o lucro da lanchonete em melhorias e guardo uma parte em renda fixa para os meses fracos.',
@@ -154,7 +154,7 @@ export const CITIZENS: Citizen[] = [
     fixedIncome: 4000,
     holdings: [{ assetId: 'BURG', qty: 15 }, { assetId: 'VARJ3', qty: 40 }],
     cotas: [],
-    owns: ['Franquia Burger Planet'],
+    owns: ['Franquia McDonaldo’s'],
     lines: ['Preço baixo demais dá prejuízo; alto demais espanta cliente.', 'Lucro é receita menos custos. Faturar muito não é lucrar!', 'Toda decisão da lanchonete eu anoto no histórico.'],
   },
   {
@@ -169,7 +169,7 @@ export const CITIZENS: Citizen[] = [
     holdings: [{ assetId: 'ENRG3', qty: 60 }, { assetId: 'AGRO3', qty: 40 }, { assetId: 'MINR3', qty: 30 }, { assetId: 'SAUD3', qty: 25 }],
     cotas: [{ companyId: 'mundotech', qty: 8 }],
     owns: [],
-    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar Siliciano alto ajuda quem exporta, como a AgroVale.', 'Nunca coloque todos os ovos na mesma cesta!'],
+    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar Siliciano alto ajuda quem exporta, como a SLC Agrisol.', 'Nunca coloque todos os ovos na mesma cesta!'],
   },
   {
     id: 'clara',

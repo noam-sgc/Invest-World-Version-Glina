@@ -18,6 +18,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
   const params = useUI((s) => s.phoneParams);
   const global = scope === 'global';
   const [sel, setSel] = useState<string | null>(params.asset ?? null);
+  const [search, setSearch] = useState('');
   const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar' | 'ensina'>(global ? 'EUA' : 'BR');
   const fxBalance = useGame((s) => s.fxBalance);
   const market = useGame((s) => s.market);
@@ -33,7 +34,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
     if (tab === 'indices') return a.kind === 'indice' && (global ? a.market !== 'BR' : a.market === 'BR');
     if (tab === 'fundos') return (a.kind === 'etf' || a.kind === 'fii') && (global ? a.market !== 'BR' : a.market === 'BR');
     return a.market === tab && a.kind !== 'indice' && (tab !== 'BR' || (a.kind !== 'etf' && a.kind !== 'fii'));
-  });
+  }).filter((a) => { const n = search.trim().toLowerCase(); return !n || `${a.name} ${a.ticker} ${a.sector}`.toLowerCase().includes(n); });
 
   return (
     <>
@@ -43,7 +44,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
             <span style={{ fontSize: 30 }}>🌐</span>
             <div className="grow">
               <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>Bolsa Mundial · corretora internacional</div>
-              <div className="tiny" style={{ opacity: 0.85 }}>Compre ações e ETFs das bolsas de Techvânia, Valorum e Zefíria. Você paga na moeda de cada bolsa: compre-a antes no Câmbio.</div>
+              <div className="tiny" style={{ opacity: 0.85 }}>Compre ações e ETFs de dezenas de empresas das bolsas do Planeta Lume (veja todas as cidades no Mapa). Você paga na moeda de cada bolsa: compre-a antes no Câmbio.</div>
             </div>
           </div>
           <div className="card-light row wrap small" style={{ gap: 8 }}>
@@ -89,11 +90,14 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
       {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'de Techvânia' : tab === 'EUROPA' ? 'de Valorum' : 'de Zefíria'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.
+          Ativos {tab === 'EUA' ? 'de Techvânia e das Américas' : tab === 'EUROPA' ? 'de Valorum, Aurora, África e Golfo' : 'de Zefíria e do Oriente'} são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
       {tab === 'comparar' && <CompareAssets />}
+      {tab !== 'ensina' && tab !== 'comparar' && (
+        <input className="input" placeholder="🔎 Buscar empresa, setor ou código" aria-label="Buscar ativo" value={search} onChange={(e) => setSearch(e.target.value)} />
+      )}
       {list.map((a) => {
         const p = market.prices[a.id];
         const ch = p / market.open[a.id] - 1;
