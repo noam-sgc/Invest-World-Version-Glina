@@ -81,7 +81,7 @@ export default function PacGame({ onFinish, onExit }: PhaseProps) {
       const all = opts.length ? opts : DIRS.filter(([dx, dy]) => !isWall(GRID, gh.x + dx, gh.y + dy));
       if (!all.length) return;
       let pick = all[Math.floor(Math.random() * all.length)];
-      if (!gh.scared && Math.random() < 0.55) {
+      if (!gh.scared && Math.random() < 0.4) {
         pick = [...all].sort((a, b) => Math.hypot(gh.x + a[0] - s.px, gh.y + a[1] - s.py) - Math.hypot(gh.x + b[0] - s.px, gh.y + b[1] - s.py))[0];
       } else if (gh.scared && Math.random() < 0.6) {
         pick = [...all].sort((a, b) => Math.hypot(gh.x + b[0] - s.px, gh.y + b[1] - s.py) - Math.hypot(gh.x + a[0] - s.px, gh.y + a[1] - s.py))[0];
@@ -125,10 +125,10 @@ export default function PacGame({ onFinish, onExit }: PhaseProps) {
           if (gh.scared) { gh.x = 6; gh.y = 5; gh.out = s.secs * 6 + 10; s.caught++; s.cash += 40; setSay(`Você neutralizou ${GHOSTS[i].name} ${GHOSTS[i].ico} e ganhou 40 de bônus!`); }
           else if (s.invuln <= 0) {
             s.hits++;
-            s.invuln = 1.6;
-            s.cash *= 0.93; s.units *= 0.93;
+            s.invuln = 2.6;
+            s.cash *= 0.96; s.units *= 0.96;
             api.current?.flash('#7f1d1d');
-            setSay(`${GHOSTS[i].name} ${GHOSTS[i].ico} te pegou! Cada encontro custa 7% do seu patrimônio. Desvie e use a reserva de emergência (💎).`);
+            setSay(`${GHOSTS[i].name} ${GHOSTS[i].ico} te pegou! Cada encontro custa 4% do seu patrimônio. Desvie e use a reserva de emergência (💎).`);
             s.px = 6; s.py = 9; s.dir = [0, 0]; s.want = [0, 0];
           }
         }
