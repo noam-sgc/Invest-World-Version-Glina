@@ -15,6 +15,22 @@ import './styles.css';
 (window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves, radarCities, think };
 startAutosave();
 
+// O jogo foi atualizado enquanto esta aba estava aberta: os arquivos antigos somem e partes do jogo (como o multiplayer) deixam de carregar.
+// Nesse caso recarrega a página uma vez, para pegar a versão nova.
+window.addEventListener('vite:preloadError', (e) => {
+  e.preventDefault();
+  try {
+    const k = 'iw-reload-at';
+    const last = Number(sessionStorage.getItem(k) ?? 0);
+    if (Date.now() - last > 20000) {
+      sessionStorage.setItem(k, String(Date.now()));
+      location.reload();
+    }
+  } catch {
+    location.reload();
+  }
+});
+
 startRouter();
 setQuestTrack(useGame.getState().track);
 useGame.subscribe((s) => setQuestTrack(s.track));
