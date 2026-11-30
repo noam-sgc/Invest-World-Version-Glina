@@ -205,7 +205,7 @@ export default function WorldMapScreen() {
             )}
             {sel === 'porto-solar' && (
               <div className="card-light small col" style={{ borderLeft: '5px solid #16a34a' }}>
-                <div className="bold">📈 São Paulo hoje — ações da bolsa de Porto Solar com cotação real</div>
+                <div className="bold">📈 Porto Solar hoje — ações da bolsa de Porto Solar com cotação real</div>
                 {rq ? (
                   (() => {
                     const rows = Object.keys(REAL_MIRROR).filter((id) => rq[id]).sort((a, b) => rq[b].pct - rq[a].pct);
