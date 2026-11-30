@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import type { AvatarConfig, CharacterPreset } from '../types';
 import { lookKey, lookUrl, renderLook } from './look';
+import { photoKey, renderPhoto, usePhotoImage } from './photoAvatar';
 
 export type Region = 'skin' | 'hair' | 'shirt' | 'pants' | 'shoes' | 'glasses';
 
@@ -257,6 +258,7 @@ const renderCache = new Map<string, Promise<HTMLCanvasElement>>();
  * - cabelo, roupas, tênis e óculos: troca a cor média preservando o sombreado original.
  */
 export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
+  if (a.photo) return renderPhoto(a.photo);
   if (a.look) return renderLook(a.look);
   const p = a.preset ?? 'cacheada';
   const key = avatarKey({ ...a, preset: p });
@@ -318,12 +320,14 @@ const urlCache = new Map<string, string>();
 
 /** Hook: URL da ilustração do avatar (recolorida quando necessário). */
 export function useCharacterImage(a: AvatarConfig | undefined): string | null {
+  const photoUrl = usePhotoImage(a?.photo);
   const lk = a?.look ? lookKey(a.look) : '';
-  const p = a?.look ? undefined : a?.preset;
+  const p = a?.look || a?.photo ? undefined : a?.preset;
   const key = a && p ? avatarKey(a) : '';
   const plain = !!a && !!p && REGIONS.every((r) => !isHex(regionColor(a, r)));
   const [url, setUrl] = useState<string | null>(() => (p ? (plain ? BASES[p].url : urlCache.get(key) ?? BASES[p].url) : null));
   useEffect(() => {
+    if (a?.photo) return;
     if (a?.look) return setUrl(lookUrl(a.look));
     if (!a || !p) return setUrl(null);
     if (plain) return setUrl(BASES[p].url);
@@ -339,7 +343,9 @@ export function useCharacterImage(a: AvatarConfig | undefined): string | null {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, lk]);
+  if (a?.photo) return photoUrl;
   return a?.look ? lookUrl(a.look) : url;
 }
 
-export const isIllustrated = (a: AvatarConfig | undefined) => !!a?.preset || !!a?.look;
+export const isIllustrated = (a: AvatarConfig | undefined) => !!a?.preset || !!a?.look || !!a?.photo;
+export { photoKey };

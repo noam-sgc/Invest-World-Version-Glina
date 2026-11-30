@@ -19,6 +19,25 @@ export interface AvatarConfig {
   glassesColor?: string;
   /** Personagem montado peça por peça (tem prioridade sobre a ilustração). */
   look?: import('./art/look').Look;
+  /** Foto enviada pela pessoa (tem prioridade sobre os personagens). */
+  photo?: PhotoAvatar;
+}
+
+/** Avatar feito a partir da foto da própria pessoa (cabeça = foto; corpo e acessórios customizáveis). */
+export interface PhotoAvatar {
+  /** foto reduzida (JPEG em base64) */
+  src: string;
+  /** miniatura leve enviada aos amigos no multiplayer */
+  thumb: string;
+  zoom: number;
+  ox: number;
+  oy: number;
+  filter: 'original' | 'desenho' | 'pop' | 'vintage' | 'pb';
+  frame: string;
+  shirt: string;
+  pants: string;
+  shoes: string;
+  accessory: 'nenhum' | 'oculos' | 'sol' | 'bone' | 'coroa' | 'fone' | 'festa' | 'laco';
 }
 
 export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado' | 'cruzado';

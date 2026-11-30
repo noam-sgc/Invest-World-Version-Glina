@@ -3,66 +3,8 @@ import { CharacterArt } from '../components/Characters';
 import { BASES, CHARACTERS, PALETTES, regionColor, useCharacterImage, type CharacterDef, type Region } from '../art/characters';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
-import type { AvatarConfig, CharacterPreset } from '../types';
-import { DEFAULT_LOOK, LOOK_COLORS, LOOK_PARTS, LOOK_PRESETS, lookUrl, randomLook, type Look } from '../art/look';
-
-/** Editor peça por peça do personagem montado. */
-function LookEditor({ look, onChange }: { look: Look; onChange: (l: Look) => void }) {
-  const [tab, setTab] = useState<'novos' | 'rosto' | 'cabelo' | 'roupa' | 'cores'>('novos');
-  const set = <K extends keyof Look>(k: K, v: Look[K]) => onChange({ ...look, [k]: v });
-  const groupFor = { rosto: '🙂 Rosto', cabelo: '💇 Cabelo e cabeça', roupa: '👕 Roupa' } as const;
-  return (
-    <>
-      <div className="tabs" role="tablist" aria-label="Partes do personagem">
-        {(['novos', 'rosto', 'cabelo', 'roupa', 'cores'] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {{ novos: '🆕 Personagens', rosto: '🙂 Rosto', cabelo: '💇 Cabelo', roupa: '👕 Roupa e pose', cores: '🎨 Cores' }[t]}
-          </button>
-        ))}
-      </div>
-      {tab === 'novos' && (
-        <>
-          <div className="char-grid">
-            {LOOK_PRESETS.map((p) => (
-              <button key={p.id} className="opt char-opt" onClick={() => onChange({ ...p.look })} title={p.label}>
-                <img src={lookUrl(p.look)} alt="" />
-                <span>{p.label}</span>
-              </button>
-            ))}
-          </div>
-          <button className="btn sm light" onClick={() => onChange(randomLook(Date.now() % 100000))}>
-            🎲 Sortear um visual
-          </button>
-        </>
-      )}
-      {tab !== 'novos' && tab !== 'cores' &&
-        LOOK_PARTS.filter((g) => g.group === groupFor[tab]).flatMap((g) => g.items).map((it) => (
-          <div key={it.key} className="col" style={{ gap: 6 }}>
-            <div className="bold small">{it.label}</div>
-            <div className="row wrap" role="radiogroup" aria-label={it.label} style={{ gap: 6 }}>
-              {it.options.map((o) => (
-                <button key={String(o.v)} role="radio" aria-checked={look[it.key] === o.v} className={`btn xs ${look[it.key] === o.v ? 'yellow' : 'light'}`} onClick={() => set(it.key, o.v)}>
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      {tab === 'cores' &&
-        LOOK_COLORS.map((c) => (
-          <div key={c.key} className="col" style={{ gap: 6 }}>
-            <div className="bold small">{c.label}</div>
-            <div className="swatches" role="radiogroup" aria-label={c.label}>
-              {c.colors.map((col) => (
-                <button key={col} role="radio" aria-checked={look[c.key] === col} aria-label={col} className={`swatch ${look[c.key] === col ? 'sel' : ''}`} style={{ background: col }} onClick={() => set(c.key, col as never)} />
-              ))}
-              <input type="color" aria-label={`${c.label}: escolher qualquer cor`} value={String(look[c.key])} onChange={(e) => set(c.key, e.target.value as never)} style={{ width: 34, height: 30, border: 0, background: 'none' }} />
-            </div>
-          </div>
-        ))}
-    </>
-  );
-}
+import type { AvatarConfig, CharacterPreset, PhotoAvatar } from '../types';
+import { DEFAULT_PHOTO_STYLE, PHOTO_ACCESSORIES, PHOTO_FILTERS, processUpload } from '../art/photoAvatar';
 
 const REGION_FIELD: Record<Region, keyof AvatarConfig> = { skin: 'skin', hair: 'hairColor', shirt: 'shirt', pants: 'pants', shoes: 'shoes', glasses: 'glassesColor' };
 
@@ -99,25 +41,67 @@ function Swatches({ region, value, onChange }: { region: Region; value: string; 
   );
 }
 
-/** Editor de avatar: escolhe uma ilustração e muda detalhes direto na arte. */
+const SHIRT_COLORS = ['#2563eb', '#16a34a', '#ef4444', '#facc15', '#7c3aed', '#ec4899', '#f97316', '#14b8a6', '#ffffff', '#1f2937'];
+const PANTS_COLORS = ['#1f2937', '#334155', '#1d4ed8', '#78350f', '#c2a878', '#166534', '#7f1d1d', '#9ca3af'];
+const SHOE_COLORS = ['#0f172a', '#ef4444', '#2563eb', '#facc15', '#16a34a', '#ec4899', '#ffffff'];
+const FRAME_COLORS = ['#facc15', '#ffffff', '#ef4444', '#2563eb', '#16a34a', '#ec4899', '#7c3aed', '#0f172a'];
+
+function ColorRow({ label, colors, value, onChange }: { label: string; colors: string[]; value: string; onChange: (c: string) => void }) {
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="bold small">{label}</div>
+      <div className="swatches" role="radiogroup" aria-label={label}>
+        {colors.map((c) => (
+          <button key={c} role="radio" aria-checked={value === c} aria-label={c} className={`swatch ${value === c ? 'sel' : ''}`} style={{ background: c }} onClick={() => onChange(c)} />
+        ))}
+        <input type="color" aria-label={`${label}: escolher qualquer cor`} value={value} onChange={(e) => onChange(e.target.value)} style={{ width: 34, height: 30, border: 0, background: 'none', padding: 0 }} />
+      </div>
+    </div>
+  );
+}
+
+/** Editor de avatar: personagens ilustrados (das imagens enviadas) ou o seu próprio avatar a partir de uma foto. */
 export default function AvatarScreen() {
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
   const back = useUI((s) => s.back);
-  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset ? profile.avatar : { ...CHARACTERS[0].avatar });
+  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset ? { ...profile.avatar, photo: undefined } : { ...CHARACTERS[0].avatar });
+  const [photo, setPhoto] = useState<PhotoAvatar | undefined>(profile.avatar.photo);
   const [name, setName] = useState(profile.name === 'Jogador(a)' ? '' : profile.name);
   const [tab, setTab] = useState<'personagens' | 'pele' | 'cabelo' | 'roupa' | 'misturar'>('personagens');
-  const [mode, setMode] = useState<'montar' | 'ilustrado'>(profile.avatar.look || !profile.avatar.preset ? 'montar' : 'ilustrado');
-  const [look, setLook] = useState<Look>(profile.avatar.look ?? DEFAULT_LOOK);
-  const shown: AvatarConfig = mode === 'montar' ? { ...a, look } : { ...a, look: undefined };
+  const [mode, setMode] = useState<'personagem' | 'foto'>(profile.avatar.photo ? 'foto' : 'personagem');
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const shown: AvatarConfig = mode === 'foto' && photo ? { ...a, photo } : { ...a, photo: undefined, look: undefined };
 
   const setRegion = (r: Region, c: string) => setA((x) => ({ ...x, [REGION_FIELD[r]]: c }));
+  const upd = (patch: Partial<PhotoAvatar>) => setPhoto((p) => (p ? { ...p, ...patch } : p));
   const confirm = () => {
     setProfile({ name: name.trim().slice(0, 18) || 'Jogador(a)', avatar: shown });
     back();
   };
   const sameChar = (c: CharacterDef) =>
     c.avatar.preset === a.preset && (['skin', 'hair', 'shirt', 'pants', 'shoes', 'glasses'] as Region[]).every((r) => regionColor(c.avatar, r) === regionColor(a, r));
+
+  const onFile = async (f?: File | null) => {
+    if (!f) return;
+    setErr('');
+    if (!f.type.startsWith('image/')) return setErr('Escolha um arquivo de imagem (JPG, PNG ou WEBP).');
+    if (f.size > 15 * 1024 * 1024) return setErr('A foto é muito grande (máximo de 15 MB).');
+    setBusy(true);
+    try {
+      const { src, thumb, aspect } = await processUpload(f);
+      // fotos em pé: começa mostrando a parte de cima, onde costuma ficar o rosto
+      setPhoto({ src, thumb, ...DEFAULT_PHOTO_STYLE, oy: aspect > 1.15 ? Math.min(1, (aspect - 1) * 1.2) : 0 });
+      setMode('foto');
+      setEditing(true);
+    } catch {
+      setErr('Não consegui abrir essa foto. Tente outra imagem.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="page">
@@ -133,16 +117,89 @@ export default function AvatarScreen() {
             <CharacterArt a={shown} height={360} />
           </div>
           <div className="card-light col" style={{ gap: 12 }}>
-            <div className="row wrap" role="radiogroup" aria-label="Tipo de personagem">
-              <button role="radio" aria-checked={mode === 'montar'} className={`btn sm ${mode === 'montar' ? 'yellow' : 'light'}`} onClick={() => setMode('montar')}>
-                🧩 Montar peça por peça
+            <div className="row wrap" role="radiogroup" aria-label="Tipo de avatar">
+              <button role="radio" aria-checked={mode === 'foto'} className={`btn sm ${mode === 'foto' ? 'yellow' : 'light'}`} onClick={() => setMode('foto')}>
+                📷 Minha foto
               </button>
-              <button role="radio" aria-checked={mode === 'ilustrado'} className={`btn sm ${mode === 'ilustrado' ? 'yellow' : 'light'}`} onClick={() => setMode('ilustrado')}>
-                🖼️ Personagens ilustrados
+              <button role="radio" aria-checked={mode === 'personagem'} className={`btn sm ${mode === 'personagem' ? 'yellow' : 'light'}`} onClick={() => setMode('personagem')}>
+                🖼️ Personagens
               </button>
             </div>
-            {mode === 'montar' && <LookEditor look={look} onChange={setLook} />}
-            {mode === 'ilustrado' && (<>
+
+            {mode === 'foto' && (
+              <>
+                {!photo ? (
+                  <>
+                    <label className="photo-drop" style={{ display: 'grid', placeItems: 'center', gap: 6, padding: 22, border: '3px dashed #6366f1', borderRadius: 16, textAlign: 'center', cursor: 'pointer', background: 'rgba(99,102,241,0.08)' }}>
+                      <span style={{ fontSize: 40 }} aria-hidden="true">📷</span>
+                      <b>Envie a sua foto</b>
+                      <span className="small muted">Toque aqui para escolher uma imagem do aparelho (de preferência com o rosto de frente).</span>
+                      <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} aria-label="Enviar foto do aparelho" />
+                    </label>
+                    <label className="btn sm light" style={{ cursor: 'pointer', textAlign: 'center' }}>
+                      📸 Tirar uma foto agora
+                      <input type="file" accept="image/*" capture="user" style={{ display: 'none' }} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} aria-label="Tirar foto com a câmera" />
+                    </label>
+                    {busy && <div className="notice info small">Preparando a sua foto…</div>}
+                    <div className="tiny muted">🔒 A foto fica só no seu aparelho. Para os amigos no multiplayer vai apenas uma miniatura pequena.</div>
+                    <button className="btn sm light" disabled title="Envie uma foto primeiro">🎨 Customizar meu avatar a partir da foto</button>
+                  </>
+                ) : (
+                  <>
+                    <div className="row wrap">
+                      <button className={`btn sm ${editing ? 'green' : 'yellow'}`} aria-expanded={editing} onClick={() => setEditing(!editing)}>
+                        🎨 {editing ? 'Fechar a customização' : 'Customizar meu avatar a partir da foto'}
+                      </button>
+                      <label className="btn sm light" style={{ cursor: 'pointer' }}>
+                        🔄 Trocar foto
+                        <input type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} aria-label="Trocar a foto" />
+                      </label>
+                      <button className="btn sm light" onClick={() => { setPhoto(undefined); setEditing(false); }}>🗑️ Remover foto</button>
+                    </div>
+                    {busy && <div className="notice info small">Preparando a sua foto…</div>}
+                    {editing && (
+                      <>
+                        <div className="col" style={{ gap: 4 }}>
+                          <label className="field small">Tamanho do rosto
+                            <input type="range" min={0.8} max={3} step={0.05} value={photo.zoom} onChange={(e) => upd({ zoom: +e.target.value })} aria-label="Aproximar ou afastar a foto" />
+                          </label>
+                          <label className="field small">Mover para os lados
+                            <input type="range" min={-1} max={1} step={0.02} value={photo.ox} onChange={(e) => upd({ ox: +e.target.value })} aria-label="Mover a foto na horizontal" />
+                          </label>
+                          <label className="field small">Mover para cima e para baixo
+                            <input type="range" min={-1} max={1} step={0.02} value={photo.oy} onChange={(e) => upd({ oy: +e.target.value })} aria-label="Mover a foto na vertical" />
+                          </label>
+                        </div>
+                        <div className="col" style={{ gap: 6 }}>
+                          <div className="bold small">Estilo da foto</div>
+                          <div className="row wrap" role="radiogroup" aria-label="Estilo da foto">
+                            {PHOTO_FILTERS.map((f) => (
+                              <button key={f.id} role="radio" aria-checked={photo.filter === f.id} className={`btn xs ${photo.filter === f.id ? 'yellow' : 'light'}`} onClick={() => upd({ filter: f.id })}>{f.label}</button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="col" style={{ gap: 6 }}>
+                          <div className="bold small">Acessório</div>
+                          <div className="row wrap" role="radiogroup" aria-label="Acessório">
+                            {PHOTO_ACCESSORIES.map((f) => (
+                              <button key={f.id} role="radio" aria-checked={photo.accessory === f.id} className={`btn xs ${photo.accessory === f.id ? 'yellow' : 'light'}`} onClick={() => upd({ accessory: f.id })}>{f.label}</button>
+                            ))}
+                          </div>
+                        </div>
+                        <ColorRow label="Moldura da foto" colors={FRAME_COLORS} value={photo.frame} onChange={(c) => upd({ frame: c })} />
+                        <ColorRow label="Camisa" colors={SHIRT_COLORS} value={photo.shirt} onChange={(c) => upd({ shirt: c })} />
+                        <ColorRow label="Calça" colors={PANTS_COLORS} value={photo.pants} onChange={(c) => upd({ pants: c })} />
+                        <ColorRow label="Tênis" colors={SHOE_COLORS} value={photo.shoes} onChange={(c) => upd({ shoes: c })} />
+                        <button className="btn sm light" onClick={() => upd({ ...DEFAULT_PHOTO_STYLE })}>↺ Voltar ao estilo inicial</button>
+                      </>
+                    )}
+                  </>
+                )}
+                {err && <div className="notice err small" role="alert">{err}</div>}
+              </>
+            )}
+
+            {mode === 'personagem' && (<>
             <div className="tabs" role="tablist" aria-label="Seções">
               {(['personagens', 'pele', 'cabelo', 'roupa', 'misturar'] as const).map((t) => (
                 <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
