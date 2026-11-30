@@ -204,7 +204,8 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   u.pitch = st.voicePitch;
   const voice = pickVoice(st.voiceLang, st.voiceName);
   if (voice) u.voice = voice;
-  window.speechSynthesis.speak(u);
+  // alguns navegadores descartam a fala se ela vier no mesmo instante do cancel()
+  setTimeout(() => window.speechSynthesis.speak(u), 60);
 }
 export const stopSpeaking = () => {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();

@@ -101,6 +101,8 @@ function Coins() {
 
 export default function IntroFilm({ onDone }: { onDone: () => void }) {
   const [i, setI] = useState(0);
+  // o navegador só libera o áudio depois de um toque: a abertura começa com um toque/tecla
+  const [started, setStarted] = useState(false);
   const lumeSpeaks = useGame((s) => s.settings.lumeSpeaks !== false);
   const f = FRAMES[i];
   const doneRef = useRef(false);
@@ -124,18 +126,21 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
 
   // o filme anda sozinho
   useEffect(() => {
+    if (!started) return;
     const id = setTimeout(next, f.secs * 1000);
     return () => clearTimeout(id);
-  }, [i, f.secs, next]);
+  }, [i, f.secs, next, started]);
 
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
+    if (!started) return;
     if (lumeSpeaks) speak(f.lines.join(' '), true);
     return () => stopSpeaking();
-  }, [i, lumeSpeaks, f]);
+  }, [i, lumeSpeaks, f, started]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
+      if (!started) { if (e.key === 'Escape') finish(); else setStarted(true); return; }
       if (e.key === 'Escape') finish();
       else if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
@@ -144,7 +149,25 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [finish, next]);
+  }, [finish, next, started]);
+
+  if (!started) {
+    return (
+      <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => setStarted(true)}>
+        <div className="film-bg" />
+        <Stars />
+        <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking={false} /></div>
+        <div className="film-text" style={{ bottom: '22vh' }}>
+          <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
+          <p style={{ animationDelay: '0.6s' }}>🔊 Toque para começar — o Lume vai narrar a abertura</p>
+        </div>
+        <div className="film-ui" onClick={(e) => e.stopPropagation()}>
+          <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => setStarted(true)}>▶ Começar abertura</button>
+          <button className="film-btn film-btn-skip" onClick={finish}>Pular abertura ✕</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`film scene-${f.scene}`} role="region" aria-label="Abertura do Invest World" onClick={next}>
