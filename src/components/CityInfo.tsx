@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { speak, stopSpeaking } from './Common';
 import { ASSET_MAP } from '../data/assets';
 import { CITIZENS, CITIZEN_MAP, PROFILE_LABEL, type Citizen } from '../data/citizens';
 import { STOREFRONT_MAP } from '../data/storefronts';
@@ -168,6 +169,15 @@ export function CitizenCard({ id }: { id: string }) {
   const s = useGame();
   const c = CITIZEN_MAP[id];
   const [line, setLine] = useState(0);
+  // o morador fala a própria fala com a voz dele (ElevenLabs): cada morador tem sempre a mesma voz
+  useEffect(() => {
+    if (!c || useGame.getState().settings.lumeSpeaks === false) return;
+    let h = 0;
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const t = setTimeout(() => speak(c.lines[line % c.lines.length], true, 'main', { npc: h % 6, gender: h % 2 ? 'F' : 'M' }), 250);
+    return () => { clearTimeout(t); stopSpeaking(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, line]);
   if (!c) return null;
   const w = citizenWorth(s, c);
   const parts = [

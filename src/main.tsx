@@ -1,3 +1,4 @@
+import { speak, useSpeech } from './components/Common';
 import { think } from './lume/brain';
 import { radarCities } from './lume/radar';
 import { setQuestTrack } from './journey/quest';
@@ -12,7 +13,7 @@ import { startAutosave, useSaves } from './store/saves';
 import './styles.css';
 
 // Gancho para testes automatizados e depuração no console.
-(window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves, radarCities, think };
+(window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves, radarCities, think, speak, useSpeech };
 startAutosave();
 
 // O jogo foi atualizado enquanto esta aba estava aberta: os arquivos antigos somem e partes do jogo (como o multiplayer) deixam de carregar.

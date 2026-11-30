@@ -9,9 +9,15 @@ const DEFAULT_VOICES = {
   F: 'EXAVITQu4vr4xnSDxMaL', // Sarah
   M: 'onwK4e9ZLuTAKqWW03F9', // Daniel
 };
+// Vozes dos moradores e personagens da cidade (cada um usa uma das vozes do grupo, sempre a mesma)
+const NPC_VOICES = {
+  F: ['cgSgspJ2msm6clMCkdW9', 'Xb7hH8MSUJpSbSDYk0k2', 'XrExE9yKIg1WjnnlVkGX', 'FGY2WhTYpPnrIDTdsKH5', 'pFZP5JQG7iQjIQuC4Bku', 'hpp4J3VqNfWAUOO0d1Us'], // Jessica, Alice, Matilda, Laura, Lily, Bella
+  M: ['cjVigY5qzO86Huf0OWal', 'nPczCjzI2devNBz1zQrb', 'iP95p4xoKVk53GoZ742B', 'bIHbv24MWmeRgasZH58o', 'JBFqnCBsd6RMkjVDRZzb', 'IKne3meq5aSn9XLyUdCD'], // Eric, Brian, Chris, Will, George, Charlie
+};
 const MAX_CHARS = 1000;
 
-function voiceFor(lang, gender) {
+function voiceFor(lang, gender, npc) {
+  if (Number.isInteger(npc) && npc >= 0) { const pool = NPC_VOICES[gender]; return pool[npc % pool.length]; }
   const key = `ELEVEN_VOICE_${lang.toUpperCase()}_${gender}`;
   return process.env[key] || DEFAULT_VOICES[gender];
 }
@@ -31,10 +37,11 @@ export default async function handler(req, res) {
   const text = String((body && body.text) || '').trim().slice(0, MAX_CHARS);
   const lang = ['pt', 'en', 'es'].includes(body && body.lang) ? body.lang : 'pt';
   const gender = body && body.gender === 'M' ? 'M' : 'F';
+  const npc = body && Number.isInteger(body.npc) ? Math.min(Math.max(body.npc, 0), 999) : -1;
   if (!text) return res.status(400).json({ error: 'empty' });
 
   try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceFor(lang, gender)}?output_format=mp3_44100_64`, {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceFor(lang, gender, npc)}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
       body: JSON.stringify({

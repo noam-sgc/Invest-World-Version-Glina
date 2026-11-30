@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, SpeechControls, VOICE_DEFAULTS, speak } from './Common';
+import { Modal, SpeechControls, VOICE_DEFAULTS, speak, useSpeech } from './Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { SaveControls } from './SavesModal';
@@ -52,6 +52,7 @@ export function VoiceSettings() {
   const lang2 = st.voiceLang.slice(0, 2);
   const sample = LANGS.find((l) => l.id.startsWith(lang2))?.sample ?? LANGS[0].sample;
   const gender = st.voiceGender === 'M' ? 'M' : 'F';
+  const speechError = useSpeech((s) => s.error);
 
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -102,7 +103,8 @@ export function VoiceSettings() {
           Restaurar padrão
         </button>
       </div>
-      <div className="tiny muted">A voz do Lume vem da ElevenLabs, com uma voz feminina e uma masculina em cada idioma. Se ela não estiver disponível, o jogo usa a voz do seu aparelho.</div>
+      {speechError && <div className="notice warn small" role="alert">🔇 {speechError}</div>}
+      <div className="tiny muted">Todas as vozes do jogo vêm da ElevenLabs: o Lume, a narração, a abertura e os moradores. O Lume tem uma voz feminina e uma masculina em cada idioma; cada morador usa sempre a mesma voz.</div>
     </div>
   );
 }
