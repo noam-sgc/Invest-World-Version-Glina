@@ -778,3 +778,50 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .lang-btn { border: 0; border-radius: 9px; padding: 5px 9px; background: transparent; color: #e2e8f0; font-weight: 800; font-size: 12px; cursor: pointer; }
 .lang-btn.on { background: linear-gradient(180deg, #fde047, #f59e0b); color: #1e293b; }
 .lang-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---------- abertura cinematográfica ---------- */
+.film { position: fixed; inset: 0; z-index: 200; background: #02030a; color: #fff; overflow: hidden; cursor: pointer; font-family: var(--font-title, 'Baloo 2', Nunito, sans-serif); }
+.film-bg { position: absolute; inset: -6%; animation: filmzoom 7s ease-out both; }
+.scene-cosmos .film-bg { background: radial-gradient(ellipse at 60% 40%, #1e1b4b 0%, #0b1033 45%, #02030a 100%); }
+.scene-planeta .film-bg { background: radial-gradient(ellipse at 50% 55%, #1d4ed8 0%, #0b1a4a 40%, #02030a 100%); }
+.scene-cidade .film-bg { background: linear-gradient(180deg, #0f172a 0%, #312e81 55%, #f59e0b 100%); }
+.scene-moedas .film-bg { background: radial-gradient(ellipse at 50% 60%, #7c2d12 0%, #1e1b4b 50%, #02030a 100%); }
+.scene-lume .film-bg { background: radial-gradient(ellipse at 50% 50%, #0891b2 0%, #1e3a8a 45%, #02030a 100%); }
+.scene-titulo .film-bg { background: radial-gradient(ellipse at 50% 45%, #fbbf24 0%, #7c3aed 40%, #02030a 100%); }
+@keyframes filmzoom { from { transform: scale(1.14); opacity: 0; } 12% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.film-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film-bar { position: absolute; left: 0; right: 0; height: 9vh; background: #000; z-index: 3; }
+.film-bar-top { top: 0; } .film-bar-bottom { bottom: 0; }
+.film-text { position: absolute; left: 0; right: 0; bottom: 17vh; text-align: center; padding: 0 6vw; z-index: 4; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.85); }
+.film-text p { margin: 6px 0; font-size: clamp(20px, 3.4vw, 40px); font-weight: 800; opacity: 0; animation: filmline 1.1s ease-out forwards; letter-spacing: 0.01em; }
+@keyframes filmline { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.film-title { bottom: 28vh; }
+.film-logo { font-size: clamp(40px, 9vw, 110px) !important; letter-spacing: 0.12em !important; background: linear-gradient(180deg, #fff7ed, #fbbf24 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 6px 24px rgba(251, 191, 36, 0.6)); }
+.film-planet { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); animation: filmplanet 6s ease-out both; z-index: 2; }
+@keyframes filmplanet { from { transform: translate(-50%, -50%) scale(0.1); opacity: 0; } to { transform: translate(-50%, -50%) scale(1.5); opacity: 1; } }
+.film-lume { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); animation: filmlume 1.4s ease-out both; z-index: 2; filter: drop-shadow(0 0 40px rgba(103, 232, 249, 0.8)); }
+@keyframes filmlume { from { transform: translate(-50%, -30%) scale(0.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.film-glint { position: absolute; left: 58%; top: 38%; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 40px 18px rgba(147, 197, 253, 0.8); animation: filmglint 5.5s ease-in both; z-index: 2; }
+@keyframes filmglint { from { transform: scale(0.1); opacity: 0; } 70% { opacity: 1; } to { transform: scale(2.4); opacity: 1; } }
+.film-skyline { position: absolute; left: 0; right: 0; bottom: 9vh; height: 46vh; display: flex; align-items: flex-end; justify-content: center; gap: 1.2%; z-index: 2; }
+.film-skyline > span { flex: 0 0 4.2%; background: linear-gradient(180deg, #1e1b4b, #0b1033); border-radius: 4px 4px 0 0; position: relative; transform-origin: bottom; animation: filmrise 1.2s ease-out both; box-shadow: 0 0 18px rgba(251, 191, 36, 0.25); }
+.film-skyline > span > i { position: absolute; left: 22%; right: 22%; top: 10%; bottom: 8%; background: repeating-linear-gradient(180deg, rgba(253, 224, 71, 0.9) 0 5px, transparent 5px 14px); animation: filmwin 3s steps(2) infinite; opacity: 0.8; }
+@keyframes filmrise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes filmwin { 50% { opacity: 0.35; } }
+.film-coins { position: absolute; inset: 0; z-index: 2; }
+.film-coins span { position: absolute; bottom: -10%; animation: filmfloat 6s ease-in infinite; filter: drop-shadow(0 4px 12px rgba(253, 224, 71, 0.5)); }
+@keyframes filmfloat { from { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-125vh) rotate(360deg); opacity: 0.6; } }
+.film-ui { position: absolute; left: 0; right: 0; bottom: 1.6vh; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 0 20px; justify-content: flex-end; }
+.film-dots { display: flex; gap: 6px; margin-right: auto; }
+.film-dots > span { width: 34px; height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.film-dots > span.done { background: #fbbf24; }
+.film-dots > span b { display: block; height: 100%; background: #fbbf24; animation: filmprog linear forwards; }
+@keyframes filmprog { from { width: 0; } to { width: 100%; } }
+.film-btn { background: rgba(15, 23, 42, 0.65); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 13px; cursor: pointer; }
+.film-btn:hover { background: rgba(251, 191, 36, 0.9); color: #1e293b; }
+.film-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 640px) { .film-btn { padding: 7px 11px; font-size: 12px; } .film-dots > span { width: 18px; } }
+@media (prefers-reduced-motion: reduce) { .film-bg, .film-planet, .film-skyline > span, .film-coins span, .film-glint { animation-duration: 0.01s; } }
+
+.film-slide-timer { height: 4px; border-radius: 3px; background: rgba(148, 163, 184, 0.3); overflow: hidden; }
+.film-slide-timer b { display: block; height: 100%; background: #fbbf24; animation: filmprog linear forwards; }

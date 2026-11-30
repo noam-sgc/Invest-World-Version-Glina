@@ -14,18 +14,28 @@ export const LANGS: { id: Lang; label: string; voice: string }[] = [
 ];
 
 const DICTS: Record<Exclude<Lang, 'pt'>, Record<string, string>> = { en: EN, es: ES };
-const PATTERNS: Record<Exclude<Lang, 'pt'>, [RegExp, string][]> = {
+type Pat = [RegExp, (m: RegExpExecArray, tr: (x: string) => string) => string];
+const WELCOME = /^Bem-vindo a (.+?)! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer\.(.*)$/;
+const RADAR_I = /^ 📡 Radar: hoje a melhor oportunidade está em (.+?) \((.+?)\)\. Pergunte "radar de bolsa" para ver o ranking\.$/;
+const RADAR_N = /^ 📡 Radar: no seu mercado, hoje o melhor sinal é (.+?)\.$/;
+const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
   en: [
-    [/^Nível (\d+)$/, 'Level $1'],
-    [/^Mês (\d+)$/, 'Month $1'],
-    [/^(\d+) cidades? para conhecer$/, '$1 cities to discover'],
-    [/^Planeta Lume — (\d+) cidades para conhecer$/, 'Planet Lume — $1 cities to discover'],
+    [/^Nível (\d+)$/, (m) => `Level ${m[1]}`],
+    [/^Mês (\d+)$/, (m) => `Month ${m[1]}`],
+    [/^Planeta Lume — (\d+) cidades para conhecer$/, (m) => `Planet Lume — ${m[1]} cities to discover`],
+    [WELCOME, (m, tr) => `Welcome to ${m[1]}! Explore the city: enter the buildings, talk to the residents or tell me what you want to do.${tr(m[2])}`],
+    [RADAR_I, (m) => ` 📡 Radar: today the best opportunity is in ${m[1]} (${m[2]}). Ask "stock radar" to see the ranking.`],
+    [RADAR_N, (m) => ` 📡 Radar: in your market, today the best signal is ${m[1]}.`],
+    [/^Cidade de (.+)$/, (m) => `City of ${m[1]}`],
   ],
   es: [
-    [/^Nível (\d+)$/, 'Nivel $1'],
-    [/^Mês (\d+)$/, 'Mes $1'],
-    [/^(\d+) cidades? para conhecer$/, '$1 ciudades por conocer'],
-    [/^Planeta Lume — (\d+) cidades para conhecer$/, 'Planeta Lume — $1 ciudades por conocer'],
+    [/^Nível (\d+)$/, (m) => `Nivel ${m[1]}`],
+    [/^Mês (\d+)$/, (m) => `Mes ${m[1]}`],
+    [/^Planeta Lume — (\d+) cidades para conhecer$/, (m) => `Planeta Lume — ${m[1]} ciudades por conocer`],
+    [WELCOME, (m, tr) => `¡Bienvenido a ${m[1]}! Explora la ciudad: entra en los edificios, habla con los vecinos o dime qué quieres hacer.${tr(m[2])}`],
+    [RADAR_I, (m) => ` 📡 Radar: hoy la mejor oportunidad está en ${m[1]} (${m[2]}). Pregunta "radar de bolsa" para ver el ranking.`],
+    [RADAR_N, (m) => ` 📡 Radar: en tu mercado, hoy la mejor señal es ${m[1]}.`],
+    [/^Cidade de (.+)$/, (m) => `Ciudad de ${m[1]}`],
   ],
 };
 
@@ -42,7 +52,10 @@ export function translate(s: string, lang: Lang = current): string {
   if (!m || !m[2]) return s;
   const core = d[m[2]];
   if (core !== undefined) return m[1] + core + m[3];
-  for (const [re, to] of PATTERNS[lang]) if (re.test(m[2])) return m[1] + m[2].replace(re, to) + m[3];
+  for (const [re, fn] of PATTERNS[lang]) {
+    const hit = re.exec(s);
+    if (hit) return fn(hit, (x) => translate(x, lang));
+  }
   return s;
 }
 export const t = translate;

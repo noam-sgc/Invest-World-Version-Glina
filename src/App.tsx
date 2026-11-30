@@ -12,6 +12,7 @@ import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp, setLocalCurrency, setLocalNation } from './utils';
 import { currentNation, homeNationOf } from './data/places';
 import { setLang, startTranslator } from './i18n';
+import IntroFilm from './screens/IntroFilm';
 import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
@@ -151,6 +152,9 @@ export default function App() {
     (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);
   }, [textScale]);
   const screen = useUI((s) => s.screen);
+  const introDone = useUI((s) => s.introDone);
+  const introOn = useGame((s) => s.settings.introOn !== false);
+  const showIntro = !introDone && introOn && !location.search.includes('sala=') && (!navigator.webdriver || location.search.includes('abertura'));
   const settingsOpen = useUI((s) => s.settingsOpen);
   const exitOpen = useUI((s) => s.exitOpen);
   // o tempo continua passando enquanto você decide para onde ir (o dinheiro só muda quando chega na cidade)
@@ -170,6 +174,8 @@ export default function App() {
   useEffect(() => {
     if (new URLSearchParams(location.search).get('sala')) useUI.getState().go('friends');
   }, []);
+
+  if (showIntro) return <IntroFilm onDone={() => useUI.getState().finishIntro()} />;
 
   return (
     <>
