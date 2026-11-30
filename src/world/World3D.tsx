@@ -9,6 +9,7 @@ import { useNet } from '../net/multiplayer';
 import { decorateSkyline, styleBuilding } from './styles';
 import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
+import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
 
@@ -453,14 +454,17 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.type === 'keydown') keys.add(e.key.toLowerCase());
-      else keys.delete(e.key.toLowerCase());
+      if (e.type === 'keydown') {
+        keys.add(e.key.toLowerCase());
+        if (e.key.toLowerCase() === 'j' && !e.repeat && !e.ctrlKey && !e.metaKey) moveFlags.jump = true;
+      } else keys.delete(e.key.toLowerCase());
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
     const blur = () => keys.clear();
     window.addEventListener('blur', blur);
 
+    const jumpSt = { y: 0, v: 0 };
     let target: THREE.Vector3 | null = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -673,8 +677,9 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       const moving = len > 0.01;
       if (moving) {
         const k = Math.min(1, len);
-        const nx = pl.x + (mx / len) * SPEED * k * dt;
-        const nz = pl.z + (mz / len) * SPEED * k * dt;
+        const spd = SPEED * (isRunning(keys) ? RUN_MULT : 1);
+        const nx = pl.x + (mx / len) * spd * k * dt;
+        const nz = pl.z + (mz / len) * spd * k * dt;
         const [cx, cz] = collide(nx, nz);
         if (target && Math.hypot(cx - nx, cz - nz) > 0.001 && Math.hypot(cx - pl.x, cz - pl.z) < 0.002) {
           target = null; // preso
@@ -695,6 +700,8 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       } else if (p.firstPerson) {
         rig.group.rotation.y = fpYaw;
       }
+      const jumpY = stepJump(jumpSt, dt);
+      rig.group.position.y = jumpY;
       const yawC = Math.atan2(camOffset.x, camOffset.z);
       animateCharacter(rig, t, moving, moving ? (mx * Math.cos(yawC) - mz * Math.sin(yawC)) / (len || 1) : 0);
       lastPos.x = pl.x;
@@ -759,9 +766,9 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       // câmera: vista de cima (isométrica) ou primeira pessoa
       if (p.firstPerson) {
         rig.group.visible = false;
-        const eye = new THREE.Vector3(pl.x, 2.5, pl.z);
+        const eye = new THREE.Vector3(pl.x, 2.5 + jumpY, pl.z);
         camera.position.copy(eye); // sem atraso: a câmera lenta fazia o caminho parecer torto
-        camera.lookAt(eye.x + Math.sin(fpYaw) * 10, 2.5 + fpPitch * 10, eye.z + Math.cos(fpYaw) * 10);
+        camera.lookAt(eye.x + Math.sin(fpYaw) * 10, 2.5 + jumpY + fpPitch * 10, eye.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 70) {
           camera.fov = 70;
           camera.updateProjectionMatrix();

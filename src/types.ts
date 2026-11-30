@@ -312,7 +312,7 @@ export type EnvId =
   | 'biblioteca';
 
 /** Lugares onde dá para entrar: os ambientes + os prédios do bairro Cidade do Dinheiro. */
-export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante' | 'casa';
+export type PlaceId = Exclude<EnvId, 'cidade'> | 'mercado' | 'shopping' | 'restaurante' | 'casa' | 'escape1' | 'escape2' | 'escape3' | 'escape4';
 
 export type AppId =
   | 'carteira'

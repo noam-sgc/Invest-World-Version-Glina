@@ -850,3 +850,43 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .film-btn { white-space: nowrap; }
 @media (max-width: 640px) { .film-btn { padding: 6px 9px; font-size: 11.5px; } .film-dots { flex: 1; min-width: 0; } .film-dots > span { width: auto; flex: 1; } }
 .radar-toggle { text-align: center; padding: 12px 16px; line-height: 1.3; }
+
+.view-btn kbd { font: inherit; font-size: 10px; opacity: 0.75; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+@media (max-width: 640px) { .view-btn kbd { display: none; } }
+
+/* ---------- Escape Room de Wall Street ---------- */
+.escape-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #0f172a; color: #fff; }
+.escape-head { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: linear-gradient(90deg, #1e1b4b, #312e81); font-size: 15px; }
+.escape-loading { margin: auto; font-weight: 800; }
+.escape-phase { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stage3d { position: relative; flex: 0 0 42%; min-height: 160px; background: #111; overflow: hidden; }
+.stage3d[data-nogl='1']::after { content: 'Seu aparelho não mostrou o 3D, mas dá para jogar normalmente.'; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; }
+.escape-panel { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px 18px; display: flex; flex-direction: column; gap: 10px; background: #fff7ed; color: #1e293b; }
+.escape-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.escape-lume { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 2px solid #fbbf24; border-radius: 14px; padding: 8px 12px; }
+.escape-lume p { margin: 0; font-size: clamp(14px, 1.9vw, 16px); line-height: 1.4; }
+.escape-lume-ico { font-size: 28px; }
+.escape-ask { margin: 2px 0; font-size: clamp(15px, 2vw, 18px); }
+.escape-opts { display: grid; gap: 8px; }
+.escape-opt { text-align: left; border: 2px solid #cbd5e1; background: #fff; border-radius: 12px; padding: 10px 12px; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.escape-opt:hover:not(:disabled) { border-color: #6366f1; }
+.escape-opt.ok { border-color: #16a34a; background: #dcfce7; }
+.escape-opt.bad { border-color: #dc2626; background: #fee2e2; }
+.escape-opt.dim { opacity: 0.55; }
+.escape-chart { width: 100%; height: 90px; background: #0f172a; border-radius: 10px; }
+.escape-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.escape-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.escape-flash { align-self: center; font-weight: 900; font-size: 18px; color: #b45309; animation: rise 0.3s; }
+.escape-wave { display: grid; grid-template-columns: 1fr; gap: 2px; background: #fff; border-radius: 12px; padding: 6px 10px; border: 2px solid currentColor; }
+.escape-wave.green { color: #15803d; } .escape-wave.red { color: #b91c1c; } .escape-wave.yellow { color: #a16207; }
+.escape-wave svg { width: 100%; height: 46px; }
+.escape-result { position: absolute; inset: 0; background: rgba(2, 6, 23, 0.82); display: grid; place-items: center; padding: 16px; z-index: 5; }
+.escape-result-card { background: #fff; color: #1e293b; border-radius: 20px; padding: 20px 24px; max-width: 460px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.escape-result-ico { font-size: 56px; } .escape-result-stars { font-size: 30px; }
+.dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
+.dpad-btn { border: 0; border-radius: 10px; background: #6366f1; color: #fff; font-size: 18px; touch-action: manipulation; }
+.dpad-btn.u { grid-column: 2; grid-row: 1; } .dpad-btn.l { grid-column: 1; grid-row: 2; } .dpad-btn.d { grid-column: 2; grid-row: 2; } .dpad-btn.r { grid-column: 3; grid-row: 2; }
+.escape-panel kbd { font: inherit; font-size: 10px; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: 0.7; }
+@media (min-width: 900px) { .escape-phase { flex-direction: row; } .stage3d { flex: 1 1 58%; } .escape-panel { flex: 0 0 42%; } }
+.escape-panel .btn.ghost { color: #1e293b; border: 1.5px solid #94a3b8; background: #fff; }
+.escape-panel .btn.ghost:hover { background: #e2e8f0; }
