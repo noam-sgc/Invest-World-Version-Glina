@@ -1,4 +1,5 @@
 import { radarChat } from '../lume/radar';
+import { realMarket } from '../lume/realMarket';
 import { currentStep } from '../phone/guide';
 import { envUnlocked } from '../data/progression';
 import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
@@ -50,7 +51,8 @@ export function useLumeContext(): () => LumeContext {
       stations: ui.building ? INTERIORS[ui.building]?.stations.filter((x) => x.panel !== 'exit').map((x) => ({ id: x.id, label: x.label, verb: x.verb })) : undefined,
       screen: ui.screen,
       track: s.track,
-      radar: radarChat(s.market, s.track, s.city),
+      radar: s.settings.radarOn === false ? undefined : radarChat(ui.screen === 'worldmap' ? realMarket() : s.market, s.track, s.city, ui.screen === 'worldmap' ? realMarket().label : undefined),
+      radarOff: s.settings.radarOn === false,
       guide: (() => {
         const c = currentStep(s);
         if (!c) return null;
@@ -167,6 +169,11 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         else if (ui.building && ui.building !== a.target) ui.setHint(`Para ir até lá, saia deste prédio pela porta: o farol amarelo vai te mostrar o caminho.`);
       }
       ui.setLume(false);
+      return;
+    }
+    if (a.kind === 'setting') {
+      if (a.target === 'radarOn') useGame.getState().setSettings({ radarOn: true });
+      addChat({ from: 'lume', text: '📡 Radar de Bolsa ligado! Pergunte "radar de bolsa" quando quiser.' });
       return;
     }
     if (a.kind === 'screen') {

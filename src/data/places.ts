@@ -55,6 +55,7 @@ const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
   Mekongária: ['portomar', 'Dongue Mekong', 'MK$', 0.004],
   Estepolândia: ['estepia', 'Tengue da Estepe', 'ET$', 0.01],
   'Ilhas Kiwi': ['coral', 'Dólar Kiwi', 'KW$', 3.1],
+  'Ilhas Lagoa': ['coral', 'Dólar Lagoa', 'LG$', 2.2],
 };
 
 const PALETTE = ['#16a34a', '#facc15', '#2563eb', '#dc2626', '#7c3aed', '#0891b2', '#f97316', '#e5e7eb', '#0f172a', '#db2777'];
@@ -106,7 +107,7 @@ const ECON: Record<string, [number, number]> = {
   Alpina: [4.2, 3.6], 'Nórdia Azul': [3.2, 2.6], Fiordária: [3.8, 2.9], Jutlândia: [3.3, 2.6], 'Federação de Tundrália': [1.2, 0.9],
   Anatólica: [1.0, 0.95], Nilária: [0.6, 0.5], 'Savana Dourada': [0.6, 0.55], Safária: [0.55, 0.5], 'Sete Dunas': [3.4, 2.6],
   'Federação de Índaro': [0.7, 0.55], 'Ilha Chip': [2.6, 1.8], 'Ilhas Pérola': [0.7, 0.6], Insulíndia: [0.7, 0.6], Lótuslândia: [1.0, 0.8],
-  Malaquita: [1.3, 0.95], Mekongária: [0.7, 0.55], Estepolândia: [1.1, 0.9], 'Ilhas Kiwi': [2.7, 2.2],
+  Malaquita: [1.3, 0.95], Mekongária: [0.7, 0.55], Estepolândia: [1.1, 0.9], 'Ilhas Kiwi': [2.7, 2.2], 'Ilhas Lagoa': [0.8, 0.75],
 };
 export const econOf = (nationName: string): { inc: number; cost: number } => {
   const [inc, cost] = ECON[nationName] ?? [1, 1];
@@ -120,7 +121,7 @@ export const econOfBorn = (bornIn?: string): { inc: number; cost: number } => {
 };
 
 export const nationOfCity = (c: AtlasCity): Nation => NATIONS[c.country];
-export const hubCity = (country: CountryId): AtlasCity => CITIES.find((c) => c.hub === country) ?? CITIES[0];
+export const hubCity = (country: CountryId): AtlasCity => CITIES.find((c) => c.hub === country) ?? CITIES.find((c) => NATIONS[c.country]?.theme === country) ?? CITIES[0];
 export const cityOf = (id?: string | null): AtlasCity | undefined => (id ? CITY_MAP[id] : undefined);
 
 /** cidade em que a pessoa está (cai na cidade-base do país se o save for antigo) */

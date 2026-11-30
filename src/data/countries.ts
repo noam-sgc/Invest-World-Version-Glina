@@ -308,7 +308,7 @@ export const COUNTRIES: Country[] = [
   {
     id: 'estepia',
     name: 'República de Estepária',
-    city: 'Trigal',
+    city: 'Xangal',
     flag: ['#eab308', '#0ea5e9', '#b45309'],
     map: { x: 81.6, y: 30.7 },
     continent: 'Grandes Planícies',
@@ -328,7 +328,7 @@ export const COUNTRIES: Country[] = [
     ],
     invest: ['Ações de commodities', 'Títulos com juros altos', 'Infraestrutura', 'Câmbio volátil'],
     description: 'Uma cidade industrial no meio de campos dourados de trigo. Ótima para aprender sobre commodities, juros altos e risco do país.',
-    theme: { skyTop: '#5b7db1', skyBottom: '#fde7b0', fog: '#e8d4a8', ground: '#c9b35a', sun: '#ffe8b0', sunIntensity: 2.2, hemi: 0.7, exposure: 0.95, night: false, towerTints: ['#d6d3d1', '#fcd34d', '#94a3b8', '#e2e8f0', '#fdba74'], neon: ['#f59e0b', '#ef4444'], towerHeight: 0.8, towerCount: 36, trees: 'pine', plaza: '#e7e1d0', style: 'industrial', exchange: 'Bolsa de Trigal', ticker: 'TRIG ▲ 2,2%  MINR3 ▲ 1,1%  FERRO ▼ 0,5%  FERT ▲ 0,9%' },
+    theme: { skyTop: '#5b7db1', skyBottom: '#fde7b0', fog: '#e8d4a8', ground: '#c9b35a', sun: '#ffe8b0', sunIntensity: 2.2, hemi: 0.7, exposure: 0.95, night: false, towerTints: ['#d6d3d1', '#fcd34d', '#94a3b8', '#e2e8f0', '#fdba74'], neon: ['#f59e0b', '#ef4444'], towerHeight: 0.8, towerCount: 36, trees: 'pine', plaza: '#e7e1d0', style: 'industrial', exchange: 'Bolsa de Xangal', ticker: 'TRIG ▲ 2,2%  MINR3 ▲ 1,1%  FERRO ▼ 0,5%  FERT ▲ 0,9%' },
   },
   {
     id: 'lunaria',

@@ -81,6 +81,9 @@ export function VoiceSettings() {
       <label className="row small">
         <input type="checkbox" checked={st.lumeReads !== false} onChange={(e) => setSettings({ lumeReads: e.target.checked })} /> Lume lê as leituras da Biblioteca por mim
       </label>
+      <label className="row small">
+        <input type="checkbox" checked={raw.radarOn !== false} onChange={(e) => setSettings({ radarOn: e.target.checked })} /> 📡 Radar de Bolsa do Lume (sinais de bom momento e melhores cidades)
+      </label>
       <div className="row small">
         <SpeechControls />
         <span className="muted">Dá para pausar a fala a qualquer momento (aulas, leituras e chat).</span>

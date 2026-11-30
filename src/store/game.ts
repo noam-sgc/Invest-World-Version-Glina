@@ -162,6 +162,8 @@ export interface GameState {
     lumeSpeaks?: boolean;
     /** o Lume lê as leituras da Biblioteca em voz alta (ligado por padrão) */
     lumeReads?: boolean;
+    /** Radar de Bolsa do Lume (ligado por padrão) */
+    radarOn?: boolean;
     /** migração: voz e leitura passam a vir ligadas */
     voiceOnV2?: boolean;
     /** tamanho do texto da interface (1 = normal) */
@@ -194,7 +196,20 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (p.profile?.avatar?.look) p.profile = { ...p.profile, avatar: { ...DEFAULT_AVATAR, ...(p.profile.avatar.photo ? { photo: p.profile.avatar.photo } : {}) } };
   if (!p.homeCountry && p.country) p.homeCountry = p.country as CountryId;
   if (!p.homeNation && p.homeCountry) p.homeNation = nationOfCity(hubCity(p.homeCountry as CountryId)).name;
-  if (!p.city && p.country) p.city = hubCity(p.country as CountryId).id;
+  if ((!p.city || !CITY_MAP[p.city]) && p.country) p.city = hubCity(p.country as CountryId).id;
+  // ações de empresas que saíram do atlas viram dinheiro pelo preço médio pago
+  if (p.positions && p.cash !== undefined) {
+    let back = 0;
+    const keep: typeof p.positions = {};
+    for (const [id, pos] of Object.entries(p.positions)) {
+      if (ASSET_MAP[id]) keep[id] = pos;
+      else back += pos.qty * pos.avgPrice;
+    }
+    if (back > 0) {
+      p.positions = keep;
+      p.cash = p.cash + back;
+    }
+  }
   if (!p.countryDone) p.countryDone = {};
   // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
   if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
