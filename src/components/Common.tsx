@@ -204,7 +204,18 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   u.pitch = st.voicePitch;
   const voice = pickVoice(st.voiceLang, st.voiceName);
   if (voice) u.voice = voice;
-  window.speechSynthesis.speak(u);
+  // alguns navegadores descartam a fala se ela vier no mesmo instante do cancel()
+  setTimeout(() => window.speechSynthesis.speak(u), 60);
+}
+/** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
+export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {
+  let done = false;
+  const fire = () => { if (!done) { done = true; unsub(); clearTimeout(cap); clearTimeout(grace); cb(); } };
+  const unsub = useSpeech.subscribe((st) => { if (!st.speaking && !st.paused) grace = setTimeout(fire, 350); else clearTimeout(grace); });
+  let grace: ReturnType<typeof setTimeout> = setTimeout(() => {}, 0);
+  const cap = setTimeout(fire, maxMs);
+  if (!useSpeech.getState().speaking && !useSpeech.getState().paused) grace = setTimeout(fire, 350);
+  return () => { done = true; unsub(); clearTimeout(cap); clearTimeout(grace); };
 }
 export const stopSpeaking = () => {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();

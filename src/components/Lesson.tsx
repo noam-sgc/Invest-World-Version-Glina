@@ -2,7 +2,7 @@ import { moduleOfLesson } from '../data/course';
 import { askLumeAbout } from './LumeWidget';
 import { useEffect, useMemo, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { SpeechControls, speak, stopSpeaking } from './Common';
+import { SpeechControls, speak, stopSpeaking, whenSpeechDone } from './Common';
 import { TOPIC_MAP, type Question, type Topic } from '../data/library';
 import { LESSON_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
@@ -116,14 +116,17 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
   const slideSecs = Math.max(6, Math.min(22, Math.round((slide.text.length + slide.title.length) / 14) + (slide.comic ? 3 : 0)));
   useEffect(() => {
     if (phase !== 'video' || !playing) return;
-    const id = setTimeout(() => {
+    const go = () => {
       stopSpeaking();
       if (i < slides.length - 1) setI(i + 1);
       else setPhase('quiz');
-    }, slideSecs * 1000);
-    return () => clearTimeout(id);
+    };
+    // espera o tempo mínimo e o fim da narração antes de passar o slide
+    let cancel = () => {};
+    const id = setTimeout(() => { cancel = narration ? whenSpeechDone(go, 40000) : (go(), () => {}); }, slideSecs * 1000);
+    return () => { clearTimeout(id); cancel(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i, phase, playing, slideSecs]);
+  }, [i, phase, playing, slideSecs, narration]);
   useEffect(() => {
     if (!playing) stopSpeaking();
   }, [playing]);
