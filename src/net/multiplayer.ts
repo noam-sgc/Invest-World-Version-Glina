@@ -12,6 +12,7 @@
 import { create } from 'zustand';
 import type { DataConnection, Peer as PeerType } from 'peerjs';
 import type { AvatarConfig, CotaListing } from '../types';
+import { lightAvatar } from '../art/photoAvatar';
 import { useGame } from '../store/game';
 import { toast } from '../store/ui';
 import { uid } from '../utils';
@@ -78,7 +79,7 @@ let heartbeat: ReturnType<typeof setInterval> | null = null;
 
 function me() {
   const g = useGame.getState();
-  return { name: g.profile.name, avatar: g.profile.avatar, level: Math.floor(g.xp / 100) + 1 };
+  return { name: g.profile.name, avatar: lightAvatar(g.profile.avatar), level: Math.floor(g.xp / 100) + 1 };
 }
 
 function myListing(myId: string): CotaListing | null {

@@ -199,7 +199,7 @@ export function GuideBubble({ text, compact = false }: { guide?: 'Lume'; text: s
 /** Retrato redondo: usa a ilustração do personagem (com as cores escolhidas) ou o avatar desenhado. */
 export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
   const url = useCharacterImage(a);
-  if ((a.preset || a.look) && url)
+  if ((a.preset || a.look || a.photo) && url)
     return (
       <img
         src={url}

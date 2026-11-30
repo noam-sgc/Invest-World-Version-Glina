@@ -190,6 +190,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (!Array.isArray(p.ownedLots)) (p as Partial<GameState>).ownedLots = [];
   if (!(p as Partial<GameState>).track) (p as Partial<GameState>).track = 'internacional'; // saves antigos tinham tudo liberado
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
+  // avatares montados peça por peça foram retirados: quem usava volta ao personagem padrão
+  if (p.profile?.avatar?.look) p.profile = { ...p.profile, avatar: { ...DEFAULT_AVATAR, ...(p.profile.avatar.photo ? { photo: p.profile.avatar.photo } : {}) } };
   if (!p.homeCountry && p.country) p.homeCountry = p.country as CountryId;
   if (!p.homeNation && p.homeCountry) p.homeNation = nationOfCity(hubCity(p.homeCountry as CountryId)).name;
   if (!p.city && p.country) p.city = hubCity(p.country as CountryId).id;

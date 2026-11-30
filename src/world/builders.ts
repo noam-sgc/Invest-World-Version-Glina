@@ -1001,7 +1001,7 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
     inner.clear();
     model = null;
     rig.sprite = null;
-    const preset = c.preset ? c : { ...DEFAULT_CHARACTER, ...c, preset: DEFAULT_CHARACTER.preset };
+    const preset = c.preset || c.photo ? c : { ...DEFAULT_CHARACTER, ...c, preset: DEFAULT_CHARACTER.preset };
     const holder = new THREE.Group();
     holder.visible = false;
     inner.add(holder);
