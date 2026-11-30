@@ -166,6 +166,8 @@ export interface GameState {
     radarOn?: boolean;
     /** idioma da interface: pt, en ou es */
     lang?: 'pt' | 'en' | 'es';
+    /** mostrar a abertura cinematográfica ao abrir o jogo (ligada por padrão) */
+    introOn?: boolean;
     /** migração: voz e leitura passam a vir ligadas */
     voiceOnV2?: boolean;
     /** tamanho do texto da interface (1 = normal) */

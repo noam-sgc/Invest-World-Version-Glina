@@ -111,13 +111,29 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
   const [answered, setAnswered] = useState(false);
   const [results, setResults] = useState<boolean[]>([]);
   const slide = slides[i];
+  // a mini-aula anda sozinha como um filme: pausar, voltar e avançar a qualquer momento
+  const [playing, setPlaying] = useState(true);
+  const slideSecs = Math.max(6, Math.min(22, Math.round((slide.text.length + slide.title.length) / 14) + (slide.comic ? 3 : 0)));
+  useEffect(() => {
+    if (phase !== 'video' || !playing) return;
+    const id = setTimeout(() => {
+      stopSpeaking();
+      if (i < slides.length - 1) setI(i + 1);
+      else setPhase('quiz');
+    }, slideSecs * 1000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, phase, playing, slideSecs]);
+  useEffect(() => {
+    if (!playing) stopSpeaking();
+  }, [playing]);
 
   useEffect(() => {
-    if (phase === 'video' && narration) speak(`${slide.title}. ${slide.text}`, true);
+    if (phase === 'video' && narration && playing) speak(`${slide.title}. ${slide.text}`, true);
     return () => {
       stopSpeaking();
     };
-  }, [i, phase, narration, slide]);
+  }, [i, phase, narration, slide, playing]);
 
   const finishQuiz = (c: number) => {
     useGame.getState().completeLesson(lesson.id, { correct: c, total: topics.length });
@@ -155,26 +171,30 @@ export function LessonPlayer({ lessonId, onClose }: { lessonId: string; onClose:
               </div>
             )}
           </div>
-          <div className="progress">
+          <div className="progress" aria-hidden="true">
             <div style={{ width: `${((i + 1) / slides.length) * 100}%` }} />
           </div>
-          <div className="row">
-            <button className="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
-              ← Anterior
+          {playing && <div className="film-slide-timer" aria-hidden="true"><b key={`${i}-${playing}`} style={{ animationDuration: `${slideSecs}s` }} /></div>}
+          <div className="row wrap" style={{ alignItems: 'center' }}>
+            <button className="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Voltar um quadro" title="Voltar um quadro">
+              ⏮ Voltar
             </button>
-            <button className="btn ghost" onClick={() => { stopSpeaking(); askLumeAbout(topics[Math.min(topics.length - 1, Math.floor(i / 3))].id); }} title="Tirar dúvida com o Lume sobre esta parte">
-              💬 Perguntar ao Lume
+            <button className="btn yellow" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pausar a aula' : 'Continuar a aula'} title={playing ? 'Pausar' : 'Continuar'}>
+              {playing ? '⏸ Pausar' : '▶ Continuar'}
             </button>
-            <div className="spacer" />
             {i < slides.length - 1 ? (
-              <button className="btn yellow" onClick={() => setI(i + 1)}>
-                Próximo →
+              <button className="btn ghost" onClick={() => setI(i + 1)} aria-label="Avançar um quadro" title="Avançar um quadro">
+                Avançar ⏭
               </button>
             ) : (
               <button className="btn green" onClick={() => { stopSpeaking(); setPhase('quiz'); }}>
                 Ir para o quiz ✓
               </button>
             )}
+            <div className="spacer" />
+            <button className="btn ghost" onClick={() => { stopSpeaking(); setPlaying(false); askLumeAbout(topics[Math.min(topics.length - 1, Math.floor(i / 3))].id); }} title="Tirar dúvida com o Lume sobre este assunto">
+              💬 Perguntar ao Lume
+            </button>
           </div>
         </>
       )}

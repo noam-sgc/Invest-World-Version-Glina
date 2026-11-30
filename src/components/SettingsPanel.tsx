@@ -176,6 +176,9 @@ export default function SettingsPanel() {
             Duração de um dia de jogo: {Math.min(settings.dayLength, 5)} s (1 mês ≈ {Math.round(Math.min(settings.dayLength, 5) * 30)} s)
             <input type="range" min={0.5} max={5} step={0.5} value={Math.min(settings.dayLength, 5)} onChange={(e) => setSettings({ dayLength: +e.target.value })} />
           </label>
+          <label className="row small">
+            <input type="checkbox" checked={settings.introOn !== false} onChange={(e) => setSettings({ introOn: e.target.checked })} /> 🎬 Mostrar a abertura cinematográfica ao abrir o jogo
+          </label>
           <label className="field">
             🔠 Tamanho do texto: {Math.round((settings.textScale ?? 1) * 100)}%
             <input type="range" min={1} max={1.5} step={0.05} value={settings.textScale ?? 1} onChange={(e) => setSettings({ textScale: +e.target.value })} aria-label="Tamanho do texto" />

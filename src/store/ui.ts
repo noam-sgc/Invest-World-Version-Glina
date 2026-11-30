@@ -30,6 +30,9 @@ interface UIState {
   exitOpen: boolean;
   /** câmera em primeira pessoa na cidade */
   firstPerson: boolean;
+  /** a abertura cinematográfica já passou nesta visita */
+  introDone: boolean;
+  finishIntro: () => void;
   toggleFirstPerson: () => void;
   setFirstPerson: (v: boolean) => void;
   /** destino escolhido conversando com o Lume (substitui o farol da missão até chegar) */
@@ -127,6 +130,8 @@ export const useUI = create<UIState>((set, get) => ({
   setSettings: (settingsOpen) => set({ settingsOpen }),
   exitOpen: false,
   firstPerson: false,
+  introDone: false,
+  finishIntro: () => set({ introDone: true }),
   toggleFirstPerson: () => set((st) => ({ firstPerson: !st.firstPerson })),
   setFirstPerson: (v) => set({ firstPerson: v }),
   guideGoal: null,
