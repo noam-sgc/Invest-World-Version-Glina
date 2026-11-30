@@ -20,6 +20,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
   const global = scope === 'global';
   const [sel, setSel] = useState<string | null>(params.asset ?? null);
   const [search, setSearch] = useState('');
+  const radarOn = useGame((s) => s.settings.radarOn !== false);
   const [tab, setTab] = useState<Market | 'fundos' | 'indices' | 'comparar' | 'ensina'>(global ? 'EUA' : 'BR');
   const fxBalance = useGame((s) => s.fxBalance);
   const market = useGame((s) => s.market);
@@ -81,8 +82,14 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           ))}
         </div>
       )}
-      <section className="card-light col" aria-label="Radar do Lume" style={{ gap: 6, background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
-        <div className="bold">📡 Radar do Lume · dia {useGame.getState().day}</div>
+      {!radarOn && (
+        <div className="card-light row small" style={{ alignItems: 'center' }}>
+          <span className="grow">📡 Radar de Bolsa desligado.</span>
+          <button className="btn xs yellow" onClick={() => useGame.getState().setSettings({ radarOn: true })}>Ativar radar</button>
+        </div>
+      )}
+      {radarOn && <section className="card-light col" aria-label="Radar do Lume" style={{ gap: 6, background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
+        <div className="row"><div className="bold grow">📡 Radar do Lume · dia {useGame.getState().day} do jogo</div><button className="btn xs light" onClick={() => useGame.getState().setSettings({ radarOn: false })}>Desativar</button></div>
         {(global ? radarCities(market).slice(0, 3).map((p) => ({ id: p.best.id, sub: p.city.name, level: p.best.level, why: p.best.reasons[0] })) : radarLocal(market, 3).map((x) => ({ id: x.id, sub: 'mercado local', level: x.level, why: x.reasons[0] }))).map((r) => (
           <button key={r.id} className="list-item" style={{ color: '#0f172a' }} onClick={() => setSel(r.id)}>
             <span aria-hidden="true">{SIGNAL_LABEL[r.level].icon}</span>
@@ -93,7 +100,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           </button>
         ))}
         <div className="tiny" style={{ opacity: 0.85 }}>{global ? 'As melhores oportunidades do dia entre as bolsas das cidades (veja no Mapa para onde ir). ' : ''}Os sinais mudam todo dia.</div>
-      </section>
+      </section>}
       <div className="tabs" role="tablist" aria-label="Seções">
         {((global ? ['EUA', 'EUROPA', 'ASIA', 'fundos', 'indices', 'ensina'] : ['BR', 'fundos', 'indices', 'comparar', 'ensina']) as ('BR' | 'EUA' | 'EUROPA' | 'ASIA' | 'fundos' | 'indices' | 'comparar' | 'ensina')[]).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
@@ -119,7 +126,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           <button key={a.id} className="list-item" onClick={() => setSel(a.id)}>
             <div className="asset-logo" style={{ background: MARKET_COLOR[a.market] }}>{a.ticker.slice(0, 4)}</div>
             <div className="grow" style={{ minWidth: 0 }}>
-              <div className="bold small">{a.ticker} <span className="chip blue">{KIND_LABEL[a.kind]}</span>{(() => { const sg = a.kind === 'indice' ? null : assetSignal(market, a.id); return sg ? <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sg.level].color }}>{SIGNAL_LABEL[sg.level].icon}</span> : null; })()}{positions[a.id] && <span className="chip green">✓ {positions[a.id].qty}</span>}</div>
+              <div className="bold small">{a.ticker} <span className="chip blue">{KIND_LABEL[a.kind]}</span>{(() => { const sg = a.kind === 'indice' || !radarOn ? null : assetSignal(market, a.id); return sg ? <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sg.level].color }}>{SIGNAL_LABEL[sg.level].icon}</span> : null; })()}{positions[a.id] && <span className="chip green">✓ {positions[a.id].qty}</span>}</div>
               <div className="tiny muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name} · {a.sector}</div>
             </div>
             <Sparkline data={market.history[a.id].slice(-20)} />
@@ -159,7 +166,7 @@ function AssetDetail({ id, onBack }: { id: string; onBack: () => void }) {
         ← Voltar à lista
       </button>
       {(() => {
-        const sg = a.kind === 'indice' ? null : assetSignal(s.market, id);
+        const sg = a.kind === 'indice' || s.settings.radarOn === false ? null : assetSignal(s.market, id);
         if (!sg) return null;
         const L = SIGNAL_LABEL[sg.level];
         return (

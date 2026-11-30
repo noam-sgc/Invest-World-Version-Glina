@@ -9,6 +9,7 @@ import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 import { fxMoney, money } from '../utils';
+import { realMarket } from '../lume/realMarket';
 import { SIGNAL_LABEL, assetSignal, radarCities, radarLocal } from '../lume/radar';
 
 
@@ -28,7 +29,6 @@ const RISK_CHIP = { baixo: 'green', médio: 'yellow', alto: 'red' } as const;
 export default function WorldMapScreen() {
   const current = useGame((s) => s.country);
   const track = useGame((s) => s.track);
-  const market = useGame((s) => s.market);
   const cityNow = useGame((s) => s.city);
   const started = useGame((s) => s.started);
   const homeCity = currentCity({ country: current, city: cityNow }).id;
@@ -47,8 +47,11 @@ export default function WorldMapScreen() {
     const n = q.trim().toLowerCase();
     return CITIES.filter((c) => (!countryF || c.country === countryF) && (!n || c.name.toLowerCase().includes(n) || c.country.toLowerCase().includes(n)));
   }, [q, countryF]);
-  const day = useGame((s) => s.day);
-  const radar = useMemo(() => radarCities(market), [day]); // eslint-disable-line react-hooks/exhaustive-deps
+  const radarOn = useGame((s) => s.settings.radarOn !== false);
+  const setSettings = useGame((s) => s.setSettings);
+  // na hora de viajar valem as cotações do dia real (fixas o dia todo); só ao entrar na cidade vale a escala do jogo
+  const real = useMemo(() => realMarket(), []);
+  const radar = useMemo(() => radarCities(real), [real]);
   const ex = EXCHANGES[city.exch];
   const ids = [...city.companies.map((c) => c.ticker), ...city.assets];
   const flag = nation.flag;
@@ -137,19 +140,25 @@ export default function WorldMapScreen() {
                 </div>
               </>
             )}
-            {track === 'nacional' && (
+            {!radarOn && (
+              <div className="card-light small row" style={{ alignItems: 'center' }}>
+                <span className="grow">📡 Radar de Bolsa desligado.</span>
+                <button className="btn xs yellow" onClick={() => setSettings({ radarOn: true })}>Ativar radar</button>
+              </div>
+            )}
+            {radarOn && track === 'nacional' && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
-                <div className="bold">📡 Radar do Lume · mercado local · dia {day}</div>
-                {radarLocal(market, 3).map((sg) => (
+                <div className="row"><div className="bold grow">📡 Radar do Lume · mercado local · {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
+                {radarLocal(real, 3).map((sg) => (
                   <div key={sg.id} className="tiny">{SIGNAL_LABEL[sg.level].icon} <b>{ASSET_MAP[sg.id].name}</b>: {sg.reasons.join('; ') || 'condições equilibradas'}</div>
                 ))}
                 <div className="tiny" style={{ opacity: 0.85 }}>Na modalidade Nacional o radar olha só o seu mercado local. Mude para Internacional para comparar bolsas de várias cidades.</div>
               </div>
             )}
-            {track !== 'nacional' && (
+            {radarOn && track !== 'nacional' && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
-                <div className="bold">📡 Radar do Lume · dia {day}</div>
-                <div className="tiny" style={{ opacity: 0.9 }}>Melhores oportunidades de bolsa hoje (o ranking muda a cada dia). Seu dinheiro só é convertido quando você chega na cidade.</div>
+                <div className="row"><div className="bold grow">📡 Radar do Lume · cotações reais de {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
+                <div className="tiny" style={{ opacity: 0.9 }}>Aqui valem as cotações do dia real de hoje: não mudam com o relógio do jogo, então o conselho do Lume fica firme. Só ao entrar na cidade vale a escala do jogo. Seu dinheiro só é convertido quando você chega.</div>
                 {radar.slice(0, 3).map((p, i) => {
                   const a = ASSET_MAP[p.best.id];
                   return (
@@ -182,15 +191,15 @@ export default function WorldMapScreen() {
               </div>
             )}
             <div className="card-light small col">
-              <div className="bold">🏢 Empresas para investir</div>
+              <div className="bold">🏢 Empresas para investir <span className="tiny muted">· cotações reais de {real.label}</span></div>
               {ids.length === 0 && <span className="muted">Sem empresas listadas.</span>}
               {ids.map((id) => {
                 const a = ASSET_MAP[id];
                 if (!a) return null;
-                const p = market.prices[id] ?? a.basePrice;
-                const ch = p / (market.open[id] ?? p) - 1;
+                const p = real.prices[id] ?? a.basePrice;
+                const ch = p / (real.open[id] ?? p) - 1;
                 const blocked = track === 'nacional' && a.market !== 'BR';
-                const sig = assetSignal(market, id);
+                const sig = radarOn ? assetSignal(real, id) : null;
                 return (
                   <div key={id} className="row wrap" style={{ gap: 6 }}>
                     <div className="grow">

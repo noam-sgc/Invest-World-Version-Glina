@@ -21,7 +21,7 @@ import { CONCEPT_LABEL, conceptOf, drawOne, firstSentence, type QuizItem } from 
 
 export interface LumeAction {
   label: string;
-  kind: 'library' | 'app' | 'screen' | 'goto' | 'station' | 'lesson' | 'module';
+  kind: 'library' | 'app' | 'screen' | 'goto' | 'station' | 'lesson' | 'module' | 'setting';
   target: string;
 }
 
@@ -57,6 +57,8 @@ export interface LumeContext {
   /** passo atual da trilha do celular */
   /** resposta pronta do radar de bolsa (calculada com os preços de hoje) */
   radar?: { text: string; chips: string[] };
+  /** o jogador desligou o Radar de Bolsa */
+  radarOff?: boolean;
   guide?: { title: string; lume: string; todo: string; app: string; index: number; total: number; warn?: string } | null;
 }
 
@@ -504,6 +506,9 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   // Radar de bolsa: bom momento para comprar e melhores cidades
   if (has(t, 'como funciona o radar', 'o que e o radar')) {
     return { text: `📡 ${RADAR_EXPLAIN}`, chips: ['Radar de bolsa', 'O que é diversificação?'] };
+  }
+  if (ctx.radarOff && has(t, 'radar', 'bom momento', 'melhor momento', 'momento de comprar', 'qual acao comprar', 'onde investir', 'melhor cidade', 'para onde ir', 'melhor oportunidade', 'melhor bolsa', 'qual cidade', 'ligar o radar', 'ativar o radar')) {
+    return { text: '📡 O Radar de Bolsa está desligado. Quer ligar? Eu volto a mostrar os sinais de bom momento e as melhores cidades. Você pode desligar de novo quando quiser (também em ⚙️ Configurações).', chips: ['Ligar o radar'], action: { label: 'Ligar o radar', kind: 'setting', target: 'radarOn' } };
   }
   if (ctx.radar && has(t, 'radar', 'bom momento', 'melhor momento', 'momento de comprar', 'qual acao comprar', 'qual acao devo', 'onde investir', 'melhor cidade', 'para onde ir', 'melhor oportunidade', 'melhor bolsa', 'qual cidade', 'vale comprar', 'hora de comprar')) {
     return {

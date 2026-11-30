@@ -99,12 +99,13 @@ export function pickLine(p: CityPick): string {
 }
 
 /** Resposta do Lume no chat. */
-export function radarChat(m: Pick<MarketState, 'prices' | 'history'>, track: string | undefined, cityId: string | undefined): { text: string; chips: string[] } {
+export function radarChat(m: Pick<MarketState, 'prices' | 'history'>, track: string | undefined, cityId: string | undefined, realLabel?: string): { text: string; chips: string[] } {
+  const when = realLabel ? ` (cotações reais de hoje, ${realLabel}: não mudam com o relógio do jogo; ao entrar na cidade vale a escala do jogo)` : '';
   if (track === 'nacional') {
     const l = radarLocal(m, 3);
     const lines = l.map((s, i) => `${i + 1}. ${SIGNAL_LABEL[s.level].icon} ${ASSET_MAP[s.id].name} (${ASSET_MAP[s.id].ticker}) — ${s.reasons.join('; ') || 'condições equilibradas'}`);
     return {
-      text: `📡 Radar do mercado local hoje:\n${lines.join('\n')}\n\nÉ um exercício com preços fictícios: o radar compara o preço com a média e a referência, e olha dividendos e risco. Nunca ponha tudo em uma ação só.`,
+      text: `📡 Radar do mercado local hoje${when}:\n${lines.join('\n')}\n\nÉ um exercício com preços fictícios: o radar compara o preço com a média e a referência, e olha dividendos e risco. Nunca ponha tudo em uma ação só.`,
       chips: ['Como funciona o radar?', 'Abrir IW Investimentos'],
     };
   }
@@ -115,7 +116,7 @@ export function radarChat(m: Pick<MarketState, 'prices' | 'history'>, track: str
   const hereTxt = here ? `\n\nNa sua cidade (${here.city.name}), o melhor sinal hoje é ${ASSET_MAP[here.best.id].name} (${SIGNAL_LABEL[here.best.level].icon} ${SIGNAL_LABEL[here.best.level].text}).` : '';
   const best = top[0];
   return {
-    text: `📡 Radar do Lume — melhores oportunidades hoje:\n${lines.join('\n')}${hereTxt}\n\nA melhor de hoje é ${best.city.name}. Amanhã o ranking pode mudar: cada cidade esquenta e esfria no seu ritmo. Lembre: a moeda do ativo conta (câmbio!) e isto é só um exercício com dados fictícios.`,
+    text: `📡 Radar do Lume — melhores oportunidades hoje${when}:\n${lines.join('\n')}${hereTxt}\n\nA melhor de hoje é ${best.city.name}. Amanhã o ranking pode mudar: cada cidade esquenta e esfria no seu ritmo. Lembre: a moeda do ativo conta (câmbio!) e isto é só um exercício com dados fictícios.`,
     chips: ['Abrir o Planeta Lume', 'Como funciona o radar?'],
   };
 }

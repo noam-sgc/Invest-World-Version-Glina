@@ -165,8 +165,8 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Quem paga numa moeda e recebe em outra corre risco cambial e pode se proteger fixando preços ou o câmbio.',
   },
   estepia: {
-    icon: '🌾', title: 'Juros altos e câmbio instável em Trigal', xp: 40,
-    intro: 'Em Trigal, os juros são altos para atrair investidores, mas o rublo estepário oscila muito: num mês cai 8%, no outro sobe 6%.',
+    icon: '🌾', title: 'Juros altos e câmbio instável em Xangal', xp: 40,
+    intro: 'Em Xangal, os juros são altos para atrair investidores, mas o rublo estepário oscila muito: num mês cai 8%, no outro sobe 6%.',
     question: 'O que um(a) investidor(a) estrangeiro(a) precisa pesar?',
     options: [
       { text: 'Se o juro alto compensa o risco de perder no câmbio', best: true, result: 'Certo! Juro alto vem junto com risco: o ganho precisa compensar a oscilação da moeda.' },
@@ -199,7 +199,7 @@ const MISSAO: Record<CountryId, Mission> = {
   dunaria: { icon: '🏗️', title: 'Um terreno no Oásis', intro: 'Imóveis de turismo e logística valorizam em Dunária.', todo: 'Compre um terreno (lote vazio) na Cidade do Dinheiro: imóvel é investimento de longo prazo e baixa liquidez.', app: 'empresa', check: (s) => (s.ownedLots ?? []).length > 0, lesson: 'Imóveis podem valorizar, mas são difíceis de vender rápido (pouca liquidez).', xp: 60 },
   verdejo: { icon: '🌱', title: 'Um negócio sustentável em Rio Esmeralda', intro: 'Bioeconomia e alimentos movem Verdejo.', todo: 'Estando em Rio Esmeralda, crie uma empresa Sustentável (ex.: sabonete natural).', app: 'empresa', check: (s) => co(s, 'verdejo', 'sustentavel'), lesson: 'Sustentabilidade também precisa de preço, custo e margem certos.', xp: 60 },
   portomar: { icon: '💱', title: 'Faça um câmbio no porto', intro: 'Portomar vive do comércio e do câmbio.', todo: 'No Câmbio, troque parte do seu saldo por outra moeda.', app: 'cambio', check: (s) => Object.values(s.fxBalance).some((v) => v > 0.0001), lesson: 'Todo câmbio paga spread: compare antes de trocar.', xp: 50 },
-  estepia: { icon: '📈', title: 'Renda fixa de juro alto', intro: 'Em Trigal os juros são altos, e os riscos também.', todo: 'No Tesouro, aplique em um título de renda fixa (ex.: Tesouro Prefixado).', app: 'tesouro', check: (s) => s.fixedIncome.length > 0, lesson: 'Compare taxa, prazo e risco; juros altos pedem atenção.', xp: 50 },
+  estepia: { icon: '📈', title: 'Renda fixa de juro alto', intro: 'Em Xangal os juros são altos, e os riscos também.', todo: 'No Tesouro, aplique em um título de renda fixa (ex.: Tesouro Prefixado).', app: 'tesouro', check: (s) => s.fixedIncome.length > 0, lesson: 'Compare taxa, prazo e risco; juros altos pedem atenção.', xp: 50 },
   lunaria: { icon: '🛰️', title: 'Uma fatia pequena de risco', intro: 'Lunária é o país das startups de satélites e tokens.', todo: 'Nas Cotas Mundiais, compre 1 cota de uma empresa estrangeira (precisa da moeda dela).', app: 'cotasint', check: (s) => s.cotaHoldings.some((h) => !!h.currency), lesson: 'Cotas de empresas fechadas têm menos liquidez e mais risco.', xp: 60 },
 };
 

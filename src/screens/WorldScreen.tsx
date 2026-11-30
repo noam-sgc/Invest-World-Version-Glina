@@ -233,7 +233,7 @@ export default function WorldScreen() {
     else {
       const gs2 = useGame.getState();
       let radarTip = '';
-      if (gs2.day > 1) {
+      if (gs2.day > 1 && gs2.settings.radarOn !== false) {
         if (gs2.track === 'internacional') {
           const top = radarCities(gs2.market)[0];
           if (top) radarTip = ` 📡 Radar: hoje a melhor oportunidade está em ${top.city.name} (${ASSET_MAP[top.best.id].name}). Pergunte "radar de bolsa" para ver o ranking.`;
