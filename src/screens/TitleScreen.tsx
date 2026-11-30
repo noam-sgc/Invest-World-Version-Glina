@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CharacterArt, LumeSVG } from '../components/Characters';
 import { Modal } from '../components/Common';
+import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useNet } from '../net/multiplayer';
@@ -20,6 +21,7 @@ export default function TitleScreen() {
 
   return (
     <div className="screen title-bg">
+      <LangSwitch />
       <FuturisticCity />
       <div className="title-top-icons">
         <button className="round-icon" onClick={() => go(started ? 'report' : 'avatar')} aria-label="Meu progresso" title="Meu progresso">

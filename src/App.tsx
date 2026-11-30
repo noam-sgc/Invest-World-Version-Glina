@@ -11,6 +11,7 @@ import { GuideWatcher } from './phone/GuideCard';
 import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp, setLocalCurrency, setLocalNation } from './utils';
 import { currentNation, homeNationOf } from './data/places';
+import { setLang, startTranslator } from './i18n';
 import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
@@ -140,6 +141,11 @@ export default function App() {
   const home = homeNationOf({ country, homeNation: homeNationName, homeCountry });
   setLocalNation(home.name, home.short);
   applyHomeNation(home.name, home.short);
+  const lang = useGame((s) => s.settings.lang ?? 'pt');
+  useEffect(() => {
+    startTranslator();
+    setLang(lang);
+  }, [lang]);
   const textScale = useGame((s) => s.settings.textScale ?? 1);
   useEffect(() => {
     (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);

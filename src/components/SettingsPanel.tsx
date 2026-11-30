@@ -3,6 +3,7 @@ import { Modal, SpeechControls, VOICE_DEFAULTS, pickVoice, speak } from './Commo
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { SaveControls } from './SavesModal';
+import { LANGS as UI_LANGS, type Lang } from '../i18n';
 
 const LANGS = [
   { id: 'pt-BR', label: '☀️ Português (Solara)', sample: 'Olá! Eu sou o Lume. Vamos aprender sobre finanças juntos?' },
@@ -21,6 +22,39 @@ function useVoices() {
     return () => window.speechSynthesis.removeEventListener('voiceschanged', h);
   }, []);
   return voices;
+}
+
+/** Aba de tradução: português, inglês e espanhol. */
+function LanguageTab() {
+  const lang = useGame((s) => s.settings.lang ?? 'pt');
+  const setSettings = useGame((s) => s.setSettings);
+  const pick = (l: Lang) => {
+    const v = UI_LANGS.find((x) => x.id === l)!.voice;
+    // a voz do Lume acompanha o idioma escolhido
+    setSettings({ lang: l, voiceLang: v, voiceName: '' });
+  };
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="bold">🌐 Idioma · Language · Idioma</div>
+      <div className="row wrap" role="radiogroup" aria-label="Idioma">
+        {UI_LANGS.map((l) => (
+          <button key={l.id} role="radio" aria-checked={lang === l.id} className={`btn ${lang === l.id ? 'yellow' : 'light'}`} onClick={() => pick(l.id)}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <div className="notice info small" data-notranslate>
+        {lang === 'pt' && 'A interface (menus, botões, nomes dos lugares e painéis) muda na hora. As aulas, perguntas, notícias e as respostas do Lume ainda ficam em português.'}
+        {lang === 'en' && 'The interface (menus, buttons, place names and panels) changes right away. Lessons, quiz questions, news and Lume\'s answers are still in Portuguese for now.'}
+        {lang === 'es' && 'La interfaz (menús, botones, nombres de lugares y paneles) cambia al instante. Las clases, preguntas, noticias y las respuestas de Lume siguen en portugués por ahora.'}
+      </div>
+      <div className="tiny muted" data-notranslate>
+        {lang === 'pt' && 'A voz do Lume também troca para o idioma escolhido (se o seu aparelho tiver essa voz).'}
+        {lang === 'en' && "Lume's voice also switches to the chosen language (if your device has that voice)."}
+        {lang === 'es' && 'La voz de Lume también cambia al idioma elegido (si tu dispositivo tiene esa voz).'}
+      </div>
+    </div>
+  );
 }
 
 /** Configurações da voz do Lume: volume, idioma, voz, velocidade e tom. */
@@ -109,12 +143,15 @@ export default function SettingsPanel() {
   const track = useGame((s) => s.track ?? "internacional");
   const screen = useUI((s) => s.screen);
   const go = useUI((s) => s.go);
-  const [tab, setTab] = useState<'voz' | 'jogo' | 'salvar'>(started && screen !== 'title' ? 'salvar' : 'voz');
+  const [tab, setTab] = useState<'idioma' | 'voz' | 'jogo' | 'salvar'>(started && screen !== 'title' ? 'salvar' : 'voz');
   const [confirmReset, setConfirmReset] = useState(false);
   const close = () => useUI.getState().setSettings(false);
   return (
     <Modal title="⚙️ Configurações" onClose={close}>
       <div className="tabs mb">
+        <button role="tab" aria-selected={tab === 'idioma'} className={`tab ${tab === 'idioma' ? 'active' : ''}`} onClick={() => setTab('idioma')}>
+          🌐 Idioma
+        </button>
         <button role="tab" aria-selected={tab === 'voz'} className={`tab ${tab === 'voz' ? 'active' : ''}`} onClick={() => setTab('voz')}>
           🗣️ Voz do Lume
         </button>
@@ -127,7 +164,9 @@ export default function SettingsPanel() {
           🎮 Jogo
         </button>
       </div>
-      {tab === 'salvar' ? (
+      {tab === 'idioma' ? (
+        <LanguageTab />
+      ) : tab === 'salvar' ? (
         <SaveControls />
       ) : tab === 'voz' ? (
         <VoiceSettings />

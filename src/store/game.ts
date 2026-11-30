@@ -164,6 +164,8 @@ export interface GameState {
     lumeReads?: boolean;
     /** Radar de Bolsa do Lume (ligado por padrão) */
     radarOn?: boolean;
+    /** idioma da interface: pt, en ou es */
+    lang?: 'pt' | 'en' | 'es';
     /** migração: voz e leitura passam a vir ligadas */
     voiceOnV2?: boolean;
     /** tamanho do texto da interface (1 = normal) */
@@ -595,7 +597,8 @@ export const useGame = create<GameState & GameActions>()(
       },
       newWorld: (mode, track = 'nacional') => {
         const profile = get().profile;
-        set({ ...freshWorld(profile, mode, track), lumeChat: [] });
+        // as preferências (idioma, voz, tamanho do texto…) acompanham a pessoa, não a partida
+        set({ ...freshWorld(profile, mode, track), settings: get().settings, lumeChat: [] });
       },
       setTrack: (track) => set({ track }),
       completeActivity: (id, xp, best) => {
@@ -1381,8 +1384,8 @@ export const useGame = create<GameState & GameActions>()(
       addChat: (m) => set((s) => ({ lumeChat: [...s.lumeChat, { ...m, id: uid(), ts: Date.now() }].slice(-60) })),
       clearChat: () => set({ lumeChat: [] }),
       setSettings: (x) => set((s) => ({ settings: { ...s.settings, ...x } })),
-      hardReset: () => set({ ...freshWorld(DEFAULT_PROFILE, 'completa'), started: false }),
-      importSave: (x) => set(x),
+      hardReset: () => set({ ...freshWorld(DEFAULT_PROFILE, 'completa'), settings: get().settings, started: false }),
+      importSave: (x) => set({ ...x, ...(x.settings ? { settings: { ...x.settings, lang: get().settings.lang, voiceLang: get().settings.voiceLang } } : {}) }),
     }),
     {
       name: 'invest-world-save-v1',

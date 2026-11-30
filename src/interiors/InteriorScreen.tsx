@@ -143,6 +143,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const store = useUI((u) => u.store);
   const baseInterior = INTERIORS[place];
   const glEpoch = useUI((u) => u.glEpoch);
+  const langKey = useGame((s) => s.settings.lang ?? 'pt');
   const myCompany = useGame((s) => s.company);
   const myOthers = useGame((s) => s.otherCompanies);
   // suas empresas no shopping ganham lojas (ocupando o lugar das marcas, se precisar)
@@ -282,7 +283,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   return (
     <div className="screen interior">
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
-        <Interior3D key={`${glEpoch}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={highlight} firstPerson={firstPerson} />
+        <Interior3D key={`${glEpoch}-${langKey}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={highlight} firstPerson={firstPerson} />
       </Suspense>
 
       <div className="interior-top" role="banner" aria-label="Topo do prédio">
