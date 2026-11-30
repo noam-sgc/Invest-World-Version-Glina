@@ -8,6 +8,7 @@ import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
 import CityTutorial from '../components/CityTutorial';
 import { currentTarget } from '../journey/target';
+import { activitiesHere } from '../data/countryActivities';
 import MissionLume from '../journey/MissionLume';
 import { LotCard } from '../components/LotCard';
 import { envUnlocked, lockText } from '../data/progression';
@@ -218,13 +219,19 @@ export default function WorldScreen() {
     if (questActive) useUI.getState().setHint(`🎯 Próximo passo: ${qStep.title}. ${qStep.lume}`);
     else if (mission) useUI.getState().setHint(`🎯 Próxima missão: ${mission.title}. ${mission.hint}${arrows}${lock}`);
     else if (arrows || lock) useUI.getState().setHint(`Você pode explorar livremente!${arrows}${lock}`);
+    // atividades do país onde você está (as nacionais ficam em casa; as internacionais, no exterior)
+    const here = activitiesHere(useGame.getState()).filter((a) => useGame.getState().countryDone?.[a.id] === undefined);
+    if (here.length && !questActive && !mission) {
+      const ex = useGame.getState().country !== (useGame.getState().homeCountry ?? 'solara');
+      useUI.getState().setHint(`🛂 ${ex ? 'Você está no exterior' : 'Você está em casa'}: tem ${here.length} atividade(s) do Passaporte em ${COUNTRY_MAP[country].city}. Abra o celular e toque em Passaporte!`);
+    }
     else {
       const c = COUNTRY_MAP[country];
       useUI.getState().setHint(`Bem-vindo a ${c.city}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.`);
     }
     useUI.getState().setHintChips([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id, visited.length, level]);
+  }, [ui.building, ui.phoneOpen, questActive && qStep.id, mission?.id, visited.length, level, country]);
 
   // atalho de teclado: E/Enter para entrar, C para celular, M para mapa
   useEffect(() => {

@@ -196,6 +196,8 @@ export interface Company {
   shareholders: Shareholder[];
   /** capital aberto na Bolsa (empresa dividida em ações) */
   ipo?: CompanyIpo;
+  /** país onde a empresa foi aberta */
+  bornIn?: string;
   /** ponto comercial: alugado (padrão) ou próprio (comprado ou construído num terreno seu) */
   point?: { mode: 'aluguel' | 'proprio'; value: number; lotId?: string };
 }
@@ -301,6 +303,7 @@ export type AppId =
   | 'cotas'
   | 'bolsaint'
   | 'cotasint'
+  | 'passaporte'
   | 'noticias'
   | 'metas'
   | 'jornada'

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { MiniCard } from './apps/Explainers';
 import { currentStep, isStepDone, trailFor } from './guide';
+import { allActivities } from '../data/countryActivities';
 import { useGame } from '../store/game';
 import { toast, useUI } from '../store/ui';
 import type { AppId } from '../types';
@@ -12,6 +13,18 @@ export function GuideWatcher() {
   const started = useGame((s) => s.started);
   const doneKey = useGame((s) => trailFor(s.track).filter((st) => st.done(s)).map((st) => st.id).join(','));
   const primed = useRef(false);
+  // missões dos países (Passaporte) concluem sozinhas quando a ação é feita
+  const missionKey = useGame((s) => allActivities(s).filter((a) => a.kind === 'missao' && a.check?.(s) && s.countryDone?.[a.id] === undefined).map((a) => a.id).join(','));
+  useEffect(() => {
+    if (!missionKey) return;
+    const g = useGame.getState();
+    for (const a of allActivities(g)) {
+      if (missionKey.split(',').includes(a.id)) {
+        g.completeActivity(a.id, a.xp, true);
+        toast({ icon: '🛂', title: `Missão do Passaporte concluída: ${a.title}`, body: a.lesson, kind: 'success' });
+      }
+    }
+  }, [missionKey]);
   useEffect(() => {
     if (!started) return;
     const g = useGame.getState();
