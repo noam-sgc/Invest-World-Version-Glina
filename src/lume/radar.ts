@@ -104,9 +104,10 @@ export function radarChat(m: Pick<MarketState, 'prices' | 'history'>, track: str
   if (track === 'nacional') {
     const l = radarLocal(m, 3);
     const lines = l.map((s, i) => `${i + 1}. ${SIGNAL_LABEL[s.level].icon} ${ASSET_MAP[s.id].name} (${ASSET_MAP[s.id].ticker}) — ${s.reasons.join('; ') || 'condições equilibradas'}`);
+    const world = radarCities(m).slice(0, 2).map((p, i) => `${i + 1}. ${pickLine(p)}`);
     return {
-      text: `📡 Radar do mercado local hoje${when}:\n${lines.join('\n')}\n\nÉ um exercício com preços fictícios: o radar compara o preço com a média e a referência, e olha dividendos e risco. Nunca ponha tudo em uma ação só.`,
-      chips: ['Como funciona o radar?', 'Abrir IW Investimentos'],
+      text: `📡 Radar do Lume hoje${when}.\n\n🏠 No seu mercado local (o foco da sua modalidade):\n${lines.join('\n')}\n\n🌍 E no mundo, para quem quiser ir além:\n${world.join('\n')}\n\nÉ um exercício com preços fictícios: o radar compara o preço com a média e a referência, e olha dividendos e risco. Nunca ponha todo o dinheiro numa só ação!`,
+      chips: ['Como funciona o radar?', 'Abrir IW Investimentos', 'Abrir o Planeta Lume'],
     };
   }
   const picks = radarCities(m);

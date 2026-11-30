@@ -237,12 +237,12 @@ export default function WorldScreen() {
       const gs2 = useGame.getState();
       let radarTip = '';
       if (gs2.day > 1 && gs2.settings.radarOn === true) {
+        const world = radarCities(gs2.market)[0];
+        const loc = radarLocal(gs2.market, 1)[0];
         if (gs2.track === 'internacional') {
-          const top = radarCities(gs2.market)[0];
-          if (top) radarTip = ` 📡 Radar: hoje a melhor oportunidade está em ${top.city.name} (${ASSET_MAP[top.best.id].name}). Pergunte "radar de bolsa" para ver o ranking.`;
+          if (world) radarTip = ` 📡 Radar: hoje a melhor oportunidade está em ${world.city.name} (${ASSET_MAP[world.best.id].name}). Pergunte "radar de bolsa" para ver o ranking.`;
         } else {
-          const top = radarLocal(gs2.market, 1)[0];
-          if (top) radarTip = ` 📡 Radar: no seu mercado, hoje o melhor sinal é ${ASSET_MAP[top.id].name}.`;
+          if (loc) radarTip = ` 📡 Radar: no seu mercado, hoje o melhor sinal é ${ASSET_MAP[loc.id].name}.${world ? ` E no mundo, a melhor oportunidade está em ${world.city.name}.` : ''}`;
         }
       }
       useUI.getState().setHint(`Bem-vindo a ${place.name}! Explore a cidade: entre nos prédios, converse com os moradores ou me diga o que quer fazer.${radarTip}`);

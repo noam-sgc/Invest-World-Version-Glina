@@ -384,11 +384,11 @@ export function activitiesHere(s: GameState): Activity[] {
   const home = homeNationOf(s);
   const here = currentNation(s);
   if (here.name === home.name) return nationalActivities(home, s);
-  return s.track === 'internacional' ? foreignActivities(placeKey(here)) : [];
+  return foreignActivities(placeKey(here));
 }
 
 /** Todas as atividades possíveis (para conferir as missões automáticas). */
 export function allActivities(s: GameState): Activity[] {
   const home = homeNationOf(s);
-  return [...nationalActivities(home, s), ...(s.track === 'internacional' ? foreignKeys(home).flatMap(foreignActivities) : [])];
+  return [...nationalActivities(home, s), ...foreignKeys(home).flatMap(foreignActivities)];
 }

@@ -752,7 +752,6 @@ export const useGame = create<GameState & GameActions>()(
         const d = FI_MAP[defId];
         if (!d) return fail('Título não encontrado.');
         if (amount < d.minAmount) return fail(`Aplicação mínima: ${d.minAmount}.`);
-        if (d.currency && s.track !== 'internacional') return fail('Títulos em moeda estrangeira fazem parte do Investimento Internacional.');
         if (d.currency && isLocalCur(s, d.currency)) {
           if (s.cash < amount * lrate(s)) return fail('Saldo insuficiente.');
           set({
@@ -808,7 +807,6 @@ export const useGame = create<GameState & GameActions>()(
         const a = ASSET_MAP[id];
         if (!a || a.kind === 'indice') return fail('Índices não são comprados diretamente: use um ETF que os acompanhe.');
         if (qty <= 0 || !Number.isInteger(qty)) return fail('Quantidade inválida.');
-        if (a.market !== 'BR' && s.track !== 'internacional') return fail('Ativos de outros países fazem parte do Investimento Internacional. Na modalidade Nacional você investe no mercado local.');
         const local = s.market.prices[id];
         const fee = tradeFee(local * qty); // taxa de negociação da Bolsa (emolumentos)
         if (a.currency !== 'BRL' && isLocalCur(s, a.currency)) {
@@ -1279,7 +1277,7 @@ export const useGame = create<GameState & GameActions>()(
         if (!Number.isInteger(totalShares) || totalShares < 100) return fail('Divida a empresa em pelo menos 100 ações.');
         if (sellShares <= 0 || sellShares >= totalShares) return fail('Venda parte das ações e fique com o resto.');
         if (price <= 0) return fail('Preço inválido.');
-        const cur = currency && s.track === 'internacional' ? currency : undefined;
+        const cur = currency || undefined;
         const r = cur ? s.market.fx[cur] : 1; // quanto vale 1 unidade da moeda da listagem na moeda interna
         const offer = sellShares * price * r;
         const fees = ipoFees(offer);
@@ -1333,7 +1331,6 @@ export const useGame = create<GameState & GameActions>()(
         const cost = qty * l.price;
         const cur = l.currency;
         if (cur) {
-          if (s.track !== 'internacional') return fail('O Mercado de Cotas Internacional faz parte da modalidade Investimento Internacional.');
           if (isLocalCur(s, cur)) {
             if (s.cash < cost * lrate(s)) return fail('Saldo insuficiente.');
           } else if ((s.fxBalance[cur] ?? 0) < cost) return fail(`Você precisa de ${cost.toFixed(2)} ${CURRENCY_SYMBOL[cur]}. Compre essa moeda no Câmbio primeiro.`);

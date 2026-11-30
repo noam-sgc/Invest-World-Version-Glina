@@ -16,9 +16,9 @@ export default function PhoneGuideLibrary() {
       </section>
       {(['nacional', 'internacional'] as const).map((tk) => (
         <section key={tk} className="card-light col" aria-label={`Trilha ${tk}`} style={{ gap: 6 }}>
-          <b>{tk === 'nacional' ? '🏠 Trilha Nacional' : '🌍 Trilha Internacional (começa com a Nacional)'}</b>
+          <b>{tk === 'nacional' ? '🏠 Trilha Nacional' : '🌍 Trilha Internacional (começa com a Nacional e segue para o exterior)'}</b>
           <ol className="small" style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 6 }}>
-            {trailFor(tk).map((st) => (
+            {trailFor(tk).filter((st) => tk === 'internacional' || !st.id.startsWith('i-')).map((st) => (
               <li key={st.id}>
                 <b>{st.title}</b> <span className="muted">· app {st.app}</span>
                 <br />

@@ -192,6 +192,7 @@ export default function SettingsPanel() {
               </select>
             </label>
           )}
+          {started && <div className="tiny muted">Tudo fica liberado nas duas modalidades (inclusive investir no exterior). A escolha define por onde o Lume te guia primeiro.</div>}
           <div className="notice dark small">As cotações mudam todo dia e chegam cerca de 3 notícias por mês. O jogo salva automaticamente no seu navegador.</div>
           <div className="row wrap">
             {screen !== 'title' && (
