@@ -58,7 +58,6 @@ export function PassaporteApp() {
 
       {tab === 'fora' && (
         <>
-          {s.track !== 'internacional' && <div className="notice warn small">Os países do exterior fazem parte do <b>Investimento Internacional</b>. Troque a modalidade em ⚙️ Configurações para liberar.</div>}
           {!sel && (
             <>
               <div className="notice info small">

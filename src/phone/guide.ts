@@ -55,7 +55,8 @@ const INTL: GuideStep[] = [
 ];
 
 export function trailFor(track: Track | undefined): GuideStep[] {
-  return track === 'internacional' ? [...COMMON, ...INTL] : COMMON;
+  // as duas trilhas têm tudo: a nacional vem primeiro e a internacional continua depois; a modalidade só muda por onde o Lume começa
+  return track === 'internacional' ? [...COMMON, ...INTL] : [...COMMON, ...INTL];
 }
 
 /** Passos já feitos (marcados antes ou cumpridos pelo estado atual). */

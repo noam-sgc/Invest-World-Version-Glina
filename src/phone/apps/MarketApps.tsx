@@ -300,7 +300,6 @@ function CompareAssets() {
 
 export function TesouroApp() {
   const s = useGame();
-  const track = s.track ?? "internacional";
   const [sel, setSel] = useState<string>('tselic');
   const [amount, setAmount] = useState(1000);
   const [view, setView] = useState<'aplicar' | 'comparar' | 'minhas'>('aplicar');
@@ -327,7 +326,7 @@ export function TesouroApp() {
       {view === 'aplicar' && (
         <>
           <div className="col" style={{ gap: 6 }}>
-            {FIXED_INCOME.filter((f) => f.id !== 'poup' && (track === 'internacional' || !f.currency)).map((f) => (
+            {FIXED_INCOME.filter((f) => f.id !== 'poup').map((f) => (
               <button key={f.id} className="list-item" style={{ outline: sel === f.id ? '3px solid #2563eb' : 'none' }} onClick={() => setSel(f.id)}>
                 <div className="asset-logo" style={{ background: f.issuer.includes('Tesouro') ? '#0f766e' : '#1d4ed8' }}>{f.kind.toUpperCase().slice(0, 4)}</div>
                 <div className="grow">
@@ -379,7 +378,7 @@ export function TesouroApp() {
               </tr>
             </thead>
             <tbody>
-              {FIXED_INCOME.filter((f) => track === 'internacional' || !f.currency).map((f) => (
+              {FIXED_INCOME.map((f) => (
                 <tr key={f.id}>
                   <td className="bold">{f.name}</td>
                   <td>{f.rateType}</td>

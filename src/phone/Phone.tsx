@@ -37,7 +37,7 @@ export default function Phone() {
   const day = useGame((s) => s.day);
   const clockBadge = useClockBadge();
   const track = useGame((s) => s.track ?? 'internacional');
-  const apps = APPS.filter((a) => track === 'internacional' || (a.id !== 'bolsaint' && a.id !== 'cotasint'));
+  const apps = APPS;
   const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
 
   useEffect(() => {

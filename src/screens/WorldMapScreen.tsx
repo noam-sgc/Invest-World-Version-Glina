@@ -71,7 +71,8 @@ export default function WorldMapScreen() {
   const cotas = useGame((s) => s.cotaMarket);
   const cityCotas = cotas.filter((l) => l.cityId === sel);
   const ex = EXCHANGES[city.exch];
-  const ids = [...city.companies.map((c) => c.ticker), ...city.assets];
+  // só as 3 primeiras de cada lugar, para não poluir (o radar continua olhando todas)
+  const ids = [...city.companies.map((c) => c.ticker), ...city.assets].slice(0, 3);
   const flag = nation.flag;
 
   const go = () => {
@@ -159,19 +160,19 @@ export default function WorldMapScreen() {
               </>
             )}
             <RadarToggle />
-            {radarOn && track === 'nacional' && (
-              <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
-                <div className="row"><div className="bold grow">📡 Radar do Lume · mercado local · {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
-                {radarLocal(real, 3).map((sg) => (
-                  <div key={sg.id} className="tiny">{SIGNAL_LABEL[sg.level].icon} <b>{ASSET_MAP[sg.id].name}</b>: {sg.reasons.join('; ') || 'condições equilibradas'}</div>
-                ))}
-                <div className="tiny" style={{ opacity: 0.85 }}>Na modalidade Nacional o radar olha só o seu mercado local. Mude para Internacional para comparar bolsas de várias cidades.</div>
-              </div>
-            )}
-            {radarOn && track !== 'nacional' && (
+            {radarOn && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
                 <div className="row"><div className="bold grow">📡 Radar do Lume · cotações reais de {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
                 <div className="tiny" style={{ opacity: 0.9 }}>Aqui valem as cotações do dia real de hoje: não mudam com o relógio do jogo, então o conselho do Lume fica firme. Só ao entrar na cidade vale a escala do jogo. Seu dinheiro só é convertido quando você chega.</div>
+                {track === 'nacional' && (
+                  <>
+                    <div className="tiny bold">🏠 No seu mercado local (foco da sua modalidade):</div>
+                    {radarLocal(real, 3).map((sg) => (
+                      <div key={sg.id} className="tiny">{SIGNAL_LABEL[sg.level].icon} <b>{ASSET_MAP[sg.id].name}</b>: {sg.reasons.join('; ') || 'condições equilibradas'}</div>
+                    ))}
+                    <div className="tiny bold">🌍 No mundo:</div>
+                  </>
+                )}
                 {radar.slice(0, 3).map((p, i) => {
                   const a = ASSET_MAP[p.best.id];
                   return (
@@ -231,7 +232,7 @@ export default function WorldMapScreen() {
               <div className="bold">🪙 Mercado de Cotas de {city.name}</div>
               {cityCotas.length === 0 && <span className="muted">Nenhuma empresa listada.</span>}
               {cityCotas.map((l) => {
-                const blocked = track === 'nacional' && !!l.currency;
+                const blocked = false;
                 return (
                   <div key={l.id} className="row wrap" style={{ gap: 6 }}>
                     <div className="grow">
@@ -253,7 +254,7 @@ export default function WorldMapScreen() {
                 if (!a) return null;
                 const p = real.prices[id] ?? a.basePrice;
                 const ch = p / (real.open[id] ?? p) - 1;
-                const blocked = track === 'nacional' && a.market !== 'BR';
+                const blocked = false;
                 const sig = radarOn ? assetSignal(real, id) : null;
                 return (
                   <div key={id} className="row wrap" style={{ gap: 6 }}>

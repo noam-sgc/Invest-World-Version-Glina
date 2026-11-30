@@ -809,7 +809,6 @@ function CompanyIpo() {
   const [total, setTotal] = useState(1000);
   const [sellPct, setSellPct] = useState(30);
   const [price, setPrice] = useState(() => Math.max(1, Math.round((valuation / 1000) * 100) / 100));
-  const track = useGame((s) => s.track ?? 'internacional');
   const fxAll = useGame((s) => s.market.fx);
   const [listCur, setListCur] = useState<Currency | 'local'>('local');
   const cur = listCur === 'local' ? undefined : listCur;
@@ -874,7 +873,7 @@ function CompanyIpo() {
           <input type="range" min={5} max={95} value={sellPct} onChange={(e) => setSellPct(+e.target.value)} />
         </label>
         {sellPct > 50 && <div className="notice warn small">Ficando com menos de 50% das ações, você pode perder o controle da empresa: outros acionistas, juntos, passam a ter mais votos.</div>}
-        {track === 'internacional' && (
+        {(
           <div className="col" style={{ gap: 4 }}>
             <div className="bold small">Em qual bolsa listar?</div>
             <div className="row wrap" role="radiogroup" aria-label="Bolsa da listagem" style={{ gap: 4 }}>

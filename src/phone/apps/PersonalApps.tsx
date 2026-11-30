@@ -61,7 +61,7 @@ export function CarteiraApp() {
           <span>Investido: <b>{money(invested)}</b></span>
         </div>
       </div>
-      {s.track === 'internacional' && <MultiCurrencyWealth total={b.total} />}
+      <MultiCurrencyWealth total={b.total} />
       <div className="tabs" role="tablist" aria-label="Seções">
         {(['resumo', 'ativos', 'cotas', 'historico'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
