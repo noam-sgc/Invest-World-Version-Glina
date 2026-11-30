@@ -21,7 +21,7 @@ const FRAMES: Frame[] = [
   { scene: 'planeta', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
   { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo fictício. Tudo para aprender.'] },
   { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
-  { scene: 'lume', secs: 6, lines: ['Eu sou o Lume.', 'Vou te guiar do primeiro orçamento', 'ao seu primeiro investimento no mundo.'] },
+  { scene: 'lume', secs: 6, lines: ['Eu sou o Lume.', 'Vou te guiar neste mundo de investimentos.'] },
   { scene: 'titulo', secs: 5.5, lines: ['INVEST WORLD', 'Aprenda • Explore • Invista'] },
 ];
 
@@ -161,7 +161,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
         <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking={false} /></div>
         <div className="film-text" style={{ bottom: '22vh' }}>
           <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
-          <p style={{ animationDelay: '0.6s' }}>🔊 Toque para começar — o Lume vai narrar a abertura</p>
+          <p style={{ animationDelay: '0.6s' }}>Clique para começar</p>
         </div>
         <div className="film-ui" onClick={(e) => e.stopPropagation()}>
           <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => setStarted(true)}>▶ Começar abertura</button>
