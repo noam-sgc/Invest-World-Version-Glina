@@ -170,6 +170,7 @@ export interface GameState {
     introOn?: boolean;
     /** migração: voz e leitura passam a vir ligadas */
     voiceOnV2?: boolean;
+    voiceOnV3?: boolean;
     /** tamanho do texto da interface (1 = normal) */
     textScale?: number;
   };
@@ -216,6 +217,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   }
   if (!p.countryDone) p.countryDone = {};
   // voz e leitura passam a vir ligadas (uma vez, também para saves antigos)
+  // voz do Lume ligada por padrão (religa uma vez para quem ficou sem som)
+  if (p.settings && !p.settings.voiceOnV3) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true, voiceOnV3: true, voiceVolume: (p.settings.voiceVolume ?? 0.9) > 0 ? p.settings.voiceVolume : 0.9 };
   if (p.settings && !p.settings.voiceOnV2) p.settings = { ...p.settings, narration: true, lumeSpeaks: true, lumeReads: true, voiceOnV2: true };
   if (!p.homeRate && p.market && p.country) p.homeRate = localRateOf(p as GameState, p.country);
   // novas empresas do Mercado de Cotas (inclui as de cada cidade) entram também em saves antigos
@@ -319,7 +322,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'naciona
   scenarioDecisions: [],
   securityAnswers: {},
   lumeChat: [],
-  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 1, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: true, lumeReads: true, voiceOnV2: true },
+  settings: { narration: true, sound: true, reducedMotion: false, dayLength: 1, voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05, voiceLang: 'pt-BR', voiceName: '', lumeSpeaks: true, lumeReads: true, voiceOnV2: true, voiceOnV3: true },
   lastSaved: Date.now(),
 });
 
