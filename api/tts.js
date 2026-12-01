@@ -24,8 +24,21 @@ function voiceFor(lang, gender, npc) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  const key = (process.env.ELEVENLABS_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  // Diagnóstico (GET): mostra se a chave existe e o que a ElevenLabs responde. Nunca revela a chave.
+  if (req.method === 'GET') {
+    if (!key) return res.status(200).json({ hasKey: false, hint: 'ELEVENLABS_API_KEY não existe neste projeto/deploy (crie em Settings → Environment Variables e faça um novo deploy).' });
+    try {
+      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${DEFAULT_VOICES.F}?output_format=mp3_22050_32`, {
+        method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'ok', model_id: process.env.ELEVEN_MODEL || 'eleven_multilingual_v2' }),
+      });
+      let detail = null;
+      if (!r.ok) { try { const j = await r.json(); detail = (j && j.detail && (j.detail.status || j.detail.message)) || null; } catch { /* sem corpo */ } }
+      return res.status(200).json({ hasKey: true, keyLength: key.length, elevenStatus: r.status, ok: r.ok, detail });
+    } catch (e) { return res.status(200).json({ hasKey: true, ok: false, error: 'fetch' }); }
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  const key = process.env.ELEVENLABS_API_KEY;
   if (!key) return res.status(503).json({ error: 'no-key' });
   // só aceita chamadas feitas pelo próprio site
   const origin = req.headers.origin || '';
