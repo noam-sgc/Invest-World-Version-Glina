@@ -45,6 +45,7 @@ export default function TitleScreen() {
         <div className="title-logo-area">
           <Logo />
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
+          <div className="glina-ribbon">Invest World · Versão Glina</div>
         </div>
         <div className="title-hero">
           <div className="title-lina">

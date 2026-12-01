@@ -936,3 +936,8 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .lina-dock .lina-mini { width: 64px; height: 100px; background: transparent; flex: none; filter: drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
 .lina-dock .lina-say { background: #fff; color: #1e293b; border-radius: 14px; padding: 8px 10px; font-size: 13px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 @media (max-width: 800px) { .lina-bubble { position: static; margin: 0; width: auto; } .lina-bubble::before { display: none; } .lina-dock { bottom: 150px; } }
+
+.film-lina-fixed { position: absolute; left: clamp(8px, 4vw, 60px); bottom: 11vh; height: min(34vh, 320px); aspect-ratio: 3 / 5; z-index: 3; pointer-events: none; filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)); }
+.film-lina-fixed video { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (max-width: 700px) { .film-lina-fixed { height: 26vh; bottom: 12vh; } }
+.glina-ribbon { display: inline-block; margin-top: 6px; padding: 4px 16px; border-radius: 999px; background: #f97316; color: #fff; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; box-shadow: 0 3px 0 #9a3412; }

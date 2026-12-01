@@ -868,6 +868,8 @@ export const ES: Record<string, string> = {
   "Eu sou o Lume.": "Soy Lume.",
   "Eu sou a Lina!": "¡Soy Lina!",
   "Vamos aprender e entender como investir pelo mundo.": "Aprendamos y entendamos cómo invertir por el mundo.",
+  "Versão Glina": "Versión Glina",
+  "Invest World · Versão Glina": "Invest World · Versión Glina",
   "Vou te guiar neste mundo de investimentos.": "Te guiaré por este mundo de inversiones.",
   "Clique para começar": "Haz clic para comenzar",
   "INVEST WORLD": "INVEST WORLD",
