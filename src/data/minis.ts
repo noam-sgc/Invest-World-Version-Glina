@@ -86,7 +86,7 @@ export const MINIS: Record<string, Mini> = {
       'Custódia: as ações ficam guardadas em seu nome numa entidade registradora; a corretora só leva as ordens.',
       'Liquidação: alguns dias depois do negócio, o dinheiro e as ações são trocados oficialmente.',
       'Cada bolsa negocia em sua moeda: para comprar lá, você precisa dessa moeda (Câmbio).',
-      'Índices (como o Índice 500 de Techvânia) são termômetros: não se compra o índice, mas dá para comprar um ETF que o acompanha.',
+      'Índices (como o Índice 500 dos Estados Unidos) são termômetros: não se compra o índice, mas dá para comprar um ETF que o acompanha.',
     ],
   },
   cotasint: {

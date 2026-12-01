@@ -12,15 +12,13 @@ const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
  */
 let LOCAL_SYMBOL = 'SR$';
 let LOCAL_RATE = 1; // quantos SR$ vale 1 unidade da moeda local
-let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR em Valorum)
+let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR na França)
 let LOCAL_NAME = 'Real Solario (SR$)'; // nome completo da moeda da casa
-let HOME_FULL = 'República de Solara'; // nação de casa (para trocar "Solara" nos textos)
-let HOME_SHORT = 'Solara';
+let HOME_FULL = 'Brasil'; // nação de casa
 export const homeNationName = () => HOME_FULL;
-export function setLocalNation(full: string, short: string) {
+export function setLocalNation(full: string, _short: string) {
   if (full === HOME_FULL) return;
   HOME_FULL = full;
-  HOME_SHORT = short;
   relocalizeAll();
 }
 export const localSymbol = () => LOCAL_SYMBOL;
@@ -40,13 +38,10 @@ export function setLocalCurrency(sym: string, rate = 1, tie: string | null = nul
  * os textos são escritos em Real Solario (SR$) e aqui trocamos símbolo e nome pela moeda da casa.
  */
 export function localize(s: string): string {
-  if (!s || (LOCAL_SYMBOL === 'SR$' && HOME_SHORT === 'Solara')) return s;
+  if (!s || LOCAL_SYMBOL === 'SR$') return s;
   return s
-    .replace(/República de Solara/g, HOME_FULL)
-    .replace(/Bolsa de Solara/g, `Bolsa de ${HOME_SHORT}`)
     .replace(/\bsolarenses\b/g, 'nacionais')
     .replace(/\bsolarense\b/g, 'nacional')
-    .replace(/\bSolara\b/g, HOME_SHORT)
     .replace(/Real Solario \(SR\$\)/g, LOCAL_NAME)
     .replace(/(\d[\d.,]*)\s+reais solarios/g, `${LOCAL_SYMBOL} $1`)
     .replace(/SR\$/g, LOCAL_SYMBOL)
@@ -106,11 +101,11 @@ export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}
 export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
 export const CURRENCY_CODE: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
 export const CURRENCY_NAME: Record<string, string> = {
-  BRL: 'Real Solario (SR$) · Solara',
-  USD: 'Dólar Siliciano (SD$) · Techvânia',
-  EUR: 'Euro Valoriano (EV€) · Valorum',
-  GBP: 'Libra Boreal (LB£) · Aurora',
-  JPY: 'Iene Zefírio (Z¥) · Zefíria',
+  BRL: 'Real Solario (SR$) · Brasil',
+  USD: 'Dólar Siliciano (SD$) · Estados Unidos',
+  EUR: 'Euro Valoriano (EV€) · França',
+  GBP: 'Libra Boreal (LB£) · Reino Unido',
+  JPY: 'Iene Zefírio (Z¥) · Japão',
 };
 export const CURRENCY_FLAG: Record<string, string> = { BRL: '☀️', USD: '💠', EUR: '🏛️', GBP: '❄️', JPY: '🌬️' };
 

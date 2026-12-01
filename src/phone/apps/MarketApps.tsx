@@ -106,7 +106,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
       {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'de Techvânia e das Américas' : tab === 'EUROPA' ? 'de Valorum, Aurora, África e Golfo' : 'de Zefíria e do Oriente'} {(({ EUA: ['USD'], EUROPA: ['EUR', 'GBP'], ASIA: ['JPY'] } as Record<string, string[]>)[tab] ?? []).includes(currentNation(useGame.getState()).tie ?? '') ? 'usam a moeda da sua cidade: dá para comprar direto com o seu saldo, sem câmbio (ativos em outra moeda do mesmo mercado ainda pedem câmbio).' : <>são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.</>}
+          Ativos {tab === 'EUA' ? 'dos Estados Unidos e das Américas' : tab === 'EUROPA' ? 'da França, Reino Unido, África e Golfo' : 'do Japão e do Oriente'} {(({ EUA: ['USD'], EUROPA: ['EUR', 'GBP'], ASIA: ['JPY'] } as Record<string, string[]>)[tab] ?? []).includes(currentNation(useGame.getState()).tie ?? '') ? 'usam a moeda da sua cidade: dá para comprar direto com o seu saldo, sem câmbio (ativos em outra moeda do mesmo mercado ainda pedem câmbio).' : <>são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.</>}
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}
@@ -513,7 +513,7 @@ export function CambioApp() {
       </div>
       <div className="card-light small">
         <div className="bold">📦 Impacto no preço de importados</div>
-        Um fone importado de Techvânia custa SD$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Dólar Siliciano subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
+        Um fone importado dos Estados Unidos custa SD$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Dólar Siliciano subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
       </div>
       <div className="card-light small">
         <div className="bold">Seus saldos em outras moedas (fictícios)</div>

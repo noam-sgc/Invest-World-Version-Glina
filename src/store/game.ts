@@ -1495,7 +1495,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     const meanRevert = ((a.basePrice - prev) / a.basePrice) * 0.01;
     let r = a.drift + a.volatility * randn() + meanRevert + (a.market === 'BR' ? selicPressure : 0) + cityPulse(CITY_OF_ASSET[a.id], s.day);
     if (a.id === 'NUVM34') {
-      // RSDR acompanha a ação em Techvânia e o câmbio
+      // RSDR acompanha a ação nos Estados Unidos e o câmbio
       continue;
     }
     if (a.kind === 'fii') r += (m.selic > 12 ? -0.0006 : 0.0002);

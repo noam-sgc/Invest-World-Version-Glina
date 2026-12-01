@@ -7,7 +7,7 @@ import { STOREFRONTS } from './storefronts';
  */
 const orig = new Map<string, { name: string; description: string }>();
 const origStore = new Map<string, { name: string; sign: string }>();
-let applied = 'República de Solara';
+let applied = 'Brasil';
 
 const clean = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z]/g, '');
 
@@ -41,7 +41,7 @@ export function applyHomeNation(full: string, short: string) {
   if (full === applied) return;
   snapshot();
   applied = full;
-  const solara = full === 'República de Solara';
+  const solara = full === 'Brasil';
   const stem = clean(short).slice(0, 5).replace(/^./, (c) => c.toUpperCase()).replace(/(?<=.)./g, (c) => c.toLowerCase());
   for (const [id, o] of orig) {
     const a = ASSET_MAP[id];
@@ -51,7 +51,7 @@ export function applyHomeNation(full: string, short: string) {
       a.description = o.description;
     } else {
       a.name = NAMES[id](short, stem);
-      a.description = o.description.replace(/Solara/g, short).replace(/solarenses?/g, 'nacional');
+      a.description = o.description.replace(/Brasil/g, short).replace(/solarenses?/g, 'nacional');
     }
   }
   for (const f of STOREFRONTS) {
@@ -69,5 +69,5 @@ export function applyHomeNation(full: string, short: string) {
 }
 
 snapshot();
-/** nome original (de Solara) de uma ação, mesmo quando o mercado local foi renomeado para outra nação */
+/** nome original (do Brasil) de uma ação, mesmo quando o mercado local foi renomeado para outra nação */
 export const originalName = (id: string): string => orig.get(id)?.name ?? ASSET_MAP[id]?.name ?? id;
