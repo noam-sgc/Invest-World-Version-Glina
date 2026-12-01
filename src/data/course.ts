@@ -482,7 +482,7 @@ export const COURSE: CourseModule[] = [
       blockchain: 'Ativos digitais guardados em plataformas de fora também contam como bens no exterior.',
       tokenizacao: 'Tokens emitidos por empresas de outros países seguem as leis de lá; verifique a regulação antes de comprar.',
       carteira: 'A offshore é uma “gaveta” da carteira em outro país: útil para diversificar, mas com custos e obrigações.',
-      offshore: 'Ter é legal; esconder não é. No Solara, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
+      offshore: 'Ter é legal; esconder não é. No Brasil, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
     },
   },
 ];

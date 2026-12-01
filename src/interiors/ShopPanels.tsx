@@ -399,13 +399,13 @@ export function ImportsPanel() {
   const s = useGame();
   const tie = localTie() as Currency | null;
   const items: { name: string; icon: string; cur: Currency; price: number }[] = [
-    { name: 'Fone de Techvânia', icon: '🎧', cur: 'USD', price: 50 },
+    { name: 'Fone dos Estados Unidos', icon: '🎧', cur: 'USD', price: 50 },
     { name: 'Console de videogame', icon: '🎮', cur: 'USD', price: 400 },
-    { name: 'Bolsa de grife de Valorum', icon: '👜', cur: 'EUR', price: 180 },
-    { name: 'Tênis de Valorum', icon: '👟', cur: 'EUR', price: 110 },
-    { name: 'Casaco de Aurora', icon: '🧥', cur: 'GBP', price: 90 },
-    { name: 'Robô de brinquedo de Zefíria', icon: '🤖', cur: 'JPY', price: 6500 },
-    { name: 'Livro de Zefíria', icon: '📘', cur: 'JPY', price: 2200 },
+    { name: 'Bolsa de grife da França', icon: '👜', cur: 'EUR', price: 180 },
+    { name: 'Tênis da França', icon: '👟', cur: 'EUR', price: 110 },
+    { name: 'Casaco do Reino Unido', icon: '🧥', cur: 'GBP', price: 90 },
+    { name: 'Robô de brinquedo do Japão', icon: '🤖', cur: 'JPY', price: 6500 },
+    { name: 'Livro do Japão', icon: '📘', cur: 'JPY', price: 2200 },
   ];
   const buy = (i: (typeof items)[number], payWith: 'local' | 'fx') => {
     const r = useGame.getState().buyImported(i.name, i.cur, i.price, payWith);

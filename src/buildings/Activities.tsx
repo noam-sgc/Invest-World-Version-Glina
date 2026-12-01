@@ -449,9 +449,9 @@ export function SecurityActivity() {
 // ================= Centro Global =================
 
 const WORLD_MARKETS: { id: Market; name: string; city: string; x: number; y: number; idx: string; desc: string }[] = [
-  { id: 'EUA', name: 'Nova York & bolsa de tecnologia de Techvânia', city: '💠', x: 25, y: 38, idx: 'IDSP', desc: 'Maior mercado de ações do mundo. bolsa de tecnologia de Techvânia concentra tecnologia. Índices: IW-500, IW-30, IW-TEC.' },
-  { id: 'EUROPA', name: 'Londres & Valorum', city: '🏛️', x: 48, y: 30, idx: 'EU50', desc: 'Bolsas tradicionais, moedas euro valoriano e libra boreal. Empresas de luxo, energia e bancos.' },
-  { id: 'ASIA', name: 'Tóquio & Zefíria', city: '🌬️', x: 82, y: 40, idx: 'IDJP', desc: 'Indústria, robótica e automóveis. Índice IW-225.' },
+  { id: 'EUA', name: 'Nova York & bolsa de tecnologia dos Estados Unidos', city: '💠', x: 25, y: 38, idx: 'IDSP', desc: 'Maior mercado de ações do mundo. bolsa de tecnologia dos Estados Unidos concentra tecnologia. Índices: IW-500, IW-30, IW-TEC.' },
+  { id: 'EUROPA', name: 'Londres & França', city: '🏛️', x: 48, y: 30, idx: 'EU50', desc: 'Bolsas tradicionais, moedas euro valoriano e libra boreal. Empresas de luxo, energia e bancos.' },
+  { id: 'ASIA', name: 'Tóquio & Japão', city: '🌬️', x: 82, y: 40, idx: 'IDJP', desc: 'Indústria, robótica e automóveis. Índice IW-225.' },
   { id: 'BR', name: 'São Paulo (B3 — Bolsa do Brasil)', city: '☀️', x: 33, y: 68, idx: 'IWBR', desc: 'B3 — Bolsa do Brasil. Agronegócio, mineração, bancos e energia. RSDRs dão acesso a empresas estrangeiras em reais solarios.' },
 ];
 

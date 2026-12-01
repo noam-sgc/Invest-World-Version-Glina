@@ -122,7 +122,7 @@ export default function WorldMapScreen() {
               {!list.length && <span className="small muted">Nenhuma cidade encontrada.</span>}
             </div>
             <div className="tiny muted" style={{ padding: '0 10px 8px' }}>
-              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Solara 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, as cidades e as bolsas têm nomes reais, mas os países, as moedas e as empresas são fictícios.
+              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, as cidades e as bolsas têm nomes reais, mas os países, as moedas e as empresas são fictícios.
             </div>
           </div>
           <div className="panel col country-card">
@@ -196,7 +196,7 @@ export default function WorldMapScreen() {
                 <span className="chip yellow">🛒 Custo de vida ×{eco.cost.toFixed(1)}</span>
                 <span className={`chip ${ratio >= 1.2 ? 'green' : ratio >= 0.95 ? 'blue' : 'red'}`}>Sobra ×{ratio.toFixed(2)}</span>
               </div>
-              <div className="tiny muted">Comparado com Solara (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>
+              <div className="tiny muted">Comparado com Brasil (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>
             </div>
             {ex && (
               <div className="card-light small">

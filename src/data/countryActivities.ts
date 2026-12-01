@@ -7,7 +7,7 @@ import { currentNation, homeNationOf, NATIONS, type Nation } from './places';
 
 /** chave do lugar: o id do país-base ou "n:" + nome da nação */
 export const placeKey = (n: Nation) => n.hub ?? `n:${n.name}`;
-export const nationByKey = (k: string): Nation => (k.startsWith('n:') ? NATIONS[k.slice(2)] : Object.values(NATIONS).find((n) => n.hub === k) ?? NATIONS['República de Solara']);
+export const nationByKey = (k: string): Nation => (k.startsWith('n:') ? NATIONS[k.slice(2)] : Object.values(NATIONS).find((n) => n.hub === k) ?? NATIONS['Brasil']);
 
 /**
  * Atividades por país. Duas famílias, separadas de propósito:
@@ -100,7 +100,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   coral: {
     icon: '🏝️', title: 'Temporada baixa na Sydney', xp: 40,
-    intro: 'Nas Ilhas Coral, o turismo é a principal renda. Passou a alta temporada e as pousadas ficaram vazias por meses; o dono de uma pousada pede conselho.',
+    intro: 'Nas Austrália, o turismo é a principal renda. Passou a alta temporada e as pousadas ficaram vazias por meses; o dono de uma pousada pede conselho.',
     question: 'O que ajuda um negócio sazonal a sobreviver?',
     options: [
       { text: 'Gastar todo o lucro da alta temporada, afinal o dinheiro vai voltar', result: 'Perigoso: sem reserva, a temporada baixa vira crise.' },
@@ -122,7 +122,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   aurora: {
     icon: '❄️', title: 'O fundo soberano de Londres', xp: 40,
-    intro: 'Aurora ganha muito com energia renovável e guarda parte da receita num fundo soberano para as próximas gerações.',
+    intro: 'Reino Unido ganha muito com energia renovável e guarda parte da receita num fundo soberano para as próximas gerações.',
     question: 'Por que um país (ou uma pessoa) poupa em tempos bons?',
     options: [
       { text: 'Para ter reserva quando a renda cair e investir no longo prazo', best: true, result: 'Isso. Poupar na fase boa suaviza as fases ruins, e os juros compostos trabalham a seu favor.' },
@@ -155,7 +155,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   portomar: {
     icon: '⚓', title: 'Porto aberto, câmbio aberto', xp: 40,
-    intro: 'Portomar é um centro de comércio exterior. Um importador compra equipamentos pagando em dólar portomarino, mas vende na moeda local do seu cliente.',
+    intro: 'Singapura é um centro de comércio exterior. Um importador compra equipamentos pagando em dólar portomarino, mas vende na moeda local do seu cliente.',
     question: 'Qual é o risco que ele corre?',
     options: [
       { text: 'Risco cambial: se a moeda de pagamento sobe antes da venda, a margem some', best: true, result: 'Exato. É o descasamento de moedas entre custo e receita.' },
@@ -189,18 +189,18 @@ const CENARIO: Record<CountryId, Scen> = {
 };
 
 const MISSAO: Record<CountryId, Mission> = {
-  solara: { icon: '🌽', title: 'Compre uma exportadora de grãos', intro: 'Quem investe em Solara pode comprar uma empresa do agronegócio exportador.', todo: 'No IW Investimentos (mercado local), compre 1 ação da SLC Agrisol (AGRO3).', app: 'bolsa', check: (s) => !!s.positions['AGRO3'], lesson: 'Exportadoras sentem o câmbio e o clima: acompanhe as notícias.', xp: 50 },
-  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Techvânia tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo de Techvânia (se o dólar siliciano não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
-  valorum: { icon: '🏛️', title: 'Um ativo de baixo risco em Valorum', intro: 'Valorum tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo de Valorum ou Aurora (se não for a sua moeda local, compre a moeda antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
+  solara: { icon: '🌽', title: 'Compre uma exportadora de grãos', intro: 'Quem investe no Brasil pode comprar uma empresa do agronegócio exportador.', todo: 'No IW Investimentos (mercado local), compre 1 ação da SLC Agrisol (AGRO3).', app: 'bolsa', check: (s) => !!s.positions['AGRO3'], lesson: 'Exportadoras sentem o câmbio e o clima: acompanhe as notícias.', xp: 50 },
+  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Estados Unidos tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo dos Estados Unidos (se o dólar siliciano não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
+  valorum: { icon: '🏛️', title: 'Um ativo de baixo risco na França', intro: 'França tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo da França ou Reino Unido (se não for a sua moeda local, compre a moeda antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
   montesul: { icon: '🏭', title: 'Abra uma indústria em Joanesburgo', intro: 'Joanesburgo é industrial: que tal abrir um negócio de lá?', todo: 'Estando em Joanesburgo, crie uma empresa no segmento “Outro (você inventa)” (ex.: peças industriais).', app: 'empresa', check: (s) => co(s, 'montesul', 'outro'), lesson: 'Ter um negócio onde a economia é forte no seu setor ajuda a vender.', xp: 60 },
-  coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Sydney', intro: 'Turismo e serviços são a força das Ilhas Coral.', todo: 'Estando na Sydney, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
-  nippora: { icon: '🗾', title: 'Ações de uma exportadora de Zefíria', intro: 'Tóquio tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo de Zefíria (se não for a sua moeda local, compre o iene antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
+  coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Sydney', intro: 'Turismo e serviços são a força das Austrália.', todo: 'Estando na Sydney, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
+  nippora: { icon: '🗾', title: 'Ações de uma exportadora do Japão', intro: 'Tóquio tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo do Japão (se não for a sua moeda local, compre o iene antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
   aurora: { icon: '🏦', title: 'O banco de Londres', intro: 'Londres tem bancos estáveis, de baixo risco.', todo: 'Na Bolsa Mundial, compre 1 ação do Barclaris Bank (FRDB) (se não for a sua moeda local, compre a libra antes no Câmbio).', app: 'bolsaint', check: (s) => !!s.positions['UKBK'], lesson: 'Bancos estáveis pagam dividendos, mas dependem dos juros.', xp: 60 },
-  dunaria: { icon: '🏗️', title: 'Um terreno no Oásis', intro: 'Imóveis de turismo e logística valorizam em Dunária.', todo: 'Compre um terreno (lote vazio) na Cidade do Dinheiro: imóvel é investimento de longo prazo e baixa liquidez.', app: 'empresa', check: (s) => (s.ownedLots ?? []).length > 0, lesson: 'Imóveis podem valorizar, mas são difíceis de vender rápido (pouca liquidez).', xp: 60 },
-  verdejo: { icon: '🌱', title: 'Um negócio sustentável em Rio Esmeralda', intro: 'Bioeconomia e alimentos movem Verdejo.', todo: 'Estando em Rio Esmeralda, crie uma empresa Sustentável (ex.: sabonete natural).', app: 'empresa', check: (s) => co(s, 'verdejo', 'sustentavel'), lesson: 'Sustentabilidade também precisa de preço, custo e margem certos.', xp: 60 },
-  portomar: { icon: '💱', title: 'Faça um câmbio no porto', intro: 'Portomar vive do comércio e do câmbio.', todo: 'No Câmbio, troque parte do seu saldo por outra moeda.', app: 'cambio', check: (s) => Object.values(s.fxBalance).some((v) => v > 0.0001), lesson: 'Todo câmbio paga spread: compare antes de trocar.', xp: 50 },
+  dunaria: { icon: '🏗️', title: 'Um terreno no Oásis', intro: 'Imóveis de turismo e logística valorizam na Arábia Saudita.', todo: 'Compre um terreno (lote vazio) na Cidade do Dinheiro: imóvel é investimento de longo prazo e baixa liquidez.', app: 'empresa', check: (s) => (s.ownedLots ?? []).length > 0, lesson: 'Imóveis podem valorizar, mas são difíceis de vender rápido (pouca liquidez).', xp: 60 },
+  verdejo: { icon: '🌱', title: 'Um negócio sustentável em Rio Esmeralda', intro: 'Bioeconomia e alimentos movem Colômbia.', todo: 'Estando em Rio Esmeralda, crie uma empresa Sustentável (ex.: sabonete natural).', app: 'empresa', check: (s) => co(s, 'verdejo', 'sustentavel'), lesson: 'Sustentabilidade também precisa de preço, custo e margem certos.', xp: 60 },
+  portomar: { icon: '💱', title: 'Faça um câmbio no porto', intro: 'Singapura vive do comércio e do câmbio.', todo: 'No Câmbio, troque parte do seu saldo por outra moeda.', app: 'cambio', check: (s) => Object.values(s.fxBalance).some((v) => v > 0.0001), lesson: 'Todo câmbio paga spread: compare antes de trocar.', xp: 50 },
   estepia: { icon: '📈', title: 'Renda fixa de juro alto', intro: 'Em Xangai os juros são altos, e os riscos também.', todo: 'No Tesouro, aplique em um título de renda fixa (ex.: Tesouro Prefixado).', app: 'tesouro', check: (s) => s.fixedIncome.length > 0, lesson: 'Compare taxa, prazo e risco; juros altos pedem atenção.', xp: 50 },
-  lunaria: { icon: '🛰️', title: 'Uma fatia pequena de risco', intro: 'Lunária é o país das startups de satélites e tokens.', todo: 'Nas Cotas Mundiais, compre 1 cota de uma empresa estrangeira (precisa da moeda dela).', app: 'cotasint', check: (s) => s.cotaHoldings.some((h) => !!h.currency), lesson: 'Cotas de empresas fechadas têm menos liquidez e mais risco.', xp: 60 },
+  lunaria: { icon: '🛰️', title: 'Uma fatia pequena de risco', intro: 'Coreia do Sul é o país das startups de satélites e tokens.', todo: 'Nas Cotas Mundiais, compre 1 cota de uma empresa estrangeira (precisa da moeda dela).', app: 'cotasint', check: (s) => s.cotaHoldings.some((h) => !!h.currency), lesson: 'Cotas de empresas fechadas têm menos liquidez e mais risco.', xp: 60 },
 };
 
 // Produtos locais para a atividade de comparação de preços (preço local de referência, em moeda local)

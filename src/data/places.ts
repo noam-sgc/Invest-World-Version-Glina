@@ -9,7 +9,7 @@ export type FxTie = 'USD' | 'EUR' | 'GBP' | 'JPY';
 export interface Nation {
   /** nome completo, igual ao usado nas cidades do atlas */
   name: string;
-  /** nome curto, para frases ("a economia de Pampária") */
+  /** nome curto, para frases ("a economia da Argentina") */
   short: string;
   theme: CountryId;
   hub?: CountryId;
@@ -25,37 +25,37 @@ export interface Nation {
 
 /** tema visual e moeda das nações que não são um dos 12 países-base: [tema, nome da moeda, símbolo, valor em SR$, moeda internacional que acompanha] */
 const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
-  'Domínio de Folhabordo': ['aurora', 'Dólar de Folhabordo', 'FB$', 3.9],
-  Solmaya: ['solara', 'Peso Solmaiano', 'SM$', 0.28],
-  Altiplana: ['verdejo', 'Sol Altiplano', 'AL$', 1.4],
-  Andelina: ['verdejo', 'Peso Andelino', 'AN$', 0.05],
-  Pampária: ['solara', 'Peso Pamparense', 'PP$', 0.08],
-  Ferromark: ['valorum', '', '', 0, 'EUR'],
-  Adriática: ['valorum', '', '', 0, 'EUR'],
-  Castelasol: ['valorum', '', '', 0, 'EUR'],
-  Lusomar: ['valorum', '', '', 0, 'EUR'],
-  'Baixa-Terra': ['valorum', '', '', 0, 'EUR'],
-  Esmeraldina: ['valorum', '', '', 0, 'EUR'],
-  Alpina: ['valorum', 'Franco Alpino', 'FA$', 6.0],
-  'Nórdia Azul': ['aurora', 'Coroa Nórdica', 'NK$', 0.5],
-  Fiordária: ['aurora', 'Coroa Fiórdica', 'FK$', 0.5],
-  Jutlândia: ['aurora', 'Coroa Jutlandesa', 'JK$', 0.75],
-  'Federação de Tundrália': ['aurora', 'Rublo Tundral', 'TU$', 0.06],
-  Anatólica: ['dunaria', 'Lira Anatólica', 'AT$', 0.15],
-  Nilária: ['dunaria', 'Libra Nilota', 'NL$', 0.11],
-  'Savana Dourada': ['montesul', 'Naira Dourada', 'SV$', 0.01],
-  Safária: ['montesul', 'Xelim Safário', 'SF$', 0.04],
-  'Sete Dunas': ['dunaria', 'Dirham das Dunas', 'DH$', 1.4],
-  'Federação de Índaro': ['portomar', 'Rupia Indara', 'IN$', 0.06],
-  'Ilha Chip': ['nippora', 'Dólar Chip', 'IC$', 0.17],
-  'Ilhas Pérola': ['portomar', 'Peso Pérola', 'PE$', 0.09],
-  Insulíndia: ['portomar', 'Rupia Insular', 'IS$', 0.005],
-  Lótuslândia: ['portomar', 'Baht Lótus', 'LO$', 0.15],
-  Malaquita: ['portomar', 'Ringgit Malaquita', 'ML$', 1.1],
-  Mekongária: ['portomar', 'Dongue Mekong', 'MK$', 0.004],
-  Estepolândia: ['estepia', 'Tengue da Estepe', 'ET$', 0.01],
-  'Ilhas Kiwi': ['coral', 'Dólar Kiwi', 'KW$', 3.1],
-  'Ilhas Lagoa': ['coral', 'Dólar Lagoa', 'LG$', 2.2],
+  'Canadá': ['aurora', 'Dólar do Canadá', 'FB$', 3.9],
+  México: ['solara', 'Peso Solmaiano', 'SM$', 0.28],
+  Peru: ['verdejo', 'Sol Altiplano', 'AL$', 1.4],
+  Chile: ['verdejo', 'Peso Andelino', 'AN$', 0.05],
+  Argentina: ['solara', 'Peso Pamparense', 'PP$', 0.08],
+  Alemanha: ['valorum', '', '', 0, 'EUR'],
+  Itália: ['valorum', '', '', 0, 'EUR'],
+  Espanha: ['valorum', '', '', 0, 'EUR'],
+  Portugal: ['valorum', '', '', 0, 'EUR'],
+  'Países Baixos': ['valorum', '', '', 0, 'EUR'],
+  Irlanda: ['valorum', '', '', 0, 'EUR'],
+  Suíça: ['valorum', 'Franco Alpino', 'FA$', 6.0],
+  'Suécia': ['aurora', 'Coroa Nórdica', 'NK$', 0.5],
+  Noruega: ['aurora', 'Coroa Fiórdica', 'FK$', 0.5],
+  Dinamarca: ['aurora', 'Coroa Jutlandesa', 'JK$', 0.75],
+  'Rússia': ['aurora', 'Rublo Tundral', 'TU$', 0.06],
+  Turquia: ['dunaria', 'Lira Turquia', 'AT$', 0.15],
+  Egito: ['dunaria', 'Libra Nilota', 'NL$', 0.11],
+  'Nigéria': ['montesul', 'Naira Dourada', 'SV$', 0.01],
+  Quênia: ['montesul', 'Xelim Safário', 'SF$', 0.04],
+  'Emirados Árabes Unidos': ['dunaria', 'Dirham das Dunas', 'DH$', 1.4],
+  'Índia': ['portomar', 'Rupia Indara', 'IN$', 0.06],
+  'Taiwan': ['nippora', 'Dólar Chip', 'IC$', 0.17],
+  'Filipinas': ['portomar', 'Peso Pérola', 'PE$', 0.09],
+  Indonésia: ['portomar', 'Rupia Insular', 'IS$', 0.005],
+  Laos: ['portomar', 'Baht Lótus', 'LO$', 0.15],
+  Malásia: ['portomar', 'Ringgit Malásia', 'ML$', 1.1],
+  Vietnã: ['portomar', 'Dongue Mekong', 'MK$', 0.004],
+  Cazaquistão: ['estepia', 'Tengue da Estepe', 'ET$', 0.01],
+  'Nova Zelândia': ['coral', 'Dólar Kiwi', 'KW$', 3.1],
+  'Fiji': ['coral', 'Dólar Lagoa', 'LG$', 2.2],
 };
 
 const PALETTE = ['#16a34a', '#facc15', '#2563eb', '#dc2626', '#7c3aed', '#0891b2', '#f97316', '#e5e7eb', '#0f172a', '#db2777'];
@@ -94,20 +94,32 @@ for (const city of CITIES) {
   for (const c of city.companies) if (!n.sectors.includes(c.sector) && n.sectors.length < 4) n.sectors.push(c.sector);
 }
 
+/** Cores das bandeiras reais (listras horizontais, só como aproximação). */
+const REAL_FLAGS: Record<string, [string, string, string]> = {
+  Brasil: ['#009c3b', '#ffdf00', '#002776'], 'Estados Unidos': ['#b22234', '#ffffff', '#3c3b6e'], Canadá: ['#d52b1e', '#ffffff', '#d52b1e'],
+  México: ['#006847', '#ffffff', '#ce1126'], Chile: ['#ffffff', '#d52b1e', '#0039a6'], Argentina: ['#74acdf', '#ffffff', '#74acdf'],
+  'Reino Unido': ['#012169', '#ffffff', '#c8102e'], Alemanha: ['#000000', '#dd0000', '#ffce00'], França: ['#0055a4', '#ffffff', '#ef4135'],
+  Japão: ['#ffffff', '#bc002d', '#ffffff'], China: ['#de2910', '#ffde00', '#de2910'], Índia: ['#ff9933', '#ffffff', '#138808'],
+  'África do Sul': ['#007a4d', '#ffb612', '#de3831'], Nigéria: ['#008751', '#ffffff', '#008751'], Egito: ['#ce1126', '#ffffff', '#000000'],
+  Austrália: ['#00008b', '#ffffff', '#e4002b'], 'Nova Zelândia': ['#00247d', '#ffffff', '#cc142b'], Fiji: ['#68bfe5', '#ffffff', '#012169'],
+};
+for (const n of Object.values(NATIONS)) if (REAL_FLAGS[n.name]) n.flag = REAL_FLAGS[n.name];
+
+
 /**
- * Economia de cada nação: [renda, custo de vida], tendo Solara como 1. A renda é o quanto se ganha; o custo é o quanto se gasta.
+ * Economia de cada nação: [renda, custo de vida], tendo Brasil como 1. A renda é o quanto se ganha; o custo é o quanto se gasta.
  * Países ricos têm moeda mais forte e custo de vida mais alto, mas a renda cresce MAIS que o custo: por isso tanta gente vai para lá.
  */
 const ECON: Record<string, [number, number]> = {
-  'República de Solara': [1, 1], 'Federação de Techvânia': [3.4, 2.4], 'Principado de Valorum': [2.6, 2.0], 'União de Montesul': [1.1, 0.95],
-  'Ilhas Coral': [3.0, 2.3], 'Reino de Zefíria': [2.8, 2.3], 'Reino de Aurora': [3.0, 2.5], 'Emirado de Dunária': [3.2, 1.9],
-  'Federação de Verdejo': [0.9, 0.85], 'Cidade-Estado de Portomar': [3.6, 2.8], 'República de Estepária': [1.6, 1.1], 'Ilha de Lunária': [2.4, 1.9],
-  'Domínio de Folhabordo': [2.8, 2.1], Solmaya: [0.9, 0.8], Altiplana: [0.7, 0.65], Andelina: [1.2, 1.05], Pampária: [0.8, 0.85],
-  Ferromark: [2.7, 2.0], Adriática: [2.2, 1.8], Castelasol: [2.0, 1.6], Lusomar: [1.6, 1.3], 'Baixa-Terra': [2.9, 2.2], Esmeraldina: [3.1, 2.5],
-  Alpina: [4.2, 3.6], 'Nórdia Azul': [3.2, 2.6], Fiordária: [3.8, 2.9], Jutlândia: [3.3, 2.6], 'Federação de Tundrália': [1.2, 0.9],
-  Anatólica: [1.0, 0.95], Nilária: [0.6, 0.5], 'Savana Dourada': [0.6, 0.55], Safária: [0.55, 0.5], 'Sete Dunas': [3.4, 2.6],
-  'Federação de Índaro': [0.7, 0.55], 'Ilha Chip': [2.6, 1.8], 'Ilhas Pérola': [0.7, 0.6], Insulíndia: [0.7, 0.6], Lótuslândia: [1.0, 0.8],
-  Malaquita: [1.3, 0.95], Mekongária: [0.7, 0.55], Estepolândia: [1.1, 0.9], 'Ilhas Kiwi': [2.7, 2.2], 'Ilhas Lagoa': [0.8, 0.75],
+  'Brasil': [1, 1], 'Estados Unidos': [3.4, 2.4], 'França': [2.6, 2.0], 'África do Sul': [1.1, 0.95],
+  'Austrália': [3.0, 2.3], 'Japão': [2.8, 2.3], 'Reino Unido': [3.0, 2.5], 'Arábia Saudita': [3.2, 1.9],
+  'Colômbia': [0.9, 0.85], 'Singapura': [3.6, 2.8], 'China': [1.6, 1.1], 'Coreia do Sul': [2.4, 1.9],
+  'Canadá': [2.8, 2.1], México: [0.9, 0.8], Peru: [0.7, 0.65], Chile: [1.2, 1.05], Argentina: [0.8, 0.85],
+  Alemanha: [2.7, 2.0], Itália: [2.2, 1.8], Espanha: [2.0, 1.6], Portugal: [1.6, 1.3], 'Países Baixos': [2.9, 2.2], Irlanda: [3.1, 2.5],
+  Suíça: [4.2, 3.6], 'Suécia': [3.2, 2.6], Noruega: [3.8, 2.9], Dinamarca: [3.3, 2.6], 'Rússia': [1.2, 0.9],
+  Turquia: [1.0, 0.95], Egito: [0.6, 0.5], 'Nigéria': [0.6, 0.55], Quênia: [0.55, 0.5], 'Emirados Árabes Unidos': [3.4, 2.6],
+  'Índia': [0.7, 0.55], 'Taiwan': [2.6, 1.8], 'Filipinas': [0.7, 0.6], Indonésia: [0.7, 0.6], Laos: [1.0, 0.8],
+  Malásia: [1.3, 0.95], Vietnã: [0.7, 0.55], Cazaquistão: [1.1, 0.9], 'Nova Zelândia': [2.7, 2.2], 'Fiji': [0.8, 0.75],
 };
 export const econOf = (nationName: string): { inc: number; cost: number } => {
   const [inc, cost] = ECON[nationName] ?? [1, 1];
@@ -128,7 +140,7 @@ export const cityOf = (id?: string | null): AtlasCity | undefined => (id ? CITY_
 export const currentCity = (s: { country: CountryId; city?: string }): AtlasCity => cityOf(s.city) ?? hubCity(s.country);
 export const currentNation = (s: { country: CountryId; city?: string }): Nation => nationOfCity(currentCity(s));
 export const homeNationOf = (s: { country: CountryId; homeNation?: string; homeCountry?: CountryId }): Nation =>
-  NATIONS[s.homeNation ?? ''] ?? (s.homeCountry ? nationOfCity(hubCity(s.homeCountry)) : NATIONS['República de Solara']);
+  NATIONS[s.homeNation ?? ''] ?? (s.homeCountry ? nationOfCity(hubCity(s.homeCountry)) : NATIONS['Brasil']);
 
 /** visual 3D da cidade: o do país-base, com pequenas variações para cada cidade parecer diferente */
 export function cityTheme(city: AtlasCity): CityTheme {

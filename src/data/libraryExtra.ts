@@ -62,10 +62,10 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Offshore: investir e ter empresas fora do país',
     icon: '🏝️',
     explanation:
-      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Solara (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de SR$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
+      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Brasil (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de SR$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
     analogy: 'Uma offshore é como guardar parte das suas coisas na casa de um parente em outra cidade: pode ser útil, mas a família toda precisa saber o que está lá (declarar).',
     illustration: ['🌊 fora da costa', '🏦 conta/empresa lá fora', '🧾 declarar', '⚖️ legal se transparente'],
-    situation: 'Em Portomar (Cidade-Estado de impostos baixos), muitas empresas fictícias têm sede. Por que um país atrai offshores? Quais riscos e regras isso traz?',
+    situation: 'Em Singapura (Cidade-Estado de impostos baixos), muitas empresas fictícias têm sede. Por que um país atrai offshores? Quais riscos e regras isso traz?',
     question: { q: 'Ter uma conta ou empresa offshore é:', options: ['Legal, desde que declarada e com os impostos pagos', 'Sempre crime', 'Um jeito garantido de não pagar impostos', 'Proibido para qualquer pessoa'], answer: 0, explanation: 'A ilegalidade está em esconder, não em ter.' },
   },
   {
@@ -87,7 +87,7 @@ export const EXTRA_TOPICS: Topic[] = [
       'Há dois caminhos: (1) usar a corretora do seu país que dá acesso a bolsas de fora (mais simples: você paga em moeda local e a corretora cuida do câmbio e da custódia) ou (2) abrir uma conta direto no exterior (mais opções, mais burocracia, mais obrigações de declaração). Em qualquer caso confira se a corretora é regulada, onde ficam guardados os seus ativos (custódia, em seu nome) e quais as taxas. Opções de produto: ações diretas, ETFs que acompanham índices estrangeiros, recibos negociados no seu país (RSDRs), títulos e cotas de empresas fechadas. Desconfie de promessas de lucro garantido.',
     analogy: 'A corretora é a agência de viagens: leva você até a bolsa. A custódia é o cofre onde o ativo fica guardado no seu nome.',
     illustration: ['🏦 corretora regulada', '🗄️ custódia em seu nome', '🌐 bolsa mundial', '🧾 taxas e contrato'],
-    situation: 'Compare no jogo: IW Investimentos (mercado local) e Bolsa Mundial (bolsas de Techvânia, Valorum e Zefíria). O que muda na moeda, nos custos e no risco?',
+    situation: 'Compare no jogo: IW Investimentos (mercado local) e Bolsa Mundial (bolsas dos Estados Unidos, França e Japão). O que muda na moeda, nos custos e no risco?',
     question: { q: 'O que é custódia?', options: ['A guarda dos ativos registrada em nome do investidor', 'Uma taxa de câmbio', 'Um tipo de ação', 'Um imposto'], answer: 0, explanation: 'A corretora intermedia; a custódia registra quem é o dono.' },
   },
   {
@@ -117,7 +117,7 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Bolsas mundiais e cotas internacionais',
     icon: '🏛️',
     explanation:
-      'Uma bolsa é o mercado organizado onde compradores e vendedores se encontram. Na bolsa de tecnologia de Techvânia (BTT), parecida com as grandes bolsas eletrônicas de empresas de tecnologia, as negociações são 100% eletrônicas e há muitas empresas jovens. Na NYSE — Bolsa de Nova York (BCN), parecida com as bolsas tradicionais de grandes empresas, há um especialista por ativo e empresas consolidadas. Há ainda a bolsa de Valorum e a de Tóquio. Uma empresa entra na bolsa por uma oferta inicial (IPO), tem preço dado pelo livro de ofertas, e os ativos ficam guardados em custódia em nome do investidor. Já o Mercado de Cotas Mundial negocia cotas de empresas fechadas de outros países, com menos liquidez e menos informação.',
+      'Uma bolsa é o mercado organizado onde compradores e vendedores se encontram. Na bolsa de tecnologia dos Estados Unidos (BTT), parecida com as grandes bolsas eletrônicas de empresas de tecnologia, as negociações são 100% eletrônicas e há muitas empresas jovens. Na NYSE — Bolsa de Nova York (BCN), parecida com as bolsas tradicionais de grandes empresas, há um especialista por ativo e empresas consolidadas. Há ainda a bolsa da França e a de Tóquio. Uma empresa entra na bolsa por uma oferta inicial (IPO), tem preço dado pelo livro de ofertas, e os ativos ficam guardados em custódia em nome do investidor. Já o Mercado de Cotas Mundial negocia cotas de empresas fechadas de outros países, com menos liquidez e menos informação.',
     analogy: 'A bolsa é uma grande feira organizada: cada uma tem suas regras, horário e moeda. O mercado de cotas é a feirinha do bairro, com menos gente e menos garantias.',
     illustration: ['🏛️ BTT e BCN', '📖 livro de ofertas', '🔔 IPO', '🌐 cotas mundiais'],
     situation: 'Abra a Bolsa Mundial, compare um ativo da BTT com um da BCN e depois uma cota no Mercado de Cotas Mundial: o que muda em preço, moeda e risco?',
@@ -150,7 +150,7 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Ações e bolsas pelo mundo',
     icon: '📈',
     explanation:
-      'Uma ação é um pedacinho de uma empresa; a bolsa é o mercado organizado onde ela é negociada. No Planeta Lume há bolsas eletrônicas de tecnologia (como a BTT de Techvânia), bolsas tradicionais de grandes empresas (como a BCN de Nova York) e bolsas regionais (Valorum, Tóquio). Cada bolsa tem a sua moeda, horário e regras. Quem compra vira sócio(a): recebe dividendos se a empresa distribuir e sofre se o preço cair. O preço nasce do encontro entre ofertas de compra e de venda e reage a resultados e notícias. Na Bolsa Mundial você compra ações estrangeiras pagando na moeda da bolsa; o resultado soma o que a ação faz e o que a moeda faz.',
+      'Uma ação é um pedacinho de uma empresa; a bolsa é o mercado organizado onde ela é negociada. No Planeta Lume há bolsas eletrônicas de tecnologia (como a BTT dos Estados Unidos), bolsas tradicionais de grandes empresas (como a BCN de Nova York) e bolsas regionais (França, Tóquio). Cada bolsa tem a sua moeda, horário e regras. Quem compra vira sócio(a): recebe dividendos se a empresa distribuir e sofre se o preço cair. O preço nasce do encontro entre ofertas de compra e de venda e reage a resultados e notícias. Na Bolsa Mundial você compra ações estrangeiras pagando na moeda da bolsa; o resultado soma o que a ação faz e o que a moeda faz.',
     analogy: 'A bolsa é uma feira de pedacinhos de empresas: cada feira tem seu horário, sua moeda e seu estilo.',
     illustration: ['📈 ações', '🏛️ BTT e BCN', '💱 moeda da bolsa', '💰 dividendos'],
     situation: 'Na Bolsa Mundial, compare uma ação da BTT (tecnologia) com uma da BCN (grande empresa tradicional): preço, oscilação e moeda.',
@@ -183,7 +183,7 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Fundos, ETFs e FIIs globais',
     icon: '🧺',
     explanation:
-      'Fundos reúnem o dinheiro de muitas pessoas para investir em vários ativos; você compra cotas do fundo. ETFs são fundos negociados em bolsa, em geral acompanhando um índice (por exemplo, o Índice 500 de Techvânia). FIIs são fundos que investem em imóveis e distribuem aluguéis. Lá fora, um ETF global dá acesso a centenas de empresas de vários países numa só compra, com diversificação imediata, custo baixo e a moeda do fundo. Compare taxa de administração, o que o fundo possui, a moeda e a liquidez. Índices são termômetros: não se compra o índice, mas dá para comprar o ETF que o replica.',
+      'Fundos reúnem o dinheiro de muitas pessoas para investir em vários ativos; você compra cotas do fundo. ETFs são fundos negociados em bolsa, em geral acompanhando um índice (por exemplo, o Índice 500 dos Estados Unidos). FIIs são fundos que investem em imóveis e distribuem aluguéis. Lá fora, um ETF global dá acesso a centenas de empresas de vários países numa só compra, com diversificação imediata, custo baixo e a moeda do fundo. Compare taxa de administração, o que o fundo possui, a moeda e a liquidez. Índices são termômetros: não se compra o índice, mas dá para comprar o ETF que o replica.',
     analogy: 'Um ETF é uma cesta de compras pronta: em vez de escolher cada fruta, você leva a cesta com várias frutas.',
     illustration: ['🧺 cesta de ativos', '📊 índices', '🏢 FIIs', '💶 moeda do fundo'],
     situation: 'Na Bolsa Mundial, abra a aba ETFs/FIIs e a aba Índices: qual ETF acompanha qual índice?',

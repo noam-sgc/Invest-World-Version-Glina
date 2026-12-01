@@ -116,7 +116,7 @@ export function Intro({ onNext }: { onNext: () => void }) {
     <>
       <Lume>
         Olá! Eu sou o Lume 🌍. Nesta missão (≈15 min) você vai entender, na prática, o que é uma <b>cota tokenizada</b>: o que ela representa, o que <b>não</b> garante e quais
-        riscos e perguntas considerar antes de investir — inclusive fora de Solara.
+        riscos e perguntas considerar antes de investir — inclusive fora do Brasil.
       </Lume>
       <div className="panel col">
         <h3>Os 5 conceitos da missão</h3>
@@ -433,8 +433,8 @@ const PROFILE_QS = [
 
 const OPTIONS = [
   { id: 'reais', label: '☀️ Renda fixa em Real Solario (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
-  { id: 'etf', label: '💠 ETF 500 Gigantes Techvânia (em dólar siliciano)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
-  { id: 'tbond', label: '💠 Título do Tesouro de Techvânia (em dólar siliciano)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
+  { id: 'etf', label: '💠 ETF 500 Gigantes Estados Unidos (em dólar siliciano)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
+  { id: 'tbond', label: '💠 Título do Tesouro dos Estados Unidos (em dólar siliciano)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
   { id: 'cota', label: '🪙 Cotas da Mundo Tech', ret: { base: 0.15, usdUp: 0.15, usdDown: 0.15, crash: -0.45 } },
 ];
 const SCENARIOS = [
@@ -483,7 +483,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
       {profile && (
         <div className="card-light col">
           <div className="bold">💱 Passo 1: converter para dólar siliciano</div>
-          <div className="small">Investimentos em Techvânia pedem dólares silicianos. Cotação de compra hoje: <b>{fxAsk(s, 'USD').toFixed(3)}</b> (já com spread).</div>
+          <div className="small">Investimentos nos Estados Unidos pedem dólares silicianos. Cotação de compra hoje: <b>{fxAsk(s, 'USD').toFixed(3)}</b> (já com spread).</div>
           {!converted ? (
             <button
               className="btn"
@@ -536,10 +536,10 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
         </div>
       )}
       {showModal && (
-        <Modal title="De Solara para o mundo: caminhos" onClose={() => setShowModal(false)}>
+        <Modal title="De Brasil para o mundo: caminhos" onClose={() => setShowModal(false)}>
           <div className="small col">
-            <div>☀️ <b>RSDRs</b> (DRs da República de Solara): recibos na B3 — Bolsa do Brasil, em SR$, que representam ações estrangeiras.</div>
-            <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se em Solara, em reais.</div>
+            <div>☀️ <b>RSDRs</b> (DRs do Brasil): recibos na B3 — Bolsa do Brasil, em SR$, que representam ações estrangeiras.</div>
+            <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se no Brasil, em reais.</div>
             <div>🏦 <b>Conta em corretora no exterior</b>: compra direta de ações, ETFs e títulos; exige câmbio.</div>
             <div>✅ Use apenas <b>instituições habilitadas</b>; confira custos de câmbio (spread, impostos), corretagem e taxas.</div>
             <div>🧾 Há regras de <b>tributação e declaração</b> específicas — consulte fontes oficiais.</div>
