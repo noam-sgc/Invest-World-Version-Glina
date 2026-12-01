@@ -105,6 +105,7 @@ const REAL_FLAGS: Record<string, [string, string, string]> = {
 };
 for (const n of Object.values(NATIONS)) if (REAL_FLAGS[n.name]) n.flag = REAL_FLAGS[n.name];
 
+
 /**
  * Economia de cada nação: [renda, custo de vida], tendo Brasil como 1. A renda é o quanto se ganha; o custo é o quanto se gasta.
  * Países ricos têm moeda mais forte e custo de vida mais alto, mas a renda cresce MAIS que o custo: por isso tanta gente vai para lá.

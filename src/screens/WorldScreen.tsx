@@ -4,6 +4,9 @@ import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen from '../interiors/InteriorScreen';
+import PartsModal from '../journey/PartsModal';
+import { part1Progress } from '../journey/parts';
+import { setEscapeLocked } from '../world/escapeStreet';
 import QuestPanel from '../journey/QuestPanel';
 import LumeQuiz from '../journey/LumeQuiz';
 import CityTutorial from '../components/CityTutorial';
@@ -149,6 +152,9 @@ export default function WorldScreen() {
   const onlineCount = useNet((s) => Object.keys(s.players).length);
   const [near, setNear] = useState<PlaceId | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
+  const [partsOpen, setPartsOpen] = useState(false);
+  const part2 = useGame((g) => !!g.part2Unlocked);
+  setEscapeLocked(!part2);
   const [quizOpen, setQuizOpen] = useState(false);
   const tutorialDone = useGame((s) => s.tutorialDone ?? false);
   const [spot, setSpot] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
@@ -202,6 +208,11 @@ export default function WorldScreen() {
   }, [walkReq]);
 
   const enter = (id: PlaceId) => {
+    if (id === 'portal1') { input.current.teleport = 'plaza'; useUI.getState().toast({ icon: '🌀', title: 'De volta à praça', body: 'Você pode revisitar os prédios e o celular quando quiser.', kind: 'info' }); return; }
+    if (id === 'portal2' || id.startsWith('escape')) {
+      if (!useGame.getState().part2Unlocked) { setPartsOpen(true); return; }
+      if (id === 'portal2') { input.current.teleport = 'street'; useUI.getState().toast({ icon: '🌀', title: 'Wall Street Scape · Parte 2', body: 'Quatro desafios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', kind: 'success' }); return; }
+    }
     const env = PLACE_MAP[id].env;
     if (!unlocked(env)) {
       useUI.getState().toast({ icon: '🔒', title: `${PLACE_MAP[id].name} ainda está fechado`, body: `Para liberar: ${lockText(env, level, visited)}. Uma coisa desbloqueia a outra: conclua aulas e missões para ganhar XP e visite os lugares na ordem das setas azuis.`, kind: 'warn' });
@@ -209,6 +220,16 @@ export default function WorldScreen() {
     }
     ui.enterBuilding(id);
   };
+
+  // Parte 1 concluída → libera o portal da Parte 2
+  const gAll = useGame();
+  const p1 = part1Progress(gAll);
+  useEffect(() => {
+    if (p1.complete && !part2 && !ui.building && !ui.phoneOpen) {
+      useGame.getState().unlockPart2();
+      useUI.getState().toast({ icon: '🌀', title: 'Parte 1 concluída!', body: 'O portal roxo da praça levou você à Parte 2: Wall Street Scape. Você pode voltar quando quiser.', kind: 'achievement' });
+    }
+  }, [p1.complete, part2, ui.building, ui.phoneOpen]);
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
@@ -306,7 +327,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + (lang) + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + (lang) + (part2 ? 'P2' : 'P1') + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />
@@ -327,6 +348,7 @@ export default function WorldScreen() {
           </div>
         </button>
         <div className="spacer" />
+        <button className="hud-day city-pill" onClick={() => setPartsOpen(true)} title="Progresso da Parte 1">{part2 ? '🌀 Parte 2 liberada' : `🧭 Parte 1 · ${p1.done}/${p1.total}`}</button>
         <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {place.name}</button>
         <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo na cidade (3× mais lento dentro dos prédios e no celular, e parado durante os testes); as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
@@ -400,7 +422,7 @@ export default function WorldScreen() {
           <div className="enter-info">
             <div className="enter-title">{PLACE_MAP[near].name}</div>
             <div className="tiny">
-              {questActive && qStep.place === near ? `⭐ Missão: ${qStep.title}` : unlocked(PLACE_MAP[near].env) ? PLACE_MAP[near].subtitle : `🔒 Para liberar: ${lockOf(PLACE_MAP[near].env)}`}
+              {questActive && qStep.place === near ? `⭐ Missão: ${qStep.title}` : near === 'portal2' && part2 ? 'Parte 2 liberada! Entre no portal para o Wall Street Scape.' : unlocked(PLACE_MAP[near].env) ? PLACE_MAP[near].subtitle : `🔒 Para liberar: ${lockOf(PLACE_MAP[near].env)}`}
             </div>
           </div>
           <button className="btn yellow" onClick={() => enter(near)} disabled={!unlocked(PLACE_MAP[near].env)}>
@@ -544,6 +566,7 @@ export default function WorldScreen() {
           }}
         />
       )}
+      {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>
           <QuestPanel onClose={() => setQuestOpen(false)} />

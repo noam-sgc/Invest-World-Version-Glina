@@ -197,7 +197,7 @@ export interface Interior {
 const exit: Station = { id: 'saida', label: 'Saída', icon: '🚪', verb: 'Sair para a rua', hint: 'Volte para a cidade.', model: 'door', pos: [0, 7.2], panel: 'exit' };
 const lesson = (env: EnvId, pos: [number, number], label = 'Lousa da aula'): Station => ({ id: 'aula', label, icon: '🎬', verb: 'Assistir à mini-aula', hint: 'Assista à aula narrada pelo Lume e responda ao quiz.', model: 'board', pos, panel: `lessons:${env}` });
 
-const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' | 'escape4'>, Interior> = {
+const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' | 'escape4' | 'portal1' | 'portal2'>, Interior> = {
   mercado: {
     id: 'mercado',
     env: 'cidade',
@@ -286,6 +286,23 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
       exit,
     ],
   },
+  cotasmkt: {
+    id: 'cotasmkt',
+    env: 'cidade',
+    intro: 'Bem-vindo ao Mercado de Cotas! Aqui você compra e vende cotas tokenizadas de empresas FICTÍCIAS do jogo, vê preços e variações e acompanha sua participação em cada empresa. Atenção: cota tokenizada fictícia não é ação real da bolsa!',
+    floor: '#ecfeff',
+    wall: '#155e75',
+    accent: '#0891b2',
+    stations: [
+      { id: 'balcao', label: 'Balcão de cotas', icon: '🪙', verb: 'Comprar e vender cotas', hint: 'Cotas de empresas do seu país e de outros jogadores.', model: 'counter', pos: [-6, -5], panel: 'cotas', staff: true },
+      { id: 'mundo', label: 'Balcão internacional', icon: '🌐', verb: 'Cotas em outras moedas', hint: 'Compre a moeda no Câmbio antes.', model: 'counter', pos: [6, -5], panel: 'cotasint', staff: true },
+      { id: 'painel', label: 'Painel de preços e variações', icon: '📊', verb: 'Ver preços e variações', hint: 'Veja quem sobe, quem cai e a participação nas empresas.', model: 'screen', pos: [0, -7.3], panel: 'cotasboard' },
+      { id: 'minhas', label: 'Minhas cotas', icon: '🧾', verb: 'Ver minhas cotas e valores', hint: 'Quanto você tem e quanto vale cada participação.', model: 'kiosk', pos: [6.5, 1], panel: 'mycotas' },
+      { id: 'imposto', label: 'Guichê fiscal', icon: '🧮', verb: 'Impostos sobre cotas', hint: 'Situações simuladas de tributação internacional.', model: 'desk', pos: [-6.5, 1], panel: 'taxlab' },
+      lesson('empresarial', [-9.5, 4.5], 'Auditório (cotas tokenizadas)'),
+      exit,
+    ],
+  },
   empresarial: {
     id: 'empresarial',
     env: 'empresarial',
@@ -329,6 +346,7 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
       { id: 'guiche', label: 'Guichê de câmbio', icon: '💱', verb: 'Trocar moedas', hint: 'Repare no spread entre compra e venda.', model: 'counter', pos: [0, -6], panel: 'fx', staff: true },
       { id: 'vitrine', label: 'Vitrine de importados', icon: '📦', verb: 'Ver preços em dólar siliciano', hint: 'Câmbio muda o preço em reais solarios.', model: 'store', pos: [7.5, -5.5], panel: 'imports', color: '#ca8a04' },
       { id: 'carteira', label: 'Saldos em moedas', icon: '👛', verb: 'Ver minha carteira', hint: 'Seus saldos fictícios em cada moeda.', model: 'kiosk', pos: [4, 3], panel: 'wallet' },
+      { id: 'imposto', label: 'Guichê fiscal internacional', icon: '🧮', verb: 'Impostos internacionais', hint: 'Situações simuladas: offshore, cotas tokenizadas e obrigações.', model: 'desk', pos: [-6, 4], panel: 'taxlab' },
       lesson('cambio', [-9.5, -2]),
       exit,
     ],
@@ -400,4 +418,4 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
 };
 
 /** As fases do Escape Room abrem a própria tela; aqui só há um interior reserva para manter os tipos completos. */
-export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1: BASE_INTERIORS.casa, escape2: BASE_INTERIORS.casa, escape3: BASE_INTERIORS.casa, escape4: BASE_INTERIORS.casa };
+export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1: BASE_INTERIORS.casa, escape2: BASE_INTERIORS.casa, escape3: BASE_INTERIORS.casa, escape4: BASE_INTERIORS.casa, portal1: BASE_INTERIORS.casa, portal2: BASE_INTERIORS.casa };

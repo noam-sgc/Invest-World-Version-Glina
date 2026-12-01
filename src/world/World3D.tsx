@@ -13,6 +13,7 @@ import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
+import { ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
 
@@ -21,6 +22,8 @@ const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3
 export interface WorldInput {
   joy: { x: number; y: number };
   walkTo: PlaceId | EnvId | null;
+  /** teletransporte pelos portais */
+  teleport?: 'street' | 'plaza' | null;
 }
 
 interface Props {
@@ -263,6 +266,25 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       label.position.set(x - dx * 2, LEAN ? (id === 'financeiro' ? 12 : 13) : id === 'financeiro' ? 12 : 8.2, z - dz * 2);
       scene.add(label);
       labelsRef.current.set(id, label);
+    }
+
+    // portal da Parte 2 (Wall Street Scape) na praça
+    {
+      const px = 9;
+      const pz = 3;
+      const pg = makePortal('#a78bfa', ESCAPE_SPOTS.locked, animators);
+      pg.position.set(px, 0, pz);
+      const face2 = Math.atan2(-px, 11 - pz);
+      pg.rotation.y = face2;
+      scene.add(pg);
+      const ddx = Math.sin(face2);
+      const ddz = Math.cos(face2);
+      colliders.push({ pos: new THREE.Vector2(px, pz), rot: face2, minX: -2.6, maxX: 2.6, minZ: -0.8, maxZ: 0.8 });
+      doors.push({ id: 'portal2', x: px + ddx * 1.2, z: pz + ddz * 1.2, dx: ddx, dz: ddz });
+      const lb = makeLabel(ESCAPE_SPOTS.locked ? '🔒 Portal Wall Street Scape' : '🌀 Portal Wall Street Scape', { bg: '#ffffff', border: '#8b5cf6', size: 0.8, sub: ESCAPE_SPOTS.locked ? 'Conclua a Parte 1' : 'Parte 2 liberada!' });
+      lb.position.set(px, 7, pz);
+      scene.add(lb);
+      labelsRef.current.set('portal2', lb);
     }
 
     // árvores, postes, bancos
@@ -641,6 +663,12 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
           mx += j.x;
           mz += j.y;
         }
+        }
+        if (input.current.teleport) {
+          if (input.current.teleport === 'street') { pl.x = ESCAPE_SPOTS.entry.x; pl.z = ESCAPE_SPOTS.entry.z; rig.group.rotation.y = ESCAPE_SPOTS.entry.rot; }
+          else { pl.x = SPAWN[0]; pl.z = SPAWN[1]; rig.group.rotation.y = Math.PI; }
+          input.current.teleport = null;
+          target = null;
         }
         if (input.current.walkTo) {
           const d = doors.find((dd) => dd.id === input.current.walkTo);

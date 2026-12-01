@@ -7,8 +7,36 @@ import { cylM, facade, glass, holoSign, makeLabel, makeLamp, mat, metal, neon, r
 export const ESCAPE_F0 = 99;
 export const ESCAPE_F1 = 138;
 
+/** Onde o portal leva: início da Rua Wall Street (preenchido ao montar a rua). */
+export const ESCAPE_SPOTS = { entry: { x: 0, z: 0, rot: 0 }, locked: true };
+export function setEscapeLocked(v: boolean) { ESCAPE_SPOTS.locked = v; }
+
 type G = THREE.Group;
 const put = <T extends THREE.Object3D>(g: THREE.Object3D, o: T, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); g.add(o); return o; };
+
+/** Portal brilhante (aberto) ou selado com correntes (bloqueado). */
+export function makePortal(color: string, locked: boolean, animators: ((t: number, dt: number) => void)[]): THREE.Group {
+  const g = new THREE.Group();
+  const c = locked ? '#64748b' : color;
+  put(g, rbox(5.2, 0.5, 2.4, mat('#334155'), 0.15), 0, 0.25, 0);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.22, 12, 40), neon(c, locked ? 0.3 : 1.6));
+  put(g, ring, 0, 2.7, 0);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.95, 36), new THREE.MeshBasicMaterial({ color: locked ? '#1e293b' : c, transparent: true, opacity: locked ? 0.85 : 0.5, side: THREE.DoubleSide }));
+  put(g, disc, 0, 2.7, 0);
+  if (locked) {
+    for (const a of [0.6, -0.6]) { const ch = rbox(4.6, 0.18, 0.18, mat('#facc15'), 0.05); put(g, ch, 0, 2.7, 0.05).rotation.z = a; }
+    put(g, rbox(0.9, 0.8, 0.3, mat('#facc15'), 0.1), 0, 2.7, 0.2);
+  } else {
+    const orbs: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) { const o = sph(0.18, neon('#ffffff', 1.5)); put(g, o, 0, 2.7, 0.05); orbs.push(o); }
+    animators.push((t) => {
+      ring.rotation.z = t * 0.8;
+      disc.scale.setScalar(1 + Math.sin(t * 3) * 0.04);
+      orbs.forEach((o, i) => { const a = t * 1.6 + (i / orbs.length) * Math.PI * 2; o.position.set(Math.cos(a) * 1.7, 2.7 + Math.sin(a) * 1.7, 0.05); });
+    });
+  }
+  return g;
+}
 
 /** Fase 1: caverna-monstro roxa de boca aberta (a porta). */
 function monsterHouse(animators: ((t: number, dt: number) => void)[]): G {
@@ -136,6 +164,35 @@ export function buildEscapeStreet(c: Ctx) {
   c.groundPlane(ESCAPE_F0, ESCAPE_F1, -4.8, 4.8, c.sidewalk, 0.026);
   c.groundPlane(ESCAPE_F0, ESCAPE_F1, -2.8, 2.8, c.asphalt, 0.031);
   for (let f = ESCAPE_F0 + 2; f < ESCAPE_F1; f += 3) c.groundPlane(f, f + 1.4, -0.12, 0.12, new THREE.MeshBasicMaterial({ color: '#a78bfa' }), 0.035);
+  // ponto de chegada do portal, portal de volta e barreira (enquanto a Parte 1 não termina)
+  const entryP = P(ESCAPE_F0 + 9, 0);
+  ESCAPE_SPOTS.entry = { x: entryP.x, z: entryP.y, rot: face(c.u[0], c.u[1]) };
+  {
+    const bp = P(ESCAPE_F0 + 9, -3.4);
+    const pg = makePortal('#22d3ee', false, res.animators);
+    pg.position.set(bp.x, 0, bp.y);
+    pg.rotation.y = face(c.p[0], c.p[1]);
+    pg.scale.setScalar(0.8);
+    scene.add(pg);
+    res.doors.push({ id: 'portal1', x: bp.x + c.p[0] * 1.2, z: bp.y + c.p[1] * 1.2, dx: c.p[0], dz: c.p[1] });
+    const lb = makeLabel(PLACE_MAP.portal1.name, { bg: '#ffffff', border: '#22d3ee', size: 0.8, sub: PLACE_MAP.portal1.subtitle });
+    lb.position.set(bp.x, 7, bp.y);
+    scene.add(lb);
+    res.labels.push(['portal1', lb]);
+  }
+  if (ESCAPE_SPOTS.locked) {
+    const q = P(ESCAPE_F0 + 4, 0);
+    const bar = new THREE.Group();
+    for (let i = -6; i <= 6; i++) put(bar, rbox(0.9, 0.35, 0.18, mat(i % 2 ? '#ef4444' : '#f8fafc'), 0.04), i * 1.0, 1.1, 0);
+    for (const sx of [-7, 7]) put(bar, cylM(0.12, 0.12, 2.4, metal(), 8), sx, 1.2, 0);
+    const sg2 = holoSign('🔒 FECHADO · conclua a Parte 1', '#7f1d1d', 5.6, 0.8);
+    sg2.position.set(0, 3.6, 0);
+    bar.add(sg2);
+    bar.position.set(q.x, 0, q.y);
+    bar.rotation.y = face(c.u[0], c.u[1]);
+    scene.add(bar);
+    res.colliders.push({ pos: q.clone(), rot: face(c.u[0], c.u[1]), minX: -14, maxX: 14, minZ: -0.5, maxZ: 0.5 });
+  }
   // placa de entrada
   const sg = holoSign('RUA WALL STREET · ESCAPE ROOM', '#4c1d95', 6.5, 0.9);
   const sp = P(ESCAPE_F0 + 2, 0);
@@ -157,7 +214,7 @@ export function buildEscapeStreet(c: Ctx) {
     { id: 'escape1', f: 117, side: -1, make: monsterHouse, sub: 'Fase 1 · dólar comercial, IOF e spread' },
     { id: 'escape2', f: 117, side: 1, make: taxTower, sub: 'Fase 2 · declaração anual e dividendos' },
     { id: 'escape3', f: 129, side: -1, make: crashTower, sub: 'Fase 3 · Mãos de Diamante' },
-    { id: 'escape4', f: 129, side: 1, make: arcade, sub: 'Fase 4 · comprar barato, vender caro' },
+    { id: 'escape4', f: 129, side: 1, make: arcade, sub: 'Fase 4 · gemas, perguntas e fantasmas-imposto' },
   ];
   for (const s of specs) {
     const q = P(s.f, s.side * 4.9);

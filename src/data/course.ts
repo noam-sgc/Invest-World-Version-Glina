@@ -485,6 +485,24 @@ export const COURSE: CourseModule[] = [
       offshore: 'Ter é legal; esconder não é. No Brasil, desde 2024, os rendimentos são tributados todo ano (em geral 15%).',
     },
   },
+  {
+    id: 'm11c',
+    course: 'internacional',
+    title: 'Impostos internacionais',
+    icon: '🧮',
+    color: '#b45309',
+    intro: 'Impostos de investimentos offshore, de cotas tokenizadas e de investimentos no exterior, além de obrigações fiscais e riscos tributários, com atividades práticas na cidade.',
+    lessons: ['a22'],
+    topics: ['tax-offshore', 'tax-cotas-tokenizadas', 'tax-investimento-internacional', 'tax-obrigacoes-riscos'],
+    lenses: {
+      cotas: 'O ganho de uma cota é o preço de venda menos o de compra, vezes a quantidade: é essa base que entra no cálculo do imposto.',
+      registro: 'Guardar o registro de cada compra e venda é a base para provar o cálculo do imposto.',
+      blockchain: 'O registro em blockchain ajuda a provar datas e quantidades, mas não substitui a declaração.',
+      tokenizacao: 'Tokenizar não elimina o imposto: o ganho com o ativo continua tendo regras próprias.',
+      carteira: 'Veja sempre o retorno líquido da carteira: depois de câmbio, taxas e impostos.',
+      offshore: 'Imposto na fonte lá fora + declaração em casa: o acordo entre países pode evitar a dupla cobrança.',
+    },
+  },
 ];
 
 export const COURSE_MAP = Object.fromEntries(COURSE.map((m) => [m.id, m])) as Record<string, CourseModule>;

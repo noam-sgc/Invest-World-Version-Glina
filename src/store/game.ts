@@ -148,6 +148,8 @@ export interface GameState {
   preTest: TestResult | null;
   postTest: TestResult | null;
   journey: JourneyState;
+  /** Parte 2 (Wall Street Scape) liberada ao concluir a Parte 1 */
+  part2Unlocked?: boolean;
   scenarioDecisions: { id: string; choice: string; day: number }[];
   securityAnswers: Record<string, boolean>;
   lumeChat: ChatMessage[];
@@ -450,6 +452,7 @@ export interface GameActions {
   markTopic: (id: string) => void;
   markVisit: (id: string) => void;
   markApp: (id: string) => void;
+  unlockPart2: () => void;
   markSimulator: (id: string) => void;
   tx: (description: string, amount: number, category: TxCategory) => void;
   buyItem: (itemId: string, store: string, price: number, essential: boolean, cheapest: boolean) => Result;
@@ -705,6 +708,7 @@ export const useGame = create<GameState & GameActions>()(
         if (get().visited.includes(id)) return;
         set((s) => ({ visited: [...s.visited, id], xp: s.xp + 10 }));
       },
+      unlockPart2: () => set((s) => (s.part2Unlocked ? s : { part2Unlocked: true, xp: s.xp + 100 })),
       markApp: (id) => {
         if (get().appsOpened.includes(id)) return;
         set((s) => ({ appsOpened: [...s.appsOpened, id] }));

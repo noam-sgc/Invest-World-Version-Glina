@@ -1,5 +1,6 @@
 import { registerLocalizable } from '../utils';
 import { EXTRA_TOPICS } from './libraryExtra';
+import { TAX_TOPICS } from './libraryTax';
 import { COURSE } from './course';
 // Biblioteca Financeira: cada conteúdo traz explicação simples, analogia,
 // ilustração, situação prática e pergunta de compreensão (seção 3.3 do projeto).
@@ -470,7 +471,7 @@ const BASE_TOPICS: Topic[] = [
   },
 ];
 
-export const TOPICS: Topic[] = [...BASE_TOPICS, ...EXTRA_TOPICS];
+export const TOPICS: Topic[] = [...BASE_TOPICS, ...EXTRA_TOPICS, ...TAX_TOPICS];
 
 export const TOPIC_MAP: Record<string, Topic> = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
 

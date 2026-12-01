@@ -205,40 +205,65 @@ export function buildCrash({ scene, camera }: StageCtx): StageHandle<CrashApi> {
 }
 
 // ---------------------------------------------------------------- Fase 4: Pac-Man das Oscilações
-export interface PacApi { pellets: [number, number, boolean][]; setPlayer: (x: number, y: number, dir: number) => void; setGhost: (i: number, x: number, y: number, scared: boolean) => void; hidePellet: (i: number) => void; flash: (c: string) => void; hop: () => void }
-export function buildPac({ scene, camera }: StageCtx, g: Grid, ghostColors: string[]): StageHandle<PacApi> {
+export interface PacApi { pellets: [number, number, number][]; setPlayer: (x: number, y: number, dir: number) => void; setGhost: (i: number, x: number, y: number, scared: boolean) => void; hidePellet: (i: number) => void; flash: (c: string) => void; hop: () => void; setInvisible: (b: boolean) => void; setEnraged: (b: boolean) => void }
+/** Etiqueta com o nome do imposto, que fica sobre a cabeça do fantasma. */
+function nameSprite(text: string, color: string) {
+  const cv = document.createElement('canvas');
+  cv.width = 320; cv.height = 72;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = 'rgba(15,23,42,0.88)';
+  c.beginPath(); c.roundRect(2, 2, 316, 68, 18); c.fill();
+  c.lineWidth = 4; c.strokeStyle = color; c.stroke();
+  c.fillStyle = '#ffffff'; c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(text, 160, 38, 296);
+  const tex = new THREE.CanvasTexture(cv);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(2.6, 0.58, 1);
+  sp.renderOrder = 10;
+  return sp;
+}
+/** Gemas: '.' investimento · 'o' gema que come fantasmas · 'q' gema especial com pergunta. */
+export function buildPac({ scene, camera }: StageCtx, g: Grid, ghostColors: string[], ghostNames: string[]): StageHandle<PacApi> {
   scene.background = new THREE.Color('#0b1033');
   lights(scene, 0x93c5fd, 0x1e1b4b, 0.9);
   topCamera(camera, g, 0.8);
   add(scene, box(g.w * CELL + 4, 0.3, g.h * CELL + 4, lam('#111827')), 0, -0.2, 0);
-  const pellets: [number, number, boolean][] = [];
+  const pellets: [number, number, number][] = [];
   const pelletMeshes: THREE.Mesh[] = [];
+  const gemCols = ['#facc15', '#4ade80', '#fb923c'];
+  let gi = 0;
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
     const c = g.rows[y][x];
     if (c === '#') add(scene, box(CELL * 0.92, 1.2, CELL * 0.92, lam('#1d4ed8', '#2563eb', 0.5)), gx(g, x), 0.6, gz(g, y));
-    else if (c === '.' || c === 'o') {
-      const power = c === 'o';
-      const m = power ? new THREE.Mesh(new THREE.OctahedronGeometry(0.34), lam('#67e8f9', '#06b6d4', 1)) : ball(0.15, lam('#facc15', '#ca8a04', 0.8), 10);
-      add(scene, m, gx(g, x), 0.45, gz(g, y));
-      pellets.push([x, y, power]);
+    else if (c === '.' || c === 'o' || c === 'q') {
+      const kind = c === 'o' ? 1 : c === 'q' ? 2 : 0;
+      let m: THREE.Mesh;
+      if (kind === 1) m = new THREE.Mesh(new THREE.OctahedronGeometry(0.36), lam('#67e8f9', '#06b6d4', 1));
+      else if (kind === 2) m = box(0.5, 0.5, 0.5, lam('#e879f9', '#c026d3', 1));
+      else { const col = gemCols[gi++ % 3]; m = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), lam(col, col, 0.8)); }
+      add(scene, m, gx(g, x), 0.5, gz(g, y));
+      pellets.push([x, y, kind]);
       pelletMeshes.push(m);
     }
   }
   const player = new THREE.Group();
   scene.add(player);
-  add(player, ball(0.6, lam('#fde047', '#ca8a04', 0.4)), 0, 0.65, 0);
+  const pm = lam('#fde047', '#ca8a04', 0.4);
+  pm.transparent = true;
+  add(player, ball(0.6, pm), 0, 0.65, 0);
   const mouth = box(0.5, 0.25, 0.7, lam('#0b1033'));
   add(player, mouth, 0, 0.7, 0.45);
-  const ghosts = ghostColors.map((c) => {
+  const ghosts = ghostColors.map((c, i) => {
     const gr = new THREE.Group();
     const bm = lam(c, c, 0.25);
     add(gr, new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 14), bm), 0, 0.5, 0);
     add(gr, ball(0.5, bm), 0, 0.8, 0);
     eyes(gr, 0.9, 0.38, 0.2, 0.13);
+    add(gr, nameSprite(ghostNames[i], c), 0, 2.0, 0);
     scene.add(gr);
     return { gr, bm, c, tx: 0, tz: 0, scared: false };
   });
-  let px = 0, pz = 0, pd = 0, flash = 0, hopV = 0, hopY = 0;
+  let px = 0, pz = 0, pd = 0, flash = 0, hopV = 0, hopY = 0, invis = false, rage = false;
   const fcol = new THREE.Color();
   return {
     api: {
@@ -248,6 +273,8 @@ export function buildPac({ scene, camera }: StageCtx, g: Grid, ghostColors: stri
       hidePellet: (i) => { pelletMeshes[i].visible = false; },
       flash: (c) => { fcol.set(c); flash = 0.35; },
       hop: () => { if (hopY <= 0.01) hopV = 6.5; },
+      setInvisible: (b) => { invis = b; },
+      setEnraged: (b) => { rage = b; },
     },
     update: (dt, t) => {
       player.position.x = lerp(player.position.x, px, 0.3);
@@ -255,16 +282,18 @@ export function buildPac({ scene, camera }: StageCtx, g: Grid, ghostColors: stri
       player.rotation.y = lerp(player.rotation.y, pd, 0.3);
       hopV -= 20 * dt; hopY = Math.max(0, hopY + hopV * dt); if (hopY === 0) hopV = 0;
       player.position.y = hopY;
+      pm.opacity = invis ? 0.28 + Math.sin(t * 8) * 0.08 : 1;
       mouth.scale.y = 0.4 + Math.abs(Math.sin(t * 10)) * 1.2;
       ghosts.forEach((G, i) => {
         G.gr.position.x = lerp(G.gr.position.x, G.tx, 0.2);
         G.gr.position.z = lerp(G.gr.position.z, G.tz, 0.2);
         G.gr.position.y = Math.sin(t * 5 + i) * 0.08;
-        G.bm.color.set(G.scared ? '#60a5fa' : G.c);
-        G.bm.emissive.set(G.scared ? '#2563eb' : G.c);
-        G.gr.scale.setScalar(G.scared ? 0.75 + Math.sin(t * 14) * 0.05 : 1);
+        const col = G.scared ? '#60a5fa' : rage ? '#ff1f1f' : G.c;
+        G.bm.color.set(col);
+        G.bm.emissive.set(G.scared ? '#2563eb' : rage ? '#b91c1c' : G.c);
+        G.gr.scale.setScalar(G.scared ? 0.75 + Math.sin(t * 14) * 0.05 : rage ? 1.18 + Math.sin(t * 12) * 0.05 : 1);
       });
-      pelletMeshes.forEach((m, i) => { if (pellets[i][2]) m.rotation.y += dt * 3; });
+      pelletMeshes.forEach((m, i) => { if (pellets[i][2] !== 0) m.rotation.y += dt * 3; });
       flash = Math.max(0, flash - dt);
       (scene.background as THREE.Color).set(flash > 0 ? fcol.getHex() : 0x0b1033);
     },

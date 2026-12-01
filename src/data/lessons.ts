@@ -33,6 +33,7 @@ export const LESSONS: Lesson[] = [
   { id: 'a17', number: 17, title: 'Registro de propriedade e cotas tokenizadas', env: 'digital', topics: ['registro-propriedade', 'tokenizacao'], activities: ['Ver onde cada ativo é registrado', 'Inspecionar o registro em blocos', 'Comprar uma cota tokenizada'], apps: ['cotas', 'carteira'], compact: false },
   { id: 'a18', number: 18, title: 'Montando sua carteira', env: 'financeiro', topics: ['carteira-investimentos', 'indices-diversificacao', 'perfil-risco'], activities: ['Separar a reserva de emergência', 'Distribuir por objetivos', 'Rebalancear a carteira'], apps: ['carteira', 'bolsa', 'tesouro'], compact: false },
   { id: 'a19', number: 19, title: 'Offshore: investir fora do país com transparência', env: 'global', topics: ['offshore', 'tributacao'], activities: ['Entender o que é offshore', 'Ver obrigações de declaração', 'Comparar custos e riscos'], apps: ['cambio', 'bolsa', 'carteira'], compact: false },
+  { id: 'a22', number: 22, title: 'Impostos internacionais: offshore, cotas tokenizadas e obrigações', env: 'cambio', topics: ['tax-offshore', 'tax-cotas-tokenizadas', 'tax-investimento-internacional', 'tax-obrigacoes-riscos'], activities: ['Calcular imposto sobre dividendos do exterior', 'Calcular ganho de capital de cotas tokenizadas', 'Decidir em situações fiscais simuladas'], apps: ['cambio', 'cotasint', 'carteira'], compact: false, course: 'Internacional' },
   { id: 'a20', number: 20, title: 'Básico para Investimento Internacional', env: 'cambio', topics: ['intl-primeiros-passos', 'intl-corretora-custodia', 'intl-custos-impostos'], activities: ['Trocar moeda no Câmbio', 'Comprar uma ação na Bolsa Mundial', 'Ver o patrimônio em várias moedas'], apps: ['cambio', 'bolsaint', 'cotasint', 'carteira'], compact: false },
   { id: 'a21', number: 21, title: 'Praticando no celular: câmbio, Bolsa Mundial e Cotas Mundiais', env: 'cambio', topics: ['intl-cambio-basico', 'intl-bolsas-cotas', 'intl-risco-diversificacao', 'intl-checklist-pratico'], activities: ['Converter moeda no Câmbio', 'Comparar bolsas BTT e BCN', 'Comprar uma cota mundial', 'Ver o patrimônio em várias moedas'], apps: ['cambio', 'bolsaint', 'cotasint', 'carteira'], compact: false },
   { id: 'i1', number: 0, title: 'Bolsa e ações no mundo', env: 'financeiro', topics: ['bolsa-b3', 'acoes-dividendos', 'intl-acoes-bolsa-mundial'], activities: ['Comparar BTT e BCN', 'Comprar uma ação estrangeira'], apps: ['bolsaint', 'cambio'], compact: false },
@@ -127,10 +128,13 @@ const CITY_PLACES: PlaceDef[] = [
   { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
   { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
   { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+  { id: 'cotasmkt', env: 'cidade', name: 'Mercado de Cotas', subtitle: 'Compre e venda cotas tokenizadas (fictícias) e acompanhe suas participações', icon: '🪙', color: '#0891b2' },
+  { id: 'portal2', env: 'cidade', name: 'Portal Wall Street Scape', subtitle: 'Parte 2 · liberado ao concluir a Parte 1', icon: '🌀', color: '#8b5cf6' },
+  { id: 'portal1', env: 'cidade', name: 'Portal de volta à Praça', subtitle: 'Voltar à Parte 1 (prédios e celular)', icon: '🌀', color: '#22d3ee' },
   { id: 'escape1', env: 'cidade', name: 'Toca do Monstro do Câmbio', subtitle: 'Escape Room · Fase 1: dólar comercial, IOF e spread', icon: '👾', color: '#7c3aed' },
   { id: 'escape2', env: 'cidade', name: 'Torre do Labirinto dos Impostos', subtitle: 'Escape Room · Fase 2: declaração anual e dividendos no exterior', icon: '🧭', color: '#d97706' },
-  { id: 'escape3', env: 'cidade', name: 'Arranha-Céu do Crash', subtitle: 'Escape Room · Fase 3: Mãos de Diamante', icon: '💎', color: '#0891b2' },
-  { id: 'escape4', env: 'cidade', name: 'Fliperama das Oscilações', subtitle: 'Escape Room · Fase 4: comprar barato, vender caro', icon: '🟡', color: '#eab308' },
+  { id: 'escape3', env: 'cidade', name: 'Torre da Grande Crise', subtitle: 'Wall Street Scape · Mãos de Diamante', icon: '💎', color: '#0891b2' },
+  { id: 'escape4', env: 'cidade', name: 'Fliperama dos Impostos', subtitle: 'Wall Street Scape · Pac-Man dos Impostos', icon: '🟡', color: '#eab308' },
   { id: 'casa', env: 'cidade', name: 'Minha Casa', subtitle: 'Seu quarto: descanse, planeje e organize', icon: '🏠', color: '#f59e0b' },
 ];
 

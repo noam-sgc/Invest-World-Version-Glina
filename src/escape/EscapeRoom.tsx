@@ -14,8 +14,8 @@ const PacGame = lazy(() => import('./PacGame'));
 export const ESCAPE_PHASES: Record<string, { key: string; n: number; title: string; sub: string; icon: string; Game: typeof ExchangeGame }> = {
   escape1: { key: 'cambio', n: 1, title: 'O Monstro do Câmbio', sub: 'Dólar comercial, IOF e spread', icon: '👾', Game: ExchangeGame },
   escape2: { key: 'impostos', n: 2, title: 'O Labirinto dos Impostos', sub: 'Declaração anual e dividendos no exterior', icon: '🧭', Game: TaxMazeGame },
-  escape3: { key: 'crash', n: 3, title: 'Sobrevivendo ao Crash', sub: 'Mãos de Diamante contra o pânico', icon: '💎', Game: CrashGame },
-  escape4: { key: 'pacman', n: 4, title: 'O Pac-Man das Oscilações', sub: 'Compre barato, venda caro, perca pouco', icon: '🟡', Game: PacGame },
+  escape3: { key: 'crash', n: 3, title: 'A Torre da Grande Crise', sub: 'Mãos de Diamante contra o pânico', icon: '💎', Game: CrashGame },
+  escape4: { key: 'pacman', n: 4, title: 'O Pac-Man dos Impostos', sub: 'Colete investimentos, responda e fuja dos impostos', icon: '🟡', Game: PacGame },
 };
 
 /** Uma fase do Escape Room de Wall Street (aberta ao entrar no prédio correspondente da rua). */

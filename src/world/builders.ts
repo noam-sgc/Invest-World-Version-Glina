@@ -324,6 +324,21 @@ export function makeBuilding(id: string, color: string, brand: { exchange?: stri
       anims.push((t) => (bag.rotation.y = t));
       break;
     }
+    case 'cotasmkt': {
+      add(rbox(8.5, 4.4, 6, facade('#ecfeff'), 1), 0, 2.6, -4.2);
+      add(rbox(9.2, 0.5, 6.8, facade('#0e7490'), 0.2), 0, 5.0, -4.2);
+      add(rbox(7.6, 2.4, 0.2, glass('#a5f3fc'), 0.1), 0, 1.6, -1.15);
+      add(holoSign('MERCADO DE COTAS', '#0891b2', 5.6, 1), 0, 6.0, -1);
+      const toks: THREE.Mesh[] = [];
+      for (let i = 0; i < 3; i++) {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.14, 24), neon(['#67e8f9', '#fde047', '#a78bfa'][i], 1.5));
+        c.rotation.x = Math.PI / 2;
+        add(c, -3 + i * 3, 7.4, -1);
+        toks.push(c);
+      }
+      anims.push((t) => toks.forEach((c, i) => { c.rotation.z = t * 1.5 + i; c.position.y = 7.4 + Math.sin(t * 2 + i) * 0.25; }));
+      break;
+    }
     case 'restaurante': {
       add(rbox(8.5, 3.8, 6, facade('#ffedd5'), 1), 0, 2.3, -4.2);
       add(cylM(4.4, 4.4, 0.35, facade('#ea580c'), 40, false), 0, 4.4, -4.2);
