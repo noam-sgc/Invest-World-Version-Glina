@@ -1,6 +1,6 @@
 /**
- * Atlas do Planeta Lume: um mundo com a geografia do nosso, mas com países, cidades, bolsas e empresas
- * de nomes FICTÍCIOS (parecidos para ajudar a lembrar, sem serem os reais). Tudo é só para aprender.
+ * Atlas do Planeta Lume: um mundo com a geografia do nosso: as cidades e as bolsas têm nomes REAIS; os países, as moedas
+ * e as empresas listadas têm nomes fictícios (parecidos para ajudar a lembrar). Tudo é só para aprender.
  */
 import type { AssetDef, Market } from '../types';
 import type { CountryId } from './countries';
@@ -24,24 +24,24 @@ export interface AtlasCity {
 }
 
 export const WORLD_EXCHANGES: Record<string, AtlasExchange> = {
-  BCN: { code: 'BCN', name: 'Bolsa Central de Nova Silício', kind: 'Bolsa tradicional de grandes empresas', country: 'Techvânia', desc: 'Pregão com um especialista por ativo. Concentra grandes empresas consolidadas, em geral com dividendos e menos oscilação.' },
-  BFOL: { code: 'BFOL', name: 'Bolsa de Torontal', kind: 'Bolsa de recursos e bancos', country: 'Folhabordo', desc: 'Forte em mineração, petróleo e bancos. Muito ligada à economia de Techvânia.' },
-  BSMA: { code: 'BSMA', name: 'Bolsa de Solmaya', kind: 'Bolsa de empresas solmaianas', country: 'Solmaya', desc: 'Telecomunicações, cimento e consumo. Sensível ao comércio com Techvânia.' },
-  BSOL: { code: 'BSOL', name: 'Bolsa de Solara', kind: 'Bolsa nacional de Solara', country: 'Solara', desc: 'A bolsa principal de Solara, em Porto Solar. Negocia em Real Solario (SR$) e acompanha a Selic fictícia.' },
-  BAND: { code: 'BAND', name: 'Bolsa de Andelino', kind: 'Bolsa de mineração e energia', country: 'Andelina', desc: 'Cobre, minérios e petróleo da cordilheira. Os preços das commodities movem tudo.' },
-  BPRA: { code: 'BPRA', name: 'Bolsa do Prata', kind: 'Bolsa de agro e tecnologia', country: 'Pampária', desc: 'Grãos, carne e uma cena de tecnologia em crescimento. Câmbio muito volátil.' },
-  BFDX: { code: 'BFDX', name: 'Bolsa de Fiordelux', kind: 'Bolsa de finanças e energia', country: 'Aurora', desc: 'Uma das bolsas mais antigas do planeta. Negocia em Libra Boreal.' },
-  BFER: { code: 'BFER', name: 'Bolsa de Ferroburgo', kind: 'Bolsa industrial', country: 'Ferromark', desc: 'Indústria pesada, carros e bancos. Negocia em Euro Valoriano.' },
-  BVL: { code: 'BVL', name: 'Bolsa de Valorum', kind: 'Bolsa de empresas de Valorum', country: 'Valorum', desc: 'Negocia em Euro Valoriano. Forte em luxo, energia e bancos.' },
-  BNZ: { code: 'BNZ', name: 'Bolsa de Neo Zéfiro', kind: 'Bolsa de empresas de Zefíria', country: 'Zefíria', desc: 'Negocia em Iene Zefírio. Forte em robótica e indústria; abre quando a de Techvânia já fechou.' },
-  BXAN: { code: 'BXAN', name: 'Bolsa de Xangal', kind: 'Bolsa de comércio e bancos', country: 'Estepária', desc: 'Comércio eletrônico, bancos e indústria, em Iene Zefírio.' },
-  BMOM: { code: 'BMOM', name: 'Bolsa de Mombaia', kind: 'Bolsa de indústria e tecnologia', country: 'Índaro', desc: 'Grandes conglomerados, tecnologia e carros de um país gigante.' },
-  BCAB: { code: 'BCAB', name: 'Bolsa de Ferrovale', kind: 'Bolsa de mineração e indústria', country: 'Montesul', desc: 'Mineração, mídia e bancos, na ponta sul do continente africano.' },
-  BSAV: { code: 'BSAV', name: 'Bolsa de Lagosul', kind: 'Bolsa de cimento e telecom', country: 'Savana Dourada', desc: 'A maior bolsa da savana: cimento, bancos e telecomunicações.' },
-  BNIL: { code: 'BNIL', name: 'Bolsa de Nilópolis', kind: 'Bolsa de bancos e construção', country: 'Nilária', desc: 'Bancos e construção, às margens do grande rio.' },
-  BCOR: { code: 'BCOR', name: 'Bolsa de Baía Azul', kind: 'Bolsa de mineração e bancos', country: 'Ilhas Coral', desc: 'Mineração de ferro e bancos sólidos, em Iene Zefírio.' },
-  BVEN: { code: 'BVEN', name: 'Bolsa de Ventoria', kind: 'Bolsa de laticínios e energia', country: 'Ilhas Kiwi', desc: 'Leite, carne e energia limpa de um país de ventos fortes.' },
-  BPAC: { code: 'BPAC', name: 'Bolsa do Pacífico Lagoa', kind: 'Bolsa de turismo e açúcar', country: 'Ilhas Lagoa', desc: 'A menor bolsa do planeta: turismo, açúcar e pesca. Pouca liquidez, muita oscilação.' },
+  BCN: { code: 'NYSE', name: 'NYSE — Bolsa de Nova York', kind: 'Bolsa tradicional de grandes empresas', country: 'Techvânia', desc: 'Pregão com um especialista por ativo. Concentra grandes empresas consolidadas, em geral com dividendos e menos oscilação.' },
+  BFOL: { code: 'TSX', name: 'TSX — Bolsa de Toronto', kind: 'Bolsa de recursos e bancos', country: 'Folhabordo', desc: 'Forte em mineração, petróleo e bancos. Muito ligada à economia de Techvânia.' },
+  BSMA: { code: 'BMV', name: 'BMV — Bolsa Mexicana de Valores', kind: 'Bolsa de empresas solmaianas', country: 'Solmaya', desc: 'Telecomunicações, cimento e consumo. Sensível ao comércio com Techvânia.' },
+  BSOL: { code: 'B3', name: 'B3 — Bolsa do Brasil', kind: 'Bolsa nacional de Solara', country: 'Solara', desc: 'A bolsa principal de Solara, em São Paulo. Negocia em Real Solario (SR$) e acompanha a Selic fictícia.' },
+  BAND: { code: 'BCS', name: 'Bolsa de Santiago', kind: 'Bolsa de mineração e energia', country: 'Andelina', desc: 'Cobre, minérios e petróleo da cordilheira. Os preços das commodities movem tudo.' },
+  BPRA: { code: 'BYMA', name: 'BYMA — Bolsa de Buenos Aires', kind: 'Bolsa de agro e tecnologia', country: 'Pampária', desc: 'Grãos, carne e uma cena de tecnologia em crescimento. Câmbio muito volátil.' },
+  BFDX: { code: 'LSE', name: 'LSE — Bolsa de Londres', kind: 'Bolsa de finanças e energia', country: 'Aurora', desc: 'Uma das bolsas mais antigas do planeta. Negocia em Libra Boreal.' },
+  BFER: { code: 'FWB', name: 'Deutsche Börse — Bolsa de Frankfurt', kind: 'Bolsa industrial', country: 'Ferromark', desc: 'Indústria pesada, carros e bancos. Negocia em Euro Valoriano.' },
+  BVL: { code: 'EPA', name: 'Euronext Paris', kind: 'Bolsa de empresas de Valorum', country: 'Valorum', desc: 'Negocia em Euro Valoriano. Forte em luxo, energia e bancos.' },
+  BNZ: { code: 'JPX', name: 'JPX — Bolsa de Tóquio', kind: 'Bolsa de empresas de Zefíria', country: 'Zefíria', desc: 'Negocia em Iene Zefírio. Forte em robótica e indústria; abre quando a de Techvânia já fechou.' },
+  BXAN: { code: 'SSE', name: 'SSE — Bolsa de Xangai', kind: 'Bolsa de comércio e bancos', country: 'Estepária', desc: 'Comércio eletrônico, bancos e indústria, em Iene Zefírio.' },
+  BMOM: { code: 'BSE', name: 'BSE — Bolsa de Mumbai', kind: 'Bolsa de indústria e tecnologia', country: 'Índaro', desc: 'Grandes conglomerados, tecnologia e carros de um país gigante.' },
+  BCAB: { code: 'JSE', name: 'JSE — Bolsa de Joanesburgo', kind: 'Bolsa de mineração e indústria', country: 'Montesul', desc: 'Mineração, mídia e bancos, na ponta sul do continente africano.' },
+  BSAV: { code: 'NGX', name: 'NGX — Bolsa da Nigéria (Lagos)', kind: 'Bolsa de cimento e telecom', country: 'Savana Dourada', desc: 'A maior bolsa da savana: cimento, bancos e telecomunicações.' },
+  BNIL: { code: 'EGX', name: 'EGX — Bolsa do Egito (Cairo)', kind: 'Bolsa de bancos e construção', country: 'Nilária', desc: 'Bancos e construção, às margens do grande rio.' },
+  BCOR: { code: 'ASX', name: 'ASX — Bolsa da Austrália (Sydney)', kind: 'Bolsa de mineração e bancos', country: 'Ilhas Coral', desc: 'Mineração de ferro e bancos sólidos, em Iene Zefírio.' },
+  BVEN: { code: 'NZX', name: 'NZX — Bolsa da Nova Zelândia', kind: 'Bolsa de laticínios e energia', country: 'Ilhas Kiwi', desc: 'Leite, carne e energia limpa de um país de ventos fortes.' },
+  BPAC: { code: 'SPSE', name: 'SPSE — Bolsa do Pacífico Sul (Suva)', kind: 'Bolsa de turismo e açúcar', country: 'Ilhas Lagoa', desc: 'A menor bolsa do planeta: turismo, açúcar e pesca. Pouca liquidez, muita oscilação.' },
 };
 
 const co = (name: string, ticker: string, sector: string): AtlasCompany => ({ name, ticker, sector });
@@ -49,29 +49,29 @@ const co = (name: string, ticker: string, sector: string): AtlasCompany => ({ na
 /** Cidades do Planeta Lume. Longitude/latitude seguem a geografia do nosso mundo. */
 export const CITIES: AtlasCity[] = [
   // ---------- América do Norte ----------
-  { id: 'nova-silicio', name: 'Nova Silício', country: 'Federação de Techvânia', lon: -74, lat: 40.7, exch: 'BCN', market: 'EUA', companies: [co('TechVidea', 'TCVD', 'Semicondutores'), co('SoftTware', 'SFTW', 'Software'), co('Appel Inc.', 'APPL', 'Eletrônicos'), co('Modernia Biotech', 'MDRN', 'Saúde'), co('Disneyal Entretenimento', 'DSNL', 'Mídia'), co('Exxonia Petróleo', 'EXXN', 'Energia')], assets: ['CLDM', 'BURG', 'SP5X', 'NQTX', 'IDSP', 'IDDJ', 'IDNQ'], hub: 'techvania' },
-  { id: 'torontal', name: 'Torontal', country: 'Domínio de Folhabordo', lon: -79.4, lat: 43.7, exch: 'BFOL', market: 'EUA', companies: [co('Banco Real de Folhabordo', 'RBFB', 'Financeiro'), co('Bombardia Aeronaves', 'BMBD', 'Aeroespacial')], assets: [] },
-  { id: 'cidade-solmaya', name: 'Cidade Solmaya', country: 'Solmaya', lon: -99.1, lat: 19.4, exch: 'BSMA', market: 'EUA', companies: [co('Aztecamóvil Telecom', 'AZTM', 'Telecomunicações'), co('Cemexa Cimentos', 'CMXA', 'Construção')], assets: [] },
+  { id: 'nova-silicio', name: 'Nova York', country: 'Federação de Techvânia', lon: -74, lat: 40.7, exch: 'BCN', market: 'EUA', companies: [co('TechVidea', 'TCVD', 'Semicondutores'), co('SoftTware', 'SFTW', 'Software'), co('Appel Inc.', 'APPL', 'Eletrônicos'), co('Modernia Biotech', 'MDRN', 'Saúde'), co('Disneyal Entretenimento', 'DSNL', 'Mídia'), co('Exxonia Petróleo', 'EXXN', 'Energia')], assets: ['CLDM', 'BURG', 'SP5X', 'NQTX', 'IDSP', 'IDDJ', 'IDNQ'], hub: 'techvania' },
+  { id: 'torontal', name: 'Toronto', country: 'Domínio de Folhabordo', lon: -79.4, lat: 43.7, exch: 'BFOL', market: 'EUA', companies: [co('Banco Real de Folhabordo', 'RBFB', 'Financeiro'), co('Bombardia Aeronaves', 'BMBD', 'Aeroespacial')], assets: [] },
+  { id: 'cidade-solmaya', name: 'Cidade do México', country: 'Solmaya', lon: -99.1, lat: 19.4, exch: 'BSMA', market: 'EUA', companies: [co('Aztecamóvil Telecom', 'AZTM', 'Telecomunicações'), co('Cemexa Cimentos', 'CMXA', 'Construção')], assets: [] },
   // ---------- América do Sul ----------
-  { id: 'porto-solar', name: 'Porto Solar', country: 'República de Solara', lon: -46.6, lat: -23.6, exch: 'BSOL', market: 'BR', companies: [co('Itaúsol Holding', 'ITSO4', 'Financeiro'), co('Banco do Planalto', 'BDPL3', 'Financeiro'), co('Braskemsol Petroquímica', 'BRKS3', 'Indústria'), co('Vivosol Telecom', 'VIVS3', 'Telecomunicações'), co('Naturasol Cosméticos', 'NTRS3', 'Consumo'), co('Gerdaul Aço', 'GRDL3', 'Indústria'), co('Cemigsol Energia', 'CMGS3', 'Energia'), co('JBSol Frigoríficos', 'JBSL3', 'Agronegócio')], assets: ['ENRG3', 'BNCO4', 'MINR3', 'VARJ3', 'AGRO3', 'TECH3', 'IBOV11', 'IWIN3'], hub: 'solara' },
-  { id: 'andelino', name: 'Andelino', country: 'Andelina', lon: -70.7, lat: -33.4, exch: 'BAND', market: 'EUA', companies: [co('Codelca Cobre', 'CDLC', 'Mineração'), co('Buenaventurra Minas', 'BVNT', 'Mineração')], assets: [] },
-  { id: 'porto-prata', name: 'Porto Prata', country: 'Pampária', lon: -58.4, lat: -34.6, exch: 'BPRA', market: 'EUA', companies: [co('Mercado Livrio', 'MLVR', 'Comércio eletrônico')], assets: [] },
+  { id: 'porto-solar', name: 'São Paulo', country: 'República de Solara', lon: -46.6, lat: -23.6, exch: 'BSOL', market: 'BR', companies: [co('Itaúsol Holding', 'ITSO4', 'Financeiro'), co('Banco do Planalto', 'BDPL3', 'Financeiro'), co('Braskemsol Petroquímica', 'BRKS3', 'Indústria'), co('Vivosol Telecom', 'VIVS3', 'Telecomunicações'), co('Naturasol Cosméticos', 'NTRS3', 'Consumo'), co('Gerdaul Aço', 'GRDL3', 'Indústria'), co('Cemigsol Energia', 'CMGS3', 'Energia'), co('JBSol Frigoríficos', 'JBSL3', 'Agronegócio')], assets: ['ENRG3', 'BNCO4', 'MINR3', 'VARJ3', 'AGRO3', 'TECH3', 'IBOV11', 'IWIN3'], hub: 'solara' },
+  { id: 'andelino', name: 'Santiago', country: 'Andelina', lon: -70.7, lat: -33.4, exch: 'BAND', market: 'EUA', companies: [co('Codelca Cobre', 'CDLC', 'Mineração'), co('Buenaventurra Minas', 'BVNT', 'Mineração')], assets: [] },
+  { id: 'porto-prata', name: 'Buenos Aires', country: 'Pampária', lon: -58.4, lat: -34.6, exch: 'BPRA', market: 'EUA', companies: [co('Mercado Livrio', 'MLVR', 'Comércio eletrônico')], assets: [] },
   // ---------- Europa ----------
-  { id: 'fiordelux', name: 'Fiordelux', country: 'Reino de Aurora', lon: -0.1, lat: 51.5, exch: 'BFDX', market: 'EUROPA', companies: [co('Shellby Petróleo', 'SHLB', 'Energia'), co('Royal Banc of Edimburgal', 'RBED', 'Financeiro'), co('Unilevar Consumo', 'UNLV', 'Consumo')], assets: ['UKBK', 'GRNE'], hub: 'aurora' },
-  { id: 'ferroburgo', name: 'Ferroburgo', country: 'Ferromark', lon: 8.7, lat: 50.1, exch: 'BFER', market: 'EUROPA', companies: [co('Deutschbanc', 'DTBC', 'Financeiro'), co('Siemons Indústria', 'SMNS', 'Indústria'), co('Volksvagen Automóveis', 'VKVG', 'Automotivo'), co('ASMelo Chips', 'ASMC', 'Semicondutores')], assets: [] },
-  { id: 'capital-valor', name: 'Capital Valor', country: 'Principado de Valorum', lon: 2.35, lat: 48.9, exch: 'BVL', market: 'EUROPA', companies: [co('Sanofiel Farmacêutica', 'SNFL', 'Saúde'), co('Airbuz Aeronáutica', 'ARBZ', 'Aeroespacial'), co('Nestlin Alimentos', 'NSTL', 'Alimentos')], assets: ['LUXE', 'EU50'], hub: 'valorum' },
+  { id: 'fiordelux', name: 'Londres', country: 'Reino de Aurora', lon: -0.1, lat: 51.5, exch: 'BFDX', market: 'EUROPA', companies: [co('Shellby Petróleo', 'SHLB', 'Energia'), co('Royal Banc of Edimburgal', 'RBED', 'Financeiro'), co('Unilevar Consumo', 'UNLV', 'Consumo')], assets: ['UKBK', 'GRNE'], hub: 'aurora' },
+  { id: 'ferroburgo', name: 'Frankfurt', country: 'Ferromark', lon: 8.7, lat: 50.1, exch: 'BFER', market: 'EUROPA', companies: [co('Deutschbanc', 'DTBC', 'Financeiro'), co('Siemons Indústria', 'SMNS', 'Indústria'), co('Volksvagen Automóveis', 'VKVG', 'Automotivo'), co('ASMelo Chips', 'ASMC', 'Semicondutores')], assets: [] },
+  { id: 'capital-valor', name: 'Paris', country: 'Principado de Valorum', lon: 2.35, lat: 48.9, exch: 'BVL', market: 'EUROPA', companies: [co('Sanofiel Farmacêutica', 'SNFL', 'Saúde'), co('Airbuz Aeronáutica', 'ARBZ', 'Aeroespacial'), co('Nestlin Alimentos', 'NSTL', 'Alimentos')], assets: ['LUXE', 'EU50'], hub: 'valorum' },
   // ---------- Ásia ----------
-  { id: 'neo-zefiro', name: 'Neo Zéfiro', country: 'Reino de Zefíria', lon: 139.7, lat: 35.7, exch: 'BNZ', market: 'ASIA', companies: [co('Sonyo Eletrônicos', 'SNYO', 'Eletrônicos'), co('Nintendu Games', 'NTDU', 'Games'), co('Samsun Eletrônicos', 'SMSN', 'Eletrônicos')], assets: ['ROBO', 'KAZE', 'ASIA', 'IDJP'], hub: 'nippora' },
-  { id: 'xangal', name: 'Xangal', country: 'República de Estepária', lon: 121.5, lat: 31.2, exch: 'BXAN', market: 'ASIA', companies: [co('Alibabá Comércio', 'ALBB', 'Comércio eletrônico'), co('Tencentro Games', 'TCNT', 'Games'), co('Banco Industrial Celeste', 'BICE', 'Financeiro'), co('Trigo Dourado', 'TRIG', 'Agronegócio')], assets: [], hub: 'estepia' },
-  { id: 'mombaia', name: 'Mombaia', country: 'Federação de Índaro', lon: 72.9, lat: 19.1, exch: 'BMOM', market: 'ASIA', companies: [co('Reliançal Indústrias', 'RLNC', 'Conglomerado'), co('Infosisa Tecnologia', 'INFS', 'Software'), co('Tatá Motores', 'TATA', 'Automotivo')], assets: [] },
+  { id: 'neo-zefiro', name: 'Tóquio', country: 'Reino de Zefíria', lon: 139.7, lat: 35.7, exch: 'BNZ', market: 'ASIA', companies: [co('Sonyo Eletrônicos', 'SNYO', 'Eletrônicos'), co('Nintendu Games', 'NTDU', 'Games'), co('Samsun Eletrônicos', 'SMSN', 'Eletrônicos')], assets: ['ROBO', 'KAZE', 'ASIA', 'IDJP'], hub: 'nippora' },
+  { id: 'xangal', name: 'Xangai', country: 'República de Estepária', lon: 121.5, lat: 31.2, exch: 'BXAN', market: 'ASIA', companies: [co('Alibabá Comércio', 'ALBB', 'Comércio eletrônico'), co('Tencentro Games', 'TCNT', 'Games'), co('Banco Industrial Celeste', 'BICE', 'Financeiro'), co('Trigo Dourado', 'TRIG', 'Agronegócio')], assets: [], hub: 'estepia' },
+  { id: 'mombaia', name: 'Mumbai', country: 'Federação de Índaro', lon: 72.9, lat: 19.1, exch: 'BMOM', market: 'ASIA', companies: [co('Reliançal Indústrias', 'RLNC', 'Conglomerado'), co('Infosisa Tecnologia', 'INFS', 'Software'), co('Tatá Motores', 'TATA', 'Automotivo')], assets: [] },
   // ---------- África ----------
-  { id: 'ferrovale', name: 'Ferrovale', country: 'União de Montesul', lon: 28, lat: -26.2, exch: 'BCAB', market: 'EUROPA', companies: [co('Naspersa Mídia', 'NSPR', 'Mídia')], assets: ['MINR3', 'AUTO34'], hub: 'montesul' },
-  { id: 'lagosul', name: 'Lagosul', country: 'Savana Dourada', lon: 3.4, lat: 6.5, exch: 'BSAV', market: 'EUROPA', companies: [co('Danguta Cimentos', 'DNGT', 'Construção'), co('Safáricom Telecom', 'SFRC', 'Telecomunicações')], assets: [] },
-  { id: 'nilopolis', name: 'Nilópolis', country: 'Nilária', lon: 31.2, lat: 30, exch: 'BNIL', market: 'EUROPA', companies: [co('Banco Comercial do Nilo', 'BCNL', 'Financeiro')], assets: [] },
+  { id: 'ferrovale', name: 'Joanesburgo', country: 'União de Montesul', lon: 28, lat: -26.2, exch: 'BCAB', market: 'EUROPA', companies: [co('Naspersa Mídia', 'NSPR', 'Mídia')], assets: ['MINR3', 'AUTO34'], hub: 'montesul' },
+  { id: 'lagosul', name: 'Lagos', country: 'Savana Dourada', lon: 3.4, lat: 6.5, exch: 'BSAV', market: 'EUROPA', companies: [co('Danguta Cimentos', 'DNGT', 'Construção'), co('Safáricom Telecom', 'SFRC', 'Telecomunicações')], assets: [] },
+  { id: 'nilopolis', name: 'Cairo', country: 'Nilária', lon: 31.2, lat: 30, exch: 'BNIL', market: 'EUROPA', companies: [co('Banco Comercial do Nilo', 'BCNL', 'Financeiro')], assets: [] },
   // ---------- Oceania ----------
-  { id: 'baia-azul', name: 'Baía Azul', country: 'Ilhas Coral', lon: 151.2, lat: -33.9, exch: 'BCOR', market: 'ASIA', companies: [co('Commonwealtz Banco', 'CMWZ', 'Financeiro'), co('BHPeak Mineração', 'BHPK', 'Mineração'), co('Fortescuê Ferro', 'FTSQ', 'Mineração')], assets: ['SHOP11', 'LOGI11'], hub: 'coral' },
-  { id: 'ventoria', name: 'Ventoria', country: 'Ilhas Kiwi', lon: 174.8, lat: -41.3, exch: 'BVEN', market: 'ASIA', companies: [co('Fontterra Laticínios', 'FTRA', 'Alimentos')], assets: [] },
-  { id: 'suvana', name: 'Suvana', country: 'Ilhas Lagoa', lon: 178.4, lat: -18.1, exch: 'BPAC', market: 'ASIA', companies: [co('Cana Pacífico Açúcar', 'CNPA', 'Alimentos')], assets: [] },
+  { id: 'baia-azul', name: 'Sydney', country: 'Ilhas Coral', lon: 151.2, lat: -33.9, exch: 'BCOR', market: 'ASIA', companies: [co('Commonwealtz Banco', 'CMWZ', 'Financeiro'), co('BHPeak Mineração', 'BHPK', 'Mineração'), co('Fortescuê Ferro', 'FTSQ', 'Mineração')], assets: ['SHOP11', 'LOGI11'], hub: 'coral' },
+  { id: 'ventoria', name: 'Wellington', country: 'Ilhas Kiwi', lon: 174.8, lat: -41.3, exch: 'BVEN', market: 'ASIA', companies: [co('Fontterra Laticínios', 'FTRA', 'Alimentos')], assets: [] },
+  { id: 'suvana', name: 'Suva', country: 'Ilhas Lagoa', lon: 178.4, lat: -18.1, exch: 'BPAC', market: 'ASIA', companies: [co('Cana Pacífico Açúcar', 'CNPA', 'Alimentos')], assets: [] },
 ];
 
 // ---------- mais empresas em todas as cidades (o radar do Lume compara as bolsas de cada lugar) ----------

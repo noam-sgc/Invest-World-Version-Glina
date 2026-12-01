@@ -82,7 +82,7 @@ export const COURSE: CourseModule[] = [
     topics: ['investimento-nacional', 'renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'],
     lenses: {
       cotas: 'Fundos de renda fixa são divididos em cotas: o valor da cota sobe com os juros dos títulos que o fundo tem.',
-      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na Bolsa de Solara); a corretora só intermedeia.',
+      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na B3 — Bolsa do Brasil); a corretora só intermedeia.',
       blockchain: 'O Banco Central testa registrar títulos e pagamentos em redes do tipo blockchain (projeto Drex) para liquidar operações mais rápido.',
       tokenizacao: 'Já existem títulos de renda fixa tokenizados (como recebíveis e debêntures) em plataformas autorizadas pela CVM.',
       carteira: 'Renda fixa com liquidez diária é o lugar da reserva de emergência, a primeira parte da carteira.',
@@ -262,7 +262,7 @@ export const COURSE: CourseModule[] = [
     topics: ['investimento-nacional', 'renda-fixa', 'tesouro-cdb', 'rentabilidade-liquidez', 'riscos-renda-fixa'],
     lenses: {
       cotas: 'Fundos de renda fixa são divididos em cotas: o valor da cota sobe com os juros dos títulos que o fundo tem.',
-      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na Bolsa de Solara); a corretora só intermedeia.',
+      registro: 'Títulos públicos e privados ficam registrados em seu nome na custódia (no Tesouro Direto, na B3 — Bolsa do Brasil); a corretora só intermedeia.',
       blockchain: 'O Banco Central testa registrar títulos e pagamentos em redes do tipo blockchain (projeto Drex) para liquidar operações mais rápido.',
       tokenizacao: 'Já existem títulos de renda fixa tokenizados (como recebíveis e debêntures) em plataformas autorizadas pela CVM.',
       carteira: 'Renda fixa com liquidez diária é o lugar da reserva de emergência, a primeira parte da carteira.',

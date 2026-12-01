@@ -141,7 +141,7 @@ export const CITIZENS: Citizen[] = [
     holdings: [{ assetId: 'ROBO', qty: 20 }, { assetId: 'KAZE', qty: 15 }, { assetId: 'ASIA', qty: 5 }, { assetId: 'NUVM34', qty: 10 }],
     cotas: [{ companyId: 'pixelgames', qty: 10 }],
     owns: [],
-    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na Bolsa de Solara.', 'Quando o Iene Zefírio sobe, minhas ações de Zefíria valem mais em SR$.', 'Diversificar entre países reduz riscos concentrados.'],
+    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na B3 — Bolsa do Brasil.', 'Quando o Iene Zefírio sobe, minhas ações de Zefíria valem mais em SR$.', 'Diversificar entre países reduz riscos concentrados.'],
   },
   {
     id: 'lu',
@@ -160,7 +160,7 @@ export const CITIZENS: Citizen[] = [
   {
     id: 'theo',
     name: 'Theo Ramos',
-    job: 'Analista da Bolsa de Solara',
+    job: 'Analista da B3 — Bolsa do Brasil',
     avatar: av(3),
     profile: 'arrojado',
     strategy: 'Leio as notícias todo dia, mas não compro só por causa de uma manchete: olho o longo prazo da empresa.',

@@ -62,7 +62,7 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           <span style={{ fontSize: 30 }}>💹</span>
           <div className="grow">
             <div className="bold" style={{ fontFamily: 'var(--font-title)', fontSize: 18 }}>IW Investimentos</div>
-            <div className="tiny" style={{ opacity: 0.85 }}>{localize('Sua corretora no mercado local: leva suas ordens à Bolsa de Solara. A IW também tem ações na Bolsa: IWIN3.')}</div>
+            <div className="tiny" style={{ opacity: 0.85 }}>{localize('Sua corretora no mercado local: leva suas ordens à B3 — Bolsa do Brasil. A IW também tem ações na Bolsa: IWIN3.')}</div>
           </div>
           <button className="btn xs yellow" onClick={() => setSel('IWIN3')}>IWIN3</button>
         </div>

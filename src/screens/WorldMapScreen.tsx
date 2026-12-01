@@ -122,7 +122,7 @@ export default function WorldMapScreen() {
               {!list.length && <span className="small muted">Nenhuma cidade encontrada.</span>}
             </div>
             <div className="tiny muted" style={{ padding: '0 10px 8px' }}>
-              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Solara 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, mas países, cidades, bolsas, moedas e empresas são fictícios.
+              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Solara 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, as cidades e as bolsas têm nomes reais, mas os países, as moedas e as empresas são fictícios.
             </div>
           </div>
           <div className="panel col country-card">
@@ -206,7 +206,7 @@ export default function WorldMapScreen() {
             )}
             {sel === 'porto-solar' && (
               <div className="card-light small col" style={{ borderLeft: '5px solid #16a34a' }}>
-                <div className="bold">📈 Porto Solar hoje — ações da bolsa de Porto Solar com cotação real</div>
+                <div className="bold">📈 São Paulo hoje — ações da bolsa de São Paulo com cotação real</div>
                 {rq ? (
                   (() => {
                     const rows = Object.keys(REAL_MIRROR).filter((id) => rq[id]).sort((a, b) => rq[b].pct - rq[a].pct);

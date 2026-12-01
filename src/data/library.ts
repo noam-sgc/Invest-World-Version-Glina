@@ -127,7 +127,7 @@ const BASE_TOPICS: Topic[] = [
     title: 'Bolsa de Valores',
     icon: '🏛️',
     explanation:
-      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. Cada país tem a sua: no jogo, a da República de Solara é a Bolsa de Solara. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
+      'A Bolsa de Valores é um ambiente organizado onde se negociam ações e outros ativos. Cada país tem a sua: no jogo, a da República de Solara é a B3 — Bolsa do Brasil. As empresas abrem capital para captar dinheiro; investidores compram e vendem essas ações por meio de corretoras. O preço muda pela oferta e demanda: se muita gente quer comprar, o preço sobe; se muita gente quer vender, cai.',
     analogy: 'A bolsa é como uma grande feira organizada: em vez de frutas, as barracas negociam pedacinhos de empresas, e o preço muda conforme a procura.',
     illustration: ['🏢 empresa abre capital', '🏛️ bolsa organiza', '🧑‍💼 corretora intermedeia', '🧑 investidor compra'],
     situation: 'No Centro Financeiro, observe as cotações mudando. Uma notícia boa sobre a Totvsol faz mais pessoas quererem comprar — o preço sobe.',
@@ -351,11 +351,11 @@ const BASE_TOPICS: Topic[] = [
     title: 'Bolsas internacionais',
     icon: '💠',
     explanation:
-      'Além da Bolsa de Solara, cada país do jogo tem a sua: a Techvânia Exchange, a Bolsa Real de Valorum, a Bolsa de Ferrovale, a Bolsa Coral e a Bolsa de Neo Zéfiro. Elas funcionam em fusos horários e moedas diferentes. A Techvânia Exchange concentra muitas empresas de tecnologia.',
+      'Além da B3 — Bolsa do Brasil, cada país do jogo tem a sua: a Techvânia Exchange, a Bolsa Real de Valorum, a JSE — Bolsa de Joanesburgo, a Bolsa Coral e a JPX — Bolsa de Tóquio. Elas funcionam em fusos horários e moedas diferentes. A Techvânia Exchange concentra muitas empresas de tecnologia.',
     analogy: 'São como grandes feiras em cidades diferentes do mundo: cada uma tem seu horário de funcionamento e suas barracas típicas.',
-    illustration: ['💠 Nova Silício', '💻 bolsa de tecnologia de Techvânia', '🏛️ Fiordelux', '🌬️ Neo Zéfiro'],
+    illustration: ['💠 Nova York', '💻 bolsa de tecnologia de Techvânia', '🏛️ Londres', '🌬️ Tóquio'],
     situation: 'No app IW Investimentos, alterne entre os mercados Techvânia, Valorum e Zefíria e compare as empresas fictícias.',
-    question: { q: 'Qual bolsa é conhecida por concentrar empresas de tecnologia?', options: ['bolsa de tecnologia de Techvânia', 'Bolsa de Neo Zéfiro apenas', 'Nenhuma', 'Banco Central'], answer: 0, explanation: 'A bolsa de tecnologia de Techvânia reúne muitas grandes empresas de tecnologia.' },
+    question: { q: 'Qual bolsa é conhecida por concentrar empresas de tecnologia?', options: ['bolsa de tecnologia de Techvânia', 'JPX — Bolsa de Tóquio apenas', 'Nenhuma', 'Banco Central'], answer: 0, explanation: 'A bolsa de tecnologia de Techvânia reúne muitas grandes empresas de tecnologia.' },
   },
   {
     id: 'indices-estrangeiros',
@@ -373,11 +373,11 @@ const BASE_TOPICS: Topic[] = [
     title: 'Ações, ETFs, RSDRs e ADRs',
     icon: '🌎',
     explanation:
-      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na Bolsa de Solara, em SR$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados em Techvânia que representam ações de empresas de fora de Techvânia (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
+      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs da República de Solara), que são recibos negociados na B3 — Bolsa do Brasil, em SR$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados em Techvânia que representam ações de empresas de fora de Techvânia (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
     analogy: 'O RSDR (DR da República de Solara) é como um "vale" emitido em Solara que representa um produto guardado lá fora: você negocia o vale aqui, em SR$.',
-    illustration: ['💠 ação lá fora', '🏦 custódia', '☀️ RSDR na Bolsa de Solara', '💱 câmbio influencia'],
-    situation: 'Compare no app IW Investimentos: Selvanet Cloud (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na Bolsa de Solara).',
-    question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela Bolsa de Solara.' },
+    illustration: ['💠 ação lá fora', '🏦 custódia', '☀️ RSDR na B3 — Bolsa do Brasil', '💱 câmbio influencia'],
+    situation: 'Compare no app IW Investimentos: Selvanet Cloud (em SD$, na bolsa de Techvânia) e o RSDR NUVM34 (em SR$, na B3 — Bolsa do Brasil).',
+    question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado em Solara que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela B3 — Bolsa do Brasil.' },
   },
   {
     id: 'titulos-fundos-imoveis',
@@ -482,7 +482,7 @@ export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'ADR', def: 'Recibo negociado em Techvânia que representa ações de empresas de fora de Techvânia.' },
   { term: 'Ativo', def: 'Qualquer bem ou direito com valor econômico: dinheiro, ações, imóveis, títulos.' },
   { term: 'Banco Central', def: 'Instituição que cuida da moeda do país, controla a inflação e define a taxa Selic.' },
-  { term: 'RSDR', def: 'DR da República de Solara: recibo negociado na Bolsa de Solara, em SR$ (Real Solario), que representa ações de empresas estrangeiras.' },
+  { term: 'RSDR', def: 'DR da República de Solara: recibo negociado na B3 — Bolsa do Brasil, em SR$ (Real Solario), que representa ações de empresas estrangeiras.' },
   { term: 'Blockchain', def: 'Registro digital em blocos encadeados por hashes; alterações em blocos antigos ficam evidentes.' },
   { term: 'Câmbio', def: 'Troca de uma moeda por outra e o preço dessa troca.' },
   { term: 'Capital de giro', def: 'Dinheiro necessário para manter a empresa funcionando no dia a dia.' },
