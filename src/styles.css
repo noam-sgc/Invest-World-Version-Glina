@@ -944,3 +944,12 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 
 .film-lume-fixed { position: absolute; right: clamp(8px, 4vw, 60px); bottom: 11vh; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 22px rgba(103, 232, 249, 0.7)); }
 .film-lume-fixed svg { width: min(130px, 18vh, 24vw); height: auto; display: block; }
+
+/* Tela inicial (Glina): Lina ao lado do Lume, balões acima de cada um */
+.title-hero { align-items: flex-end; justify-content: center; gap: 0; }
+.title-lina { margin-right: -6px; z-index: 1; }
+.title-lina .lina-card { width: 170px; }
+.title-lina .lina-bubble { top: auto; bottom: 100%; left: 50%; margin: 0 0 6px -95px; width: 190px; font-size: 13px; }
+.title-lina .lina-bubble::before { left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.hero-lume { margin-left: 0; }
+.hero-speech { margin-left: 0; max-width: 210px; }
