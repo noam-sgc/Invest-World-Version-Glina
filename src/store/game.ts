@@ -199,7 +199,7 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   if (!Array.isArray(p.seenQuestions)) (p as Partial<GameState>).seenQuestions = [];
   if (!Array.isArray(p.learned)) (p as Partial<GameState>).learned = [];
   if (!Array.isArray(p.ownedLots)) (p as Partial<GameState>).ownedLots = [];
-  if (!(p as Partial<GameState>).track) (p as Partial<GameState>).track = 'internacional'; // saves antigos tinham tudo liberado
+  (p as Partial<GameState>).track = 'internacional'; // Versão Glina: só investimento internacional
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
   // avatares montados peça por peça foram retirados: quem usava volta ao personagem padrão
   if (p.profile?.avatar?.look) p.profile = { ...p.profile, avatar: { ...DEFAULT_AVATAR, ...(p.profile.avatar.photo ? { photo: p.profile.avatar.photo } : {}) } };
@@ -275,7 +275,7 @@ function round(v: number, base: number) {
 
 const initialJourney = (): JourneyState => ({ step: 0, started: false, done: false, cotasBought: 0, explanations: {} });
 
-const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'nacional'): GameState => ({
+const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'internacional'): GameState => ({
   started: true,
   profile,
   mode,
@@ -606,7 +606,10 @@ export const useGame = create<GameState & GameActions>()(
         set({ company: { ...c, cash: c.cash - loc.buyPrice, point: { mode: 'proprio', value: loc.buyPrice }, decisions: [...c.decisions, { day: s.day, text: `Comprou o ponto em ${loc.name}: acabou o aluguel.` }].slice(-60) } });
         return ok(`Ponto comprado! A empresa não paga mais aluguel, só IPTU e manutenção (${Math.round(OWN_POINT_UPKEEP * 100)}% do antigo aluguel).`);
       },
-      newWorld: (mode, track = 'nacional') => {
+      // Versão Glina: só a jornada curta e só o investimento internacional
+      newWorld: () => {
+        const mode: JourneyMode = 'compacta';
+        const track: Track = 'internacional';
         const profile = get().profile;
         // as preferências (idioma, voz, tamanho do texto…) acompanham a pessoa, não a partida
         set({ ...freshWorld(profile, mode, track), settings: get().settings, lumeChat: [] });

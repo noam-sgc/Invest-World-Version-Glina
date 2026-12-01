@@ -308,11 +308,8 @@ const EXPLAIN_TEXT: { test: RegExp; text: string; chips: string[] }[] = [
 
 /** Lugares da cidade e o que o jogador costuma querer fazer em cada um. */
 export const NAV: { place: string; name: string; does: string; words: string[] }[] = [
-  { place: 'banco', name: 'Banco e Tesouro', does: 'planejar o orçamento e as metas, assistir às aulas de planejamento e renda fixa, guardar dinheiro, abrir conta, Tesouro e juros compostos', words: ['banco', 'orcamento', 'planejamento', 'metas', 'inflacao', 'aula', 'tesouro', 'poupar', 'guardar dinheiro', 'renda fixa', 'cdb', 'reserva', 'juros', 'deposit', 'sacar', 'poupanca', 'lci', 'lca'] },
-  { place: 'financeiro', name: 'Centro Financeiro', does: 'comprar e vender ações, ver cotações e notícias da Bolsa', words: ['acoes', 'acao', 'bolsa', 'cotac', 'investir', 'comprar acoes', 'vender acoes', 'etf', 'fii', 'carteira', 'pregao'] },
   { place: 'empresarial', name: 'Distrito Empresarial', does: 'criar e gerenciar sua empresa, tokenizar e negociar cotas', words: ['empresa', 'negocio', 'empreend', 'startup', 'cotas', 'cota', 'tokenizar', 'socio', 'abrir capital', 'minha empresa'] },
   { place: 'digital', name: 'Mundo Digital', does: 'ver o registro em blockchain, criar um token e treinar segurança', words: ['blockchain', 'token', 'bloco', 'hash', 'cripto', 'seguranca', 'golpe', 'registro'] },
-  { place: 'cambio', name: 'Centro de Câmbio', does: 'trocar moedas, ver o spread e o efeito do dólar siliciano nos importados', words: ['cambio', 'dolar', 'euro', 'moeda', 'trocar dinheiro', 'viajar', 'viagem', 'spread', 'importad'] },
   { place: 'global', name: 'Centro Global', does: 'investir no exterior, ver bolsas internacionais e offshore', words: ['exterior', 'internacional', 'offshore', 'outro pais', 'mundo', 'global', 'rsdr', 'fora do pais'] },
   { place: 'conectada', name: 'Economia Global Conectada', does: 'acompanhar notícias e cenários econômicos', words: ['noticia', 'economia', 'cenario', 'crise', 'telao'] },
   { place: 'biblioteca', name: 'Biblioteca Financeira', does: 'estudar os módulos, assistir às aulas e fazer quizzes', words: ['biblioteca', 'estudar', 'ler', 'modulo', 'livro', 'glossario'] },
@@ -684,7 +681,7 @@ export function defaultChips(ctx: LumeContext): string[] {
 export const SCREEN_TIPS: Record<string, string> = {
   title: 'Esta é a tela inicial. “Continuar” retoma uma jornada salva; “Novo Mundo de Investidor” começa outra; toque em mim para conversar ou no personagem para mudar o visual.',
   avatar: 'Aqui você monta seu personagem: escolha um dos desenhos e troque pele, cabelo, roupa e tênis. Toque em “Salvar” quando gostar do resultado.',
-  newworld: 'Escolha a jornada: a curta (cerca de 15 minutos, com passo a passo guiado) ou a completa (cidade livre com cursos, missões e empresas).',
+  newworld: 'Toque em “Começar a jornada”: são cerca de 15 minutos, com um teste rápido no começo e outro no fim, e eu te levo passo a passo pela cidade.',
   worldmap: 'Este planeta sou eu! 🌍 Arraste para girar, toque em uma cidade para ver a economia e as empresas dela e depois em “Viajar”. O botão “Ver como mapa” desdobra o planeta.',
   library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. No módulo Básico para Investimento Internacional estão a prática guiada, os cenários e as fichas de teste.',
   friends: 'Aqui você joga com amigos: crie uma sala e compartilhe o código, ou entre na sala de alguém. Vocês se veem na cidade, conversam e negociam cotas.',

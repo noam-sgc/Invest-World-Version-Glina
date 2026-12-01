@@ -9,7 +9,7 @@ import type { PlaceId } from '../../types';
 
 /** Lugares da cidade no celular: as mesmas atividades dos prédios, para fazer de qualquer lugar. Contam para as missões. */
 const SKIP = new Set(['exit', 'worldmap']);
-const PLACES_ORDER: PlaceId[] = ['banco', 'financeiro', 'empresarial', 'digital', 'cambio', 'global', 'conectada', 'mercado', 'shopping', 'restaurante'];
+const PLACES_ORDER: PlaceId[] = ['empresarial', 'digital', 'global', 'conectada', 'mercado', 'shopping', 'restaurante'];
 
 export function LugaresApp() {
   const xp = useGame((s) => s.xp);

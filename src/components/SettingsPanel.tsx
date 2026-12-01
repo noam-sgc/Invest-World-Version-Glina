@@ -114,7 +114,6 @@ export default function SettingsPanel() {
   const settings = useGame((s) => s.settings);
   const setSettings = useGame((s) => s.setSettings);
   const started = useGame((s) => s.started);
-  const track = useGame((s) => s.track ?? "internacional");
   const screen = useUI((s) => s.screen);
   const go = useUI((s) => s.go);
   const [tab, setTab] = useState<'idioma' | 'voz' | 'jogo' | 'salvar'>(started && screen !== 'title' ? 'salvar' : 'voz');
@@ -157,16 +156,6 @@ export default function SettingsPanel() {
             🔠 Tamanho do texto: {Math.round((settings.textScale ?? 1) * 100)}%
             <input type="range" min={1} max={1.5} step={0.05} value={settings.textScale ?? 1} onChange={(e) => setSettings({ textScale: +e.target.value })} aria-label="Tamanho do texto" />
           </label>
-          {started && (
-            <label className="field">
-              🧭 Modalidade de investimento
-              <select className="input" value={track} onChange={(e) => useGame.getState().setTrack(e.target.value as 'nacional' | 'internacional')}>
-                <option value="nacional">🏠 Investimento Nacional (moeda local)</option>
-                <option value="internacional">🌍 Investimento Internacional (várias moedas)</option>
-              </select>
-            </label>
-          )}
-          {started && <div className="tiny muted">Tudo fica liberado nas duas modalidades (inclusive investir no exterior). A escolha define por onde o Lume te guia primeiro.</div>}
           <div className="notice dark small">As cotações mudam todo dia e chegam cerca de 3 notícias por mês. O jogo salva automaticamente no seu navegador.</div>
           <div className="row wrap">
             {screen !== 'title' && (

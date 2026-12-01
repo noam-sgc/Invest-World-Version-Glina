@@ -20,11 +20,10 @@ type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | '
 
 export default function LibraryScreen() {
   const ui = useUI();
-  const homeTrack = useGame((st) => st.track);
-  const home: Tab = homeTrack === 'internacional' ? 'internacional' : 'nacional';
+  const home: Tab = 'internacional'; // Versão Glina: só o curso internacional
   // não há mais aba "Cursos e módulos": o atalho antigo abre o curso da sua modalidade
   const rawTab = (ui.libraryTab as string) || 'modulos';
-  const tab = (rawTab === 'modulos' ? home : rawTab) as Tab;
+  const tab = (rawTab === 'modulos' || rawTab === 'nacional' ? home : rawTab) as Tab;
   // a aba fica no estado global para ter endereço próprio (#/biblioteca/<aba>) e funcionar com o "voltar" do navegador
   const setTab = (t: Tab) => useUI.setState({ libraryTab: t });
   const [mod, setMod] = useState<string | null>(null);
@@ -58,7 +57,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['nacional', 'internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
