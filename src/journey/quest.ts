@@ -1,4 +1,6 @@
 import type { PlaceId } from '../types';
+import { LEAN } from '../edition';
+import { PLACE_MAP } from '../data/lessons';
 
 /**
  * Jornada curta (hackathon) dentro da cidade: um passo a passo com destino,
@@ -37,4 +39,16 @@ export function setQuestTrack(track: string | undefined) {
   QUEST[6] = nat ? NAT_STEPS[1] : INTL_STEPS[1];
 }
 
-export const questStep = (i: number) => QUEST[Math.min(i, QUEST.length - 1)];
+/** Na versão Glina os lugares têm o nome dos pontos turísticos da cidade: o texto do passo acompanha. */
+const OLD_NAMES: [string, PlaceId][] = [['Distrito Empresarial', 'empresarial'], ['Mundo Digital', 'digital'], ['Economia Global Conectada', 'conectada'], ['Centro Global', 'global'], ['Biblioteca Financeira', 'biblioteca']];
+export const questStep = (i: number): QuestStep => {
+  const st = QUEST[Math.min(i, QUEST.length - 1)];
+  if (!LEAN) return st;
+  let instruction = st.instruction;
+  let lume = st.lume;
+  for (const [old, place] of OLD_NAMES) {
+    const name = PLACE_MAP[place]?.name;
+    if (name && name !== old) { instruction = instruction.split(old).join(name); lume = lume.split(old).join(name); }
+  }
+  return instruction === st.instruction && lume === st.lume ? st : { ...st, instruction, lume };
+};

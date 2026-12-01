@@ -29,6 +29,8 @@ import { useClockBadge, useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
+import { LEAN } from '../edition';
+import { applyLandmarks } from '../data/landmarks';
 import type { WorldInput } from '../world/World3D';
 import Phone from '../phone/Phone';
 import { ChatBox } from './FriendsScreen';
@@ -136,6 +138,8 @@ export default function WorldScreen() {
   const cityId = useGame((s) => s.city);
   const lang = useGame((s) => s.settings.lang ?? 'pt');
   const place = currentCity({ country, city: cityId });
+  // Versão Glina: os lugares passam a ter o nome dos pontos turísticos da cidade atual (lido durante a renderização)
+  if (LEAN) applyLandmarks(place.id);
   const state = useGame();
   const level = levelFromXp(xp);
   const ui = useUI();

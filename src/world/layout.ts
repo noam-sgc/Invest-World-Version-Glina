@@ -2,7 +2,7 @@ import type { EnvId } from '../types';
 
 /** Ordem dos prédios ao redor da praça central. */
 /** Versão Glina: cidade enxuta, só com os ambientes da jornada (o resto fica no celular). */
-export const RING_ORDER: EnvId[] = ['empresarial', 'digital', 'conectada', 'global', 'biblioteca', 'cidade'];
+export const RING_ORDER: EnvId[] = ['empresarial', 'digital', 'conectada', 'global', 'biblioteca', 'financeiro'];
 export const RING_RADIUS = 27;
 
 /** Posição da porta de cada prédio (x, z). A porta fica virada para a praça. */

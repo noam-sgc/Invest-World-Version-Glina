@@ -10,6 +10,9 @@ import { decorateSkyline, styleBuilding } from './styles';
 import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
+import { LEAN } from '../edition';
+import { landmarkOf } from '../data/landmarks';
+import { makeLandmark } from './landmarks3d';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
 
@@ -233,10 +236,14 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
         d.labels.forEach(([k, lb]) => labelsRef.current.set(k, lb));
         continue;
       }
-      const { group, animate } = makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
-      styleBuilding(group, id, theme.style, animators);
+      const lm = LEAN ? landmarkOf(id) : undefined;
+      // Versão Glina: ponto turístico real (ou a bolsa) no lugar do prédio genérico
+      const { group, animate } = lm
+        ? { group: makeLandmark(lm.kind, lm.color, animators), animate: undefined }
+        : makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
+      if (!lm) styleBuilding(group, id, theme.style, animators);
       group.position.set(x, 0, z);
-      group.scale.setScalar(BSCALE);
+      group.scale.setScalar(lm ? BSCALE * 0.82 : BSCALE);
       group.rotation.y = Math.atan2(dx, dz);
       group.traverse((o) => (o.userData.env = id));
       scene.add(group);
@@ -252,8 +259,8 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       path.receiveShadow = true;
       scene.add(path);
       // placa flutuante com o nome
-      const label = makeLabel(env.name, { bg: '#ffffff', border: env.color });
-      label.position.set(x - dx * 2, id === 'financeiro' ? 12 : 8.2, z - dz * 2);
+      const label = makeLabel(env.name, { bg: '#ffffff', border: env.color, ...(LEAN ? { sub: env.subtitle } : {}) });
+      label.position.set(x - dx * 2, LEAN ? (id === 'financeiro' ? 12 : 13) : id === 'financeiro' ? 12 : 8.2, z - dz * 2);
       scene.add(label);
       labelsRef.current.set(id, label);
     }
