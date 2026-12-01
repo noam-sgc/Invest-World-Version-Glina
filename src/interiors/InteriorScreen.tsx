@@ -12,6 +12,8 @@ import type { PlaceId } from '../types';
 import { INTERIORS, type Station } from './data';
 import type { InteriorInput } from './Interior3D';
 import { BuffetPanel, CheckoutPanel, EatPanel, ImportsPanel, MenuPanel, ShelfPanel, StorePanel, useCart } from './ShopPanels';
+import { CotasBoard, MyCotas } from '../buildings/CotasPanels';
+import { TaxLab } from '../buildings/TaxLab';
 import { BlockchainExplorer, BudgetActivity, InflationActivity, PortfolioCompare, ScenarioActivity, SecurityActivity, TokenDemo, TradingFloor, WorldMapActivity } from '../buildings/Activities';
 import { BancoApp, CarteiraApp, MetasApp, NoticiasApp } from '../phone/apps/PersonalApps';
 import { BolsaApp, CambioApp, TesouroApp } from '../phone/apps/MarketApps';
@@ -119,6 +121,14 @@ export function panelContent(panel: string, close: () => void): ReactNode | null
       return <App><EmpresaApp /></App>;
     case 'cotas':
       return <App><CotasApp /></App>;
+    case 'cotasint':
+      return <App><CotasApp scope="global" /></App>;
+    case 'cotasboard':
+      return <CotasBoard />;
+    case 'mycotas':
+      return <MyCotas />;
+    case 'taxlab':
+      return <TaxLab />;
     case 'ledger':
       return <BlockchainExplorer />;
     case 'token':

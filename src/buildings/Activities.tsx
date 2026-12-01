@@ -243,6 +243,28 @@ export function TradingFloor() {
           </tbody>
         </table>
       </div>
+      <div className="card-light col" style={{ gap: 6 }}>
+        <div className="bold">🎯 Oportunidades do pregão</div>
+        {(() => {
+          const rows = list.filter((a) => a.kind !== 'indice').map((a) => ({ a, ch: market.prices[a.id] / market.open[a.id] - 1 })).sort((x, y) => x.ch - y.ch);
+          const dip = rows[0];
+          const up = rows[rows.length - 1];
+          return (
+            <>
+              {dip && <div className="small">📉 Maior queda: <b>{dip.a.ticker}</b> ({pct(dip.ch)}). Queda pode ser oportunidade ou sinal de problema: pesquise antes de comprar.</div>}
+              {up && <div className="small">📈 Maior alta: <b>{up.a.ticker}</b> ({pct(up.ch)}). Subir muito rápido também traz risco de correção.</div>}
+            </>
+          );
+        })()}
+      </div>
+      <div className="card-light col" style={{ gap: 4 }}>
+        <div className="bold">🏛️ O que normalmente é preciso para investir na bolsa</div>
+        <div className="small">1. Conta em uma corretora (no jogo: IW Investimentos).</div>
+        <div className="small">2. Saldo na moeda do mercado (no exterior, compre a moeda no Câmbio).</div>
+        <div className="small">3. Escolher a empresa/ativo, a quantidade e enviar a ordem de compra ou venda.</div>
+        <div className="small">4. Contar custos: corretagem, taxas da bolsa e impostos sobre o ganho.</div>
+        <div className="small">5. Diversificar e acompanhar notícias: o preço muda todo dia.</div>
+      </div>
       <div className="notice info small">Os preços mudam todo dia pela oferta e demanda simuladas e pelas notícias. Compre e venda pelo app IW Investimentos — tudo fictício.</div>
     </div>
   );

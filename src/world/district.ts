@@ -247,6 +247,7 @@ export function buildDistrict(scene: THREE.Scene, archPos: [number, number], col
     ['mercado', 72, 8.6],
     ['shopping', 0, 8.4],
     ['restaurante', -72, 8.6],
+    ['cotasmkt', -144, 8.6],
   ];
   for (const [pid, angDeg, dist] of places) {
     const a = (angDeg * Math.PI) / 180;
