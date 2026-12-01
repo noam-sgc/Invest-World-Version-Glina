@@ -48,9 +48,8 @@ export default function TitleScreen() {
         </div>
         <div className="title-hero">
           <div className="title-lina">
-            <div className="lina-card" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.jpg"><source src="/lina/ola.webm" type="video/webm" /><source src="/lina/ola.mp4" type="video/mp4" /></video></div>
+            <div className="lina-card" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
             {linaOn && <div className="lina-bubble" role="status">Vamos! Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
-            <button className="btn xs ghost" onClick={() => go('avatar')} title="Personalizar avatar" aria-label="Personalizar avatar">✏️ Personalizar avatar</button>
           </div>
           <div className="hero-lume">
             <div className="speech hero-speech">

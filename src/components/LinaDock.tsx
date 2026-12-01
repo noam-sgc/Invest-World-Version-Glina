@@ -21,7 +21,7 @@ export default function LinaDock({ step }: { step: number }) {
   if (!show) return null;
   return (
     <div className="lina-dock" role="status" aria-live="polite">
-      <div className="lina-mini" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.jpg"><source src="/lina/ola.webm" type="video/webm" /><source src="/lina/ola.mp4" type="video/mp4" /></video></div>
+      <div className="lina-mini" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
       <div className="lina-say"><b>Lina:</b> {LINES[step % LINES.length]}</div>
     </div>
   );

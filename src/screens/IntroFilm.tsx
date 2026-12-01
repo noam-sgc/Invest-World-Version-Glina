@@ -183,7 +183,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
       {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
-      {f.scene === 'lina' && <div className="film-duo" aria-hidden="true"><div className="film-lina"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.jpg"><source src="/lina/ola.webm" type="video/webm" /><source src="/lina/ola.mp4" type="video/mp4" /></video></div><LumeSVG size={120} /></div>}
+      {f.scene === 'lina' && <div className="film-duo" aria-hidden="true"><div className="film-lina"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div><LumeSVG size={120} /></div>}
       <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>
