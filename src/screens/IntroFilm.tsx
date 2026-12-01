@@ -11,7 +11,7 @@ interface Frame {
   /** linhas que entram uma a uma */
   lines: string[];
   /** cena de fundo */
-  scene: 'cosmos' | 'planeta' | 'cidade' | 'moedas' | 'lume' | 'titulo';
+  scene: 'cosmos' | 'planeta' | 'cidade' | 'moedas' | 'lume' | 'lina' | 'titulo';
   /** duração em segundos */
   secs: number;
 }
@@ -22,6 +22,7 @@ const FRAMES: Frame[] = [
   { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo fictício. Tudo para aprender.'] },
   { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
   { scene: 'lume', secs: 6, lines: ['Eu sou o Lume.', 'Vou te guiar neste mundo de investimentos.'] },
+  { scene: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },
   { scene: 'titulo', secs: 5.5, lines: ['INVEST WORLD', 'Aprenda • Explore • Invista'] },
 ];
 
@@ -182,6 +183,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
       {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
+      {f.scene === 'lina' && <div className="film-duo" aria-hidden="true"><div className="film-lina"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.jpg"><source src="/lina/ola.webm" type="video/webm" /><source src="/lina/ola.mp4" type="video/mp4" /></video></div><LumeSVG size={120} /></div>}
       <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>

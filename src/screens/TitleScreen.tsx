@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CharacterArt, LumeSVG } from '../components/Characters';
-import { Modal, speakHint, stopSpeaking } from '../components/Common';
+import { LumeSVG } from '../components/Characters';
+import { Modal, speakHint, stopSpeaking, whenSpeechDone, speak } from '../components/Common';
 import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -11,9 +11,15 @@ import { useSaves } from '../store/saves';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
+  const [linaOn, setLinaOn] = useState(false);
+  // a Lina responde depois que o Lume termina de falar
+  useEffect(() => {
+    let cancel = () => {};
+    const t = setTimeout(() => { cancel = whenSpeechDone(() => { setLinaOn(true); speak('Vamos! Eu sou a Lina: vamos aprender e entender como investir pelo mundo!'); }, 9000); }, 1800);
+    return () => { clearTimeout(t); cancel(); };
+  }, []);
   useEffect(() => { const t = setTimeout(() => speakHint('Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?'), 600); return () => { clearTimeout(t); stopSpeaking(); }; }, []);
   const started = useGame((s) => s.started);
-  const profile = useGame((s) => s.profile);
   const go = useUI((s) => s.go);
   const netStatus = useNet((s) => s.status);
   const [about, setAbout] = useState(false);
@@ -41,10 +47,11 @@ export default function TitleScreen() {
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
         </div>
         <div className="title-hero">
-          <button className="hero-char hero-click" onClick={() => go('avatar')} title="Personalizar avatar" aria-label="Personalizar avatar">
-            <CharacterArt a={profile.avatar} height={340} />
-            <span className="hero-tip">✏️ Personalizar</span>
-          </button>
+          <div className="title-lina">
+            <div className="lina-card" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.jpg"><source src="/lina/ola.webm" type="video/webm" /><source src="/lina/ola.mp4" type="video/mp4" /></video></div>
+            {linaOn && <div className="lina-bubble" role="status">Vamos! Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
+            <button className="btn xs ghost" onClick={() => go('avatar')} title="Personalizar avatar" aria-label="Personalizar avatar">✏️ Personalizar avatar</button>
+          </div>
           <div className="hero-lume">
             <div className="speech hero-speech">
               Olá! Eu sou o Lume!

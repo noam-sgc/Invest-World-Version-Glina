@@ -1,3 +1,4 @@
+import { LEAN } from '../edition';
 import type { EnvId, PlaceId } from '../types';
 
 // ------------------------------------------------------------------
@@ -282,6 +283,11 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
       { id: 'mesa', label: 'Mesa de operações', icon: '📈', verb: 'Comprar e vender ações', hint: 'Pesquise empresas, gráficos e negocie.', model: 'desk', pos: [-6.5, -4], panel: 'stocks' },
       { id: 'carteiras', label: 'Simulador de carteiras', icon: '🧺', verb: 'Comparar carteiras', hint: 'Concentrada × diversificada numa crise.', model: 'kiosk', pos: [6.5, -4], panel: 'portfolio' },
       { id: 'noticias', label: 'Terminal de notícias', icon: '📰', verb: 'Ler notícias', hint: 'Identifique os setores afetados.', model: 'kiosk', pos: [5, 3], panel: 'news' },
+      ...(LEAN ? [
+        { id: 'cotasboard', label: 'Painel de cotas', icon: '🪙', verb: 'Ver cotas e variações', hint: 'Cotas tokenizadas fictícias: preços e variações.', model: 'kiosk' as const, pos: [-5.5, 4] as [number, number], panel: 'cotasboard' },
+        { id: 'mycotas', label: 'Minhas cotas', icon: '🧾', verb: 'Ver minhas cotas', hint: 'Quanto você tem e quanto vale.', model: 'kiosk' as const, pos: [3.5, 5] as [number, number], panel: 'mycotas' },
+        { id: 'taxlab', label: 'Guichê fiscal', icon: '🧮', verb: 'Impostos internacionais', hint: 'Situações simuladas de tributação.', model: 'desk' as const, pos: [9, 0] as [number, number], panel: 'taxlab' },
+      ] : []),
       lesson('financeiro', [-9.5, 1.5], 'Auditório (aulas 3 e 4)'),
       exit,
     ],

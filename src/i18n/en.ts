@@ -866,6 +866,8 @@ export const EN: Record<string, string> = {
   "Cada decisão tem risco, tempo e consequência.": "Every decision has risk, time and consequences.",
   "Quem entende, escolhe melhor.": "Those who understand choose better.",
   "Eu sou o Lume.": "I am Lume.",
+  "Eu sou a Lina!": "I am Lina!",
+  "Vamos aprender e entender como investir pelo mundo.": "Let us learn and understand how to invest around the world.",
   "Vou te guiar neste mundo de investimentos.": "I will guide you through this world of investments.",
   "Clique para começar": "Click to start",
   "INVEST WORLD": "INVEST WORLD",

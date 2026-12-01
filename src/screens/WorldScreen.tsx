@@ -4,6 +4,7 @@ import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen from '../interiors/InteriorScreen';
+import LinaDock from '../components/LinaDock';
 import PartsModal from '../journey/PartsModal';
 import { part1Progress } from '../journey/parts';
 import { setEscapeLocked } from '../world/escapeStreet';
@@ -566,6 +567,7 @@ export default function WorldScreen() {
           }}
         />
       )}
+      {questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
       {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>

@@ -13,7 +13,7 @@ import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
-import { ESCAPE_SPOTS, makePortal } from './escapeStreet';
+import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
 
@@ -285,6 +285,28 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       lb.position.set(px, 7, pz);
       scene.add(lb);
       labelsRef.current.set('portal2', lb);
+    }
+
+    // Glina: a Rua Wall Street (Parte 2) fica separada, além da praça, e só é alcançada pelo portal
+    if (!district) {
+      const ux = 1, uz = 0, px = 0, pz = 1, ax = 150 - ESCAPE_F0, az = 0;
+      const P = (f: number, l: number) => new THREE.Vector2(ax + ux * f + px * l, az + uz * f + pz * l);
+      const grass = new THREE.Mesh(new THREE.PlaneGeometry(150, 110), new THREE.MeshStandardMaterial({ color: '#86c36a', roughness: 1 }));
+      grass.rotation.x = -Math.PI / 2;
+      grass.position.set(172, 0.012, 0);
+      scene.add(grass);
+      const groundPlane = (f0: number, f1: number, l0: number, l1: number, m: THREE.Material, y: number) => {
+        const c = P((f0 + f1) / 2, (l0 + l1) / 2);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(l1 - l0, f1 - f0), m);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.rotation.z = Math.atan2(-ux, -uz);
+        mesh.position.set(c.x, y, c.y);
+        scene.add(mesh);
+        return mesh;
+      };
+      const res = { doors, colliders, clickables, animators, labels: [] as [string, THREE.Sprite][] };
+      buildEscapeStreet({ scene, P, face: (dx: number, dz: number) => Math.atan2(dx, dz), u: [ux, uz], p: [px, pz], res, groundPlane, asphalt: new THREE.MeshStandardMaterial({ color: '#3f4a5c', roughness: 0.6 }), sidewalk: new THREE.MeshStandardMaterial({ color: '#d6c7a8', roughness: 0.8 }) });
+      res.labels.forEach(([k, lb]) => labelsRef.current.set(k, lb));
     }
 
     // árvores, postes, bancos
@@ -601,7 +623,7 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
         }
       }
       const r = Math.hypot(x, z);
-      const lim = district?.inside(x, z) ? 180 : 70;
+      const lim = district?.inside(x, z) || (x > 120 && Math.abs(z) < 50) ? 400 : 70;
       if (r > lim) {
         x *= lim / r;
         z *= lim / r;
