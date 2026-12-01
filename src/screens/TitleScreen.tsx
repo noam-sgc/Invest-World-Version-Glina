@@ -15,7 +15,7 @@ export default function TitleScreen() {
   // a Lina responde depois que o Lume termina de falar
   useEffect(() => {
     let cancel = () => {};
-    const t = setTimeout(() => { cancel = whenSpeechDone(() => { setLinaOn(true); speak('Vamos! Eu sou a Lina: vamos aprender e entender como investir pelo mundo!'); }, 9000); }, 1800);
+    const t = setTimeout(() => { cancel = whenSpeechDone(() => { setLinaOn(true); speak('Eu sou a Lina: vamos aprender e entender como investir pelo mundo!'); }, 9000); }, 1800);
     return () => { clearTimeout(t); cancel(); };
   }, []);
   useEffect(() => { const t = setTimeout(() => speakHint('Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?'), 600); return () => { clearTimeout(t); stopSpeaking(); }; }, []);
@@ -50,7 +50,7 @@ export default function TitleScreen() {
         <div className="title-hero">
           <div className="title-lina">
             <div className="lina-card" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
-            {linaOn && <div className="lina-bubble" role="status">Vamos! Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
+            {linaOn && <div className="lina-bubble" role="status">Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
           </div>
           <div className="hero-lume">
             <div className="speech hero-speech">
