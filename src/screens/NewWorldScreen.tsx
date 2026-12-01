@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import type { Track } from '../types';
+import type { TestResult, Track } from '../types';
 import { useGame } from '../store/game';
+import LumeQuiz from '../journey/LumeQuiz';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 
@@ -10,10 +11,18 @@ export default function NewWorldScreen() {
   const profileName = useGame((s) => s.profile.name);
   const go = useUI((s) => s.go);
   const [track, setTrack] = useState<Track>('nacional');
+  // o teste do Lume é obrigatório para começar
+  const [pre, setPre] = useState<TestResult | null>(null);
+  const [testOpen, setTestOpen] = useState(false);
 
   const start = (mode: 'compacta' | 'completa') => {
+    if (!pre) { setTestOpen(true); return; }
     useSaves.getState().startNewSlot();
     newWorld(mode, track);
+    if (pre) {
+      useGame.getState().savePreTest(pre);
+      if (mode === 'compacta') useGame.getState().setJourney({ step: 1, started: true, startedAtMs: Date.now() });
+    }
     useGame.getState().award('primeiro-passo');
     useUI.getState().setHint(null);
     go('worldmap');
@@ -29,6 +38,12 @@ export default function NewWorldScreen() {
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col newworld" style={{ gap: 16 }}>
+          <section className={`test-gate ${pre ? 'done' : ''}`} aria-labelledby="tg-h">
+            <div className="tg-tab">Etapa obrigatória</div>
+            <h2 id="tg-h" style={{ fontSize: 18 }}>{pre ? '✅ Teste do Lume concluído' : '🧪 Teste do Lume'}</h2>
+            <p className="small" style={{ margin: 0 }}>{pre ? `Você acertou ${pre.correct} de ${pre.total}. Agora é só escolher a jornada abaixo.` : 'Para começar, o Lume mede o que você já sabe. É rapidinho e sem problema errar!'}</p>
+            <button className={`btn ${pre ? 'ghost' : 'yellow'} big`} onClick={() => setTestOpen(true)}>{pre ? '↻ Refazer o teste' : 'Teste seu conhecimento para iniciar'}</button>
+          </section>
           <div className="row" style={{ alignItems: 'flex-end' }}>
             <LumeSVG size={90} talking />
             <div className="speech left" style={{ marginBottom: 30 }}>
@@ -69,7 +84,7 @@ export default function NewWorldScreen() {
                 Depois de um tutorial rápido dos controles, o Lume pergunta “vamos começar?” e te leva, edifício por edifício, com setas mostrando o que fazer: cotas, tokenização e registro digital, carteira, riscos,
                 {track === 'internacional' ? ' câmbio e investimento no exterior,' : ' Tesouro e a primeira ação do mercado local,'} comparação entre ativos, com testes no começo e no fim.
               </p>
-              <button className="btn yellow big block" onClick={() => start('compacta')}>
+              <button className="btn yellow big block" onClick={() => start('compacta')} disabled={!pre} title={pre ? undefined : 'Faça o teste do Lume primeiro'}>
                 Começar a Jornada de Aprendizado Rápido
               </button>
               <p className="tiny muted">Depois você pode continuar explorando a cidade inteira.</p>
@@ -82,13 +97,14 @@ export default function NewWorldScreen() {
                 Explore livremente a cidade com 9 ambientes, 30 aulas em 25 módulos, missões, conquistas, sua própria empresa, cotas tokenizadas, bolsa, câmbio, notícias diárias e multiplayer
                 com amigos. Ambientes são liberados conforme você sobe de nível.
               </p>
-              <button className="btn green big block" onClick={() => start('completa')}>
+              <button className="btn green big block" onClick={() => start('completa')} disabled={!pre} title={pre ? undefined : 'Faça o teste do Lume primeiro'}>
                 Começar jornada completa
               </button>
             </div>
           </div>
         </div>
       </div>
+      {testOpen && <LumeQuiz kind="pre" onLater={() => setTestOpen(false)} onDone={(r) => { setPre(r); setTestOpen(false); }} />}
     </div>
   );
 }

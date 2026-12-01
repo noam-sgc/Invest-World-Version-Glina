@@ -915,3 +915,8 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .btn { text-align: center; }
 @media (max-width: 760px) { .mission-card { top: calc(134px + var(--safe-t)); } }
 .mission-card { text-align: center; justify-content: center; }
+
+/* teste do Lume obrigatório (tela de novo mundo) */
+.test-gate { position: relative; margin-top: 10px; padding: 16px 16px 14px; border-radius: 16px; border: 2px dashed #fbbf24; background: rgba(251, 191, 36, 0.1); display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.test-gate.done { border-style: solid; border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+.tg-tab { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #f59e0b; color: #1e293b; font-weight: 900; font-size: 12px; padding: 3px 12px; border-radius: 999px; }
