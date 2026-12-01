@@ -813,7 +813,7 @@ export const EN: Record<string, string> = {
   "Moda": "Fashion",
   "Ver como mapa": "View as map",
   "Ver como globo": "View as globe",
-  "Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, as cidades e as bolsas têm nomes reais, mas os países, as moedas e as empresas são fictícios.": "Drag Lume to spin the planet and tap a city. ⭐ = cities with their own identity · all are playable · 🟢 Brasil 🔵 Americas 🟣 Europe and Africa 🔴 Asia and Oceania. The geography resembles our world, but countries, cities, exchanges, currencies and companies are fictional.",
+  "Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. Cidades, países e bolsas têm nomes reais; as moedas e as empresas listadas são fictícias.": "Drag Lume to spin the planet and tap a city. ⭐ = cities with their own identity · all are playable · 🟢 Brasil 🔵 Americas 🟣 Europe and Africa 🔴 Asia and Oceania. The geography resembles our world, but countries, cities, exchanges, currencies and companies are fictional.",
   "Na modalidade Nacional o radar olha só o seu mercado local. Mude para Internacional para comparar bolsas de várias cidades.": "In National mode the radar only looks at your local market. Switch to International to compare exchanges from several cities.",
   "Sobra ×": "Left over ×",
   "Comparado com Brasil (1.0).": "Compared with Brasil (1.0).",
