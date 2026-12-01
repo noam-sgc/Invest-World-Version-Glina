@@ -58,9 +58,9 @@ export default function TitleScreen() {
           </div>
         </div>
         <nav className="title-menu" aria-label="Menu principal">
-          <button className="tm-btn tm-green" onClick={() => setSaves(true)} disabled={!started && slotCount === 0}>
+          <button className="tm-btn tm-green" onClick={() => (started || slotCount > 0 ? setSaves(true) : go('newworld'))}>
             <span className="tm-ico">▶</span> Continuar
-            {slotCount > 0 && <span className="tm-sub">{slotCount} {slotCount === 1 ? 'jornada' : 'jornadas'}</span>}
+            {slotCount > 0 ? <span className="tm-sub">{slotCount} {slotCount === 1 ? 'jornada' : 'jornadas'}</span> : <span className="tm-sub">começar</span>}
           </button>
           <button className="tm-btn tm-blue" onClick={() => go('newworld')}>
             <span className="tm-ico">➕</span> Novo Mundo de Investidor

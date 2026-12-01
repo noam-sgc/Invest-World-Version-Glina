@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RadarToggle } from '../components/Common';
 import { LumeSVG } from '../components/Characters';
+import { LEAN } from '../edition';
 import LumeGlobe from '../components/LumeGlobe';
 import { ASSET_MAP, EXCHANGES, EXCHANGE_OF } from '../data/assets';
 import { COUNTRY_MAP, type Country } from '../data/countries';
@@ -104,6 +105,11 @@ export default function WorldMapScreen() {
               </button>
               {travel && <div className="globe-travel">✈️ Viajando para {city.name}…</div>}
             </div>
+            <div style={{ padding: '8px 10px 0' }}>
+            <button className="btn yellow big block" disabled={travel} onClick={go}>
+              {travel ? `✈️ Viajando para ${city.name}…` : city.id === homeCity ? `Entrar em ${city.name}` : started ? `Viajar para ${city.name}` : `Morar em ${city.name}`}
+            </button>
+            </div>
             <div className="row wrap" style={{ gap: 6, padding: '8px 10px' }}>
               <input className="input grow" style={{ minWidth: 130 }} placeholder="🔎 Buscar cidade ou país" aria-label="Buscar cidade ou país" value={q} onChange={(e) => setQ(e.target.value)} />
               <select className="input" aria-label="Filtrar por país" value={countryF} onChange={(e) => setCountryF(e.target.value)} style={{ maxWidth: 190 }}>
@@ -122,7 +128,7 @@ export default function WorldMapScreen() {
               {!list.length && <span className="small muted">Nenhuma cidade encontrada.</span>}
             </div>
             <div className="tiny muted" style={{ padding: '0 10px 8px' }}>
-              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. A geografia lembra a do nosso mundo, as cidades e as bolsas têm nomes reais, mas os países, as moedas e as empresas são fictícios.
+              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. Cidades, países e bolsas têm nomes reais; as moedas e as empresas listadas são fictícias.
             </div>
           </div>
           <div className="panel col country-card">
@@ -134,6 +140,8 @@ export default function WorldMapScreen() {
                 <div className="small muted">{city.country}{hubCountry ? ` · “${hubCountry.motto}”` : ''}</div>
               </div>
             </div>
+            {!LEAN && (
+            <>
             {hubCountry ? (
               <>
                 <p className="small" style={{ margin: 0 }}>{hubCountry.description}</p>
@@ -158,6 +166,13 @@ export default function WorldMapScreen() {
                   <span className="chip blue">🏙️ {nation.cityIds.length} cidade(s) no atlas</span>
                 </div>
               </>
+            )}
+            </>
+            )}
+            {LEAN && (
+              <div className="row wrap" style={{ gap: 6, justifyContent: 'center' }}>
+                <span className="chip purple">💱 {nation.curName} ({nation.sym})</span>
+              </div>
             )}
             <RadarToggle />
             {radarOn && (
@@ -196,15 +211,15 @@ export default function WorldMapScreen() {
                 <span className="chip yellow">🛒 Custo de vida ×{eco.cost.toFixed(1)}</span>
                 <span className={`chip ${ratio >= 1.2 ? 'green' : ratio >= 0.95 ? 'blue' : 'red'}`}>Sobra ×{ratio.toFixed(2)}</span>
               </div>
-              <div className="tiny muted">Comparado com Brasil (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>
+              {!LEAN && <div className="tiny muted">Comparado com Brasil (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>}
             </div>
             {ex && (
               <div className="card-light small">
                 <div className="bold">📈 {ex.name} ({ex.code})</div>
-                {ex.kind}. {ex.desc}
+                {!LEAN && <>{ex.kind}. {ex.desc}</>}
               </div>
             )}
-            {sel === 'porto-solar' && (
+            {!LEAN && sel === 'porto-solar' && (
               <div className="card-light small col" style={{ borderLeft: '5px solid #16a34a' }}>
                 <div className="bold">📈 São Paulo hoje — ações da bolsa de São Paulo com cotação real</div>
                 {rq ? (
@@ -228,6 +243,7 @@ export default function WorldMapScreen() {
                 )}
               </div>
             )}
+            {!LEAN && (
             <div className="card-light small col">
               <div className="bold">🪙 Mercado de Cotas de {city.name}</div>
               {cityCotas.length === 0 && <span className="muted">Nenhuma empresa listada.</span>}
@@ -246,6 +262,7 @@ export default function WorldMapScreen() {
                 );
               })}
             </div>
+            )}
             <div className="card-light small col">
               <div className="bold">🏢 Empresas para investir <span className="tiny muted">· cotações reais de {real.label}</span></div>
               {ids.length === 0 && <span className="muted">Sem empresas listadas.</span>}
@@ -277,6 +294,7 @@ export default function WorldMapScreen() {
                 );
               })}
             </div>
+            {!LEAN && (
             <div className="row" style={{ alignItems: 'flex-end' }}>
               <LumeSVG size={56} talking />
               <div className="speech left small" style={{ flex: 1 }}>
@@ -285,10 +303,8 @@ export default function WorldMapScreen() {
                   : <>Empresas de países diferentes pagam em moedas diferentes: o <b>câmbio</b> entra na conta do seu ganho. Compare antes de investir!</>}
               </div>
             </div>
-            <button className="btn yellow big block" disabled={travel} onClick={go}>
-              {travel ? `✈️ Viajando para ${city.name}…` : city.id === homeCity ? `Entrar em ${city.name}` : started ? `Viajar para ${city.name}` : `Morar em ${city.name}`}
-            </button>
-            {!started && <div className="notice dark small">🏠 A nação da primeira cidade que você escolher vira o seu <b>país de casa</b>: o modo Nacional usa a moeda e a economia dela.</div>}
+            )}
+            {!LEAN && !started && <div className="notice dark small">🏠 A nação da primeira cidade que você escolher vira o seu <b>país de casa</b>: o modo Nacional usa a moeda e a economia dela.</div>}
           </div>
         </div>
       </div>
