@@ -197,7 +197,7 @@ export interface Interior {
 const exit: Station = { id: 'saida', label: 'Saída', icon: '🚪', verb: 'Sair para a rua', hint: 'Volte para a cidade.', model: 'door', pos: [0, 7.2], panel: 'exit' };
 const lesson = (env: EnvId, pos: [number, number], label = 'Lousa da aula'): Station => ({ id: 'aula', label, icon: '🎬', verb: 'Assistir à mini-aula', hint: 'Assista à aula narrada pelo Lume e responda ao quiz.', model: 'board', pos, panel: `lessons:${env}` });
 
-const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' | 'escape4'>, Interior> = {
+const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' | 'escape4' | 'portal1' | 'portal2'>, Interior> = {
   mercado: {
     id: 'mercado',
     env: 'cidade',
@@ -400,4 +400,4 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
 };
 
 /** As fases do Escape Room abrem a própria tela; aqui só há um interior reserva para manter os tipos completos. */
-export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1: BASE_INTERIORS.casa, escape2: BASE_INTERIORS.casa, escape3: BASE_INTERIORS.casa, escape4: BASE_INTERIORS.casa };
+export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1: BASE_INTERIORS.casa, escape2: BASE_INTERIORS.casa, escape3: BASE_INTERIORS.casa, escape4: BASE_INTERIORS.casa, portal1: BASE_INTERIORS.casa, portal2: BASE_INTERIORS.casa };

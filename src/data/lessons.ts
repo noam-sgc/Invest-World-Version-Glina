@@ -127,6 +127,8 @@ const CITY_PLACES: PlaceDef[] = [
   { id: 'mercado', env: 'cidade', name: 'Mercado', subtitle: 'Compare preços e faça suas compras', icon: '🛒', color: '#ef4444' },
   { id: 'shopping', env: 'cidade', name: 'Shopping', subtitle: 'Brinquedos, celulares e roupas', icon: '🛍️', color: '#a855f7' },
   { id: 'restaurante', env: 'cidade', name: 'Restaurante', subtitle: 'Buffet por quilo e conta', icon: '🍽️', color: '#f97316' },
+  { id: 'portal2', env: 'cidade', name: 'Portal Wall Street Scape', subtitle: 'Parte 2 · liberado ao concluir a Parte 1', icon: '🌀', color: '#8b5cf6' },
+  { id: 'portal1', env: 'cidade', name: 'Portal de volta à Praça', subtitle: 'Voltar à Parte 1 (prédios e celular)', icon: '🌀', color: '#22d3ee' },
   { id: 'escape1', env: 'cidade', name: 'Toca do Monstro do Câmbio', subtitle: 'Escape Room · Fase 1: dólar comercial, IOF e spread', icon: '👾', color: '#7c3aed' },
   { id: 'escape2', env: 'cidade', name: 'Torre do Labirinto dos Impostos', subtitle: 'Escape Room · Fase 2: declaração anual e dividendos no exterior', icon: '🧭', color: '#d97706' },
   { id: 'escape3', env: 'cidade', name: 'Arranha-Céu do Crash', subtitle: 'Escape Room · Fase 3: Mãos de Diamante', icon: '💎', color: '#0891b2' },
