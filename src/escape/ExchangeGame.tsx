@@ -38,6 +38,26 @@ const ROUNDS: Round[] = [
     ],
     reveal: 'Sim! 5.200 − 5.000 = 200: quase 4% perdidos só no spread, sem o dólar ter se mexido. Por isso converter ida e volta toda hora é caro: o spread é cobrado duas vezes.',
   },
+  {
+    lume: 'Nível difícil! Agora o Monstro quer ver se você calcula o custo EFETIVO. Você vai enviar SD$ 2.000 e o IOF sobe para 3,5% neste caminho. Qual opção fica mais barata no total?',
+    ask: 'Compare o total em moeda local de SD$ 2.000 (cotação × valor + IOF + tarifa fixa):',
+    opts: [
+      { id: 'a', title: 'Banco A', lines: ['Cotação 5,08 · IOF 3,5% · tarifa 0', `Total: ${fmt(2000 * 5.08 * 1.035, 2)}`] },
+      { id: 'b', title: 'Corretora B', lines: ['Cotação 5,15 · IOF 1,1% · tarifa 25', `Total: ${fmt(2000 * 5.15 * 1.011 + 25, 2)}`], ok: true },
+      { id: 'c', title: 'Casa de câmbio C', lines: ['Cotação 5,30 · IOF 1,1% · tarifa 0', `Total: ${fmt(2000 * 5.3 * 1.011, 2)}`] },
+    ],
+    reveal: 'Muito bem! Mesmo com tarifa fixa, a corretora B fica abaixo dos outros caminhos. Sempre some cotação, IOF e tarifas antes de decidir.',
+  },
+  {
+    lume: 'Última e mais difícil! Câmbio de ida e volta: você compra SD$ 1.000 a 5,20 e, uma semana depois, o dólar subiu e a venda está a 5,35 (spread de 0,15 já considerado). Qual é o seu resultado?',
+    ask: 'Comprou SD$ 1.000 a 5,20 e vendeu a 5,35. Qual o resultado bruto (antes de imposto)?',
+    opts: [
+      { id: 'a', title: `Lucro de ${fmt(150)}`, lines: ['5.350 recebidos − 5.200 pagos'], ok: true },
+      { id: 'b', title: `Lucro de ${fmt(15)}`, lines: ['Só 15 centavos'] },
+      { id: 'c', title: 'Prejuízo por causa do spread', lines: ['O spread já está no preço de venda'] },
+    ],
+    reveal: 'Certo! 5.350 − 5.200 = 150. Esse ganho com variação cambial pode ser tributado no mundo real: guarde os comprovantes das operações.',
+  },
 ];
 
 export default function ExchangeGame({ onFinish, onExit }: PhaseProps) {
@@ -54,7 +74,7 @@ export default function ExchangeGame({ onFinish, onExit }: PhaseProps) {
   };
   const next = () => {
     if (i + 1 < ROUNDS.length) { setI(i + 1); setPicked(null); }
-    else onFinish(Math.max(1, right), right * 100, `Você domou o Monstro do Câmbio com ${right} de ${ROUNDS.length} acertos!`);
+    else onFinish(right >= ROUNDS.length - 1 ? 3 : right >= Math.ceil(ROUNDS.length / 2) ? 2 : 1, right * 100, `Você domou o Monstro do Câmbio com ${right} de ${ROUNDS.length} acertos!`);
   };
   const chosen = r.opts.find((o) => o.id === picked);
   return (

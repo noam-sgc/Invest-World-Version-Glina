@@ -4,22 +4,25 @@ import { buildTaxMaze, makeGrid, isWall, type TaxApi } from './scenes';
 import { Dpad, LumeSays, RunJumpButtons, useArrowKeys, useRunJump, type PhaseProps } from './common';
 
 const GRID = makeGrid([
-  '###########',
-  '#S...A....#',
-  '###?#####.#',
-  '#########.#',
-  '###?#####.#',
-  '#....B....#',
-  '#.#########',
-  '#.#########',
-  '#.#########',
-  '#....C...E#',
-  '###########',
+  '###############',
+  '#S............#',
+  '#####.#######.#',
+  '#############.#',
+  '#.............#',
+  '#.#############',
+  '#.#####.#######',
+  '#.............#',
+  '#####.#######.#',
+  '#######.#####.#',
+  '#E............#',
+  '###############',
 ]);
-const GATES: [number, number][] = [[5, 1], [5, 5], [5, 9]];
+const GATES: [number, number][] = [[13, 2], [7, 4], [1, 5], [13, 8], [7, 10]];
 const TIPS: Record<string, string> = {
-  '3,2': 'Dica escondida: rendimentos de investimentos no exterior (como dividendos) geralmente precisam ser informados na declaração anual, mesmo que o país de origem já tenha cobrado imposto na fonte.',
-  '3,4': 'Dica escondida: guarde os comprovantes! Informe de rendimentos, extratos da corretora e notas de operação ajudam a declarar certo e a provar o imposto já pago lá fora.',
+  '5,2': 'Dica escondida: ao enviar dinheiro ao exterior, use sempre canais oficiais (bancos e corretoras autorizadas) e guarde o comprovante da operação.',
+  '7,9': 'Dica escondida: cotas tokenizadas e outros ativos digitais também podem gerar obrigações fiscais; registre as compras, vendas e valores em cada data.',
+  '7,6': 'Dica escondida: rendimentos de investimentos no exterior (como dividendos) geralmente precisam ser informados na declaração anual, mesmo que o país de origem já tenha cobrado imposto na fonte.',
+  '5,8': 'Dica escondida: guarde os comprovantes! Informe de rendimentos, extratos da corretora e notas de operação ajudam a declarar certo e a provar o imposto já pago lá fora.',
 };
 interface Q { lume: string; ask: string; opts: { t: string; ok?: boolean }[]; why: string }
 const QS: Q[] = [
@@ -53,12 +56,32 @@ const QS: Q[] = [
     ],
     why: 'Quem corrige por conta própria costuma pagar bem menos que quem é autuado depois. Declarar no prazo e retificar quando necessário evita multas e juros.',
   },
+  {
+    lume: 'Portão 4! Você comprou cotas tokenizadas na sua carteira digital e elas valorizaram.',
+    ask: 'Sobre o ganho com cotas tokenizadas, o mais correto é…',
+    opts: [
+      { t: 'Ser tokenizada significa que nunca há imposto' },
+      { t: 'Verificar a regra de tributação do seu país, registrar as operações e declarar o que for exigido', ok: true },
+      { t: 'Esperar a Receita avisar antes de qualquer registro' },
+    ],
+    why: 'Tokenizar muda o formato do ativo, não as obrigações fiscais: ganhos, vendas e saldos podem ter regras próprias. Registre tudo e confira a norma do ano. (No jogo, as cotas são fictícias.)',
+  },
+  {
+    lume: 'Último portão! A saída está atrás dele.',
+    ask: 'Qual é a melhor forma de reduzir riscos fiscais com investimentos no exterior?',
+    opts: [
+      { t: 'Manter tudo em segredo, sem comprovantes' },
+      { t: 'Organizar extratos e comprovantes, declarar dentro do prazo e, em caso de dúvida, buscar orientação profissional', ok: true },
+      { t: 'Fazer várias pequenas transferências para o dinheiro "passar despercebido"' },
+    ],
+    why: 'Organização, prazo e transparência protegem você de multas. Fracionar operações para escapar da fiscalização é irregular e arriscado.',
+  },
 ];
 
 export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   const api = useRef<TaxApi | null>(null);
   const [, setPos] = useState<[number, number]>([1, 1]);
-  const [open, setOpen] = useState<boolean[]>([false, false, false]);
+  const [open, setOpen] = useState<boolean[]>(GATES.map(() => false));
   const [qIdx, setQIdx] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -66,7 +89,7 @@ export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   const [tips, setTips] = useState<string[]>([]);
   const done = useRef(false);
   // estado lido pelas teclas fica em ref (teclas rápidas não podem ler um valor antigo)
-  const S = useRef({ pos: [1, 1] as [number, number], open: [false, false, false], q: null as number | null, mistakes: 0, tips: [] as string[] });
+  const S = useRef({ pos: [1, 1] as [number, number], open: GATES.map(() => false), q: null as number | null, mistakes: 0, tips: [] as string[] });
   const [runOn, setRunOn] = useState(false);
   const hop = useCallback(() => api.current?.hop(), []);
   const shiftRun = useRunJump(hop);
@@ -117,7 +140,7 @@ export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
     <div className="escape-phase">
       <Stage3D<TaxApi> label="Labirinto dos Impostos em 3D" build={(c) => buildTaxMaze(c, GRID, GATES)} onReady={(a) => { api.current = a; a.setPlayer(1, 1); }} />
       <div className="escape-panel">
-        <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">Portões {open.filter(Boolean).length}/3</span><span className="chip">Dicas {tips.length}/2</span><span className="chip red">Erros {mistakes}</span></div>
+        <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">Portões {open.filter(Boolean).length}/{GATES.length}</span><span className="chip">Dicas {tips.length}/{Object.keys(TIPS).length}</span><span className="chip red">Erros {mistakes}</span></div>
         <LumeSays text={say} />
         {qIdx !== null ? (
           <>
