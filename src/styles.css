@@ -941,3 +941,6 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 .film-lina-fixed video { width: 100%; height: 100%; object-fit: contain; display: block; }
 @media (max-width: 700px) { .film-lina-fixed { height: 26vh; bottom: 12vh; } }
 .glina-ribbon { display: inline-block; margin-top: 6px; padding: 4px 16px; border-radius: 999px; background: #f97316; color: #fff; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; box-shadow: 0 3px 0 #9a3412; }
+
+.film-lume-fixed { position: absolute; right: clamp(8px, 4vw, 60px); bottom: 11vh; z-index: 3; pointer-events: none; filter: drop-shadow(0 0 22px rgba(103, 232, 249, 0.7)); }
+.film-lume-fixed svg { width: min(130px, 18vh, 24vw); height: auto; display: block; }

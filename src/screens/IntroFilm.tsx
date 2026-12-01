@@ -186,6 +186,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'moedas' && <Coins />}
       {(f.scene === 'lume' || f.scene === 'lina') && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
       <div className="film-lina-fixed" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
+      {!['lume', 'lina', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
       <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>
