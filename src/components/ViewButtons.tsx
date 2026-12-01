@@ -25,7 +25,7 @@ export function ViewButtons() {
   const firstPerson = useUI((s) => s.firstPerson);
   const set = (v: boolean) => useUI.getState().setFirstPerson(v);
   return (
-    <>
+    <div className="ctl-dock" role="toolbar" aria-label="Controles de visão e movimento">
     <div className="view-btns" role="group" aria-label="Tipo de visão">
       <button className={`view-btn ${!firstPerson ? 'on' : ''}`} onClick={() => set(false)} aria-pressed={!firstPerson} aria-label="Visão aérea" title="Visão aérea (V alterna)">
         <span aria-hidden="true">🗺️</span>
@@ -38,6 +38,6 @@ export function ViewButtons() {
       </button>
     </div>
     <MoveButtons />
-    </>
+    </div>
   );
 }

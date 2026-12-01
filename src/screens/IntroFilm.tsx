@@ -163,6 +163,8 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
           <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
           <p style={{ animationDelay: '0.6s' }}>Clique para começar</p>
         </div>
+        <div className="film-bar film-bar-top" aria-hidden="true" />
+        <div className="film-bar film-bar-bottom" aria-hidden="true" />
         <div className="film-ui" onClick={(e) => e.stopPropagation()}>
           <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => setStarted(true)}>▶ Começar abertura</button>
           <button className="film-btn film-btn-skip" onClick={finish}>Pular abertura ✕</button>

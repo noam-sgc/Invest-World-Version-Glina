@@ -890,3 +890,28 @@ kbd { display: inline-block; padding: 1px 6px; margin-right: 4px; border-radius:
 @media (min-width: 900px) { .escape-phase { flex-direction: row; } .stage3d { flex: 1 1 58%; } .escape-panel { flex: 0 0 42%; } }
 .escape-panel .btn.ghost { color: #1e293b; border: 1.5px solid #94a3b8; background: #fff; }
 .escape-panel .btn.ghost:hover { background: #e2e8f0; }
+
+/* ---------- tela reorganizada: barra de status em cima, controles num dock lateral ---------- */
+.ctl-dock { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 12; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ctl-dock .view-btns { flex-direction: column; gap: 4px; padding: 4px; background: rgba(11, 26, 74, 0.82); border: 2px solid #5b84ee; border-radius: 18px; }
+.ctl-dock .view-btn { flex-direction: column; justify-content: center; gap: 2px; width: 58px; min-height: 54px; padding: 4px 2px; border-radius: 13px; font-size: 22px; line-height: 1; text-align: center; }
+.ctl-dock .view-btn .lbl { display: block !important; font-size: 10px; font-weight: 800; line-height: 1.05; }
+.ctl-dock .view-btn .lbl-full { display: none !important; }
+.ctl-dock .view-btn .lbl-short { display: block !important; }
+.ctl-dock .view-btn kbd { display: none; }
+@media (max-width: 760px) { .ctl-dock { right: 6px; } .ctl-dock .view-btn { width: 50px; min-height: 48px; font-size: 20px; } .ctl-dock .view-btn .lbl { font-size: 9px; } }
+@media (max-height: 560px) { .ctl-dock { top: 96px; transform: none; flex-direction: row; right: 8px; } .ctl-dock .view-btns { flex-direction: row; } }
+.hud-top { justify-content: center; flex-wrap: wrap; row-gap: 6px; }
+.hud-top .spacer { flex: 1 1 8px; }
+@media (max-width: 760px) { .hud-top { top: calc(30px + var(--safe-t)); } }
+
+/* ---------- textos centralizados ---------- */
+.modal, .notice, .card-light, .panel, .speech, .enter-card, .quest-banner, .tut-card, .tut-text, .escape-lume, .escape-ask, .escape-result-card, .hud-hint, .lume-hint-chips { text-align: center; }
+.modal h1, .modal h2, .modal h3, .page-head h1, .page-head h2, .container > h1, .container > h2, .container > p { text-align: center; }
+.modal .list-item, .modal .msg, .modal table, .modal ul, .modal ol, .card-light .list-item, .card-light table, .card-light ul, .card-light ol, .panel .list-item, .panel table, .panel ul, .panel ol, .escape-opt, .msg, .field, .field input, .field select, textarea { text-align: left; }
+.modal ul, .modal ol, .card-light ul, .card-light ol, .panel ul, .panel ol { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
+.modal .row, .card-light .row, .panel .row, .notice .row { justify-content: center; }
+.modal .row.grow, .card-light .row:has(> .grow), .panel .row:has(> .grow) { justify-content: flex-start; }
+.btn { text-align: center; }
+@media (max-width: 760px) { .mission-card { top: calc(134px + var(--safe-t)); } }
+.mission-card { text-align: center; justify-content: center; }
