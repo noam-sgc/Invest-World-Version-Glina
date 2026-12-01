@@ -538,7 +538,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
       {showModal && (
         <Modal title="De Solara para o mundo: caminhos" onClose={() => setShowModal(false)}>
           <div className="small col">
-            <div>☀️ <b>RSDRs</b> (DRs da República de Solara): recibos na Bolsa de Solara, em SR$, que representam ações estrangeiras.</div>
+            <div>☀️ <b>RSDRs</b> (DRs da República de Solara): recibos na B3 — Bolsa do Brasil, em SR$, que representam ações estrangeiras.</div>
             <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se em Solara, em reais.</div>
             <div>🏦 <b>Conta em corretora no exterior</b>: compra direta de ações, ETFs e títulos; exige câmbio.</div>
             <div>✅ Use apenas <b>instituições habilitadas</b>; confira custos de câmbio (spread, impostos), corretagem e taxas.</div>
@@ -556,7 +556,7 @@ const STATEMENTS = [
   { t: 'É uma parte do capital de uma empresa limitada (Ltda); os sócios ficam no contrato social.', a: 'cota' },
   { t: 'Unidade digital que pode representar diferentes coisas, dependendo de quem o emitiu.', a: 'token' },
   { t: 'Para vender, normalmente é preciso alterar o contrato da empresa e combinar com os outros sócios.', a: 'cota' },
-  { t: 'Em empresas de capital aberto, é negociada na bolsa (como a Bolsa de Solara) por meio de corretoras.', a: 'acao' },
+  { t: 'Em empresas de capital aberto, é negociada na bolsa (como a B3 — Bolsa do Brasil) por meio de corretoras.', a: 'acao' },
   { t: 'Seu significado e seus direitos dependem de quem o emitiu e das regras da rede.', a: 'token' },
 ];
 

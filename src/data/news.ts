@@ -44,7 +44,7 @@ const ROWS: Row[] = [
   ['Dólar Siliciano dispara após crise política fictícia', 'Investidores buscam segurança e o dólar siliciano sobe. Importados encarecem; exportadores ganham mais em reais solarios.', 'fx:USD+0.07;fx:EUR+0.05;fx:GBP+0.05;s:Agronegócio+0.05;s:Mineração+0.05;s:Varejo-0.03;m:BR-0.03', 'comercio-internacional'],
   ['Real Solario se valoriza com entrada de investidores estrangeiros', 'O dólar siliciano cai frente ao real solario. Importados e viagens ficam mais baratos; investimentos em dólar siliciano valem menos em reais solarios.', 'fx:USD-0.05;fx:EUR-0.04;fx:GBP-0.04;fx:JPY-0.03;m:BR+0.03;s:Agronegócio-0.03', 'cambio-conversao'],
   ['Euro Valoriano atinge maior valor do ano', 'A economia valorense fictícia surpreende e a moeda se fortalece.', 'fx:EUR+0.04;m:EUROPA+0.02', 'moedas'],
-  ['Libra Boreal cai após eleição apertada no Reino de Aurora fictício', 'A incerteza política derruba a libra boreal e as ações de Fiordelux.', 'fx:GBP-0.05;m:EUROPA-0.02', 'riscos-internacionais'],
+  ['Libra Boreal cai após eleição apertada no Reino de Aurora fictício', 'A incerteza política derruba a libra boreal e as ações de Londres.', 'fx:GBP-0.05;m:EUROPA-0.02', 'riscos-internacionais'],
   ['Iene Zefírio se fortalece como moeda de proteção', 'Em momentos de medo, investidores fictícios compram iene zefírio.', 'fx:JPY+0.04;m:ASIA-0.02', 'moedas'],
   ['Turistas solarenses gastam recorde no exterior', 'Com o real forte, mais pessoas viajam. A procura por moeda estrangeira aumenta nas casas de câmbio.', 'fx:USD+0.01;fx:EUR+0.01', 'spread-custos'],
   ['Casas de câmbio aumentam o spread', 'Com a volatilidade, a diferença entre compra e venda de moedas cresce. Trocar dinheiro fica mais caro.', 'fx:USD+0.01', 'spread-custos'],
@@ -123,7 +123,7 @@ const ROWS: Row[] = [
   ['Acordo comercial Valorum–América do Sul é assinado', 'Tarifas menores devem ampliar exportações e importações entre os blocos fictícios.', 'm:EUROPA+0.02;m:BR+0.02;s:Agronegócio+0.04', 'comercio-internacional'],
   ['Greve geral paralisa transportes em Valorum fictícia', 'Fábricas e lojas são afetadas por uma semana.', 'm:EUROPA-0.02', 'riscos-internacionais'],
   // ----------------------- Zefíria -----------------------
-  ['Bolsa de Neo Zéfiro sobe com exportações fortes', 'O iene zefírio mais fraco ajudou exportadoras japonesas fictícias.', 'm:ASIA+0.03;fx:JPY-0.02', 'bolsas-internacionais'],
+  ['JPX — Bolsa de Tóquio sobe com exportações fortes', 'O iene zefírio mais fraco ajudou exportadoras japonesas fictícias.', 'm:ASIA+0.03;fx:JPY-0.02', 'bolsas-internacionais'],
   ['Toyotta Motors lança carro híbrido popular', 'A montadora fictícia zefíria espera vender 1 milhão de unidades.', 's:Automotivo+0.05;m:ASIA+0.01', 'economia-mundial'],
   ['Terremoto fictício interrompe fábricas no Zefíria', 'Linhas de produção param por alguns dias; cadeias globais sentem.', 'm:ASIA-0.04;s:Tecnologia-0.02;s:Automotivo-0.03', 'riscos-internacionais'],
   ['Banco do Zefíria fictício muda política de juros', 'Pela primeira vez em anos, juros sobem no Zefíria. O iene zefírio se fortalece.', 'fx:JPY+0.05;m:ASIA-0.02', 'moedas'],

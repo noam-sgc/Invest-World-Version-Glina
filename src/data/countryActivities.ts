@@ -56,7 +56,7 @@ const holds = (s: GameState, market: string) => Object.keys(s.positions).some((i
 const CENARIO: Record<CountryId, Scen> = {
   solara: {
     icon: '🌾', title: 'Safra, dólar e exportação', xp: 40,
-    intro: 'Em Porto Solar, uma exportadora de grãos conta que vende para o exterior em dólar siliciano, mas paga os agricultores em reais solarios.',
+    intro: 'Em São Paulo, uma exportadora de grãos conta que vende para o exterior em dólar siliciano, mas paga os agricultores em reais solarios.',
     question: 'O dólar siliciano sobe forte. O que costuma acontecer com a exportadora?',
     options: [
       { text: 'Ganha mais: recebe em dólar e converte para mais reais solarios', best: true, result: 'Isso! O mesmo dólar vira mais moeda local, e a margem melhora. Por isso agronegócio costuma subir com o câmbio.' },
@@ -66,8 +66,8 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Empresas que vendem para fora e pagam custos em moeda local se beneficiam quando a moeda estrangeira sobe; as que importam insumos sofrem.',
   },
   techvania: {
-    icon: '🤖', title: 'A startup da moda em Nova Silício', xp: 40,
-    intro: 'Em Nova Silício todo mundo fala de uma startup de inteligência artificial que dobrou de valor em um mês. Um amigo manda você colocar tudo nela.',
+    icon: '🤖', title: 'A startup da moda em Nova York', xp: 40,
+    intro: 'Em Nova York todo mundo fala de uma startup de inteligência artificial que dobrou de valor em um mês. Um amigo manda você colocar tudo nela.',
     question: 'O que um(a) investidor(a) prudente faz?',
     options: [
       { text: 'Coloca toda a poupança nela, antes que o preço suba mais', result: 'Cuidado: concentração em um só ativo, ainda por cima depois de uma alta forte, é a receita para perdas grandes.' },
@@ -78,7 +78,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   valorum: {
     icon: '🏛️', title: 'O banco que “garante” 12%', xp: 40,
-    intro: 'Em Capital Valor, onde os juros são baixos, um panfleto oferece 12% ao mês “garantidos” por uma financeira que ninguém conhece.',
+    intro: 'Em Paris, onde os juros são baixos, um panfleto oferece 12% ao mês “garantidos” por uma financeira que ninguém conhece.',
     question: 'Qual é a melhor atitude?',
     options: [
       { text: 'Aplicar: 12% é muito mais que o banco tradicional', result: 'Esse é o clássico sinal de golpe: retorno muito acima do mercado e “garantido”. O risco de perder tudo é enorme.' },
@@ -89,7 +89,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   montesul: {
     icon: '⛏️', title: 'Mina, ferrovia e o preço do minério', xp: 40,
-    intro: 'Em Ferrovale, a economia gira em torno de mineração e ferrovias. O preço do minério despencou 30% depois de uma crise no exterior.',
+    intro: 'Em Joanesburgo, a economia gira em torno de mineração e ferrovias. O preço do minério despencou 30% depois de uma crise no exterior.',
     question: 'Como isso costuma afetar quem investe em mineradoras?',
     options: [
       { text: 'As ações caem, porque a receita depende do preço do minério', best: true, result: 'Certo. Empresas de commodities sobem e descem com o preço do que vendem, e isso é difícil de controlar.' },
@@ -99,7 +99,7 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Setores de commodities são cíclicos: bons dividendos em alta, sustos em baixa. Diversificar entre setores protege.',
   },
   coral: {
-    icon: '🏝️', title: 'Temporada baixa na Baía Azul', xp: 40,
+    icon: '🏝️', title: 'Temporada baixa na Sydney', xp: 40,
     intro: 'Nas Ilhas Coral, o turismo é a principal renda. Passou a alta temporada e as pousadas ficaram vazias por meses; o dono de uma pousada pede conselho.',
     question: 'O que ajuda um negócio sazonal a sobreviver?',
     options: [
@@ -111,7 +111,7 @@ const CENARIO: Record<CountryId, Scen> = {
   },
   nippora: {
     icon: '🤖', title: 'Robôs, exportação e o iene zefírio forte', xp: 40,
-    intro: 'Em Neo Zéfiro, uma fábrica de robôs vende quase tudo para fora. O iene zefírio se valorizou 10% neste ano.',
+    intro: 'Em Tóquio, uma fábrica de robôs vende quase tudo para fora. O iene zefírio se valorizou 10% neste ano.',
     question: 'Qual é o efeito mais provável para a fábrica?',
     options: [
       { text: 'Seus robôs ficam mais caros lá fora, o que pode reduzir as vendas ou a margem', best: true, result: 'Correto. Moeda forte encarece exportação: ou a empresa perde vendas, ou aceita ganhar menos por unidade.' },
@@ -121,7 +121,7 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Exportadoras preferem moeda local mais fraca; importadoras, mais forte.',
   },
   aurora: {
-    icon: '❄️', title: 'O fundo soberano de Fiordelux', xp: 40,
+    icon: '❄️', title: 'O fundo soberano de Londres', xp: 40,
     intro: 'Aurora ganha muito com energia renovável e guarda parte da receita num fundo soberano para as próximas gerações.',
     question: 'Por que um país (ou uma pessoa) poupa em tempos bons?',
     options: [
@@ -165,8 +165,8 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Quem paga numa moeda e recebe em outra corre risco cambial e pode se proteger fixando preços ou o câmbio.',
   },
   estepia: {
-    icon: '🌾', title: 'Juros altos e câmbio instável em Xangal', xp: 40,
-    intro: 'Em Xangal, os juros são altos para atrair investidores, mas o rublo estepário oscila muito: num mês cai 8%, no outro sobe 6%.',
+    icon: '🌾', title: 'Juros altos e câmbio instável em Xangai', xp: 40,
+    intro: 'Em Xangai, os juros são altos para atrair investidores, mas o rublo estepário oscila muito: num mês cai 8%, no outro sobe 6%.',
     question: 'O que um(a) investidor(a) estrangeiro(a) precisa pesar?',
     options: [
       { text: 'Se o juro alto compensa o risco de perder no câmbio', best: true, result: 'Certo! Juro alto vem junto com risco: o ganho precisa compensar a oscilação da moeda.' },
@@ -192,14 +192,14 @@ const MISSAO: Record<CountryId, Mission> = {
   solara: { icon: '🌽', title: 'Compre uma exportadora de grãos', intro: 'Quem investe em Solara pode comprar uma empresa do agronegócio exportador.', todo: 'No IW Investimentos (mercado local), compre 1 ação da SLC Agrisol (AGRO3).', app: 'bolsa', check: (s) => !!s.positions['AGRO3'], lesson: 'Exportadoras sentem o câmbio e o clima: acompanhe as notícias.', xp: 50 },
   techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Techvânia tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo de Techvânia (se o dólar siliciano não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
   valorum: { icon: '🏛️', title: 'Um ativo de baixo risco em Valorum', intro: 'Valorum tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo de Valorum ou Aurora (se não for a sua moeda local, compre a moeda antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
-  montesul: { icon: '🏭', title: 'Abra uma indústria em Ferrovale', intro: 'Ferrovale é industrial: que tal abrir um negócio de lá?', todo: 'Estando em Ferrovale, crie uma empresa no segmento “Outro (você inventa)” (ex.: peças industriais).', app: 'empresa', check: (s) => co(s, 'montesul', 'outro'), lesson: 'Ter um negócio onde a economia é forte no seu setor ajuda a vender.', xp: 60 },
-  coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Baía Azul', intro: 'Turismo e serviços são a força das Ilhas Coral.', todo: 'Estando na Baía Azul, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
-  nippora: { icon: '🗾', title: 'Ações de uma exportadora de Zefíria', intro: 'Neo Zéfiro tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo de Zefíria (se não for a sua moeda local, compre o iene antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
-  aurora: { icon: '🏦', title: 'O banco de Fiordelux', intro: 'Fiordelux tem bancos estáveis, de baixo risco.', todo: 'Na Bolsa Mundial, compre 1 ação do Barclaris Bank (FRDB) (se não for a sua moeda local, compre a libra antes no Câmbio).', app: 'bolsaint', check: (s) => !!s.positions['UKBK'], lesson: 'Bancos estáveis pagam dividendos, mas dependem dos juros.', xp: 60 },
+  montesul: { icon: '🏭', title: 'Abra uma indústria em Joanesburgo', intro: 'Joanesburgo é industrial: que tal abrir um negócio de lá?', todo: 'Estando em Joanesburgo, crie uma empresa no segmento “Outro (você inventa)” (ex.: peças industriais).', app: 'empresa', check: (s) => co(s, 'montesul', 'outro'), lesson: 'Ter um negócio onde a economia é forte no seu setor ajuda a vender.', xp: 60 },
+  coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Sydney', intro: 'Turismo e serviços são a força das Ilhas Coral.', todo: 'Estando na Sydney, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
+  nippora: { icon: '🗾', title: 'Ações de uma exportadora de Zefíria', intro: 'Tóquio tem robótica e automóveis.', todo: 'Na Bolsa Mundial, compre 1 ativo de Zefíria (se não for a sua moeda local, compre o iene antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'ASIA'), lesson: 'Exportadoras sofrem com moeda forte e ganham com moeda fraca.', xp: 60 },
+  aurora: { icon: '🏦', title: 'O banco de Londres', intro: 'Londres tem bancos estáveis, de baixo risco.', todo: 'Na Bolsa Mundial, compre 1 ação do Barclaris Bank (FRDB) (se não for a sua moeda local, compre a libra antes no Câmbio).', app: 'bolsaint', check: (s) => !!s.positions['UKBK'], lesson: 'Bancos estáveis pagam dividendos, mas dependem dos juros.', xp: 60 },
   dunaria: { icon: '🏗️', title: 'Um terreno no Oásis', intro: 'Imóveis de turismo e logística valorizam em Dunária.', todo: 'Compre um terreno (lote vazio) na Cidade do Dinheiro: imóvel é investimento de longo prazo e baixa liquidez.', app: 'empresa', check: (s) => (s.ownedLots ?? []).length > 0, lesson: 'Imóveis podem valorizar, mas são difíceis de vender rápido (pouca liquidez).', xp: 60 },
   verdejo: { icon: '🌱', title: 'Um negócio sustentável em Rio Esmeralda', intro: 'Bioeconomia e alimentos movem Verdejo.', todo: 'Estando em Rio Esmeralda, crie uma empresa Sustentável (ex.: sabonete natural).', app: 'empresa', check: (s) => co(s, 'verdejo', 'sustentavel'), lesson: 'Sustentabilidade também precisa de preço, custo e margem certos.', xp: 60 },
   portomar: { icon: '💱', title: 'Faça um câmbio no porto', intro: 'Portomar vive do comércio e do câmbio.', todo: 'No Câmbio, troque parte do seu saldo por outra moeda.', app: 'cambio', check: (s) => Object.values(s.fxBalance).some((v) => v > 0.0001), lesson: 'Todo câmbio paga spread: compare antes de trocar.', xp: 50 },
-  estepia: { icon: '📈', title: 'Renda fixa de juro alto', intro: 'Em Xangal os juros são altos, e os riscos também.', todo: 'No Tesouro, aplique em um título de renda fixa (ex.: Tesouro Prefixado).', app: 'tesouro', check: (s) => s.fixedIncome.length > 0, lesson: 'Compare taxa, prazo e risco; juros altos pedem atenção.', xp: 50 },
+  estepia: { icon: '📈', title: 'Renda fixa de juro alto', intro: 'Em Xangai os juros são altos, e os riscos também.', todo: 'No Tesouro, aplique em um título de renda fixa (ex.: Tesouro Prefixado).', app: 'tesouro', check: (s) => s.fixedIncome.length > 0, lesson: 'Compare taxa, prazo e risco; juros altos pedem atenção.', xp: 50 },
   lunaria: { icon: '🛰️', title: 'Uma fatia pequena de risco', intro: 'Lunária é o país das startups de satélites e tokens.', todo: 'Nas Cotas Mundiais, compre 1 cota de uma empresa estrangeira (precisa da moeda dela).', app: 'cotasint', check: (s) => s.cotaHoldings.some((h) => !!h.currency), lesson: 'Cotas de empresas fechadas têm menos liquidez e mais risco.', xp: 60 },
 };
 

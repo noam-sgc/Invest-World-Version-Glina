@@ -34,7 +34,7 @@ const QS: Q[] = [
     why: 'Os limites mudam de ano para ano e de país para país. O importante: renda, bens, ganhos na venda de ativos e investimentos no exterior costumam entrar na conta. Confira sempre a regra do ano.',
   },
   {
-    lume: 'Portão 2! Imagine que sua carteira tem ações de uma empresa de Nova Silício e ela pagou dividendos a você. O país de lá já "reteve" uma parte do imposto antes de o dinheiro chegar.',
+    lume: 'Portão 2! Imagine que sua carteira tem ações de uma empresa de Nova York e ela pagou dividendos a você. O país de lá já "reteve" uma parte do imposto antes de o dinheiro chegar.',
     ask: 'E agora, o que fazer com esse dividendo do exterior?',
     opts: [
       { t: 'Nada: se já pagaram imposto lá, posso esquecer' },
