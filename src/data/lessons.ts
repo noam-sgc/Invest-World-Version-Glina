@@ -131,8 +131,8 @@ const CITY_PLACES: PlaceDef[] = [
   { id: 'portal1', env: 'cidade', name: 'Portal de volta à Praça', subtitle: 'Voltar à Parte 1 (prédios e celular)', icon: '🌀', color: '#22d3ee' },
   { id: 'escape1', env: 'cidade', name: 'Toca do Monstro do Câmbio', subtitle: 'Escape Room · Fase 1: dólar comercial, IOF e spread', icon: '👾', color: '#7c3aed' },
   { id: 'escape2', env: 'cidade', name: 'Torre do Labirinto dos Impostos', subtitle: 'Escape Room · Fase 2: declaração anual e dividendos no exterior', icon: '🧭', color: '#d97706' },
-  { id: 'escape3', env: 'cidade', name: 'Arranha-Céu do Crash', subtitle: 'Escape Room · Fase 3: Mãos de Diamante', icon: '💎', color: '#0891b2' },
-  { id: 'escape4', env: 'cidade', name: 'Fliperama das Oscilações', subtitle: 'Escape Room · Fase 4: comprar barato, vender caro', icon: '🟡', color: '#eab308' },
+  { id: 'escape3', env: 'cidade', name: 'Torre da Grande Crise', subtitle: 'Wall Street Scape · Mãos de Diamante', icon: '💎', color: '#0891b2' },
+  { id: 'escape4', env: 'cidade', name: 'Fliperama dos Impostos', subtitle: 'Wall Street Scape · Pac-Man dos Impostos', icon: '🟡', color: '#eab308' },
   { id: 'casa', env: 'cidade', name: 'Minha Casa', subtitle: 'Seu quarto: descanse, planeje e organize', icon: '🏠', color: '#f59e0b' },
 ];
 

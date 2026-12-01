@@ -214,7 +214,7 @@ export function buildEscapeStreet(c: Ctx) {
     { id: 'escape1', f: 117, side: -1, make: monsterHouse, sub: 'Fase 1 · dólar comercial, IOF e spread' },
     { id: 'escape2', f: 117, side: 1, make: taxTower, sub: 'Fase 2 · declaração anual e dividendos' },
     { id: 'escape3', f: 129, side: -1, make: crashTower, sub: 'Fase 3 · Mãos de Diamante' },
-    { id: 'escape4', f: 129, side: 1, make: arcade, sub: 'Fase 4 · comprar barato, vender caro' },
+    { id: 'escape4', f: 129, side: 1, make: arcade, sub: 'Fase 4 · gemas, perguntas e fantasmas-imposto' },
   ];
   for (const s of specs) {
     const q = P(s.f, s.side * 4.9);
