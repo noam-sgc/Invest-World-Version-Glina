@@ -294,6 +294,22 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         nameSign.position.set(0, 3.4, 0.35);
         nameSign.renderOrder = 5;
         group.add(nameSign);
+        if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'beach', 'sphinx'].includes(lm.kind)) {
+          // porta na fachada dos pontos turísticos: batente, folha de madeira, maçaneta, degrau e toldo
+          const dm = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
+          const door = new THREE.Group();
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.5, 0.3), dm('#f8fafc')); frame.position.set(0, 1.75, 0);
+          const leaf = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.1, 0.16), dm('#7c4a21')); leaf.position.set(0, 1.55, 0.2);
+          const panel1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.2, 0.06), dm('#9a6030')); panel1.position.set(-0.5, 2.2, 0.3);
+          const panel2 = panel1.clone(); panel2.position.x = 0.5;
+          const panel3 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.06), dm('#9a6030')); panel3.position.set(0, 0.8, 0.3);
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), dm('#facc15')); knob.position.set(0.75, 1.5, 0.34);
+          const step = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 1.1), dm('#cbd5e1')); step.position.set(0, 0.09, 0.55);
+          const awn = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.14, 1.0), dm(env.color)); awn.position.set(0, 3.55, 0.5); awn.rotation.x = 0.25;
+          door.add(frame, leaf, panel1, panel2, panel3, knob, step, awn);
+          door.position.set(0, 0, 0.3);
+          group.add(door);
+        }
       }
       group.traverse((o) => (o.userData.env = id));
       scene.add(group);
