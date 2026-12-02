@@ -1,8 +1,24 @@
 import { useEffect, useState } from 'react';
+import { speak, whenSpeechDone } from '../components/Common';
 import { LumeSVG } from '../components/Characters';
 import { PLACE_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
 import { QUEST, questStep } from './quest';
+
+
+/** A Lina completa a fala do Lume com uma explicação simples de cada passo. */
+const LINA_TIPS: Record<string, string> = {
+  pretest: 'Sem medo do teste! Ele só mostra o que você já sabe e o que vamos aprender juntos.',
+  cota: 'Cota é um pedacinho de uma empresa. Se a empresa vai bem, a sua fatia vale mais!',
+  token: 'Tokenizar é guardar o registro da cota no formato digital, como uma impressão digital que ninguém consegue falsificar.',
+  wallet: 'A carteira mostra tudo o que é seu num lugar só. Dê uma olhada com frequência!',
+  risk: 'Todo investimento pode oscilar. Entender o risco ajuda a manter a calma.',
+  intl: 'Investir fora do país significa trocar de moeda e conhecer outras bolsas. Vamos devagar!',
+  compare: 'Ação, cota e token parecem iguais, mas cada um tem as suas regras. Compare com calma.',
+  explain: 'Explicar com as suas palavras é a melhor forma de aprender. Eu e o Lume ajudamos!',
+  natinv: 'Seu primeiro investimento é só um treino com dinheiro de mentira. Pode ousar!',
+  final: 'Última etapa! Mostre tudo o que aprendeu. Eu estou torcendo por você!',
+};
 
 /**
  * Jornada de Aprendizado Rápido na rua: o Lume pergunta se pode começar e o botão "Vamos lá!"
@@ -14,6 +30,14 @@ export default function MissionLume({ onGo, resetKey }: { onGo: () => void; rese
   const [hidden, setHidden] = useState(false);
   useEffect(() => setHidden(false), [resetKey, j.step]);
   const first = j.step === 0;
+  const linaSays = first ? 'Oi! Eu sou a Lina e vou junto com o Lume. Se tiver dúvida, pergunte!' : LINA_TIPS[step.id] ?? 'Vamos com calma, um passo de cada vez!';
+  useEffect(() => {
+    if (useGame.getState().settings.lumeSpeaks === false) return;
+    let cancel = () => {};
+    const t = setTimeout(() => { cancel = whenSpeechDone(() => { speak(linaSays, true, 'hint', { character: 'lina' }); }, 12000); }, 3500);
+    return () => { clearTimeout(t); cancel(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [j.step]);
   const last = step.id === 'final';
   const where = step.place ? PLACE_MAP[step.place]?.name : null;
 
@@ -38,6 +62,10 @@ export default function MissionLume({ onGo, resetKey }: { onGo: () => void; rese
               <b>Próximo: {step.title}.</b> {step.place ? <>Vou te levar até <b>{where}</b>.</> : <>É rapidinho: vamos fazer aqui mesmo.</>}
             </>
           )}
+        </div>
+        <div className="lq-lina">
+          <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+          <div className="lq-bubble lina"><b className="guide-name">Lina</b>{linaSays}</div>
         </div>
         <div className="row wrap">
           <button className="btn green" onClick={onGo} autoFocus>

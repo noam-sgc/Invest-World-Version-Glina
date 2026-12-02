@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine, LineChart } from '../components/Charts';
-import { Modal } from '../components/Common';
+import { Modal, speak, stopSpeaking, whenSpeechDone } from '../components/Common';
 import { EXPLAIN_CHOICES } from '../data/tests';
 import { CotaGrid, CotaLegend, TypesComparison } from '../phone/apps/BusinessApps';
 import { fxAsk, useGame } from '../store/game';
@@ -18,13 +18,40 @@ function setMundoTech(price: number, troubled = false) {
   }));
 }
 
-function Lume({ children, mood = 'happy' }: { children: React.ReactNode; mood?: 'happy' | 'wow' | 'think' }) {
+/** Guias da jornada: o Lume explica e a Lina completa, em linguagem simples (diálogo em balões, com voz de cada um). */
+function Lume({ children, mood = 'happy', lina }: { children: React.ReactNode; mood?: 'happy' | 'wow' | 'think'; lina?: React.ReactNode }) {
+  const a = useRef<HTMLDivElement>(null);
+  const b = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (useGame.getState().settings.lumeSpeaks === false) return;
+    let cancel = () => {};
+    const t = setTimeout(() => {
+      speak(a.current?.textContent ?? '', true, 'main', { character: 'lume' });
+      if (lina) cancel = whenSpeechDone(() => { speak(b.current?.textContent ?? '', true, 'main', { character: 'lina' }); }, 30000);
+    }, 500);
+    return () => { clearTimeout(t); cancel(); stopSpeaking(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
-    <div className="row" style={{ alignItems: 'flex-end', gap: 10 }}>
-      <div style={{ flexShrink: 0 }}>
-        <LumeSVG size={80} talking mood={mood} />
+    <div className="col" style={{ gap: 4 }}>
+      <div className="row" style={{ alignItems: 'flex-end', gap: 10 }}>
+        <div style={{ flexShrink: 0 }}>
+          <LumeSVG size={80} talking mood={mood} />
+        </div>
+        <div className="speech left" style={{ marginBottom: 24, flex: 1 }}>
+          <b className="guide-name">Lume</b>
+          <div ref={a}>{children}</div>
+        </div>
       </div>
-      <div className="speech left" style={{ marginBottom: 24, flex: 1 }}>{children}</div>
+      {lina && (
+        <div className="row" style={{ alignItems: 'flex-end', gap: 10, flexDirection: 'row-reverse' }}>
+          <img src="/lina/lina2.png" alt="Lina" draggable={false} style={{ height: 96, width: 'auto', flexShrink: 0 }} />
+          <div className="speech right" style={{ marginBottom: 12, flex: 1 }}>
+            <b className="guide-name">Lina</b>
+            <div ref={b}>{lina}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -93,7 +120,7 @@ export default function JourneyScreen() {
           )}
           {step === 10 && (
             <>
-              <Lume mood="wow">Parabéns! Você completou a missão e ganhou a conquista <b>Investidor Global</b> 🏆. Veja seu relatório de aprendizagem.</Lume>
+              <Lume mood="wow" lina={<>Que jornada! Agora é só explorar a cidade e usar o que aprendeu. Eu e o Lume estamos por perto!</>}>Parabéns! Você completou a missão e ganhou a conquista <b>Investidor Global</b> 🏆. Veja seu relatório de aprendizagem.</Lume>
               <ReportView />
               <div className="row wrap">
                 <button className="btn yellow big grow" onClick={() => go('world')}>
@@ -114,7 +141,7 @@ export default function JourneyScreen() {
 export function Intro({ onNext }: { onNext: () => void }) {
   return (
     <>
-      <Lume>
+      <Lume lina={<>Oi, eu sou a Lina! Se alguma palavra parecer difícil, eu explico em linguagem de todo dia. Cota, por exemplo, é só um pedacinho de uma empresa.</>}>
         Olá! Eu sou o Lume 🌍. Nesta missão (≈15 min) você vai entender, na prática, o que é uma <b>cota tokenizada</b>: o que ela representa, o que <b>não</b> garante e quais
         riscos e perguntas considerar antes de investir — inclusive fora do Brasil.
       </Lume>
@@ -154,47 +181,53 @@ export function StepCota({ onNext }: { onNext: () => void }) {
   const mine = holding?.qty ?? 0;
   return (
     <>
-      <Lume>
+      <Lume lina={<>Pense numa pizza de 100 fatias: cada cota é uma fatia. Quem tem mais fatias recebe mais do lucro. Compre algumas e responda à pergunta ao lado!</>}>
         Esta é a <b>Mundo Tech</b>, uma startup (empresa limitada). O capital dela foi dividido em <b>100 cotas</b> iguais: cada uma é <b>1%</b> da empresa e dá direito a 1% dos
         lucros (e das perdas). A dona, Ana, ficou com 60 e ofereceu 40, a {localSymbol()} {l.price.toFixed(2)} cada.
       </Lume>
       <div className="card-light col">
-        <CotaGrid total={100} owner={60} mine={mine} others={Math.max(0, 40 - l.available - mine)} />
-        <CotaLegend />
-        {mine === 0 ? (
-          <>
-            <label className="field">
-              Quantas cotas você quer comprar? {qty} = {qty}% · {money(qty * l.price)}
-              <input type="range" min={1} max={Math.min(40, l.available)} value={qty} onChange={(e) => setQty(+e.target.value)} />
-            </label>
-            <button
-              className="btn green"
-              onClick={() => {
-                const r = useGame.getState().buyNpcCota('mundotech', qty);
-                useGame.getState().setJourney({ cotasBought: qty });
-                toast({ icon: '🍰', title: r.msg, kind: r.ok ? 'success' : 'warn' });
-              }}
-            >
-              Comprar {qty} cotas
-            </button>
-          </>
-        ) : (
+        <div className="cota-split">
+          <div className="col" style={{ gap: 8 }}>
+            <CotaGrid total={100} owner={60} mine={mine} others={Math.max(0, 40 - l.available - mine)} />
+            <CotaLegend />
+          </div>
+          <div className="col" style={{ gap: 8 }}>
+            {mine === 0 ? (
+              <>
+                <label className="field">
+                  Quantas cotas você quer comprar? {qty} = {qty}% · {money(qty * l.price)}
+                  <input type="range" min={1} max={Math.min(40, l.available)} value={qty} onChange={(e) => setQty(+e.target.value)} />
+                </label>
+                <button
+                  className="btn green"
+                  onClick={() => {
+                    const r = useGame.getState().buyNpcCota('mundotech', qty);
+                    useGame.getState().setJourney({ cotasBought: qty });
+                    toast({ icon: '🍰', title: r.msg, kind: r.ok ? 'success' : 'warn' });
+                  }}
+                >
+                  Comprar {qty} cotas
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="bold">Se a Mundo Tech distribuir {localSymbol()} 1.000 de resultados entre as cotas, quanto você recebe?</div>
+                {[mine * 1, mine * 10, mine * 100].map((v, i) => (
+                  <button key={i} className={`quiz-opt ${ans !== null ? (i === 1 ? 'right' : ans === i ? 'wrong' : '') : ''}`} disabled={ans !== null} onClick={() => setAns(i)}>
+                    {money(v)}
+                  </button>
+                ))}
+                {ans !== null && <div className={`notice ${ans === 1 ? 'ok' : 'warn'}`}>{localSymbol()} 1.000 ÷ 100 cotas = {localSymbol()} 10 por cota. Com {mine} cotas: {money(mine * 10)}. Participação proporcional!</div>}
+              </>
+            )}
+          </div>
+        </div>
+        {mine > 0 && (
           <div className="notice ok">
             Você tem <b>{mine} cotas = {mine}%</b> da Mundo Tech. A Ana mantém 60%, e ainda restam {l.available} cotas disponíveis.
           </div>
         )}
       </div>
-      {mine > 0 && (
-        <div className="card-light col">
-          <div className="bold">Se a Mundo Tech distribuir {localSymbol()} 1.000 de resultados entre as cotas, quanto você recebe?</div>
-          {[mine * 1, mine * 10, mine * 100].map((v, i) => (
-            <button key={i} className={`quiz-opt ${ans !== null ? (i === 1 ? 'right' : ans === i ? 'wrong' : '') : ''}`} disabled={ans !== null} onClick={() => setAns(i)}>
-              {money(v)}
-            </button>
-          ))}
-          {ans !== null && <div className={`notice ${ans === 1 ? 'ok' : 'warn'}`}>{localSymbol()} 1.000 ÷ 100 cotas = {localSymbol()} 10 por cota. Com {mine} cotas: {money(mine * 10)}. Participação proporcional!</div>}
-        </div>
-      )}
       <button className="btn yellow big" disabled={mine === 0 || ans === null} onClick={onNext}>
         Continuar →
       </button>
@@ -223,7 +256,7 @@ export function StepToken({ onNext }: { onNext: () => void }) {
 
   return (
     <>
-      <Lume>
+      <Lume lina={<>Hash é como uma impressão digital: se alguém mudar o bloco, a impressão digital muda e todo mundo percebe. Por isso o registro é confiável.</>}>
         Sua compra foi <b>tokenizada</b>: virou um registro digital. Olhe o bloco abaixo: ele guarda a transferência e o <b>hash</b> (impressão digital) do bloco anterior.
       </Lume>
       <div className="chain">
@@ -313,7 +346,7 @@ export function StepWallet({ onNext }: { onNext: () => void }) {
   const qty = holding?.qty ?? 0;
   return (
     <>
-      <Lume>
+      <Lume lina={<>É aqui que você confere quanto tem e quanto cada cota vale hoje. Olhar a carteira com frequência é um hábito de quem investe com calma.</>}>
         Sua <b>carteira</b> é onde você acompanha tudo: saldo, ativos, cotas e resultados. Vamos avançar alguns dias e ver o que acontece com a Mundo Tech.
       </Lume>
       <div className="card-light col">
@@ -363,7 +396,7 @@ export function StepRisk({ onNext }: { onNext: () => void }) {
   };
   return (
     <>
-      <Lume mood={phase ? 'think' : 'happy'}>Agora vamos ver o outro lado: o <b>risco</b>. Toda participação pode perder valor.</Lume>
+      <Lume mood={phase ? 'think' : 'happy'} lina={<>Risco é a chance de o valor cair. Não dá para eliminar, mas dá para entender e espalhar o dinheiro. E aqui errar é treino, sem perder nada de verdade!</>}>Agora vamos ver o outro lado: o <b>risco</b>. Toda participação pode perder valor.</Lume>
       {phase === 0 && (
         <button className="btn red big" onClick={lose}>
           📰 Ler a notícia do dia
@@ -459,7 +492,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
 
   return (
     <>
-      <Lume>Hora de olhar para o mundo! Antes de qualquer decisão, conheça seu <b>perfil</b>: objetivo, prazo e quanto de oscilação você aguenta.</Lume>
+      <Lume lina={<>Investir fora do país traz câmbio e regras de imposto diferentes. Por isso, primeiro descubra seu perfil: mais calmo, moderado ou arrojado?</>}>Hora de olhar para o mundo! Antes de qualquer decisão, conheça seu <b>perfil</b>: objetivo, prazo e quanto de oscilação você aguenta.</Lume>
       <div className="card-light col">
         {PROFILE_QS.map((pq, k) => (
           <div key={k} className="col" style={{ gap: 4 }}>
@@ -566,7 +599,7 @@ export function StepCompare({ onNext }: { onNext: () => void }) {
   const done = Object.keys(ans).length === STATEMENTS.length;
   return (
     <>
-      <Lume>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota</b> ou <b>Token</b>.</Lume>
+      <Lume lina={<>Ação é um pedacinho de empresa negociado na bolsa. Cota é um pedacinho de uma empresa menor. Token é o registro digital. São parecidos, mas não iguais!</>}>Vamos comparar! Classifique cada frase como <b>Ação</b>, <b>Cota</b> ou <b>Token</b>.</Lume>
       {STATEMENTS.map((st, i) => (
         <div key={i} className="card-light col" style={{ gap: 6 }}>
           <div className="small bold">{st.t}</div>
@@ -614,7 +647,7 @@ export function StepExplain({ onNext }: { onNext: () => void }) {
   };
   return (
     <>
-      <Lume>Agora é com você! Para cada conceito, <b>toque na frase que explica melhor</b>. Eu digo na hora se acertou.</Lume>
+      <Lume lina={<>Agora é a sua vez de explicar com as suas palavras. Se errar, eu e o Lume mostramos o caminho!</>}>Agora é com você! Para cada conceito, <b>toque na frase que explica melhor</b>. Eu digo na hora se acertou.</Lume>
       {EXPLAIN_CHOICES.map((c) => {
         const p = pick[c.key];
         return (

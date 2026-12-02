@@ -1034,3 +1034,13 @@ html[data-device="tablet"] .lume-right { left: calc(50% + 200px); }
 .film-bubble-lina::before { left: -10px; border-right-color: #fff; border-left: 0; bottom: 20px; top: auto; }
 .film-text-hidden { visibility: hidden; }
 @media (max-width: 700px) { .film-bubble-lume { left: 50%; transform: translateX(-50%); top: 38%; } .film-bubble-lume::before { display: none; } .film-bubble-lina { left: 8px; right: 8px; max-width: none; bottom: 40vh; } .film-bubble-lina::before { display: none; } }
+
+/* Jornada: grade de cotas à esquerda e a pergunta no espaço à direita */
+.cota-split { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .cota-split { grid-template-columns: 1fr; } }
+.guide-name { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #2563eb; margin-bottom: 2px; }
+
+.lq-lina { display: flex; align-items: flex-end; gap: 8px; flex-direction: row-reverse; }
+.lq-lina img { height: 70px; width: auto; flex: none; }
+.lq-lina .lq-bubble { flex: 1; font-size: 14px; }
+html[data-device="phone"] .lq-lina img { height: 52px; }
