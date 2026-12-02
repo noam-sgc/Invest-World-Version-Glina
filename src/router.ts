@@ -9,6 +9,7 @@ const SCREEN_SLUG: Record<Screen, string> = {
   title: 'inicio',
   avatar: 'avatar',
   newworld: 'novo-mundo',
+  games: 'invest-games',
   worldmap: 'planeta',
   world: 'cidade',
   library: 'biblioteca',

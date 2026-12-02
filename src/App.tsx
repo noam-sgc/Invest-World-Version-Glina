@@ -18,6 +18,7 @@ import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';
 import AvatarScreen from './screens/AvatarScreen';
 import NewWorldScreen from './screens/NewWorldScreen';
+import GamesHub from './screens/GamesHub';
 import FriendsScreen from './screens/FriendsScreen';
 import { LearningTest, PreTestScreen, ReportView } from './screens/LearningTest';
 import { useNet } from './net/multiplayer';
@@ -193,6 +194,7 @@ export default function App() {
         )}
         {screen === 'avatar' && <AvatarScreen />}
         {screen === 'newworld' && <NewWorldScreen />}
+        {screen === 'games' && <GamesHub />}
         {screen === 'friends' && <FriendsScreen />}
         {screen === 'pretest' && <PreTestScreen />}
         {screen === 'worldmap' && <WorldMapScreen />}

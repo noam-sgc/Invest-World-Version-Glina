@@ -270,10 +270,9 @@ export default function WorldScreen() {
       title: place.name,
       done: 'Vamos explorar!',
       lines: [
-        { who: 'lina', text: `Lume, onde estamos?` },
-        { who: 'lume', text: `Estamos em ${place.name}! Cada prédio aqui é um ponto turístico famoso, e cada um ensina um assunto de investimentos.` },
-        { who: 'lina', text: `Quais são eles?` },
-        { who: 'lume', text: `${list}. Depois deles, visitamos a bolsa de valores da cidade.` },
+        { who: 'lume', text: `Bem-vindo a ${place.name}!` },
+        { who: 'lina', text: `Vamos visitar os pontos turísticos e aprender sobre investimentos!` },
+        { who: 'lume', text: `Cada prédio é um ponto turístico famoso e ensina um tema: ${list}. Depois, a bolsa de valores da cidade.` },
         { who: 'lina', text: `Que legal! Vamos começar pela moeda com cifrão!` },
       ],
     };

@@ -679,7 +679,7 @@ export function defaultChips(ctx: LumeContext): string[] {
 /** Dicas proativas ao entrar em prédios, abrir apps ou ficar parado. */
 /** Como funciona cada tela (o Lume explica a dinâmica; a missão aparece só na rua). */
 export const SCREEN_TIPS: Record<string, string> = {
-  title: 'Esta é a tela inicial. “Continuar” retoma uma jornada salva; “Novo Mundo de Investidor” começa outra; toque em mim para conversar ou no personagem para mudar o visual.',
+  title: 'Esta é a tela inicial. “Continuar” retoma uma jornada salva; “Novo Invest Games” abre os jogos para aprender; toque em mim para conversar ou no personagem para mudar o visual.',
   avatar: 'Aqui você monta seu personagem: escolha um dos desenhos e troque pele, cabelo, roupa e tênis. Toque em “Salvar” quando gostar do resultado.',
   newworld: 'Toque em “Começar a jornada”: são cerca de 15 minutos, com um teste rápido no começo e outro no fim, e eu te levo passo a passo pela cidade.',
   worldmap: 'Este planeta sou eu! 🌍 Arraste para girar, toque em uma cidade para ver a economia e as empresas dela e depois em “Viajar”. O botão “Ver como mapa” desdobra o planeta.',

@@ -44,7 +44,7 @@ export default function TitleScreen() {
         </div>
         <div className="title-hero">
           <div className="hero-lina">
-            <img src="/lina/lina2.png" alt="Lina, sua guia" draggable={false} />
+            <img src="/lina/poster.png" alt="Lina, sua guia" draggable={false} />
           </div>
         </div>
         <nav className="title-menu" aria-label="Menu principal">
@@ -54,8 +54,8 @@ export default function TitleScreen() {
               {slotCount > 0 ? <span className="tm-sub">{slotCount} {slotCount === 1 ? 'jornada' : 'jornadas'}</span> : <span className="tm-sub">começar</span>}
             </button>
           )}
-          <button className="tm-btn tm-blue" onClick={() => go('newworld')}>
-            <span className="tm-ico">➕</span> Novo Mundo de Investidor
+          <button className="tm-btn tm-blue" onClick={() => go('games')}>
+            <span className="tm-ico">🎮</span> Novo Invest Games
           </button>
           <button className="tm-btn tm-purple" onClick={() => useUI.getState().openLibrary()}>
             <span className="tm-ico">📖</span> Biblioteca Financeira

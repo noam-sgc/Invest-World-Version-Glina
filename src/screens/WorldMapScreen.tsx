@@ -39,7 +39,7 @@ export default function WorldMapScreen() {
   const [sel, setSel] = useState<string>(homeCity);
   const [travel, setTravel] = useState(false);
   const [flat, setFlat] = useState(false);
-  const [q, setQ] = useState('');
+  const [q] = useState('');
   const [countryF, setCountryF] = useState('');
   const city = CITY_MAP[sel];
   const nation = nationOfCity(city);
@@ -111,7 +111,6 @@ export default function WorldMapScreen() {
             </button>
             </div>
             <div className="row wrap" style={{ gap: 6, padding: '8px 10px' }}>
-              <input className="input grow" style={{ minWidth: 130 }} placeholder="🔎 Buscar cidade ou país" aria-label="Buscar cidade ou país" value={q} onChange={(e) => setQ(e.target.value)} />
               <select className="input" aria-label="Filtrar por país" value={countryF} onChange={(e) => setCountryF(e.target.value)} style={{ maxWidth: 190 }}>
                 <option value="">Todos os países</option>
                 {countries.map((c) => (
@@ -178,7 +177,7 @@ export default function WorldMapScreen() {
             {radarOn && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
                 <div className="row"><div className="bold grow">📡 Radar do Lume · cotações reais de {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
-                <div className="tiny" style={{ opacity: 0.9 }}>Aqui valem as cotações do dia real de hoje: não mudam com o relógio do jogo, então o conselho do Lume fica firme. Só ao entrar na cidade vale a escala do jogo. Seu dinheiro só é convertido quando você chega.</div>
+                <div className="tiny" style={{ opacity: 0.9 }}>ℹ️ Só informativo: mostra onde as ações parecem mais interessantes hoje. Não é recomendação.</div>
                 {track === 'nacional' && (
                   <>
                     <div className="tiny bold">🏠 No seu mercado local (foco da sua modalidade):</div>

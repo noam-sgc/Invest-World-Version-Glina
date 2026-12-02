@@ -1077,3 +1077,26 @@ html[data-device="phone"] .duo-stage { grid-template-columns: auto 1fr; min-heig
 html[data-device="phone"] .duo-lume { display: none; }
 html[data-device="phone"] .duo-lina img { height: 110px; }
 html[data-device="phone"] .duo-card { padding: 12px 12px 10px; }
+
+/* Novo Invest Games */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:14px;max-width:760px;margin:0 auto}
+.game-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:18px;border:3px solid var(--tile,#2563eb);background:linear-gradient(160deg,color-mix(in srgb,var(--tile,#2563eb) 35%,#0b1a4a),#0b1a4a);color:#fff;cursor:pointer;text-align:center;min-height:130px}
+.game-tile:hover,.game-tile:focus-visible{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.game-ico{font-size:38px}.game-tile small{opacity:.85;font-size:12px}
+.lab-root{max-width:720px;margin:8px auto;display:flex;flex-direction:column;gap:8px;padding:0 8px}
+.lab-hud{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px}
+.lab-view{position:relative;height:340px;border-radius:14px;overflow:hidden;perspective:600px;background:#1e293b;transition:transform .6s,opacity .6s}
+.lab-view.wrong{background:#3b0d0d}
+.lab-ceiling{position:absolute;inset:0 0 62% 0;background:linear-gradient(#0f172a,#334155)}
+.lab-floor{position:absolute;inset:62% 0 0 0;background:repeating-linear-gradient(90deg,#475569 0 40px,#3b4a5f 40px 80px)}
+.lab-view.wrong .lab-floor{background:repeating-linear-gradient(90deg,#7f1d1d 0 40px,#611616 40px 80px)}
+.lab-question{position:absolute;top:10px;left:10px;right:10px;text-align:center;color:#fff;font-weight:700;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:10px;font-size:15px}
+.lab-doors{position:absolute;left:0;right:0;bottom:18px;top:64px;display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:0 10px;transform-origin:50% 70%;transition:transform .65s ease-in,opacity .65s}
+.lab-view.fwd .lab-doors{transform:scale(2.2);opacity:0}
+.lab-view.bad .lab-doors{transform:scale(2.2) rotate(2deg);opacity:0}
+.lab-door{position:relative;flex:1;max-width:210px;height:92%;border:4px solid #92400e;border-radius:12px 12px 0 0;background:linear-gradient(#b45309,#78350f);color:#fff;font-weight:700;font-size:13px;padding:8px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.lab-door:hover{filter:brightness(1.15)}
+.lab-knob{position:absolute;right:10px;top:55%;width:12px;height:12px;border-radius:50%;background:#fde68a}
+.bn-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(300px,86vw)}
+.bn-cell{aspect-ratio:1;border:1px solid #38598b;border-radius:6px;background:#12306b;color:#9fb6e6;font-size:15px;cursor:pointer;padding:0}
+.bn-cell small{font-size:9px;opacity:.6}.bn-cell.mine{background:#1d4ed8}.bn-cell.hit{background:#15803d}.bn-cell.lost{background:#7f1d1d}.bn-cell.water{background:#0e4f6b}

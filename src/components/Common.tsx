@@ -392,7 +392,7 @@ export function RadarToggle() {
       onClick={() => useGame.getState().setSettings({ radarOn: !on })}
     >
       <span className="bold">📡 Radar do Lume: {on ? 'ligado ✓' : 'desligado'}</span>
-      <span className="small" style={{ display: 'block', fontWeight: 600 }}>Veja as melhores oportunidades de investimento a nível mundial</span>
+      <span className="small" style={{ display: 'block', fontWeight: 600 }}>Só informativo: veja onde as ações parecem melhores hoje</span>
       <span className="tiny" style={{ display: 'block', opacity: 0.85 }}>Toque para {on ? 'desativar' : 'ativar'}</span>
     </button>
   );
