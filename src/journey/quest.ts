@@ -33,14 +33,13 @@ export const QUEST: QuestStep[] = [
 /** Versão Glina: explorar os prédios → portal → Wall Street Scape (4 desafios) → teste final. Sem passos de quiz. */
 const GLINA_QUEST: QuestStep[] = [
   QUEST[0],
-  QUEST[1],
-  QUEST[2],
-  QUEST[3],
-  { id: 'risk', title: 'Entenda o risco', instruction: 'Entre na Economia Global Conectada, leia o telão de notícias e converse com a repórter.', place: 'conectada', station: 'telao', lume: 'Vamos entender o risco: entre no prédio, leia o telão de notícias e converse com a repórter.', auto: (s) => s.visited.includes('conectada') },
-  QUEST[5],
-  { id: 'bolsa', title: 'Conheça a Bolsa de Valores', instruction: 'Entre na bolsa da cidade, veja as cotações e converse com a corretora.', place: 'financeiro', station: 'pregao', lume: 'Agora vamos à bolsa de valores: veja as cotações no painel e converse com a corretora do prédio.', auto: (s) => s.visited.includes('financeiro') },
-  { id: 'lib', title: 'Passe pela Biblioteca', instruction: 'Entre na biblioteca e converse com a bibliotecária para saber por onde estudar mais.', place: 'biblioteca', station: 'estantes', lume: 'A Biblioteca guarda leituras com exemplos. Entre e converse com a bibliotecária.', auto: (s) => s.visited.includes('biblioteca') },
-  { id: 'portal', title: 'Abra o portal da Parte 2', instruction: 'Conclua o checklist da Parte 1 (botão no topo da tela) e entre no portal roxo da praça.', place: 'portal2', station: null, lume: 'Falta pouco! Termine o checklist da Parte 1 e entre no portal roxo da praça: ele leva à Wall Street Scape.', auto: (s) => !!s.journey.part2Entered },
+  { id: 'cota', title: 'Cotas: o que é uma cota?', instruction: 'Entre no Distrito Empresarial, ouça a conversa do Lume e da Lina e converse com a pessoa do prédio.', place: 'empresarial', station: null, lume: 'Siga o farol amarelo até o Distrito Empresarial: lá o Lume e a Lina explicam o que é uma cota.', auto: (s) => (s.dlgSeen ?? []).includes('b-empresarial') },
+  { id: 'token', title: 'Registro digital e tokenização', instruction: 'Entre no Mundo Digital e ouça a conversa sobre registro e tokenização.', place: 'digital', station: null, lume: 'Agora vamos ver onde a compra fica registrada: Mundo Digital.', auto: (s) => (s.dlgSeen ?? []).includes('b-digital') },
+  { id: 'risk', title: 'Risco e notícias', instruction: 'Entre na Economia Global Conectada e ouça a conversa sobre notícias e risco.', place: 'conectada', station: null, lume: 'Uma notícia chegou! Vá à Economia Global Conectada entender o que é risco.', auto: (s) => (s.dlgSeen ?? []).includes('b-conectada') },
+  { id: 'intl', title: 'Investir em outros países', instruction: 'Entre no Centro Global e ouça a conversa sobre câmbio e mercados do mundo.', place: 'global', station: null, lume: 'Hora de olhar para o mundo: Centro Global.', auto: (s) => (s.dlgSeen ?? []).includes('b-global') },
+  { id: 'bolsa', title: 'Bolsa de Valores', instruction: 'Entre no Centro Financeiro (a bolsa da cidade) e ouça a conversa sobre ações e cotações.', place: 'financeiro', station: null, lume: 'Vamos à bolsa de valores: Centro Financeiro.', auto: (s) => (s.dlgSeen ?? []).includes('b-financeiro') },
+  { id: 'lib', title: 'Biblioteca', instruction: 'Entre na Biblioteca Financeira e ouça a conversa sobre por onde estudar mais.', place: 'biblioteca', station: null, lume: 'Para fechar, a Biblioteca Financeira.', auto: (s) => (s.dlgSeen ?? []).includes('b-biblioteca') },
+  { id: 'portal', title: 'Entre no portal da Wall Street', instruction: 'Vá até o portal roxo da praça: ele leva à Wall Street Scape, a Rua dos Desafios.', place: 'portal2', station: null, lume: 'Siga o farol amarelo até o portal roxo da praça: ele leva à Rua dos Desafios!', auto: (s) => !!s.journey.part2Entered },
   { id: 'wall', title: 'Vença os 4 desafios da Wall Street', instruction: 'Na Rua Wall Street, entre nos 4 prédios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', place: 'escape1', station: null, lume: 'Você está na Rua Wall Street! Entre nos quatro prédios e vença os desafios.', auto: (s) => !!(s.escape?.cambio && s.escape?.impostos && s.escape?.crash && s.escape?.pacman) },
   QUEST[8],
 ];
@@ -60,7 +59,7 @@ export function setQuestTrack(track: string | undefined) {
 }
 
 /** Na versão Glina os lugares têm o nome dos pontos turísticos da cidade: o texto do passo acompanha. */
-const OLD_NAMES: [string, PlaceId][] = [['Distrito Empresarial', 'empresarial'], ['Mundo Digital', 'digital'], ['Economia Global Conectada', 'conectada'], ['Centro Global', 'global'], ['Biblioteca Financeira', 'biblioteca']];
+const OLD_NAMES: [string, PlaceId][] = [['Distrito Empresarial', 'empresarial'], ['Mundo Digital', 'digital'], ['Economia Global Conectada', 'conectada'], ['Centro Global', 'global'], ['Biblioteca Financeira', 'biblioteca'], ['Centro Financeiro', 'financeiro']];
 export const questStep = (i: number): QuestStep => {
   const st = QUEST[Math.min(i, QUEST.length - 1)];
   if (!LEAN) return st;

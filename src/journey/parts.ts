@@ -17,7 +17,7 @@ export function part1Items(s: S): PartItem[] {
     done: s.visited.includes(e),
     group: 'predio',
   }));
-  const phone: PartItem[] = [
+  const phone: PartItem[] = LEAN ? [] : [
     { id: 'p-cotas', icon: '🧩', label: 'Cotas: comprar uma cota no celular', done: s.cotaHoldings.length > 0, group: 'celular' },
     { id: 'p-carteira', icon: '👛', label: 'Carteira: abrir e conferir o patrimônio', done: s.appsOpened.includes('carteira'), group: 'celular' },
     { id: 'p-cambio', icon: '💱', label: 'Mercado internacional de câmbio: converter uma moeda', done: s.transactions.some((t) => t.category === 'cambio'), group: 'celular' },

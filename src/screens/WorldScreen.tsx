@@ -164,7 +164,9 @@ export default function WorldScreen() {
   const part2 = useGame((g) => !!g.part2Unlocked);
   setEscapeLocked(!part2);
   const [quizOpen, setQuizOpen] = useState(false);
-  const tutorialDone = useGame((s) => s.tutorialDone ?? false);
+  // Versão Glina: sem o tutorial da cidade (a Lina e o Lume explicam em conversas curtas)
+  const tutorialSaved = useGame((s) => s.tutorialDone ?? false);
+  const tutorialDone = LEAN || tutorialSaved;
   const [spot, setSpot] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
   const [spotOpen, setSpotOpen] = useState<{ kind: 'shop' | 'npc'; id: string; name: string } | null>(null);
   const myCompany = useGame((s) => s.company);
@@ -229,6 +231,18 @@ export default function WorldScreen() {
     ui.enterBuilding(id);
   };
 
+  // ao sair de um prédio, o personagem já vai até o próximo destino da missão (e, no fim, até o portal)
+  const wasIn = useRef(!!ui.building);
+  useEffect(() => {
+    if (LEAN && wasIn.current && !ui.building && !useGame.getState().journey.done) {
+      const g = useGame.getState();
+      const st = questStep(g.journey.step);
+      const dest = st.id === 'portal' ? 'portal2' : st.id === 'wall' ? null : st.place;
+      if (g.mode === 'compacta' && dest) input.current.walkTo = dest;
+    }
+    wasIn.current = !!ui.building;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ui.building]);
   // Parte 1 concluída → libera o portal da Parte 2
   const gAll = useGame();
   const p1 = part1Progress(gAll);
@@ -268,7 +282,7 @@ export default function WorldScreen() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questActive, state.journey.step, state.visited, state.escape, state.journey.part2Entered]);
+  }, [questActive, state.journey.step, state.visited, state.escape, state.journey.part2Entered, dlgSeenRaw]);
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
@@ -401,9 +415,9 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.openPhone()} aria-label="Abrir celular" title="Celular (C)">
           📱
         </button>
-        <button className="icon-btn" onClick={() => useGame.getState().setTutorialDone(false)} aria-label="Rever o tutorial" title="Rever o tutorial">
+        {!LEAN && (<button className="icon-btn" onClick={() => useGame.getState().setTutorialDone(false)} aria-label="Rever o tutorial" title="Rever o tutorial">
           🎓
-        </button>
+        </button>)}
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>

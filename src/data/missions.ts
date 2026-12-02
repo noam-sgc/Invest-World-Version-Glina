@@ -95,14 +95,19 @@ export const ACHIEVEMENT_RULES: { id: string; check: (s: GameState) => boolean }
 
 /** Na Glina só existem os prédios do anel (sem Cidade do Dinheiro, Banco ou Câmbio) e os textos usam os nomes dos pontos turísticos. */
 const OLD_NAMES: [string, PlaceId][] = [['Distrito Empresarial', 'empresarial'], ['Mundo Digital', 'digital'], ['Economia Global Conectada', 'conectada'], ['Centro Global', 'global'], ['Biblioteca Financeira', 'biblioteca'], ['Centro Financeiro', 'financeiro']];
+const LEAN_CACHE = new Map<string, Mission>();
 function leanMission(m: Mission): Mission {
+  const hit = LEAN_CACHE.get(m.id);
+  if (hit) return hit;
   let { title, hint } = m;
   for (const [old, place] of OLD_NAMES) {
     const name = PLACE_MAP[place]?.name;
     if (name && name !== old) { title = title.split(old).join(name); hint = hint.split(old).join(name); }
   }
   if (m.id.startsWith('escape-')) hint = hint.replace(/Na Rua Wall Street( \(depois da Rua Nova\)| \(Parte 2\))?,?/, 'Depois de abrir o portal da praça (Parte 2), na Rua Wall Street,');
-  return { ...m, title, hint };
+  const out = { ...m, title, hint };
+  LEAN_CACHE.set(m.id, out);
+  return out;
 }
 export function nextMission(s: GameState, unlocked: (env: EnvId) => boolean): Mission | null {
   const m = MISSIONS.find((x) => !s.missionsDone.includes(x.id) && unlocked(x.env) && (!LEAN || RING_ORDER.includes(x.env) || x.id.startsWith('escape-')));

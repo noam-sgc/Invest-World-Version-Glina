@@ -19,7 +19,7 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
     done: 'Entendi!',
     lines: [
       { who: 'lina', text: 'Ui! A rua está bloqueada... O que preciso fazer?' },
-      { who: 'lume', text: 'Complete todas as aulas práticas na pracinha dos edifícios para liberar a entrada na Rua dos Desafios! Visite cada prédio e faça as atividades no celular.' },
+      { who: 'lume', text: 'Complete as missões dos prédios da cidade para liberar a entrada na Rua dos Desafios! Quando terminar, é só voltar aqui e entrar no portal.' },
     ],
   },
   complete: {
