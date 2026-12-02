@@ -7,8 +7,6 @@ const DEFAULT: Entry[] = [
   { word: 'TOKEN', clue: 'Registro digital de algo do mundo real; funciona como um certificado digital.' },
   { word: 'TOKENIZADA', clue: 'Cota que virou um token e pode ser negociada pela internet em pedacinhos menores.' },
   { word: 'OFFSHORE', clue: 'Conta ou empresa aberta em outro país, de forma legal.' },
-  { word: 'CARTEIRA', clue: 'Onde ficam reunidos todos os seus ativos.' },
-  { word: 'CORRETORA', clue: 'Instituição por onde você compra e vende ativos.' },
 ];
 
 interface Placed { word: string; clue: string; r: number; c: number; dir: 'h' | 'v'; n: number }

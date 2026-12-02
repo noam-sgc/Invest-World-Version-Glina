@@ -428,15 +428,30 @@ export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1
 
 /** Versão Glina: cada edifício ganha o jogo do seu tema e a foto do ponto turístico. */
 if (LEAN) {
-  const add = (id: 'empresarial' | 'digital' | 'conectada' | 'global' | 'biblioteca', list: Station[]) => BASE_INTERIORS[id].stations.splice(0, 0, ...list);
-  const foto = (id: string): Station => ({ id: 'foto', label: 'Foto do ponto turístico', icon: '📷', verb: 'Ver a foto e aprender', hint: 'Toque na foto do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos: [9, 3.6], panel: `game:foto-${id}` });
-  add('empresarial', [{ id: 'jogo', label: 'Celular: abra sua conta', icon: '📲', verb: 'Abrir conta numa corretora', hint: 'Edifício 1 · Primeiro passo para investir no exterior.', model: 'kiosk', pos: [-8.5, -1], panel: 'game:conta' }, foto('empresarial')]);
-  add('digital', [{ id: 'jogo', label: 'Telão: cruzadinha', icon: '🧩', verb: 'Montar a cruzadinha', hint: 'Edifício 2 · Conceitos importantes: cota, token, cotas tokenizadas e offshore.', model: 'screen', pos: [-8.5, -1], panel: 'game:cruza' }, foto('digital')]);
-  add('conectada', [{ id: 'jogo', label: 'Tetris Financeiro', icon: '🧱', verb: 'Jogar: Ação ou Cotas Tokenizadas?', hint: 'Edifício 3 · Encaixe cada característica na coluna certa.', model: 'screen', pos: [-8.5, -1], panel: 'game:tetris' }, foto('conectada')]);
-  add('global', [{ id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Edifício 4 · Imposto: quando paga, qual imposto e quanto custa.', model: 'board', pos: [-8.5, -1], panel: 'game:impostos' }, foto('global')]);
-  add('biblioteca', [
-    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Edifício 5 · Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [-8.5, -1], panel: 'game:batalha' },
-    { id: 'arcade', label: 'Fliperama: Blockchain – O Desafio', icon: '🕹️', verb: 'Jogar o fliperama', hint: 'Clique na máquina de fliperama para jogar.', model: 'kiosk', pos: [-8.5, 3.6], panel: 'game:arcade' },
-    foto('biblioteca'),
+  // Versão Glina: nos 5 edifícios (em todas as cidades) o conteúdo antigo é TROCADO pelo do tema de cada um.
+  const set = (id: 'empresarial' | 'digital' | 'conectada' | 'global' | 'biblioteca', intro: string, list: Station[]) => { BASE_INTERIORS[id].intro = intro; BASE_INTERIORS[id].stations = [...list, exit]; };
+  const foto = (id: string, pos: [number, number] = [7, -3]): Station => ({ id: 'foto', label: 'Foto do ponto turístico', icon: '📷', verb: 'Ver a foto e aprender', hint: 'Toque na foto do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos, panel: `game:foto-${id}` });
+  set('empresarial', 'Edifício 1 · Primeiro passo para investir no exterior. Toque no celular da parede: abra sua conta, faça o primeiro câmbio e compre uma ação estrangeira.', [
+    { id: 'jogo', label: 'Celular: abra sua conta', icon: '📲', verb: 'Abrir conta numa corretora', hint: 'Abra uma conta em uma corretora (experiências no celular), faça seu primeiro câmbio de moedas e compre uma ação estrangeira.', model: 'kiosk', pos: [-5, -3], panel: 'game:conta' },
+    foto('empresarial'),
+  ]);
+  set('digital', 'Edifício 2 · Conceitos importantes: cota, token, cotas tokenizadas e offshore. Leia os cartões e monte a cruzadinha na tela grande.', [
+    { id: 'explica', label: 'Conceitos explicados', icon: '📖', verb: 'Ler os 4 conceitos', hint: 'Cota, token, cotas tokenizadas e offshore, de forma simples.', model: 'board', pos: [-8, -3], panel: 'game:explica-cotas' },
+    { id: 'jogo', label: 'Tela grande: cruzadinha', icon: '🧩', verb: 'Montar a cruzadinha', hint: 'A cruzadinha é editável: você pode colocar suas próprias palavras.', model: 'screen', pos: [0, -7], panel: 'game:cruza' },
+    foto('digital', [8, -3]),
+  ]);
+  set('conectada', 'Edifício 3 · Tetris Financeiro: Ação ou Cotas Tokenizadas? Encaixe cada bloco na coluna certa.', [
+    { id: 'jogo', label: 'Tetris Financeiro', icon: '🧱', verb: 'Jogar: Ação ou Cotas Tokenizadas?', hint: 'Escolha um bloco, leia a característica e coloque no recipiente correto.', model: 'screen', pos: [-4, -3], panel: 'game:tetris' },
+    foto('conectada'),
+  ]);
+  set('global', 'Edifício 4 · Impostos: quando você paga, qual imposto e quanto custa.', [
+    { id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Momento, qual imposto paga e quanto custa.', model: 'board', pos: [-4, -3], panel: 'game:impostos' },
+    foto('global'),
+  ]);
+  set('biblioteca', 'Edifício 5 · Blockchain, ação, carteira e custódia. Jogue a Batalha Financeira ou clique na máquina de fliperama para começar o jogo.', [
+    { id: 'explica', label: 'Conceitos explicados', icon: '📖', verb: 'Ler os 4 conceitos', hint: 'Blockchain, ação, carteira e custódia, de forma simples.', model: 'board', pos: [-8, -3], panel: 'game:explica-ativos' },
+    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [-2, -6.5], panel: 'game:batalha' },
+    { id: 'arcade', label: 'Fliperama: Blockchain – O Desafio', icon: '🕹️', verb: 'Jogar o fliperama', hint: 'Clique na máquina de fliperama para jogar.', model: 'kiosk', pos: [5, -4], panel: 'game:arcade' },
+    foto('biblioteca', [9, 2]),
   ]);
 }
