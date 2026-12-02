@@ -14,13 +14,8 @@ export function DesafioBasico() {
     <div className="col" style={{ gap: 16 }}>
       <section aria-labelledby="d-intro" className="card-light col" style={{ gap: 6 }}>
         <h2 id="d-intro" style={{ margin: 0 }}>🌍 Meu primeiro investimento internacional</h2>
-        <p className="small" style={{ margin: 0 }}>
-          Objetivo: transformar cinco conceitos financeiros (cota, tokenização, carteira, registro e risco) em decisões que uma pessoa iniciante consiga explicar com suas próprias palavras. Trilha
-          curta de cerca de 15 minutos: <b>situação do dia a dia → escolha → consequência → explicação</b>, com perguntas equivalentes antes e depois.
-        </p>
         <p className="tiny muted" style={{ margin: 0 }}>Todos os números são inventados e apresentados como simulação. Pesquisa e revisão das fontes: 28/10/2026.</p>
       </section>
-      <TargetSentences />
       <ScenarioCards />
       <KeyQuestionCard />
       <GlossaryPlus />

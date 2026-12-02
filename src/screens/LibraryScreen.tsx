@@ -393,7 +393,6 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
       </div>
       {id === 'm10d' && (
         <>
-          <h3>🎯 Prática guiada: meu primeiro investimento internacional</h3>
           <DesafioBasico />
         </>
       )}
