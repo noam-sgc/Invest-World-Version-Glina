@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
+import { useSaves } from '../store/saves';
 import DuoDialog from '../components/DuoDialog';
 import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
@@ -36,7 +37,19 @@ export default function GamesHub() {
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
   useEffect(() => { if (!intro) useGame.getState().markDlg('games-hub'); }, [intro]);
   const back = () => { setPlaying(null); setRes(null); };
-  const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { useUI.getState().go('newworld'); return; } setRes(null); setPlaying(k); };
+  // Cidades do Dinheiro: vai direto para o mapa, sem janela intermediária
+  const startCity = () => {
+    const g = useGame.getState();
+    useSaves.getState().startNewSlot();
+    g.newWorld('compacta', 'internacional');
+    const pre = useGame.getState();
+    pre.savePreTest({ answers: [], correct: 0, total: 0, day: 0 });
+    pre.setJourney({ step: 1, started: true, startedAtMs: Date.now() });
+    pre.award('primeiro-passo');
+    useUI.getState().setHint(null);
+    useUI.getState().go('worldmap');
+  };
+  const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { startCity(); return; } setRes(null); setPlaying(k); };
   const fin = (stars: number, _s: number, summary: string) => { earn(30 + stars * 40, 'Jogo concluído'); setRes({ stars, summary }); };
 
   return (
