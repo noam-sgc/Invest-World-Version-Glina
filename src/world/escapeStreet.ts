@@ -1,3 +1,4 @@
+import { LEAN } from '../edition';
 import * as THREE from 'three';
 import { PLACE_MAP } from '../data/lessons';
 import type { PlaceId } from '../types';
@@ -216,7 +217,7 @@ export function buildEscapeStreet(c: Ctx) {
     { id: 'escape3', f: 129, side: -1, make: crashTower, sub: 'Fase 3 · Mãos de Diamante' },
     { id: 'escape4', f: 129, side: 1, make: arcade, sub: 'Fase 4 · gemas, perguntas e fantasmas-imposto' },
   ];
-  for (const s of specs) {
+  for (const s of specs.filter((x) => !(LEAN && x.id === 'escape2'))) {
     const q = P(s.f, s.side * 4.9);
     // frente do prédio olhando para o meio da rua
     const fdx = -c.p[0] * s.side;

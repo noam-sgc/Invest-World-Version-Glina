@@ -30,7 +30,7 @@ export const QUEST: QuestStep[] = [
   { id: 'final', title: 'Desafio final e conquista', instruction: 'Toque em "Fazer agora": o Lume faz o desafio final aqui mesmo na cidade, só com múltipla escolha.', place: null, station: null, lume: 'Último passo! Toque em "Fazer agora" e responda ao desafio final comigo, aqui na cidade.' },
 ];
 
-/** Versão Glina: explorar os prédios → portal → Wall Street Scape (4 desafios) → teste final. Sem passos de quiz. */
+/** Versão Glina: explorar os prédios → portal → Wall Street Scape (3 desafios) → teste final. Sem passos de quiz. */
 const GLINA_QUEST: QuestStep[] = [
   QUEST[0],
   { id: 'cota', title: 'Cotas: o que é uma cota?', instruction: 'Entre no Distrito Empresarial, ouça a conversa do Lume e da Lina e converse com a pessoa do prédio.', place: 'empresarial', station: null, lume: 'Siga o farol amarelo até o Distrito Empresarial: lá o Lume e a Lina explicam o que é uma cota.', auto: (s) => (s.dlgSeen ?? []).includes('b-empresarial') },
@@ -40,7 +40,7 @@ const GLINA_QUEST: QuestStep[] = [
   { id: 'bolsa', title: 'Bolsa de Valores', instruction: 'Entre no Centro Financeiro (a bolsa da cidade) e ouça a conversa sobre ações e cotações.', place: 'financeiro', station: null, lume: 'Vamos à bolsa de valores: Centro Financeiro.', auto: (s) => (s.dlgSeen ?? []).includes('b-financeiro') },
   { id: 'lib', title: 'Biblioteca', instruction: 'Entre na Biblioteca Financeira e ouça a conversa sobre por onde estudar mais.', place: 'biblioteca', station: null, lume: 'Para fechar, a Biblioteca Financeira.', auto: (s) => (s.dlgSeen ?? []).includes('b-biblioteca') },
   { id: 'portal', title: 'Entre no portal da Wall Street', instruction: 'Vá até o portal roxo da praça: ele leva à Wall Street Scape, a Rua dos Desafios.', place: 'portal2', station: null, lume: 'Siga o farol amarelo até o portal roxo da praça: ele leva à Rua dos Desafios!', auto: (s) => !!s.journey.part2Entered },
-  { id: 'wall', title: 'Vença os 4 desafios da Wall Street', instruction: 'Na Rua Wall Street, entre nos 4 prédios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', place: 'escape1', station: null, lume: 'Você está na Rua Wall Street! Entre nos quatro prédios e vença os desafios.', auto: (s) => !!(s.escape?.cambio && s.escape?.impostos && s.escape?.crash && s.escape?.pacman) },
+  { id: 'wall', title: 'Vença os 3 desafios da Wall Street', instruction: 'Na Rua Wall Street, entre nos 3 prédios: Monstro do Câmbio, Torre da Grande Crise e Pac-Man dos Impostos.', place: 'escape1', station: null, lume: 'Você está na Rua Wall Street! Entre nos três prédios e vença os desafios.', auto: (s) => !!(s.escape?.cambio && s.escape?.crash && s.escape?.pacman) },
   QUEST[8],
 ];
 if (LEAN) QUEST.splice(0, QUEST.length, ...GLINA_QUEST);

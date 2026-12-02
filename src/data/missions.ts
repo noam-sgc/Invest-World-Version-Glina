@@ -110,6 +110,6 @@ function leanMission(m: Mission): Mission {
   return out;
 }
 export function nextMission(s: GameState, unlocked: (env: EnvId) => boolean): Mission | null {
-  const m = MISSIONS.find((x) => !s.missionsDone.includes(x.id) && unlocked(x.env) && (!LEAN || RING_ORDER.includes(x.env) || x.id.startsWith('escape-')));
+  const m = MISSIONS.find((x) => !s.missionsDone.includes(x.id) && unlocked(x.env) && (!LEAN || RING_ORDER.includes(x.env) || (x.id.startsWith('escape-') && x.id !== 'escape-impostos')));
   return m ? (LEAN ? leanMission(m) : m) : null;
 }

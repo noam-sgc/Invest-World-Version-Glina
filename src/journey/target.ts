@@ -1,3 +1,4 @@
+import { LEAN } from '../edition';
 import { nextMission } from '../data/missions';
 import { INTERIORS } from '../interiors/data';
 import type { GameState } from '../store/game';
@@ -44,7 +45,7 @@ export function currentTarget(s: GameState, unlocked: (env: EnvId) => boolean): 
   if (s.mode === 'compacta' && !s.journey.done) {
     const st = questStep(s.journey.step);
     if (st.id === 'wall') {
-      const pend = (['cambio', 'impostos', 'crash', 'pacman'] as const).findIndex((k) => !s.escape?.[k]);
+      const pend = ((LEAN ? ['cambio', 'crash', 'pacman'] : ['cambio', 'impostos', 'crash', 'pacman']) as readonly string[]).findIndex((k) => !s.escape?.[k]);
       return { place: (`escape${(pend < 0 ? 0 : pend) + 1}`) as PlaceId, station: null, title: st.title, quest: true };
     }
     return st.place ? { place: st.place, station: st.station, title: st.title, quest: true } : null;

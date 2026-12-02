@@ -8,7 +8,7 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
       { who: 'lina', text: 'Então, Lume... o que vem depois do teste?' },
       { who: 'lume', text: 'Primeiro você explora os prédios da cidade: cada um ensina um assunto, com conversas, painéis e atividades.' },
       { who: 'lina', text: 'E depois?' },
-      { who: 'lume', text: 'Depois, você vai para a Rua dos Desafios! Lá, terá o Pac-Man dos Impostos, o Monstro do Câmbio, o Labirinto dos Impostos e a Torre da Grande Crise!' },
+      { who: 'lume', text: 'Depois, você vai para a Rua dos Desafios! Lá, terá o Pac-Man dos Impostos, o Monstro do Câmbio e a Torre da Grande Crise!' },
       { who: 'lina', text: 'Legal! E o teste final?' },
       { who: 'lume', text: 'Ele vem por último, depois da Wall Street, para ver o quanto você evoluiu. Siga a seta amarela!' },
     ],
@@ -28,10 +28,10 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
     lines: [
       { who: 'lina', text: 'Uau, Lume! Atravessamos o portal... que rua é essa?' },
       { who: 'lume', text: 'A Rua Wall Street! É o coração financeiro do mundo. Aqui você usa tudo o que aprendeu nos prédios da cidade.' },
-      { who: 'lina', text: 'E o que tem nesses quatro prédios?' },
-      { who: 'lume', text: 'Quatro desafios: o Monstro do Câmbio (dólar, IOF e spread), o Labirinto dos Impostos (declaração e dividendos), a Torre da Grande Crise (manter a calma na queda) e o Pac-Man dos Impostos.' },
+      { who: 'lina', text: 'E o que tem nesses três prédios?' },
+      { who: 'lume', text: 'Três desafios: o Monstro do Câmbio (dólar, IOF e spread), a Torre da Grande Crise (manter a calma na queda) e o Pac-Man dos Impostos.' },
       { who: 'lina', text: 'Como eu entro?' },
-      { who: 'lume', text: 'Clique na moeda com cifrão que flutua sobre a porta, ou ande até ela. Depois dos quatro, você faz o teste final!' },
+      { who: 'lume', text: 'Clique na moeda com cifrão que flutua sobre a porta, ou ande até ela. Depois dos três, você faz o teste final!' },
     ],
   },
   complete: {
