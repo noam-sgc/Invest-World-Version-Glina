@@ -221,7 +221,7 @@ export default function WorldScreen() {
     if (id === 'portal1') { input.current.teleport = 'plaza'; useUI.getState().toast({ icon: '🌀', title: 'De volta à praça', body: 'Você pode revisitar os prédios e o celular quando quiser.', kind: 'info' }); return; }
     if (id === 'portal2' || id.startsWith('escape')) {
       if (!useGame.getState().part2Unlocked) { setPartsOpen(true); return; }
-      if (id === 'portal2') { useGame.getState().setJourney({ part2Entered: true }); input.current.teleport = 'street'; useUI.getState().toast({ icon: '🌀', title: 'Wall Street Scape · Parte 2', body: 'Quatro desafios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', kind: 'success' }); return; }
+      if (id === 'portal2') { useGame.getState().setJourney({ part2Entered: true }); input.current.teleport = 'street'; if (LEAN && !(useGame.getState().dlgSeen ?? []).includes('wallstreet')) setTimeout(() => setScene('wallstreet'), 900); useUI.getState().toast({ icon: '🌀', title: 'Wall Street Scape · Parte 2', body: 'Quatro desafios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', kind: 'success' }); return; }
     }
     const env = PLACE_MAP[id].env;
     if (!unlocked(env)) {
@@ -380,7 +380,7 @@ export default function WorldScreen() {
           </div>
         }
       >
-        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + (lang) + (part2 ? 'P2' : 'P1') + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
+        <World3D avatar={profile.avatar} name={profile.name} level={level} unlocked={unlocked} lockOf={lockOf} visited={visited} input={input} onNear={setNear} onEnterPlace={(id) => { if (unlocked(PLACE_MAP[id].env)) enter(id); }} paused={paused} lowQuality={lowQ} beacon={beacon} theme={cityTheme(place)} key={country + (cityId ?? '') + (lang) + (part2 ? 'P2' : 'P1') + companiesKey + ui.glEpoch} companies={companies} ownedLots={ownedLots} onNearSpot={setSpot} talkingTo={spotOpen?.kind === 'npc' ? spotOpen.id : null} firstPerson={ui.firstPerson} />
       </Suspense>
 
       <Ticker />

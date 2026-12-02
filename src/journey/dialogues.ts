@@ -22,6 +22,18 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
       { who: 'lume', text: 'Complete as missões dos prédios da cidade para liberar a entrada na Rua dos Desafios! Quando terminar, é só voltar aqui e entrar no portal.' },
     ],
   },
+  wallstreet: {
+    title: 'Wall Street Scape',
+    done: 'Bora jogar!',
+    lines: [
+      { who: 'lina', text: 'Uau, Lume! Atravessamos o portal... que rua é essa?' },
+      { who: 'lume', text: 'A Rua Wall Street! É o coração financeiro do mundo. Aqui você usa tudo o que aprendeu nos prédios da cidade.' },
+      { who: 'lina', text: 'E o que tem nesses quatro prédios?' },
+      { who: 'lume', text: 'Quatro desafios: o Monstro do Câmbio (dólar, IOF e spread), o Labirinto dos Impostos (declaração e dividendos), a Torre da Grande Crise (manter a calma na queda) e o Pac-Man dos Impostos.' },
+      { who: 'lina', text: 'Como eu entro?' },
+      { who: 'lume', text: 'Clique na moeda com cifrão que flutua sobre a porta, ou ande até ela. Depois dos quatro, você faz o teste final!' },
+    ],
+  },
   complete: {
     title: 'Missão concluída!',
     done: 'Explorar a cidade',

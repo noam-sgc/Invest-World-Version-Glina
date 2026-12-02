@@ -7,12 +7,13 @@ import type { AvatarConfig, EnvId, PlaceId } from '../types';
 import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries';
 import { useNet } from '../net/multiplayer';
 import { decorateSkyline, styleBuilding } from './styles';
-import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
+import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, holoSign, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, SPAWN, doorPosition } from './layout';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
+import { useGame } from '../store/game';
 import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
@@ -37,6 +38,8 @@ interface Props {
   visited?: string[];
   input: React.MutableRefObject<WorldInput>;
   onNear: (place: PlaceId | null) => void;
+  /** clique na moeda: entra no lugar ao chegar à porta */
+  onEnterPlace?: (place: PlaceId) => void;
   paused: boolean;
   lowQuality?: boolean;
   /** destino do próximo passo (farol amarelo) */
@@ -68,13 +71,47 @@ const BSCALE = 1.22;
 const SPEED = 7.5;
 
 /** Persistência da posição entre visitas aos prédios. */
+/** Caminho até uma porta pela calçada da praça (a mesma dos moradores): nada de ficar preso em fonte, bancos ou árvores. */
+const RING_R = 12.3;
+const RING_N = 28;
+const ringPt = (i: number) => new THREE.Vector3(Math.sin((i / RING_N) * Math.PI * 2) * RING_R, 0, Math.cos((i / RING_N) * Math.PI * 2) * RING_R);
+const ringNodeOf = (x: number, z: number) => (Math.round((((Math.atan2(x, z) / (Math.PI * 2)) % 1) + 1) % 1 * RING_N)) % RING_N;
+function planRoute(px: number, pz: number, final: THREE.Vector3): THREE.Vector3[] {
+  if (px > 100 || final.x > 100 || Math.hypot(final.x - px, final.z - pz) < 6) return [final];
+  const a = ringNodeOf(px, pz);
+  const b = ringNodeOf(final.x, final.z);
+  const route: THREE.Vector3[] = [ringPt(a)];
+  const fwd = (b - a + RING_N) % RING_N;
+  const step = fwd <= RING_N / 2 ? 1 : -1;
+  let i = a;
+  while (i !== b) { i = (i + step + RING_N) % RING_N; route.push(ringPt(i)); }
+  route.push(final);
+  return route;
+}
+
+/** Moeda dourada com o cifrão, que flutua sobre a porta onde é preciso entrar. */
+function makeCoinSprite(): THREE.Sprite {
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 128;
+  const c = cv.getContext('2d')!;
+  const g = c.createRadialGradient(50, 46, 8, 64, 64, 60);
+  g.addColorStop(0, '#fff3b0'); g.addColorStop(0.6, '#facc15'); g.addColorStop(1, '#ca8a04');
+  c.fillStyle = g; c.beginPath(); c.arc(64, 64, 58, 0, Math.PI * 2); c.fill();
+  c.lineWidth = 7; c.strokeStyle = '#a16207'; c.stroke();
+  c.fillStyle = '#854d0e'; c.font = 'bold 80px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('$', 64, 70);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthTest: false }));
+  sp.scale.set(2.6, 2.6, 1);
+  sp.renderOrder = 20;
+  return sp;
+}
+
 const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
-export default function World3D({ avatar, name, level, unlocked, lockOf, visited = [], input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
+export default function World3D({ onEnterPlace, avatar, name, level, unlocked, lockOf, visited = [], input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const propsRef = useRef({ avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson });
-  propsRef.current = { avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson };
+  const propsRef = useRef({ onEnterPlace, avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson });
+  propsRef.current = { onEnterPlace, avatar, name, level, unlocked, onNear, paused, beacon, companies, ownedLots, onNearSpot, talkingTo, firstPerson };
   const rigRef = useRef<CharacterRig | null>(null);
   const labelsRef = useRef<Map<string, THREE.Sprite>>(new Map());
   const markersRef = useRef<{ obj: THREE.Object3D; y: number; kind: 'arrow' | 'lock' }[]>([]);
@@ -248,6 +285,13 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       group.position.set(x, 0, z);
       group.scale.setScalar(lm ? BSCALE * 0.82 : BSCALE);
       group.rotation.y = Math.atan2(dx, dz);
+      if (LEAN) {
+        // nome do edifício na fachada, acima da porta
+        const nameSign = holoSign(env.name, env.color, 8, 1.3);
+        nameSign.position.set(0, 3.4, 0.35);
+        nameSign.renderOrder = 5;
+        group.add(nameSign);
+      }
       group.traverse((o) => (o.userData.env = id));
       scene.add(group);
       clickables.push(group);
@@ -454,6 +498,31 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       const [cx0, cz0] = doorPosition('cidade');
       graph.edges.push([district.entryNode + off, central.ringNode(Math.atan2(cx0, cz0))]);
     }
+    // moedas com cifrão flutuando sobre as portas onde é preciso entrar
+    {
+      const COIN_IDS = new Set<string>([...RING_ORDER.filter((e) => e !== 'cidade'), 'portal2', 'escape1', 'escape2', 'escape3', 'escape4']);
+      const ESC_KEY: Record<string, string> = { escape1: 'cambio', escape2: 'impostos', escape3: 'crash', escape4: 'pacman' };
+      for (const d of doors) {
+        if (!COIN_IDS.has(d.id)) continue;
+        const coin = makeCoinSprite();
+        const baseY = d.id.startsWith('escape') ? 6 : d.id === 'portal2' ? 6.2 : 7.2;
+        coin.position.set(d.x + d.dx * 1.2, baseY, d.z + d.dz * 1.2);
+        coin.userData.env = d.id;
+        coin.userData.coin = true;
+        scene.add(coin);
+        clickables.push(coin);
+        animators.push((t) => {
+          const gs = useGame.getState();
+          const show = d.id === 'portal2' ? !gs.journey.part2Entered || !!gs.part2Unlocked
+            : ESC_KEY[d.id] ? !!gs.part2Unlocked && !gs.escape?.[ESC_KEY[d.id]]
+              : !gs.visited.includes(d.id);
+          coin.visible = show;
+          coin.position.y = baseY + Math.sin(t * 2.4 + d.x) * 0.45;
+          const k = 1 + Math.sin(t * 3 + d.z) * 0.08;
+          coin.scale.set(2.6 * k, 2.6 * k, 1);
+        });
+      }
+    }
     const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1);
     clickables.push(...citizens.objects);
 
@@ -521,6 +590,9 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; } };
     }
     let target: THREE.Vector3 | null = null;
+    let route: THREE.Vector3[] = [];
+    let autoEnter: PlaceId | null = null;
+    let walkFinal: THREE.Vector3 | null = null;
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let down: { x: number; y: number; t: number } | null = null;
@@ -561,12 +633,14 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       const shopSpot = hitShop ? district?.shops.find((sh) => sh.id === hitShop) : undefined;
       const citizenPos = hitCitizen ? citizens.positionOf(hitCitizen) : null;
       const hitDoor = hitEnv ? doors.find((dd) => dd.id === hitEnv) : undefined;
+      autoEnter = null;
       if (citizenPos) {
         target = new THREE.Vector3(citizenPos.x + 1.2, 0, citizenPos.y + 1.2);
       } else if (shopSpot) {
         target = new THREE.Vector3(shopSpot.x, 0, shopSpot.z);
       } else if (hitDoor) {
         target = new THREE.Vector3(hitDoor.x + hitDoor.dx * 0.8, 0, hitDoor.z + hitDoor.dz * 0.8);
+        autoEnter = hitB?.object.userData.coin ? hitDoor.id : null;
       } else if (hitEnv === 'arco' && archFront) {
         target = archFront.clone();
       } else {
@@ -694,10 +768,10 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
         }
         if (input.current.walkTo) {
           const d = doors.find((dd) => dd.id === input.current.walkTo);
-          if (d) target = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8);
+          if (d) { const fin = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8); route = planRoute(pl.x, pl.z, fin); target = route.shift() ?? fin; walkFinal = fin; }
           else if (input.current.walkTo === 'cidade' && archFront) target = archFront.clone();
           if (target) {
-            marker.position.set(target.x, 0.06, target.z);
+            marker.position.set((walkFinal ?? target).x, 0.06, (walkFinal ?? target).z);
             marker.visible = true;
           }
           input.current.walkTo = null;
@@ -705,13 +779,15 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       }
       if (mx || mz) {
         target = null;
+        route = [];
+        autoEnter = null;
         marker.visible = false;
       } else if (target) {
         tmp.set(target.x - pl.x, target.z - pl.z);
         const dist = tmp.length();
-        if (dist < 0.3) {
-          target = null;
-          marker.visible = false;
+        if (dist < (route.length ? 0.9 : 0.3)) {
+          if (route.length) target = route.shift()!;
+          else { target = null; walkFinal = null; marker.visible = false; }
         } else {
           mx = tmp.x / dist;
           mz = tmp.y / dist;
@@ -782,6 +858,11 @@ export default function World3D({ avatar, name, level, unlocked, lockOf, visited
       if (near !== lastNear) {
         lastNear = near;
         p.onNear(near);
+      }
+      if (autoEnter && near === autoEnter && !target) {
+        const id = autoEnter;
+        autoEnter = null;
+        p.onEnterPlace?.(id);
       }
       // fachada de empresa ou morador por perto
       let spot: { kind: 'shop' | 'npc'; id: string; name: string } | null = null;

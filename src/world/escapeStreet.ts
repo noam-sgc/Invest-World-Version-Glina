@@ -224,6 +224,7 @@ export function buildEscapeStreet(c: Ctx) {
     const grp = s.make(res.animators);
     grp.position.set(q.x, 0, q.y);
     grp.rotation.y = face(fdx, fdz);
+    { const pl = holoSign(PLACE_MAP[s.id].name, PLACE_MAP[s.id].color, 7.6, 1.2); pl.position.set(0, 3.6, 0.4); pl.renderOrder = 5; grp.add(pl); }
     grp.traverse((o) => (o.userData.env = s.id));
     scene.add(grp);
     res.clickables.push(grp);
