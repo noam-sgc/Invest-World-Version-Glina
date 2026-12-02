@@ -57,7 +57,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['internacional', 'celular', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['internacional', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
