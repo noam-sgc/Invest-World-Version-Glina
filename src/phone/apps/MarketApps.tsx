@@ -351,7 +351,7 @@ export function TesouroApp() {
               Simulação: em 1 ano, com a taxa de hoje, {d.currency ? fxMoney(amount, d.currency) : money(amount)} viraria cerca de <b>{d.currency ? fxMoney(oneYear, d.currency) : money(oneYear)}</b> (antes de impostos). Taxas pós-fixadas mudam com a Selic.
             </div>
             {(d.kind === 'prefixado' || d.kind === 'ipca') && <div className="notice warn small">Títulos prefixados e IPCA+ podem valer menos se vendidos antes do vencimento (marcação a mercado).</div>}
-            {d.currency && <div className="notice warn small">Rende em dólar siliciano: se o dólar siliciano cair frente ao real solario, o valor em SR$ diminui (risco cambial).</div>}
+            {d.currency && <div className="notice warn small">Rende em dólar: se o dólar cair frente ao real, o valor em R$ diminui (risco cambial).</div>}
             <button
               className="btn green"
               onClick={() => {
@@ -435,7 +435,7 @@ export function CambioApp() {
   const nation = currentNation(s);
   const away = nation.name !== homeNationOf(s).name;
   const tie = localTie() as Currency | null;
-  const rate = localRate(); // SR$ por 1 unidade local
+  const rate = localRate(); // R$ por 1 unidade local
   // moedas que dá para comprar aqui: todas menos a própria moeda local
   const list = (Object.keys(s.market.fx) as Currency[]).filter((c) => c !== tie);
   const [curSel, setCur] = useState<Currency>('USD');
@@ -513,7 +513,7 @@ export function CambioApp() {
       </div>
       <div className="card-light small">
         <div className="bold">📦 Impacto no preço de importados</div>
-        Um fone importado dos Estados Unidos custa SD$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Dólar Siliciano subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
+        Um fone importado dos Estados Unidos custa US$ {product} lá. Aqui, pela cotação de compra, ele sai por <b>{money(product * fxAsk(s, 'USD'))}</b>. Se o Dólar americano subir 10%, iria para <b>{money(product * fxAsk(s, 'USD') * 1.1)}</b>. Por isso o câmbio mexe com a inflação!
       </div>
       <div className="card-light small">
         <div className="bold">Seus saldos em outras moedas (fictícios)</div>
@@ -529,7 +529,7 @@ export function CambioApp() {
   );
 }
 
-/** No exterior: trocar moeda local por Real Solario (a moeda de casa) também é câmbio. */
+/** No exterior: trocar moeda local por Real (a moeda de casa) também é câmbio. */
 function HomeCurrency() {
   const cash = useGame((s) => s.cash);
   const homeCash = useGame((s) => s.homeCash ?? 0);
@@ -539,7 +539,7 @@ function HomeCurrency() {
   const [amt, setAmt] = useState(() => fromLocal(200));
   const rate = localRate();
   const sym = localSymbol();
-  const hr = nationRate({ market: marketFx, day }, hn); // SR$ por 1 unidade da moeda da casa
+  const hr = nationRate({ market: marketFx, day }, hn); // R$ por 1 unidade da moeda da casa
   const perHome = hr / rate; // unidades locais por 1 unidade da casa
   return (
     <section className="card-light col" aria-label="Moeda da casa">

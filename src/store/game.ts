@@ -101,7 +101,7 @@ export interface GameState {
   homeNation?: string;
   /** atividades dos países concluídas (id → escolheu a melhor opção?) */
   countryDone?: Record<string, boolean>;
-  /** cotação travada da moeda da casa (SR$ por 1 unidade local): definida ao chegar na cidade, não oscila durante a estadia */
+  /** cotação travada da moeda da casa (R$ por 1 unidade local): definida ao chegar na cidade, não oscila durante a estadia */
   homeRate?: number;
   /** passos da trilha do Lume no celular já concluídos */
   guideDone?: string[];
@@ -124,7 +124,7 @@ export interface GameState {
   learned: LearnedFact[];
   /** terrenos comprados na cidade */
   ownedLots?: { id: string; price: number; boughtDay: number }[];
-  /** Real Solario (SR$) guardado em espécie enquanto você está no exterior */
+  /** Real (R$) guardado em espécie enquanto você está no exterior */
   homeCash?: number;
   /** tutorial animado da cidade já visto nesta jornada */
   tutorialDone?: boolean;
@@ -155,6 +155,8 @@ export interface GameState {
   part2Unlocked?: boolean;
   /** conversas do Lume e da Lina já vistas (para não repetir) */
   dlgSeen?: string[];
+  /** total ganho nos jogos e atividades (contador do topo; fica para o simulador de investimentos) */
+  earned?: number;
   scenarioDecisions: { id: string; choice: string; day: number }[];
   securityAnswers: Record<string, boolean>;
   lumeChat: ChatMessage[];
@@ -362,7 +364,7 @@ export const priceBRL = (s: Pick<GameState, 'market'>, assetId: string) => {
 };
 
 /**
- * Cotação do dia da moeda local de um país (quantos SR$ vale 1 unidade).
+ * Cotação do dia da moeda local de um país (quantos R$ vale 1 unidade).
  * Moedas que acompanham uma moeda internacional usam a cotação do mercado; as outras oscilam sozinhas.
  */
 /** preço de referência e custo dos produtos seguem a economia da nação (renda × custo de vida) */
@@ -378,7 +380,7 @@ export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: Count
 }
 
 export function nationRate(s: Pick<GameState, 'market' | 'day'>, nation: { sym: string; base: number; tie?: 'USD' | 'EUR' | 'GBP' | 'JPY'; name: string }): number {
-  if (nation.sym === 'SR$') return 1;
+  if (nation.sym === 'R$') return 1;
   if (nation.tie) return s.market.fx[nation.tie] ?? nation.base;
   const seed = nation.name.length * 1.7 + nation.name.charCodeAt(0) / 20;
   const d = s.day;
@@ -396,7 +398,7 @@ export function companyValuation(c: Company) {
   return Math.max(100, c.cash + goods + point + Math.max(0, avgProfit) * 45);
 }
 
-/** Quanto vale 1 unidade da moeda da cota em SR$ (1 para cotas na moeda interna). */
+/** Quanto vale 1 unidade da moeda da cota em R$ (1 para cotas na moeda interna). */
 export function cotaFx(s: GameState, h: CotaHolding): number {
   const cur = h.currency ?? s.cotaMarket.find((l) => l.id === h.companyId)?.currency;
   return cur ? s.market.fx[cur] : 1;
@@ -462,6 +464,7 @@ export interface GameActions {
   markApp: (id: string) => void;
   unlockPart2: () => void;
   markDlg: (id: string) => void;
+  earnGame: (n: number) => void;
   markSimulator: (id: string) => void;
   tx: (description: string, amount: number, category: TxCategory) => void;
   buyItem: (itemId: string, store: string, price: number, essential: boolean, cheapest: boolean) => Result;
@@ -478,7 +481,7 @@ export interface GameActions {
   /** edita um produto: nome, custo do fornecedor e preço de referência do mercado */
   updateProduct: (productId: string, patch: { name?: string; baseCost?: number; refPrice?: number }) => Result;
   buyLot: (id: string) => Result;
-  /** no exterior: troca moeda local por SR$ (true) ou SR$ por moeda local (false); valor em SR$ internos */
+  /** no exterior: troca moeda local por R$ (true) ou R$ por moeda local (false); valor em R$ internos */
   exchangeHome: (buy: boolean, amount: number) => Result;
   /** compra um importado pagando com a moeda local (com câmbio) ou com saldo na moeda de origem (sem câmbio) */
   buyImported: (name: string, currency: Currency, price: number, payWith: 'local' | 'fx') => Result;
@@ -556,7 +559,7 @@ export const useGame = create<GameState & GameActions>()(
         const home = homeNationOf(s);
         if (currentNation(s).name === home.name) return fail('Aqui a moeda local já é a da sua casa.');
         if (amount <= 0) return fail('Escolha um valor.');
-        const hr = nationRate(s, home); // SR$ por 1 unidade da moeda da casa
+        const hr = nationRate(s, home); // R$ por 1 unidade da moeda da casa
         const homeFmt = (v: number) => `${home.sym} ${(v / hr).toFixed(2)}`;
         if (buy) {
           if (s.cash < amount) return fail('Saldo insuficiente.');
@@ -644,7 +647,7 @@ export const useGame = create<GameState & GameActions>()(
         const nation = nationOfCity(city);
         const country = nation.theme;
         if (nation.name === homeNationOf({ country: s.country, homeNation: s.homeNation, homeCountry: s.homeCountry }).name && (s.homeCash ?? 0) > 0) {
-          // de volta para casa: o SR$ guardado volta a ser dinheiro comum
+          // de volta para casa: o R$ guardado volta a ser dinheiro comum
           set({ cash: s.cash + (s.homeCash ?? 0), homeCash: 0 });
         }
         // a primeira cidade escolhida define a nação de casa
@@ -717,6 +720,7 @@ export const useGame = create<GameState & GameActions>()(
         if (get().visited.includes(id)) return;
         set((s) => ({ visited: [...s.visited, id], xp: s.xp + 10 }));
       },
+      earnGame: (n) => set((s) => ({ cash: s.cash + n, earned: (s.earned ?? 0) + n })),
       markDlg: (id) => set((s) => ((s.dlgSeen ?? []).includes(id) ? s : { dlgSeen: [...(s.dlgSeen ?? []), id] })),
       unlockPart2: () => set((s) => (s.part2Unlocked ? s : { part2Unlocked: true, xp: s.xp + 100 })),
       markApp: (id) => {
@@ -903,7 +907,7 @@ export const useGame = create<GameState & GameActions>()(
           const got = amount * fxBid(s, from);
           set({ cash: s.cash + got, fxBalance: { ...s.fxBalance, [from]: s.fxBalance[from] - amount } });
           get().tx(`Câmbio: vendeu ${amount.toFixed(2)} ${CURRENCY_SYMBOL[from]} a ${fxBid(s, from).toFixed(4)}`, got, 'cambio');
-          return ok(`Você recebeu SR$ ${money(got)}.`);
+          return ok(`Você recebeu R$ ${money(got)}.`);
         }
         // moeda estrangeira -> moeda estrangeira (passa pelo real, paga spread duas vezes)
         const f = from as Currency;

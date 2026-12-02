@@ -465,15 +465,15 @@ const PROFILE_QS = [
 ] as const;
 
 const OPTIONS = [
-  { id: 'reais', label: '☀️ Renda fixa em Real Solario (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
-  { id: 'etf', label: '💠 ETF 500 Gigantes Estados Unidos (em dólar siliciano)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
-  { id: 'tbond', label: '💠 Título do Tesouro dos Estados Unidos (em dólar siliciano)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
+  { id: 'reais', label: '☀️ Renda fixa em Real (Tesouro Selic)', ret: { base: 0.1, usdUp: 0.1, usdDown: 0.1, crash: 0.1 } },
+  { id: 'etf', label: '💠 ETF 500 Gigantes Estados Unidos (em dólar)', ret: { base: 0.08, usdUp: 0.08 + 0.15, usdDown: 0.08 - 0.12, crash: -0.2 } },
+  { id: 'tbond', label: '💠 Título do Tesouro dos Estados Unidos (em dólar)', ret: { base: 0.045, usdUp: 0.045 + 0.15, usdDown: 0.045 - 0.12, crash: 0.05 } },
   { id: 'cota', label: '🪙 Cotas da Mundo Tech', ret: { base: 0.15, usdUp: 0.15, usdDown: 0.15, crash: -0.45 } },
 ];
 const SCENARIOS = [
   { id: 'base', label: '😐 Ano normal' },
-  { id: 'usdUp', label: '💵 Dólar Siliciano sobe 15%' },
-  { id: 'usdDown', label: '💵 Dólar Siliciano cai 12%' },
+  { id: 'usdUp', label: '💵 Dólar americano sobe 15%' },
+  { id: 'usdDown', label: '💵 Dólar americano cai 12%' },
   { id: 'crash', label: '📉 Crise global' },
 ] as const;
 
@@ -515,8 +515,8 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
       </div>
       {profile && (
         <div className="card-light col">
-          <div className="bold">💱 Passo 1: converter para dólar siliciano</div>
-          <div className="small">Investimentos nos Estados Unidos pedem dólares silicianos. Cotação de compra hoje: <b>{fxAsk(s, 'USD').toFixed(3)}</b> (já com spread).</div>
+          <div className="bold">💱 Passo 1: converter para dólar</div>
+          <div className="small">Investimentos nos Estados Unidos pedem dólares. Cotação de compra hoje: <b>{fxAsk(s, 'USD').toFixed(3)}</b> (já com spread).</div>
           {!converted ? (
             <button
               className="btn"
@@ -526,10 +526,10 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
                 if (r.ok) setConverted(true);
               }}
             >
-              Converter {localSymbol()} 1.000 em dólares silicianos fictícios
+              Converter {localSymbol()} 1.000 em dólares fictícios
             </button>
           ) : (
-            <div className="notice ok small">Feito! Você tem SD$ {s.fxBalance.USD.toFixed(2)}. Note o custo do spread: na volta, você receberia um pouco menos mesmo sem variação.</div>
+            <div className="notice ok small">Feito! Você tem US$ {s.fxBalance.USD.toFixed(2)}. Note o custo do spread: na volta, você receberia um pouco menos mesmo sem variação.</div>
           )}
         </div>
       )}
@@ -552,7 +552,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
           ))}
           <MultiLine series={[{ data: series, color: '#2563eb' }, { data: SCENARIOS.map(() => amount), color: '#94a3b8' }]} height={70} />
           <div className="notice info small">
-            Repare: o dólar siliciano alto ajuda a parte internacional e o dólar siliciano baixo atrapalha (<b>risco cambial</b>); a crise derruba ações e cotas; a renda fixa estabiliza. Misturar moedas e
+            Repare: o dólar alto ajuda a parte internacional e o dólar baixo atrapalha (<b>risco cambial</b>); a crise derruba ações e cotas; a renda fixa estabiliza. Misturar moedas e
             ativos <b>diversifica</b> — reduz o impacto de um único cenário, sem garantir ganhos. Custos, impostos e obrigações de declaração também existem.{' '}
             <button className="btn xs light" onClick={() => setShowModal(true)}>Caminhos e custos</button>
           </div>
@@ -571,7 +571,7 @@ export function StepInternational({ onNext }: { onNext: () => void }) {
       {showModal && (
         <Modal title="De Brasil para o mundo: caminhos" onClose={() => setShowModal(false)}>
           <div className="small col">
-            <div>☀️ <b>RSDRs</b> (DRs do Brasil): recibos na B3 — Bolsa do Brasil, em SR$, que representam ações estrangeiras.</div>
+            <div>☀️ <b>RSDRs</b> (DRs do Brasil): recibos na B3 — Bolsa do Brasil, em R$, que representam ações estrangeiras.</div>
             <div>🧺 <b>ETFs solarenses de índices internacionais</b>: compra-se no Brasil, em reais.</div>
             <div>🏦 <b>Conta em corretora no exterior</b>: compra direta de ações, ETFs e títulos; exige câmbio.</div>
             <div>✅ Use apenas <b>instituições habilitadas</b>; confira custos de câmbio (spread, impostos), corretagem e taxas.</div>

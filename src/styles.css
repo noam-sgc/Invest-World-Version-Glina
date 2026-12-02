@@ -1100,3 +1100,25 @@ html[data-device="phone"] .duo-card { padding: 12px 12px 10px; }
 .bn-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:min(300px,86vw)}
 .bn-cell{aspect-ratio:1;border:1px solid #38598b;border-radius:6px;background:#12306b;color:#9fb6e6;font-size:15px;cursor:pointer;padding:0}
 .bn-cell small{font-size:9px;opacity:.6}.bn-cell.mine{background:#1d4ed8}.bn-cell.hit{background:#15803d}.bn-cell.lost{background:#7f1d1d}.bn-cell.water{background:#0e4f6b}
+.cw-grid{display:grid;gap:2px;justify-content:start}.cw-blank{width:30px;height:30px}
+.cw-cell{position:relative;width:30px;height:30px;background:#fff;border:1px solid #64748b;border-radius:3px}
+.cw-cell sup{position:absolute;top:0;left:2px;font-size:8px;color:#334155}
+.cw-cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-weight:800;font-size:15px;color:#0f172a;text-transform:uppercase;padding:6px 0 0}
+.cw-cell.ok{background:#bbf7d0}.cw-cell.bad{background:#fecaca}
+.tt-col{flex:1;min-height:200px;border:3px dashed;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;display:flex;flex-direction:column;gap:6px;padding:8px;cursor:pointer;align-items:stretch}
+.tt-stack{display:flex;flex-direction:column-reverse;gap:3px;margin-top:auto}.tt-block{border-radius:6px;padding:4px 6px;font-size:11px;color:#fff;text-align:left}
+.tt-current{background:#fde68a;color:#78350f;border-radius:10px;padding:10px;font-weight:700;text-align:center}
+.phone-mock{background:none;border:0;cursor:pointer;color:inherit;text-align:center}
+.phone-mock-frame{width:120px;height:200px;margin:0 auto;border:5px solid #0f172a;border-radius:20px;background:#0f172a;padding:6px}
+.phone-mock-screen{height:100%;border-radius:12px;background:linear-gradient(#2563eb,#7c3aed);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.phone-mock-open{max-width:300px;margin:0 auto;border:6px solid #0f172a;border-radius:24px;padding:14px;background:linear-gradient(#1e3a8a,#312e81);color:#fff}
+.arcade{background:#050510;border:3px solid #7c3aed;border-radius:12px;padding:10px;color:#a5f3fc;font-family:ui-monospace,monospace}
+.arcade-title{color:#facc15;letter-spacing:1px;font-weight:800}.arcade-cab{font-size:48px}
+.arcade-cv{max-width:100%;image-rendering:pixelated;border:2px solid #4c1d95}
+.foto-ponto{width:100%;max-width:420px;aspect-ratio:4/3;border:4px solid #fbbf24;border-radius:12px;overflow:hidden;background:#1e293b;cursor:pointer;padding:0}
+.foto-ponto img{width:100%;height:100%;object-fit:cover}.foto-fallback{padding:30px;color:#fff;font-size:22px}
+.tax-table{border-collapse:collapse;width:100%;font-size:13px}.tax-table th,.tax-table td{border:1px solid #64748b;padding:6px 8px;text-align:left}.tax-table th{background:#1e3a8a;color:#fff}
+.earn-chip{white-space:nowrap}
+.conv-panel{position:fixed;top:70px;right:10px;z-index:60;width:230px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#0f1f4d;border:2px solid #fbbf24;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.conv-out{font-size:15px}
+.game-tile.locked{opacity:.55;filter:grayscale(.6);cursor:not-allowed}

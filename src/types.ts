@@ -62,7 +62,7 @@ export interface Transaction {
   id: string;
   day: number;
   description: string;
-  amount: number; // positivo = entrada, negativo = saída (em SR$)
+  amount: number; // positivo = entrada, negativo = saída (em R$)
   category: TxCategory;
 }
 
@@ -87,7 +87,7 @@ export interface AssetDef {
 
 export interface Position {
   qty: number;
-  avgPrice: number; // em SR$
+  avgPrice: number; // em R$
 }
 
 export type FixedIncomeKind = 'selic' | 'prefixado' | 'ipca' | 'cdb' | 'lci' | 'lca' | 'poupanca' | 'tbond';
@@ -230,7 +230,7 @@ export interface CompanyIpo {
   price: number;
   history: number[];
   listedDay: number;
-  /** moeda em que as ações são cotadas (padrão: moeda interna SR$); preço, histórico e valores ficam nessa moeda */
+  /** moeda em que as ações são cotadas (padrão: moeda interna R$); preço, histórico e valores ficam nessa moeda */
   currency?: Currency;
   raised: number; // valor arrecadado na oferta
   feesPaid: number; // taxas pagas à Bolsa e ao coordenador

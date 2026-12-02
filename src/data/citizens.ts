@@ -16,7 +16,7 @@ export interface Citizen {
   avatar: AvatarConfig;
   profile: CitizenProfile;
   strategy: string;
-  cash: number; // dinheiro e renda fixa (SR$)
+  cash: number; // dinheiro e renda fixa (R$)
   fixedIncome: number;
   holdings: { assetId: string; qty: number }[]; // ações, ETFs, FIIs, RSDRs
   cotas: { companyId: string; qty: number }[]; // cotas tokenizadas (Mercado de Cotas)
@@ -141,7 +141,7 @@ export const CITIZENS: Citizen[] = [
     holdings: [{ assetId: 'ROBO', qty: 20 }, { assetId: 'KAZE', qty: 15 }, { assetId: 'ASIA', qty: 5 }, { assetId: 'NUVM34', qty: 10 }],
     cotas: [{ companyId: 'pixelgames', qty: 10 }],
     owns: [],
-    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na B3 — Bolsa do Brasil.', 'Quando o Iene Zefírio sobe, minhas ações do Japão valem mais em SR$.', 'Diversificar entre países reduz riscos concentrados.'],
+    lines: ['Um RSDR é o jeito de comprar empresa de fora aqui na B3 — Bolsa do Brasil.', 'Quando o Iene sobe, minhas ações do Japão valem mais em R$.', 'Diversificar entre países reduz riscos concentrados.'],
   },
   {
     id: 'lu',
@@ -169,7 +169,7 @@ export const CITIZENS: Citizen[] = [
     holdings: [{ assetId: 'ENRG3', qty: 60 }, { assetId: 'AGRO3', qty: 40 }, { assetId: 'MINR3', qty: 30 }, { assetId: 'SAUD3', qty: 25 }],
     cotas: [{ companyId: 'mundotech', qty: 8 }],
     owns: [],
-    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar Siliciano alto ajuda quem exporta, como a SLC Agrisol.', 'Nunca coloque todos os ovos na mesma cesta!'],
+    lines: ['Notícia boa sobe o preço; ruim derruba. Mas nem toda queda é motivo para vender.', 'Dólar americano alto ajuda quem exporta, como a SLC Agrisol.', 'Nunca coloque todos os ovos na mesma cesta!'],
   },
   {
     id: 'clara',

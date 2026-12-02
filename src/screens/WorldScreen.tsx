@@ -36,6 +36,7 @@ import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
 import { LEAN } from '../edition';
+import EarnBar from '../games/EarnBar';
 import { applyLandmarks, CITY_LANDMARKS } from '../data/landmarks';
 import type { WorldInput } from '../world/World3D';
 import Phone from '../phone/Phone';
@@ -427,6 +428,7 @@ export default function WorldScreen() {
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>
           {clockBadge && <span className="lbl tiny" style={{ opacity: 0.85 }}> · {clockBadge}</span>}
         </div>
+        {LEAN && <EarnBar />}
         <div className="hud-money">
           <span className="coin">$</span>
           <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace(/^\S+ /, '')}</button>

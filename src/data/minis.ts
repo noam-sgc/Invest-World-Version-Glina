@@ -59,7 +59,7 @@ export const MINIS: Record<string, Mini> = {
       'Toda troca tem spread: você compra um pouquinho mais caro e vende um pouquinho mais barato. Trocar ida e volta custa duas vezes.',
       'Se a moeda estrangeira sobe, o que você tem nela vale mais na sua moeda (e vice-versa): é o risco cambial.',
     ],
-    example: 'Se 1 Dólar Siliciano custa 5 na sua moeda, 100 da sua moeda compram cerca de 20 (menos o spread).',
+    example: 'Se 1 Dólar americano custa 5 na sua moeda, 100 da sua moeda compram cerca de 20 (menos o spread).',
   },
   internacional: {
     id: 'internacional',

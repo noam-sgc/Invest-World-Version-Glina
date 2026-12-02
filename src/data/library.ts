@@ -52,7 +52,7 @@ const BASE_TOPICS: Topic[] = [
       'Receita é todo dinheiro que entra (mesada, salário, vendas). Despesa é todo dinheiro que sai (contas, compras). O orçamento é o plano que organiza receitas e despesas para que você não gaste mais do que ganha. Despesas podem ser fixas (aluguel, internet) ou variáveis (lazer, lanches).',
     analogy: 'O orçamento é o mapa da sua viagem financeira: sem ele, você pode ficar sem combustível no meio do caminho.',
     illustration: ['⬆️ receitas', '⬇️ despesas fixas', '⬇️ despesas variáveis', '🐷 sobra = poupança'],
-    situation: 'Você recebe SR$ 1.500 por mês. Aluguel custa 600, alimentação 400 e lazer 300. Quanto sobra para guardar? (Resposta: SR$ 200.)',
+    situation: 'Você recebe R$ 1.500 por mês. Aluguel custa 600, alimentação 400 e lazer 300. Quanto sobra para guardar? (Resposta: R$ 200.)',
     question: { q: 'Qual destes itens é uma despesa FIXA?', options: ['Ir ao cinema', 'Aluguel mensal', 'Comprar um lanche', 'Presente de aniversário'], answer: 1, explanation: 'Despesas fixas se repetem com valor parecido todo mês, como aluguel e internet.' },
   },
   {
@@ -63,7 +63,7 @@ const BASE_TOPICS: Topic[] = [
       'Consumo consciente é perguntar antes de comprar: "eu preciso disso? existe opção mais barata? cabe no orçamento?". Separar gastos necessários de supérfluos ajuda a poupar. Uma meta financeira tem nome, valor e prazo. A reserva de emergência é um dinheiro guardado para imprevistos, como um conserto ou uma doença.',
     analogy: 'Poupar é como plantar uma semente: um pouco por vez, com paciência, ela vira uma árvore que te protege nos dias de sol forte.',
     illustration: ['🛒 preciso?', '🔍 comparar', '🐷 guardar', '🎯 meta atingida'],
-    situation: 'Você quer um fone de SR$ 240. Guardando SR$ 40 por semana, em quantas semanas chega lá? (6 semanas.) Comparando lojas, encontrou por 199: agora são 5.',
+    situation: 'Você quer um fone de R$ 240. Guardando R$ 40 por semana, em quantas semanas chega lá? (6 semanas.) Comparando lojas, encontrou por 199: agora são 5.',
     question: { q: 'Para que serve a reserva de emergência?', options: ['Comprar o que estiver em promoção', 'Cobrir imprevistos sem precisar se endividar', 'Investir em ações arriscadas', 'Pagar o lazer do fim de semana'], answer: 1, explanation: 'A reserva protege você de imprevistos e costuma ficar em aplicações seguras e com liquidez.' },
   },
   {
@@ -73,8 +73,8 @@ const BASE_TOPICS: Topic[] = [
     explanation:
       'Inflação é o aumento geral dos preços: com o tempo, o mesmo dinheiro compra menos (perda de poder de compra). Juros são o "preço do dinheiro no tempo": quem empresta recebe juros; quem pega emprestado paga. Juros simples incidem só sobre o valor inicial; juros compostos incidem sobre o valor inicial + juros já acumulados ("juros sobre juros"). A Selic é a taxa básica de juros definida pelo Banco Central; ela influencia todas as outras taxas e é usada para controlar a inflação.',
     analogy: 'Juros compostos são como uma bola de neve descendo a montanha: quanto mais rola, mais neve junta e mais rápido cresce.',
-    illustration: ['🛒 hoje: SR$ 100', '📈 inflação 10%', '🛒 ano que vem: SR$ 110', '❄️ juros compostos = bola de neve'],
-    situation: 'SR$ 1.000 a 10% ao ano por 3 anos: juros simples = SR$ 1.300; juros compostos = SR$ 1.331. A diferença cresce muito com o tempo.',
+    illustration: ['🛒 hoje: R$ 100', '📈 inflação 10%', '🛒 ano que vem: R$ 110', '❄️ juros compostos = bola de neve'],
+    situation: 'R$ 1.000 a 10% ao ano por 3 anos: juros simples = R$ 1.300; juros compostos = R$ 1.331. A diferença cresce muito com o tempo.',
     question: { q: 'Se a inflação foi de 6% no ano e seu dinheiro rendeu 4%, o que aconteceu?', options: ['Você ganhou poder de compra', 'Você perdeu poder de compra', 'Nada mudou', 'A Selic caiu para zero'], answer: 1, explanation: 'Seu dinheiro cresceu menos que os preços, então compra menos coisas do que antes.' },
   },
   // ---------------- Módulo 2 — Renda fixa ----------------
@@ -97,7 +97,7 @@ const BASE_TOPICS: Topic[] = [
       'Títulos públicos (como o Tesouro Direto) são empréstimos ao governo. CDB é um empréstimo a um banco. LCI e LCA também são emitidas por bancos, mas o dinheiro financia os setores imobiliário (LCI) e agrícola (LCA) e, na regra real solarense, para pessoas físicas costumam ser isentas de Imposto de Renda. CDB, LCI e LCA contam com a garantia do FGC até certo limite. No jogo, todos são fictícios.',
     analogy: 'É como escolher para quem emprestar: para a prefeitura da cidade (governo), para o banco da praça (CDB) ou para o banco que financia casas e fazendas (LCI/LCA).',
     illustration: ['🏛️ Tesouro → governo', '🏦 CDB → banco', '🏠 LCI → imóveis', '🚜 LCA → agro'],
-    situation: 'Você tem SR$ 1.000 e pode precisar do dinheiro em 1 mês. Uma LCI com carência de 90 dias serve? (Não: o dinheiro ficaria preso.)',
+    situation: 'Você tem R$ 1.000 e pode precisar do dinheiro em 1 mês. Uma LCI com carência de 90 dias serve? (Não: o dinheiro ficaria preso.)',
     question: { q: 'Quem é o "devedor" quando você compra um título do Tesouro?', options: ['Uma empresa de tecnologia', 'O governo', 'Você mesmo', 'A bolsa de valores'], answer: 1, explanation: 'Títulos públicos são dívidas do governo com quem os compra.' },
   },
   {
@@ -142,7 +142,7 @@ const BASE_TOPICS: Topic[] = [
       'Uma ação é uma pequena parte do capital de uma empresa. Quem tem ações se torna sócio e participa dos resultados: se a empresa cresce, a ação pode valorizar; se vai mal, pode desvalorizar. Dividendos são parte do lucro distribuída aos acionistas. Ganhos passados não garantem ganhos futuros, e é possível perder parte do dinheiro investido.',
     analogy: 'Ter uma ação é como ter uma fatia de uma pizza-empresa: se a pizzaria vende muito, sua fatia vale mais e ainda pode render "pedaços extras" (dividendos).',
     illustration: ['🍕 empresa', '🔪 dividida em ações', '🧑 você tem fatias', '💸 dividendos'],
-    situation: 'Você tem 10 ações da Petrosolar a SR$ 34. Se ela pagar SR$ 0,50 por ação em dividendos, quanto você recebe? (SR$ 5.)',
+    situation: 'Você tem 10 ações da Petrosolar a R$ 34. Se ela pagar R$ 0,50 por ação em dividendos, quanto você recebe? (R$ 5.)',
     question: { q: 'Dividendos são…', options: ['Uma taxa que o investidor paga', 'Parte do lucro distribuída aos acionistas', 'O preço da ação', 'Um tipo de empréstimo'], answer: 1, explanation: 'Quando a empresa lucra, pode distribuir parte do lucro aos sócios.' },
   },
   {
@@ -186,8 +186,8 @@ const BASE_TOPICS: Topic[] = [
     explanation:
       'O preço de venda precisa cobrir o custo do produto, as despesas da empresa e ainda gerar lucro — mas não pode ser tão alto que ninguém compre. Preço muito baixo vende muito mas pode dar prejuízo; preço muito alto lucra por unidade mas vende pouco. A margem é a diferença entre preço e custo.',
     analogy: 'Definir preço é como afinar um violão: nem frouxo demais, nem esticado demais.',
-    illustration: ['💲 custo SR$ 4', '🏷️ preço SR$ 10', '➕ margem SR$ 6', '👥 clientes reagem'],
-    situation: 'Seu brigadeiro custa SR$ 1,50 para fazer. Se vender por SR$ 1,40 e vender 100, você tem lucro ou prejuízo? (Prejuízo de SR$ 10.)',
+    illustration: ['💲 custo R$ 4', '🏷️ preço R$ 10', '➕ margem R$ 6', '👥 clientes reagem'],
+    situation: 'Seu brigadeiro custa R$ 1,50 para fazer. Se vender por R$ 1,40 e vender 100, você tem lucro ou prejuízo? (Prejuízo de R$ 10.)',
     question: { q: 'Se o preço de venda for MENOR que o custo, a empresa…', options: ['Tem lucro garantido', 'Tem prejuízo em cada venda', 'Não paga impostos', 'Vende menos'], answer: 1, explanation: 'Vender abaixo do custo gera prejuízo em cada unidade vendida.' },
   },
   {
@@ -198,7 +198,7 @@ const BASE_TOPICS: Topic[] = [
       'Receita é o total das vendas. Custos variáveis mudam com a quantidade vendida (ingredientes, mercadorias). Despesas fixas existem mesmo sem vender (aluguel). Lucro = receita − custos − despesas; se der negativo, é prejuízo. Capital de giro é o dinheiro que mantém a empresa funcionando no dia a dia (comprar estoque, pagar contas). Reinvestir o lucro pode financiar melhorias e expansão.',
     analogy: 'Capital de giro é o combustível do carro-empresa: mesmo um carro ótimo para se o tanque esvaziar.',
     illustration: ['💰 receita', '➖ custos', '➖ despesas', '🟰 lucro ou prejuízo'],
-    situation: 'Sua loja vendeu SR$ 500 no dia, gastou SR$ 200 em mercadoria e SR$ 80 de aluguel. Lucro = SR$ 220.',
+    situation: 'Sua loja vendeu R$ 500 no dia, gastou R$ 200 em mercadoria e R$ 80 de aluguel. Lucro = R$ 220.',
     question: { q: 'Lucro é…', options: ['Tudo o que a empresa vendeu', 'Receita menos custos e despesas', 'O dinheiro do caixa no início', 'O preço de um produto'], answer: 1, explanation: 'O lucro é o que sobra depois de pagar custos e despesas.' },
   },
   {
@@ -221,7 +221,7 @@ const BASE_TOPICS: Topic[] = [
       'Cota é uma parte de um conjunto. Em uma empresa limitada (Ltda), o capital é dividido em cotas: se ela tem 100 cotas, cada uma representa 1% do capital e dá direito à parte proporcional dos lucros (e das perdas). Os donos das cotas são os sócios, registrados no contrato social. Fundos de investimento também são divididos em cotas. Quem compra cotas passa a participar proporcionalmente dos resultados — tanto ganhos quanto perdas.',
     analogy: 'Uma cota é uma fatia de bolo: o bolo inteiro é a empresa; cada fatia é igual; quem tem mais fatias tem mais bolo.',
     illustration: ['🎂 empresa = 100 cotas', '🍰 1 cota = 1%', '👤 dono: 60 cotas', '🛒 mercado: 40 cotas'],
-    situation: 'Mundo Tech: 100 cotas a SR$ 10. Dono mantém 60 e oferece 40. Você compra 10 → passa a representar 10%. Restam 30 disponíveis.',
+    situation: 'Mundo Tech: 100 cotas a R$ 10. Dono mantém 60 e oferece 40. Você compra 10 → passa a representar 10%. Restam 30 disponíveis.',
     question: { q: 'Uma empresa dividida em 100 cotas. Quem tem 25 cotas possui…', options: ['2,5%', '25%', '75%', '100%'], answer: 1, explanation: 'Cada cota é 1% de 100; 25 cotas = 25%.' },
   },
   {
@@ -296,22 +296,22 @@ const BASE_TOPICS: Topic[] = [
     title: 'Moedas internacionais',
     icon: '🌍',
     explanation:
-      'Cada país (ou grupo de países) tem sua moeda: real (Brasil), dólar siliciano (Estados Unidos), euro valoriano (zona do euro valoriano), libra boreal (Reino Unido), iene zefírio (Japão). O dólar siliciano é muito usado no comércio internacional. O valor de uma moeda em relação a outra muda todos os dias, dependendo de juros, inflação, comércio e confiança na economia.',
+      'Cada país (ou grupo de países) tem sua moeda: real (Brasil), dólar (Estados Unidos), euro (zona do euro), libra (Reino Unido), iene (Japão). O dólar é muito usado no comércio internacional. O valor de uma moeda em relação a outra muda todos os dias, dependendo de juros, inflação, comércio e confiança na economia.',
     analogy: 'Moedas são como idiomas do dinheiro: para comprar algo em outro país, você precisa "traduzir" seu dinheiro.',
-    illustration: ['☀️ real', '💠 dólar siliciano', '🏛️ euro valoriano', '❄️ libra boreal', '🌬️ iene zefírio'],
+    illustration: ['☀️ real', '💠 dólar', '🏛️ euro', '❄️ libra', '🌬️ iene'],
     situation: 'No Centro de Câmbio, veja as cotações fictícias variarem ao longo dos dias.',
-    question: { q: 'Por que o valor do dólar siliciano em reais solarios muda?', options: ['Porque é sorteado', 'Por fatores como juros, inflação, comércio e confiança', 'Porque o jogador decide', 'Ele nunca muda'], answer: 1, explanation: 'O câmbio reflete muitos fatores econômicos e as expectativas das pessoas.' },
+    question: { q: 'Por que o valor do dólar em reais muda?', options: ['Porque é sorteado', 'Por fatores como juros, inflação, comércio e confiança', 'Porque o jogador decide', 'Ele nunca muda'], answer: 1, explanation: 'O câmbio reflete muitos fatores econômicos e as expectativas das pessoas.' },
   },
   {
     id: 'cambio-conversao',
     title: 'Câmbio, cotação e conversão',
     icon: '💱',
     explanation:
-      'Câmbio é a troca de uma moeda por outra. Cotação é o preço de uma moeda em outra (ex.: 1 dólar siliciano = 5,10 reais solarios). Para converter: reais ÷ cotação = dólares silicianos. Quando o dólar siliciano sobe em relação ao real solario, dizemos que o real se desvalorizou: produtos importados ficam mais caros e exportadores ganham mais em reais solarios.',
-    analogy: 'A cotação é como a "taxa de tradução": quanto mais caro o dólar siliciano, mais reais você precisa para "dizer" a mesma coisa.',
-    illustration: ['SR$ 510', '➗ 5,10', '🟰 SD$ 100', '📈 dólar siliciano sobe → importados mais caros'],
-    situation: 'Com o dólar siliciano a 5,10, um fone de SD$ 50 custa SR$ 255. Se o dólar siliciano subir para 5,60, passa a custar SR$ 280.',
-    question: { q: 'Se o dólar siliciano sobe em relação ao real solario, um produto importado…', options: ['Fica mais barato', 'Fica mais caro em reais solarios', 'Não muda', 'Deixa de existir'], answer: 1, explanation: 'É preciso mais reais para pagar os mesmos dólares silicianos.' },
+      'Câmbio é a troca de uma moeda por outra. Cotação é o preço de uma moeda em outra (ex.: 1 dólar = 5,10 reais). Para converter: reais ÷ cotação = dólares. Quando o dólar sobe em relação ao real, dizemos que o real se desvalorizou: produtos importados ficam mais caros e exportadores ganham mais em reais.',
+    analogy: 'A cotação é como a "taxa de tradução": quanto mais caro o dólar, mais reais você precisa para "dizer" a mesma coisa.',
+    illustration: ['R$ 510', '➗ 5,10', '🟰 US$ 100', '📈 dólar sobe → importados mais caros'],
+    situation: 'Com o dólar a 5,10, um fone de US$ 50 custa R$ 255. Se o dólar subir para 5,60, passa a custar R$ 280.',
+    question: { q: 'Se o dólar sobe em relação ao real, um produto importado…', options: ['Fica mais barato', 'Fica mais caro em reais', 'Não muda', 'Deixa de existir'], answer: 1, explanation: 'É preciso mais reais para pagar os mesmos dólares.' },
   },
   {
     id: 'spread-custos',
@@ -321,7 +321,7 @@ const BASE_TOPICS: Topic[] = [
       'Spread é a diferença entre o preço de compra e o de venda de uma moeda: a casa de câmbio compra mais barato e vende mais caro. Além disso, pode haver tarifas e impostos (como o IOF no Brasil real). Por isso, trocar dinheiro várias vezes faz você perder valor no caminho.',
     analogy: 'O spread é como o pedágio da ponte entre duas moedas: toda vez que você atravessa, paga um pouquinho.',
     illustration: ['🏦 compra: 5,05', '🏦 vende: 5,15', '↔️ spread', '💸 custo a cada troca'],
-    situation: 'Converta SR$ 1.000 para dólar siliciano e de volta para real no Centro de Câmbio. Quanto sobrou? A diferença é o custo do spread.',
+    situation: 'Converta R$ 1.000 para dólar e de volta para real no Centro de Câmbio. Quanto sobrou? A diferença é o custo do spread.',
     question: { q: 'O spread cambial é…', options: ['Um investimento', 'A diferença entre preço de compra e venda da moeda', 'Uma moeda nova', 'O lucro garantido do investidor'], answer: 1, explanation: 'É a margem da casa de câmbio, que funciona como custo para quem troca.' },
   },
   {
@@ -329,11 +329,11 @@ const BASE_TOPICS: Topic[] = [
     title: 'Comércio internacional',
     icon: '🚢',
     explanation:
-      'Importar é comprar de outro país; exportar é vender para outro país. O câmbio afeta os dois: dólar siliciano alto favorece exportadores (recebem mais reais) e encarece importados; dólar siliciano baixo faz o contrário. Por isso, uma variação cambial mexe com preços no supermercado, com empresas e com a inflação.',
-    analogy: 'É uma gangorra: quando o dólar siliciano sobe, quem exporta sobe junto, e quem depende de importar desce.',
-    illustration: ['🚢 exportar → entra dólar siliciano', '📦 importar → sai dólar siliciano', '⚖️ gangorra cambial'],
-    situation: 'A SLC Agrisol exporta grãos. Se o dólar siliciano sobe, o que tende a acontecer com a receita dela em reais solarios? (Aumenta.)',
-    question: { q: 'Um dólar siliciano mais alto tende a beneficiar…', options: ['Quem importa', 'Quem exporta', 'Ninguém', 'Só os bancos'], answer: 1, explanation: 'Exportadores recebem em moeda estrangeira, que vale mais reais.' },
+      'Importar é comprar de outro país; exportar é vender para outro país. O câmbio afeta os dois: dólar alto favorece exportadores (recebem mais reais) e encarece importados; dólar baixo faz o contrário. Por isso, uma variação cambial mexe com preços no supermercado, com empresas e com a inflação.',
+    analogy: 'É uma gangorra: quando o dólar sobe, quem exporta sobe junto, e quem depende de importar desce.',
+    illustration: ['🚢 exportar → entra dólar', '📦 importar → sai dólar', '⚖️ gangorra cambial'],
+    situation: 'A SLC Agrisol exporta grãos. Se o dólar sobe, o que tende a acontecer com a receita dela em reais? (Aumenta.)',
+    question: { q: 'Um dólar mais alto tende a beneficiar…', options: ['Quem importa', 'Quem exporta', 'Ninguém', 'Só os bancos'], answer: 1, explanation: 'Exportadores recebem em moeda estrangeira, que vale mais reais.' },
   },
   // ---------------- Módulo 7 — Economia e investimentos globais ----------------
   {
@@ -343,7 +343,7 @@ const BASE_TOPICS: Topic[] = [
     explanation:
       'Os países estão conectados pelo comércio, pelos investimentos e pelas empresas multinacionais (que produzem e vendem em vários países). Uma crise, uma mudança de juros ou de inflação em uma grande economia pode afetar empresas e mercados do mundo todo, inclusive no Brasil.',
     analogy: 'A economia mundial é como uma teia de aranha: se você mexe em um fio, toda a teia balança.',
-    illustration: ['💠 juros sobem', '💵 dólar siliciano se fortalece', '☀️ importados encarecem', '🏭 empresas reagem'],
+    illustration: ['💠 juros sobem', '💵 dólar se fortalece', '☀️ importados encarecem', '🏭 empresas reagem'],
     situation: 'No Centro Global, acompanhe uma notícia e veja quais setores da cidade foram afetados.',
     question: { q: 'Empresa multinacional é…', options: ['Uma empresa que só atua em uma cidade', 'Uma empresa que atua em vários países', 'Um banco central', 'Um índice'], answer: 1, explanation: 'Multinacionais produzem e/ou vendem em vários países.' },
   },
@@ -374,10 +374,10 @@ const BASE_TOPICS: Topic[] = [
     title: 'Ações, ETFs, RSDRs e ADRs',
     icon: '🌎',
     explanation:
-      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs do Brasil), que são recibos negociados na B3 — Bolsa do Brasil, em SR$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos Estados Unidos que representam ações de empresas de fora dos Estados Unidos (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
-    analogy: 'O RSDR (DR do Brasil) é como um "vale" emitido no Brasil que representa um produto guardado lá fora: você negocia o vale aqui, em SR$.',
+      'Para investir lá fora há caminhos: comprar ações ou ETFs estrangeiros diretamente (em uma conta no exterior, usando moeda estrangeira) ou usar RSDRs (DRs do Brasil), que são recibos negociados na B3 — Bolsa do Brasil, em R$, que representam ações de empresas estrangeiras. ADRs são o caminho inverso: recibos negociados nos Estados Unidos que representam ações de empresas de fora dos Estados Unidos (inclusive solarenses). O RSDR varia com a ação lá fora E com o câmbio.',
+    analogy: 'O RSDR (DR do Brasil) é como um "vale" emitido no Brasil que representa um produto guardado lá fora: você negocia o vale aqui, em R$.',
     illustration: ['💠 ação lá fora', '🏦 custódia', '☀️ RSDR na B3 — Bolsa do Brasil', '💱 câmbio influencia'],
-    situation: 'Compare no app IW Investimentos: Selvanet Cloud (em SD$, na bolsa dos Estados Unidos) e o RSDR NUVM34 (em SR$, na B3 — Bolsa do Brasil).',
+    situation: 'Compare no app IW Investimentos: Selvanet Cloud (em US$, na bolsa dos Estados Unidos) e o RSDR NUVM34 (em R$, na B3 — Bolsa do Brasil).',
     question: { q: 'Um RSDR é…', options: ['Uma moeda digital', 'Um recibo negociado no Brasil que representa ações estrangeiras', 'Um título do governo', 'Um tipo de poupança'], answer: 1, explanation: 'RSDRs permitem acessar empresas estrangeiras pela B3 — Bolsa do Brasil.' },
   },
   {
@@ -388,8 +388,8 @@ const BASE_TOPICS: Topic[] = [
       'Outros países também têm renda fixa: títulos públicos (como os títulos do Tesouro dos Estados Unidos) e títulos de empresas (bonds). Há fundos internacionais, que investem em ativos de vários países, e investimentos imobiliários internacionais (como os REITs techvanianos, parecidos com os FIIs). Todos sofrem com os riscos do país e com a variação do câmbio.',
     analogy: 'É o mesmo cardápio de investimentos, mas em restaurantes de outros países — com outra moeda e outras regras.',
     illustration: ['📜 títulos dos Estados Unidos', '🧺 fundos globais', '🏢 imóveis (REITs)', '💱 câmbio'],
-    situation: 'No Tesouro, veja o título fictício dos Estados Unidos: rende em dólar siliciano. Se o Real Solario se valorizar, o ganho em reais solarios diminui.',
-    question: { q: 'Um investimento em dólar siliciano pode render menos em reais solarios quando…', options: ['O dólar siliciano sobe', 'O Real Solario se valoriza frente ao dólar siliciano (dólar siliciano cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar siliciano cai, os mesmos dólares silicianos valem menos reais.' },
+    situation: 'No Tesouro, veja o título fictício dos Estados Unidos: rende em dólar. Se o Real se valorizar, o ganho em reais diminui.',
+    question: { q: 'Um investimento em dólar pode render menos em reais quando…', options: ['O dólar sobe', 'O Real se valoriza frente ao dólar (dólar cai)', 'A Selic sobe', 'Nunca'], answer: 1, explanation: 'Se o dólar cai, os mesmos dólares valem menos reais.' },
   },
   {
     id: 'riscos-internacionais',
@@ -399,8 +399,8 @@ const BASE_TOPICS: Topic[] = [
       'Investir no exterior traz riscos extras: risco cambial (a moeda pode variar contra você), risco-país (crises políticas e econômicas), diferenças de regras e impostos, custos de conversão e de corretagem e diferenças de horário. Por outro lado, ajuda a diversificar entre moedas, países e setores. Nada disso garante ganho.',
     analogy: 'Viajar abre novos caminhos, mas exige passaporte, câmbio e atenção às regras do lugar.',
     illustration: ['💱 risco cambial', '🏛️ risco-país', '🧾 regras e impostos', '🧩 diversificação'],
-    situation: 'Na missão internacional, simule: o que acontece com sua carteira se o dólar siliciano cair 10% e a bolsa techvaniana subir 5%?',
-    question: { q: 'O "risco cambial" é…', options: ['O risco de a empresa falir', 'O risco de a variação da moeda reduzir seu resultado', 'O risco de esquecer a senha', 'Inexistente em investimentos internacionais'], answer: 1, explanation: 'A moeda estrangeira pode desvalorizar e reduzir o resultado em reais solarios.' },
+    situation: 'Na missão internacional, simule: o que acontece com sua carteira se o dólar cair 10% e a bolsa techvaniana subir 5%?',
+    question: { q: 'O "risco cambial" é…', options: ['O risco de a empresa falir', 'O risco de a variação da moeda reduzir seu resultado', 'O risco de esquecer a senha', 'Inexistente em investimentos internacionais'], answer: 1, explanation: 'A moeda estrangeira pode desvalorizar e reduzir o resultado em reais.' },
   },
   // ---------------- Módulo 8 — Segurança e decisões ----------------
   {
@@ -483,7 +483,7 @@ export const GLOSSARY: { term: string; def: string }[] = [
   { term: 'ADR', def: 'Recibo negociado nos Estados Unidos que representa ações de empresas de fora dos Estados Unidos.' },
   { term: 'Ativo', def: 'Qualquer bem ou direito com valor econômico: dinheiro, ações, imóveis, títulos.' },
   { term: 'Banco Central', def: 'Instituição que cuida da moeda do país, controla a inflação e define a taxa Selic.' },
-  { term: 'RSDR', def: 'DR do Brasil: recibo negociado na B3 — Bolsa do Brasil, em SR$ (Real Solario), que representa ações de empresas estrangeiras.' },
+  { term: 'RSDR', def: 'DR do Brasil: recibo negociado na B3 — Bolsa do Brasil, em R$ (Real), que representa ações de empresas estrangeiras.' },
   { term: 'Blockchain', def: 'Registro digital em blocos encadeados por hashes; alterações em blocos antigos ficam evidentes.' },
   { term: 'Câmbio', def: 'Troca de uma moeda por outra e o preço dessa troca.' },
   { term: 'Capital de giro', def: 'Dinheiro necessário para manter a empresa funcionando no dia a dia.' },

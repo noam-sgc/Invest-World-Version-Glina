@@ -10,7 +10,7 @@ export const EXTRA_TOPICS: Topic[] = [
       'Juros compostos são juros sobre juros: o rendimento de cada período passa a render também. Por isso o tempo é o ingrediente mais forte de um investimento. O mesmo efeito funciona contra você nas dívidas: no cartão de crédito rotativo, a dívida pode dobrar em poucos meses. Regra prática: a 1% ao mês, o dinheiro dobra em cerca de 6 anos; a 10% ao mês (juros de dívidas caras), dobra em cerca de 7 meses.',
     analogy: 'É uma bola de neve descendo o morro: começa pequena, mas cada volta junta mais neve — para o bem (investimento) ou para o mal (dívida).',
     illustration: ['💵 começo', '➕ juros', '➕ juros sobre juros', '❄️ bola de neve'],
-    situation: 'Use o simulador de juros compostos da Biblioteca: compare guardar SR$ 100 por mês por 5 e por 20 anos.',
+    situation: 'Use o simulador de juros compostos da Biblioteca: compare guardar R$ 100 por mês por 5 e por 20 anos.',
     question: { q: 'Por que começar a investir cedo faz tanta diferença?', options: ['Porque os juros compostos têm mais tempo para trabalhar', 'Porque jovens pagam menos imposto', 'Porque o banco dá bônus', 'Porque não há risco'], answer: 0, explanation: 'Quanto mais tempo, maior o efeito dos juros sobre juros.' },
   },
   {
@@ -62,7 +62,7 @@ export const EXTRA_TOPICS: Topic[] = [
     title: 'Offshore: investir e ter empresas fora do país',
     icon: '🏝️',
     explanation:
-      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Brasil (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de SR$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
+      'Offshore é tudo o que fica “fora da costa”: contas, investimentos ou empresas mantidos em outro país. Ter offshore é legal; o que é ilegal é esconder. No Brasil (vida real), desde 2024, os rendimentos de aplicações no exterior e de empresas offshore de pessoas físicas são tributados, em geral a 15% ao ano, e tudo precisa ser declarado no Imposto de Renda; quem tem mais de R$ 1 milhão lá fora também informa o Banco Central (declaração CBE). Usos legítimos: diversificar em moedas, investir globalmente e organizar patrimônio.',
     analogy: 'Uma offshore é como guardar parte das suas coisas na casa de um parente em outra cidade: pode ser útil, mas a família toda precisa saber o que está lá (declarar).',
     illustration: ['🌊 fora da costa', '🏦 conta/empresa lá fora', '🧾 declarar', '⚖️ legal se transparente'],
     situation: 'Em Singapura (Cidade-Estado de impostos baixos), muitas empresas fictícias têm sede. Por que um país atrai offshores? Quais riscos e regras isso traz?',

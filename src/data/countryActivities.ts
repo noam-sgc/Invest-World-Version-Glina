@@ -56,10 +56,10 @@ const holds = (s: GameState, market: string) => Object.keys(s.positions).some((i
 const CENARIO: Record<CountryId, Scen> = {
   solara: {
     icon: '🌾', title: 'Safra, dólar e exportação', xp: 40,
-    intro: 'Em São Paulo, uma exportadora de grãos conta que vende para o exterior em dólar siliciano, mas paga os agricultores em reais solarios.',
-    question: 'O dólar siliciano sobe forte. O que costuma acontecer com a exportadora?',
+    intro: 'Em São Paulo, uma exportadora de grãos conta que vende para o exterior em dólar, mas paga os agricultores em reais.',
+    question: 'O dólar sobe forte. O que costuma acontecer com a exportadora?',
     options: [
-      { text: 'Ganha mais: recebe em dólar e converte para mais reais solarios', best: true, result: 'Isso! O mesmo dólar vira mais moeda local, e a margem melhora. Por isso agronegócio costuma subir com o câmbio.' },
+      { text: 'Ganha mais: recebe em dólar e converte para mais reais', best: true, result: 'Isso! O mesmo dólar vira mais moeda local, e a margem melhora. Por isso agronegócio costuma subir com o câmbio.' },
       { text: 'Perde, porque o dólar caro afasta os clientes', result: 'Quase: o dólar caro pode encarecer o produto lá fora, mas para quem recebe em dólar o efeito sobre o caixa é positivo.' },
       { text: 'Nada muda, câmbio não afeta empresas', result: 'Afeta, sim: receita e custos em moedas diferentes mudam o resultado quando a cotação se move.' },
     ],
@@ -110,8 +110,8 @@ const CENARIO: Record<CountryId, Scen> = {
     lesson: 'Receita sazonal exige reserva: planeje o caixa para os meses fracos.',
   },
   nippora: {
-    icon: '🤖', title: 'Robôs, exportação e o iene zefírio forte', xp: 40,
-    intro: 'Em Tóquio, uma fábrica de robôs vende quase tudo para fora. O iene zefírio se valorizou 10% neste ano.',
+    icon: '🤖', title: 'Robôs, exportação e o iene forte', xp: 40,
+    intro: 'Em Tóquio, uma fábrica de robôs vende quase tudo para fora. O iene se valorizou 10% neste ano.',
     question: 'Qual é o efeito mais provável para a fábrica?',
     options: [
       { text: 'Seus robôs ficam mais caros lá fora, o que pode reduzir as vendas ou a margem', best: true, result: 'Correto. Moeda forte encarece exportação: ou a empresa perde vendas, ou aceita ganhar menos por unidade.' },
@@ -190,7 +190,7 @@ const CENARIO: Record<CountryId, Scen> = {
 
 const MISSAO: Record<CountryId, Mission> = {
   solara: { icon: '🌽', title: 'Compre uma exportadora de grãos', intro: 'Quem investe no Brasil pode comprar uma empresa do agronegócio exportador.', todo: 'No IW Investimentos (mercado local), compre 1 ação da SLC Agrisol (AGRO3).', app: 'bolsa', check: (s) => !!s.positions['AGRO3'], lesson: 'Exportadoras sentem o câmbio e o clima: acompanhe as notícias.', xp: 50 },
-  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Estados Unidos tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo dos Estados Unidos (se o dólar siliciano não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
+  techvania: { icon: '💠', title: 'Entre na bolsa de tecnologia', intro: 'Estados Unidos tem a bolsa de tecnologia (BTT) e a bolsa tradicional (BCN).', todo: 'Na Bolsa Mundial, compre 1 ativo dos Estados Unidos (se o dólar não for a sua moeda local, compre-o antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUA'), lesson: 'Cada bolsa tem a sua moeda: o câmbio vem antes da compra.', xp: 60 },
   valorum: { icon: '🏛️', title: 'Um ativo de baixo risco na França', intro: 'França tem bolsa tradicional, com luxo, energia e bancos.', todo: 'Na Bolsa Mundial, compre 1 ativo da França ou Reino Unido (se não for a sua moeda local, compre a moeda antes no Câmbio).', app: 'bolsaint', check: (s) => holds(s, 'EUROPA'), lesson: 'Mercados maduros oscilam menos, mas ainda têm risco cambial.', xp: 60 },
   montesul: { icon: '🏭', title: 'Abra uma indústria em Joanesburgo', intro: 'Joanesburgo é industrial: que tal abrir um negócio de lá?', todo: 'Estando em Joanesburgo, crie uma empresa no segmento “Outro (você inventa)” (ex.: peças industriais).', app: 'empresa', check: (s) => co(s, 'montesul', 'outro'), lesson: 'Ter um negócio onde a economia é forte no seu setor ajuda a vender.', xp: 60 },
   coral: { icon: '🏖️', title: 'Abra um negócio de turismo na Sydney', intro: 'Turismo e serviços são a força das Austrália.', todo: 'Estando na Sydney, crie uma empresa de Serviços (ex.: passeios).', app: 'empresa', check: (s) => co(s, 'coral', 'servicos'), lesson: 'Negócios sazonais precisam de reserva para a temporada baixa.', xp: 60 },
@@ -235,8 +235,8 @@ export function priceExercise(s: GameState, key: string): PriceCompare {
   const here = nationByKey(key);
   const home = homeNationOf(s);
   const p = PRODUTO[here.theme];
-  const rl = nationRate(s, here); // SR$ por 1 unidade da moeda do país
-  const rh = nationRate(s, home); // SR$ por 1 unidade da moeda da casa
+  const rl = nationRate(s, here); // R$ por 1 unidade da moeda do país
+  const rh = nationRate(s, home); // R$ por 1 unidade da moeda da casa
   // preço local de referência: nos países-base é fixo; nas outras nações segue o preço da casa convertido, com uma diferença própria
   const local = here.hub ? p.local : Math.max(1, Math.round(((p.casaPreco * (home.base || 1)) / (here.base || 1)) * (0.8 + (hashStr(here.name) % 50) / 100) * (p.casaPreco < 20 ? 10 : 1)) / (p.casaPreco < 20 ? 10 : 1));
   const localInHome = (local * rl) / rh;
@@ -347,11 +347,11 @@ export function nationalActivities(home: Nation, s: GameState): Activity[] {
       lesson: 'Diversificar entre setores e entre renda fixa e variável é a defesa mais simples contra o risco.',
     },
     {
-      id: `${home_}:n-importados`, country: home_, scope: 'casa', kind: 'cenario', icon: '📦', title: 'Dólar siliciano sobe, preço dos importados também', xp: 40,
-      intro: `Em ${c.city}, os preços de aparelhos importados sobem sempre que o dólar siliciano se valoriza.`,
+      id: `${home_}:n-importados`, country: home_, scope: 'casa', kind: 'cenario', icon: '📦', title: 'Dólar sobe, preço dos importados também', xp: 40,
+      intro: `Em ${c.city}, os preços de aparelhos importados sobem sempre que o dólar se valoriza.`,
       question: 'Por que isso acontece?',
       options: [
-        { text: 'O importador paga em dólar siliciano: com a moeda local mais fraca, precisa de mais moeda local por dólar', best: true, result: 'Isso! O custo do produto em moeda estrangeira vira mais moeda local, e o preço final sobe.' },
+        { text: 'O importador paga em dólar: com a moeda local mais fraca, precisa de mais moeda local por dólar', best: true, result: 'Isso! O custo do produto em moeda estrangeira vira mais moeda local, e o preço final sobe.' },
         { text: 'Porque as lojas decidem aumentar sem motivo', result: 'Há motivo: o custo do importador mudou.' },
         { text: 'Porque a inflação baixou', result: 'A causa aqui é o câmbio, não a inflação do dia.' },
       ],

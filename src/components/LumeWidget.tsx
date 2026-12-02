@@ -136,7 +136,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
       addChat({
         from: 'lume',
         text: d
-          ? `📊 Indicadores REAIS do Banco Central${d.date ? ` (${d.date})` : ''}:\n• Selic (meta): ${d.selic?.toLocaleString('pt-BR') ?? '—'}% ao ano\n• IPCA acumulado em 12 meses: ${d.ipca12?.toLocaleString('pt-BR') ?? '—'}%\n• Dólar Siliciano: R$ ${d.dolar?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—'}\n\n🔗 Fonte: Banco Central do Brasil (dados abertos). No jogo, os valores são fictícios e mudam com as notícias.`
+          ? `📊 Indicadores REAIS do Banco Central${d.date ? ` (${d.date})` : ''}:\n• Selic (meta): ${d.selic?.toLocaleString('pt-BR') ?? '—'}% ao ano\n• IPCA acumulado em 12 meses: ${d.ipca12?.toLocaleString('pt-BR') ?? '—'}%\n• Dólar americano: R$ ${d.dolar?.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) ?? '—'}\n\n🔗 Fonte: Banco Central do Brasil (dados abertos). No jogo, os valores são fictícios e mudam com as notícias.`
           : 'Não consegui falar com o Banco Central agora (sem internet ou acesso bloqueado). Os indicadores do jogo continuam funcionando normalmente!',
       });
       setChips(['O que é Selic?', 'O que é IPCA?']);

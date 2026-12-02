@@ -24,6 +24,8 @@ import DuoDialog from '../components/DuoDialog';
 import NpcTalk from '../components/NpcTalk';
 import { BUILDING_DIALOGUES, NPC_TALK } from '../journey/dialogues';
 import { LEAN } from '../edition';
+import GameStation from '../games/GameStation';
+import EarnBar from '../games/EarnBar';
 import QuestPanel from '../journey/QuestPanel';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { storeInterior, storeName } from './store';
@@ -115,6 +117,8 @@ export function panelContent(panel: string, close: () => void): ReactNode | null
       return <App><TesouroApp /></App>;
     case 'trading':
       return <TradingFloor />;
+    case 'game':
+      return <GameStation id={arg} />;
     case 'stocks':
       return <App><BolsaApp /></App>;
     case 'portfolio':
@@ -329,6 +333,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         {bdlg && <button className="btn sm light" onClick={() => setDlgOpen(true)} aria-label="Conversa do Lume e da Lina">💬 Lume e Lina</button>}
         {npcT && <button className="btn sm light" onClick={() => setTalkOpen(true)} aria-label="Conversar com a pessoa do prédio">{npcT.icon} Conversar</button>}
         {cartCount > 0 && <div className="hud-day">🛒 {cartCount}</div>}
+        {LEAN && <EarnBar />}
         <div className="hud-money">
           <span className="coin">$</span>
           <span>{money(cash, false).replace(/^\S+ /, '')}</span>

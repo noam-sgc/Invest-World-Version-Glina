@@ -9,7 +9,7 @@ const coord = (i: number) => `${'ABCDEF'[i % N]}${Math.floor(i / N) + 1}`;
 type Mark = 'hit' | 'water' | 'lost';
 
 /** Tabuleiro do Investidor: batalha naval financeira contra o bot. Tesouros = casas de pergunta com pontuação. */
-export default function BatalhaFinanceira({ onExit }: { onExit: () => void }) {
+export default function BatalhaFinanceira({ onExit }: { onExit?: () => void }) {
   const [phase, setPhase] = useState<'place' | 'play' | 'end'>('place');
   const [mine, setMine] = useState<number[]>([]); // onde estão os meus tesouros (o bot procura)
   const [bot, setBot] = useState<number[]>([]); // tesouros do bot (eu procuro)
@@ -85,8 +85,8 @@ export default function BatalhaFinanceira({ onExit }: { onExit: () => void }) {
   return (
     <div className="panel col" style={{ maxWidth: 720, margin: '10px auto', gap: 8 }}>
       <div className="row" style={{ alignItems: 'center' }}>
-        <h2 style={{ margin: 0, fontSize: 18 }} className="grow">⚓ Tabuleiro do Investidor · Batalha Financeira</h2>
-        <button className="btn xs ghost" onClick={onExit}>← Sair</button>
+        <h2 style={{ margin: 0, fontSize: 18 }} className="grow">⚓ Batalha Financeira</h2>
+        {onExit && <button className="btn xs ghost" onClick={onExit}>← Sair</button>}
       </div>
       <div className="row" style={{ gap: 8 }}>
         <span className="chip green">Você: {score.me} pts</span><span className="chip red">Bot: {score.bot} pts</span>

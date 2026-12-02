@@ -6,18 +6,19 @@ import { Stars } from '../escape/common';
 
 const TesteInicial = lazy(() => import('../games/TesteInicial'));
 const LabirintoCotas = lazy(() => import('../games/LabirintoCotas'));
-const BatalhaFinanceira = lazy(() => import('../games/BatalhaFinanceira'));
 const PacGame = lazy(() => import('../escape/PacGame'));
 const ExchangeGame = lazy(() => import('../escape/ExchangeGame'));
+const CrashGame = lazy(() => import('../escape/CrashGame'));
 
-type Key = 'teste' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'tabuleiro';
+type Key = 'teste' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'torre' | 'tabuleiro';
 const TILES: { key: Key; icon: string; title: string; sub: string; color: string }[] = [
   { key: 'teste', icon: '🧪', title: 'Teste inicial', sub: 'Veja o que você já sabe', color: '#7c3aed' },
   { key: 'cidades', icon: '🏙️', title: 'Cidades do Dinheiro', sub: 'Passeie, aprenda e invista', color: '#0ea5e9' },
   { key: 'pacman', icon: '🟡', title: 'Pac-Man dos Impostos', sub: 'Colete e fuja dos impostos', color: '#f59e0b' },
   { key: 'labirinto', icon: '🚪', title: 'Labirinto das Cotas', sub: 'Uma porta por alternativa', color: '#16a34a' },
   { key: 'cambio', icon: '👾', title: 'Monstro do Câmbio', sub: 'Dólar, IOF e spread', color: '#db2777' },
-  { key: 'tabuleiro', icon: '⚓', title: 'Tabuleiro do Investidor', sub: 'Batalha financeira vs bot', color: '#2563eb' },
+  { key: 'torre', icon: '💎', title: 'Torre da Grande Crise', sub: 'Mãos de Diamante contra o pânico', color: '#0891b2' },
+  { key: 'tabuleiro', icon: '📈', title: 'Tabuleiro do Investidor', sub: 'Pronto para investir', color: '#2563eb' },
 ];
 
 const HUB_DLG = [
@@ -29,10 +30,12 @@ const HUB_DLG = [
 export default function GamesHub() {
   const [intro, setIntro] = useState(() => !(useGame.getState().dlgSeen ?? []).includes('games-hub'));
   const [playing, setPlaying] = useState<Key | null>(null);
+  const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
+  const earned = useGame((g) => g.earned ?? 0);
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
   useEffect(() => { if (!intro) useGame.getState().markDlg('games-hub'); }, [intro]);
   const back = () => { setPlaying(null); setRes(null); };
-  const open = (k: Key) => { if (k === 'cidades') { useUI.getState().go('newworld'); return; } setRes(null); setPlaying(k); };
+  const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { useUI.getState().go('newworld'); return; } setRes(null); setPlaying(k); };
   const fin = (stars: number, _s: number, summary: string) => setRes({ stars, summary });
 
   return (
@@ -42,22 +45,32 @@ export default function GamesHub() {
         <h1>Novo Invest Games</h1>
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
+        {!playing && !testDone && <div className="notice dark" style={{ maxWidth: 560, margin: '12px auto 0' }}>🧪 Comece pelo <b>Teste inicial</b>: ele é obrigatório e libera todos os jogos.</div>}
         {!playing && (
           <div className="container games-grid" aria-label="Jogos">
             {TILES.map((t) => (
-              <button key={t.key} className="game-tile" style={{ ['--tile' as string]: t.color }} onClick={() => open(t.key)}>
-                <span className="game-ico" aria-hidden="true">{t.icon}</span>
+              <button key={t.key} className={`game-tile ${t.key !== 'teste' && !testDone ? 'locked' : ''}`} style={{ ['--tile' as string]: t.color }} onClick={() => open(t.key)} disabled={t.key !== 'teste' && !testDone}>
+                <span className="game-ico" aria-hidden="true">{t.key !== 'teste' && !testDone ? '🔒' : t.icon}</span>
                 <b>{t.title}</b>
-                <small>{t.sub}</small>
+                <small>{t.key === 'teste' ? (testDone ? '✅ Concluído' : 'Obrigatório: faça primeiro') : !testDone ? 'Faça o teste inicial' : t.sub}</small>
               </button>
             ))}
           </div>
         )}
         <Suspense fallback={<div className="escape-loading">Carregando…</div>}>
-          {playing === 'teste' && <TesteInicial onExit={back} />}
+          {playing === 'teste' && <TesteInicial onExit={back} onDone={() => useGame.getState().markDlg('games-test-done')} />}
           {playing === 'labirinto' && <LabirintoCotas onExit={back} />}
-          {playing === 'tabuleiro' && <BatalhaFinanceira onExit={back} />}
+          {playing === 'tabuleiro' && (
+            <div className="panel col" style={{ alignItems: 'center', maxWidth: 520, margin: '20px auto', gap: 8 }}>
+              <div style={{ fontSize: 44 }}>📈</div>
+              <h2>Prontos para investir!</h2>
+              <p>Você já acumulou <b>{earned.toLocaleString('pt-BR')}</b> nos jogos. Esse dinheiro vai para o simulador de investimentos.</p>
+              <p className="muted">O simulador será a nossa próxima aventura.</p>
+              <button className="btn ghost" onClick={back}>← Voltar aos jogos</button>
+            </div>
+          )}
           {playing === 'pacman' && !res && <div className="escape-root"><PacGame onFinish={fin} onExit={back} /></div>}
+          {playing === 'torre' && !res && <div className="escape-root"><CrashGame onFinish={fin} onExit={back} /></div>}
           {playing === 'cambio' && !res && <div className="escape-root"><ExchangeGame onFinish={fin} onExit={back} /></div>}
         </Suspense>
         {res && (

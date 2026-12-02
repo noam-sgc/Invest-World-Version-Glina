@@ -242,7 +242,7 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
     wall: '#ffedd5',
     accent: '#f97316',
     stations: [
-      { id: 'buffet', label: 'Buffet por quilo', icon: '🍽️', verb: 'Servir-se no buffet', hint: `Monte seu prato: cada 100 g custa SR$ ${(BUFFET_PRICE_KG / 10).toFixed(2)}.`, model: 'buffet', pos: [-4.5, -6.4], panel: 'buffet', staff: true },
+      { id: 'buffet', label: 'Buffet por quilo', icon: '🍽️', verb: 'Servir-se no buffet', hint: `Monte seu prato: cada 100 g custa R$ ${(BUFFET_PRICE_KG / 10).toFixed(2)}.`, model: 'buffet', pos: [-4.5, -6.4], panel: 'buffet', staff: true },
       { id: 'bebidas', label: 'Bebidas e sobremesas', icon: '🧃', verb: 'Escolher bebida ou sobremesa', hint: 'Bebidas aumentam bastante a conta!', model: 'fridge', pos: [3.5, -6.6], panel: 'shelf:bebidas', color: '#f97316' },
       { id: 'cardapio', label: 'Cardápio do dia', icon: '📋', verb: 'Comparar prato feito × buffet', hint: 'Qual sai mais em conta para você?', model: 'board', pos: [9, -5.5], panel: 'menu' },
       { id: 'mesa', label: 'Mesa', icon: '🪑', verb: 'Sentar e comer', hint: 'Coma o que você se serviu.', model: 'table', pos: [-2, 1.5], panel: 'eat' },
@@ -344,13 +344,13 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
   cambio: {
     id: 'cambio',
     env: 'cambio',
-    intro: 'Bem-vindo ao Centro de Câmbio! Troque moedas no guichê e veja na vitrine como o dólar siliciano muda o preço dos importados.',
+    intro: 'Bem-vindo ao Centro de Câmbio! Troque moedas no guichê e veja na vitrine como o dólar muda o preço dos importados.',
     floor: '#fefce8',
     wall: '#fef9c3',
     accent: '#ca8a04',
     stations: [
       { id: 'guiche', label: 'Guichê de câmbio', icon: '💱', verb: 'Trocar moedas', hint: 'Repare no spread entre compra e venda.', model: 'counter', pos: [0, -6], panel: 'fx', staff: true },
-      { id: 'vitrine', label: 'Vitrine de importados', icon: '📦', verb: 'Ver preços em dólar siliciano', hint: 'Câmbio muda o preço em reais solarios.', model: 'store', pos: [7.5, -5.5], panel: 'imports', color: '#ca8a04' },
+      { id: 'vitrine', label: 'Vitrine de importados', icon: '📦', verb: 'Ver preços em dólar', hint: 'Câmbio muda o preço em reais.', model: 'store', pos: [7.5, -5.5], panel: 'imports', color: '#ca8a04' },
       { id: 'carteira', label: 'Saldos em moedas', icon: '👛', verb: 'Ver minha carteira', hint: 'Seus saldos fictícios em cada moeda.', model: 'kiosk', pos: [4, 3], panel: 'wallet' },
       { id: 'imposto', label: 'Guichê fiscal internacional', icon: '🧮', verb: 'Impostos internacionais', hint: 'Situações simuladas: offshore, cotas tokenizadas e obrigações.', model: 'desk', pos: [-6, 4], panel: 'taxlab' },
       lesson('cambio', [-9.5, -2]),
@@ -425,3 +425,18 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
 
 /** As fases do Escape Room abrem a própria tela; aqui só há um interior reserva para manter os tipos completos. */
 export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1: BASE_INTERIORS.casa, escape2: BASE_INTERIORS.casa, escape3: BASE_INTERIORS.casa, escape4: BASE_INTERIORS.casa, portal1: BASE_INTERIORS.casa, portal2: BASE_INTERIORS.casa };
+
+/** Versão Glina: cada edifício ganha o jogo do seu tema e a foto do ponto turístico. */
+if (LEAN) {
+  const add = (id: 'empresarial' | 'digital' | 'conectada' | 'global' | 'biblioteca', list: Station[]) => BASE_INTERIORS[id].stations.splice(0, 0, ...list);
+  const foto = (id: string): Station => ({ id: 'foto', label: 'Foto do ponto turístico', icon: '📷', verb: 'Ver a foto e aprender', hint: 'Toque na foto do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos: [9, 3.6], panel: `game:foto-${id}` });
+  add('empresarial', [{ id: 'jogo', label: 'Celular: abra sua conta', icon: '📲', verb: 'Abrir conta numa corretora', hint: 'Edifício 1 · Primeiro passo para investir no exterior.', model: 'kiosk', pos: [-8.5, -1], panel: 'game:conta' }, foto('empresarial')]);
+  add('digital', [{ id: 'jogo', label: 'Telão: cruzadinha', icon: '🧩', verb: 'Montar a cruzadinha', hint: 'Edifício 2 · Conceitos importantes: cota, token, cotas tokenizadas e offshore.', model: 'screen', pos: [-8.5, -1], panel: 'game:cruza' }, foto('digital')]);
+  add('conectada', [{ id: 'jogo', label: 'Tetris Financeiro', icon: '🧱', verb: 'Jogar: Ação ou Cotas Tokenizadas?', hint: 'Edifício 3 · Encaixe cada característica na coluna certa.', model: 'screen', pos: [-8.5, -1], panel: 'game:tetris' }, foto('conectada')]);
+  add('global', [{ id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Edifício 4 · Imposto: quando paga, qual imposto e quanto custa.', model: 'board', pos: [-8.5, -1], panel: 'game:impostos' }, foto('global')]);
+  add('biblioteca', [
+    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Edifício 5 · Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [-8.5, -1], panel: 'game:batalha' },
+    { id: 'arcade', label: 'Fliperama: Blockchain – O Desafio', icon: '🕹️', verb: 'Jogar o fliperama', hint: 'Clique na máquina de fliperama para jogar.', model: 'kiosk', pos: [-8.5, 3.6], panel: 'game:arcade' },
+    foto('biblioteca'),
+  ]);
+}

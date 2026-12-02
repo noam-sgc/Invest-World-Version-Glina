@@ -419,7 +419,7 @@ export function NoticiasApp() {
           <div className="bold">{inflation.toFixed(2)}%</div>
         </div>
         <div className="card-light" style={{ padding: 8 }}>
-          <div className="tiny muted bold">DÓLAR SILICIANO*</div>
+          <div className="tiny muted bold">DÓLAR*</div>
           <div className="bold">{usd.toFixed(2)}</div>
         </div>
       </div>
@@ -547,7 +547,7 @@ function MultiCurrencyWealth({ total }: { total: number }) {
   const [view, setView] = useState<string>('local');
   const rows: { key: string; label: string; flag: string; value: number; fmt: (v: number) => string }[] = [
     { key: 'local', label: `${nation.curName} (moeda da casa)`, flag: '🏠', value: total / rate, fmt: (v) => `${sym} ${num(v, 2)}` },
-    ...(nation.sym !== 'SR$' ? [{ key: 'BRL', label: 'Real Solario (SR$)', flag: CURRENCY_FLAG.BRL, value: total, fmt: (v: number) => fxMoney(v, 'BRL') }] : []),
+    ...(nation.sym !== 'R$' ? [{ key: 'BRL', label: 'Real (R$)', flag: CURRENCY_FLAG.BRL, value: total, fmt: (v: number) => fxMoney(v, 'BRL') }] : []),
     ...(Object.keys(fx) as Currency[]).filter((c) => c !== tie).map((c) => ({ key: c, label: CURRENCY_NAME[c], flag: CURRENCY_FLAG[c], value: total / fx[c], fmt: (v: number) => fxMoney(v, c) })),
   ];
   const shown = rows.find((r) => r.key === view) ?? rows[0];
@@ -557,7 +557,7 @@ function MultiCurrencyWealth({ total }: { total: number }) {
       <div className="row wrap" role="radiogroup" aria-label="Ver patrimônio em" style={{ gap: 4 }}>
         {rows.map((r) => (
           <button key={r.key} role="radio" aria-checked={view === r.key} className={`btn xs ${shown.key === r.key ? 'yellow' : 'light'}`} onClick={() => setView(r.key)}>
-            {r.flag} {r.key === 'local' ? sym : r.key === 'BRL' ? 'SR$' : fxMoney(0, r.key as Currency).split(' ')[0]}
+            {r.flag} {r.key === 'local' ? sym : r.key === 'BRL' ? 'R$' : fxMoney(0, r.key as Currency).split(' ')[0]}
           </button>
         ))}
       </div>

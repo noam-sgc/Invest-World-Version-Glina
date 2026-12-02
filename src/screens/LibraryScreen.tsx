@@ -228,13 +228,13 @@ function FxSim() {
     <div className="card-light col">
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <label className="field">Valor em {localSymbol()}<NumberInput value={brl} onChange={setBrl} /></label>
-        <label className="field">Cotação do dólar siliciano<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
+        <label className="field">Cotação do dólar<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
       </div>
       <label className="field">
-        Variação do dólar siliciano até você converter de volta: {change > 0 ? '+' : ''}{change}%
+        Variação do dólar até você converter de volta: {change > 0 ? '+' : ''}{change}%
         <input type="range" min={-20} max={20} value={change} onChange={(e) => setChange(+e.target.value)} />
       </label>
-      <div className="small">1) Comprando a {ask.toFixed(3)}: você recebe <b>SD$ {usd.toFixed(2)}</b></div>
+      <div className="small">1) Comprando a {ask.toFixed(3)}: você recebe <b>US$ {usd.toFixed(2)}</b></div>
       <div className="small">2) Vendendo a {bid.toFixed(3)}: volta <b>{money(back)}</b> ({pct(back / brl - 1)})</div>
       <div className="notice info small">Mesmo com variação 0%, você perde ~{(FX_SPREAD * 100).toFixed(0)}% pelo spread de ida e volta. A variação cambial pode aumentar ou reduzir o resultado — é o risco cambial.</div>
     </div>

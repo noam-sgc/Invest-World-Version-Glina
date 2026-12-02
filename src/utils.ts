@@ -7,13 +7,13 @@ const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 
 /**
  * Moeda local da cidade em que o jogador está.
- * Internamente todos os valores ficam em Real Solario (SR$); na tela eles aparecem convertidos
+ * Internamente todos os valores ficam em Real (R$); na tela eles aparecem convertidos
  * pela cotação do dia da moeda local (que sobe e desce como qualquer câmbio).
  */
-let LOCAL_SYMBOL = 'SR$';
-let LOCAL_RATE = 1; // quantos SR$ vale 1 unidade da moeda local
+let LOCAL_SYMBOL = 'R$';
+let LOCAL_RATE = 1; // quantos R$ vale 1 unidade da moeda local
 let LOCAL_TIE: string | null = null; // moeda internacional equivalente (ex.: EUR na França)
-let LOCAL_NAME = 'Real Solario (SR$)'; // nome completo da moeda da casa
+let LOCAL_NAME = 'Real (R$)'; // nome completo da moeda da casa
 let HOME_FULL = 'Brasil'; // nação de casa
 export const homeNationName = () => HOME_FULL;
 export function setLocalNation(full: string, _short: string) {
@@ -35,15 +35,15 @@ export function setLocalCurrency(sym: string, rate = 1, tie: string | null = nul
 
 /**
  * Deixa TODO texto de exemplo na moeda local da cidade (perguntas, aulas, notícias, respostas do Lume):
- * os textos são escritos em Real Solario (SR$) e aqui trocamos símbolo e nome pela moeda da casa.
+ * os textos são escritos em Real (R$) e aqui trocamos símbolo e nome pela moeda da casa.
  */
 export function localize(s: string): string {
-  if (!s || LOCAL_SYMBOL === 'SR$') return s;
+  if (!s || LOCAL_SYMBOL === 'R$') return s;
   return s
     .replace(/\bsolarenses\b/g, 'nacionais')
     .replace(/\bsolarense\b/g, 'nacional')
-    .replace(/Real Solario \(SR\$\)/g, LOCAL_NAME)
-    .replace(/(\d[\d.,]*)\s+reais solarios/g, `${LOCAL_SYMBOL} $1`)
+    .replace(/Real \(SR\$\)/g, LOCAL_NAME)
+    .replace(/(\d[\d.,]*)\s+reais/g, `${LOCAL_SYMBOL} $1`)
     .replace(/SR\$/g, LOCAL_SYMBOL)
     .replace(/\b([Oo]) [Rr]eal [Ss]olario\b/g, (_m, a) => (a === 'O' ? 'A' : 'a') + ' moeda local')
     .replace(/\bdo [Rr]eal [Ss]olario\b/g, 'da moeda local')
@@ -84,9 +84,9 @@ function relocalizeAll() {
 }
 /** @deprecated use setLocalCurrency */
 export const setLocalSymbol = (sym: string) => setLocalCurrency(sym, LOCAL_RATE, LOCAL_TIE);
-/** SR$ (valor interno) → moeda local. */
+/** R$ (valor interno) → moeda local. */
 export const toLocal = (v: number) => v / LOCAL_RATE;
-/** moeda local → SR$ (valor interno). */
+/** moeda local → R$ (valor interno). */
 export const fromLocal = (v: number) => v * LOCAL_RATE;
 /** Valor na moeda local da cidade atual (convertido pela cotação do dia). */
 export const money = (v: number, decimals = true) => `${LOCAL_SYMBOL} ${(decimals ? nf2 : nf0).format(v / LOCAL_RATE)}`;
@@ -98,14 +98,14 @@ export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}
  * Moedas internacionais do Planeta Lume (todas fictícias, sem relação com países reais).
  * As chaves internas (USD, EUR, GBP, JPY) são só identificadores do código.
  */
-export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
-export const CURRENCY_CODE: Record<string, string> = { BRL: 'SR$', USD: 'SD$', EUR: 'EV€', GBP: 'LB£', JPY: 'Z¥' };
+export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥' };
+export const CURRENCY_CODE: Record<string, string> = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥' };
 export const CURRENCY_NAME: Record<string, string> = {
-  BRL: 'Real Solario (SR$) · Brasil',
-  USD: 'Dólar Siliciano (SD$) · Estados Unidos',
-  EUR: 'Euro Valoriano (EV€) · França',
-  GBP: 'Libra Boreal (LB£) · Reino Unido',
-  JPY: 'Iene Zefírio (Z¥) · Japão',
+  BRL: 'Real (R$) · Brasil',
+  USD: 'Dólar americano (US$) · Estados Unidos',
+  EUR: 'Euro (€) · França',
+  GBP: 'Libra esterlina (£) · Reino Unido',
+  JPY: 'Iene (¥) · Japão',
 };
 export const CURRENCY_FLAG: Record<string, string> = { BRL: '☀️', USD: '💠', EUR: '🏛️', GBP: '❄️', JPY: '🌬️' };
 

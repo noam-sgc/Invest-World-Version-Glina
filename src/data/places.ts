@@ -15,7 +15,7 @@ export interface Nation {
   hub?: CountryId;
   sym: string;
   curName: string;
-  /** quantos SR$ vale 1 unidade da moeda (base) */
+  /** quantos R$ vale 1 unidade da moeda (base) */
   base: number;
   tie?: FxTie;
   cityIds: string[];
@@ -23,7 +23,7 @@ export interface Nation {
   flag: [string, string, string];
 }
 
-/** tema visual e moeda das nações que não são um dos 12 países-base: [tema, nome da moeda, símbolo, valor em SR$, moeda internacional que acompanha] */
+/** tema visual e moeda das nações que não são um dos 12 países-base: [tema, nome da moeda, símbolo, valor em R$, moeda internacional que acompanha] */
 const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
   'Canadá': ['aurora', 'Dólar do Canadá', 'FB$', 3.9],
   México: ['solara', 'Peso Solmaiano', 'SM$', 0.28],

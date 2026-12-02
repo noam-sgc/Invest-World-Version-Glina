@@ -117,7 +117,7 @@ const ROWS: Row[] = [
   // ----------------------- França -----------------------
   ['França entra em recessão leve', 'O PIB francês cai por dois trimestres. Ações francesas recuam e o euro perde força.', 'm:EUROPA-0.05;fx:EUR-0.03;fx:GBP-0.02', 'economia-mundial'],
   ['Banco Central Europeu corta juros', 'Juros menores animam as bolsas francesas.', 'm:EUROPA+0.03;fx:EUR-0.02', 'economia-mundial'],
-  ['Louis Vuitron tem vendas recordes no Japão', 'A grife francesa cresce com consumidores zefírios.', 's:Consumo+0.04;m:EUROPA+0.01', 'economia-mundial'],
+  ['Louis Vuitron tem vendas recordes no Japão', 'A grife francesa cresce com consumidores japoneses.', 's:Consumo+0.04;m:EUROPA+0.01', 'economia-mundial'],
   ['Crise energética no inverno francês', 'O gás fica caro e indústrias reduzem produção.', 'm:EUROPA-0.03;s:Energia+0.03;inf+0.2', 'economia-mundial'],
   ['Barclaris Bank passa em teste de estresse', 'O banco londrino mostrou que aguentaria uma crise severa.', 's:Financeiro+0.02;m:EUROPA+0.01', 'bolsas-internacionais'],
   ['Acordo comercial França–América do Sul é assinado', 'Tarifas menores devem ampliar exportações e importações entre os blocos.', 'm:EUROPA+0.02;m:BR+0.02;s:Agronegócio+0.04', 'comercio-internacional'],

@@ -216,27 +216,27 @@ function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
     const compound = P * Math.pow(1 + rate, n);
     const unit = months ? 'meses' : 'anos';
     return {
-      text: `Vamos calcular! 🧮 Aplicando SR$ ${fmt(P)} a ${r}% por período durante ${n} ${unit}:\n\n• Juros simples: SR$ ${fmt(simple)} (ganho de ${fmt(simple - P)})\n• Juros compostos: SR$ ${fmt(compound)} (ganho de ${fmt(compound - P)})\n\nA diferença de SR$ ${fmt(compound - simple)} é o efeito "juros sobre juros" — a bola de neve! Lembre que na vida real há impostos, inflação e a taxa pode mudar.`,
+      text: `Vamos calcular! 🧮 Aplicando R$ ${fmt(P)} a ${r}% por período durante ${n} ${unit}:\n\n• Juros simples: R$ ${fmt(simple)} (ganho de ${fmt(simple - P)})\n• Juros compostos: R$ ${fmt(compound)} (ganho de ${fmt(compound - P)})\n\nA diferença de R$ ${fmt(compound - simple)} é o efeito "juros sobre juros" — a bola de neve! Lembre que na vida real há impostos, inflação e a taxa pode mudar.`,
       chips: ['O que é inflação?', 'O que são juros compostos?'],
       action: { label: 'Abrir simulador de juros', kind: 'library', target: 'sim:juros' },
       topicId: 'inflacao-juros',
     };
   }
 
-  // Conversão: "100 dólares em reais solarios", "quanto é 500 reais solarios em dólar"
+  // Conversão: "100 dólares em reais", "quanto é 500 reais em dólar"
   const curMatch = t.match(/(dolar|dolares|euro|euros|libra|libras|iene|ienes)/);
   if (curMatch && nums.length >= 1 && /(real|reais|iw|quanto|convert|vale|custa|em )/.test(t)) {
     const v = nums[0];
     const rate = /euro/.test(curMatch[1]) ? ctx.usdRate * 1.088 : /libra/.test(curMatch[1]) ? ctx.usdRate * 1.265 : /iene/.test(curMatch[1]) ? ctx.usdRate / 150 : ctx.usdRate;
     const key = curMatch[1].startsWith('dolar') ? 'dolar' : curMatch[1].startsWith('euro') ? 'euro' : curMatch[1].startsWith('libra') ? 'libra' : 'iene';
-    const NAMES: Record<string, [string, string]> = { dolar: ['dólar siliciano', 'dólares silicianos'], euro: ['euro valoriano', 'euros valorianos'], libra: ['libra boreal', 'libras boreais'], iene: ['iene zefírio', 'ienes zefírios'] };
+    const NAMES: Record<string, [string, string]> = { dolar: ['dólar', 'dólares'], euro: ['euro', 'euros'], libra: ['libra', 'libras'], iene: ['iene', 'ienes'] };
     const nm = (q: number) => NAMES[key][q === 1 ? 0 : 1];
     const name = NAMES[key][0];
     const toForeign = /reais|real|iw/.test(t.slice(0, t.indexOf(curMatch[1]))) && t.indexOf('em ' + curMatch[1].slice(0, 4)) > -1;
     if (toForeign) {
-      return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ SR$ ${fmt(rate)}), SR$ ${fmt(v)} viram cerca de ${fmt(v / rate)} ${nm(v / rate)} fictícios — antes do spread da casa de câmbio, que deixa um pouco menos para você.`, chips: ['O que é spread?', 'Por que o dólar sobe?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
+      return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ R$ ${fmt(rate)}), R$ ${fmt(v)} viram cerca de ${fmt(v / rate)} ${nm(v / rate)} fictícios — antes do spread da casa de câmbio, que deixa um pouco menos para você.`, chips: ['O que é spread?', 'Por que o dólar sobe?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
     }
-    return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ SR$ ${fmt(rate)}), ${fmt(v)} ${nm(v)} fictícios equivalem a cerca de SR$ ${fmt(v * rate)}. Na casa de câmbio, o spread faz o preço de compra ser um pouco maior.`, chips: ['O que é spread?', 'O que é câmbio?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
+    return { text: `Com a cotação fictícia aproximada de hoje (1 ${name} ≈ R$ ${fmt(rate)}), ${fmt(v)} ${nm(v)} fictícios equivalem a cerca de R$ ${fmt(v * rate)}. Na casa de câmbio, o spread faz o preço de compra ser um pouco maior.`, chips: ['O que é spread?', 'O que é câmbio?'], action: { label: 'Abrir app Câmbio', kind: 'app', target: 'cambio' }, topicId: 'cambio-conversao' };
   }
 
   // Porcentagem de cotas: "10 cotas de 100", "tenho 25 de 200 cotas"
@@ -250,7 +250,7 @@ function tryCalc(raw: string, ctx: LumeContext): LumeReply | null {
   if (/inflac/.test(t) && nums.length >= 3) {
     const [r, v, n] = /%/.test(raw.split(/\d/)[1] ?? '') ? nums : [nums[0], nums[1], nums[2]];
     const future = v * Math.pow(1 + r / 100, n);
-    return { text: `Com inflação de ${r}% ao ano, algo que custa SR$ ${fmt(v)} hoje custaria cerca de SR$ ${fmt(future)} em ${n} anos. Ou seja: o dinheiro parado perde poder de compra.`, chips: ['O que é poder de compra?', 'O que é IPCA?'], topicId: 'inflacao-juros' };
+    return { text: `Com inflação de ${r}% ao ano, algo que custa R$ ${fmt(v)} hoje custaria cerca de R$ ${fmt(future)} em ${n} anos. Ou seja: o dinheiro parado perde poder de compra.`, chips: ['O que é poder de compra?', 'O que é IPCA?'], topicId: 'inflacao-juros' };
   }
 
   // Porcentagem genérica: "quanto é 10% de 500"
@@ -530,13 +530,13 @@ export function think(input: string, ctx: LumeContext, mem: LumeMemory): LumeRep
   // Estado do jogador
   if (has(t, 'meu saldo', 'quanto tenho', 'quanto eu tenho', 'meu dinheiro', 'meu patrimonio', 'minha carteira')) {
     return {
-      text: `Hoje (dia ${ctx.day}) você tem SR$ ${fmt(ctx.cash)} disponíveis e um patrimônio fictício total de SR$ ${fmt(ctx.totalWealth)}. Veja os detalhes e a distribuição por tipo de ativo no app Minha Carteira.`,
+      text: `Hoje (dia ${ctx.day}) você tem R$ ${fmt(ctx.cash)} disponíveis e um patrimônio fictício total de R$ ${fmt(ctx.totalWealth)}. Veja os detalhes e a distribuição por tipo de ativo no app Minha Carteira.`,
       chips: ['O que é diversificação?', 'Qual minha próxima missão?'],
       action: { label: 'Abrir Minha Carteira', kind: 'app', target: 'carteira' },
     };
   }
   if (has(t, 'selic hoje', 'taxa selic atual', 'qual a selic', 'quanto esta a selic', 'inflacao hoje', 'qual a inflacao', 'cotacao do dolar', 'quanto esta o dolar', 'dolar hoje')) {
-    return { text: `Nos indicadores FICTÍCIOS do jogo hoje: Selic ${fmt(ctx.selic)}% a.a., inflação ${fmt(ctx.inflation)}% a.a. e dólar siliciano a SR$ ${fmt(ctx.usdRate)}. Eles mudam todos os dias com as notícias!`, chips: ['O que é Selic?', 'Por que o dólar sobe?'], action: { label: 'Ver notícias', kind: 'app', target: 'noticias' } };
+    return { text: `Nos indicadores FICTÍCIOS do jogo hoje: Selic ${fmt(ctx.selic)}% a.a., inflação ${fmt(ctx.inflation)}% a.a. e dólar a R$ ${fmt(ctx.usdRate)}. Eles mudam todos os dias com as notícias!`, chips: ['O que é Selic?', 'Por que o dólar sobe?'], action: { label: 'Ver notícias', kind: 'app', target: 'noticias' } };
   }
   if (has(t, 'ultima noticia', 'noticia de hoje', 'o que aconteceu hoje', 'novidades')) {
     return { text: ctx.lastNews ? `📰 A notícia de hoje: "${ctx.lastNews}". Abra o app Notícias para ver os setores afetados.` : 'Ainda não há notícias hoje.', chips: ['Como as notícias afetam os preços?'], action: { label: 'Abrir Notícias', kind: 'app', target: 'noticias' } };
@@ -661,7 +661,7 @@ function capitalize(s: string) {
 
 function contextChips(ctx: LumeContext): string[] {
   const base = [...EXPLAIN_CHIPS, '📡 Radar de bolsa', 'Qual minha próxima missão?', 'Me faz uma pergunta'];
-  if (ctx.building === 'cambio') return ['O que é spread?', 'Quanto é 100 dólares silicianos em reais solarios?', 'Por que o dólar siliciano sobe?'];
+  if (ctx.building === 'cambio') return ['O que é spread?', 'Quanto é 100 dólares em reais?', 'Por que o dólar sobe?'];
   if (ctx.building === 'banco') return ['O que é liquidez?', 'Quanto rende 1000 a 10% por 3 anos?', 'O que é CDB?'];
   if (ctx.building === 'financeiro') return ['📡 Radar de bolsa', 'O que é ETF?', 'O que são dividendos?', 'O que é diversificação?'];
   if (ctx.building === 'empresarial') return ['Como vendo cotas da minha empresa?', 'Como definir o preço?', 'O que é capital de giro?'];
@@ -701,7 +701,7 @@ export const ENTRY_TIPS: Record<string, string> = {
   conectada: 'Dica do Lume: leia a notícia, identifique os setores afetados e só então decida. 📡',
   biblioteca: 'Dica do Lume: cada conteúdo tem explicação, analogia, exemplo e uma pergunta. Teste-se nos quizzes! 📚',
   carteira: 'Na Carteira você vê tudo: saldo, ativos, cotas, moedas e histórico. Observe a distribuição do patrimônio!',
-  bolsa: 'Ativos estrangeiros pedem moeda estrangeira — converta no Câmbio. RSDRs são negociados em SR$.',
+  bolsa: 'Ativos estrangeiros pedem moeda estrangeira — converta no Câmbio. RSDRs são negociados em R$.',
   tesouro: 'Atenção à carência: LCI e LCA não podem ser resgatadas antes de 90 dias no jogo.',
   cambio_app: 'Converter ida e volta custa o spread duas vezes!',
   empresa: 'Defina um preço que cubra o custo e o aluguel diário. Acompanhe o lucro no gráfico.',
