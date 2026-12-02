@@ -1,3 +1,4 @@
+import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
 import { Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, speak, useEleven, useSpeech } from './Common';
 import { useDevice } from '../device';
@@ -140,9 +141,9 @@ export function VoiceSettings() {
       <label className="row small">
         <input type="checkbox" checked={st.lumeReads !== false} onChange={(e) => setSettings({ lumeReads: e.target.checked })} /> Lume lê as leituras da Biblioteca por mim
       </label>
-      <label className="row small">
+      {!LEAN && (<label className="row small">
         <input type="checkbox" checked={raw.radarOn === true} onChange={(e) => setSettings({ radarOn: e.target.checked })} /> 📡 Radar de Bolsa do Lume (sinais de bom momento e melhores cidades)
-      </label>
+      </label>)}
       <div className="row small">
         <SpeechControls />
         <span className="muted">Dá para pausar a fala a qualquer momento (aulas, leituras e chat).</span>

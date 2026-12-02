@@ -51,7 +51,7 @@ export default function WorldMapScreen() {
     const n = q.trim().toLowerCase();
     return CITIES.filter((c) => (!countryF || c.country === countryF) && (!n || c.name.toLowerCase().includes(n) || c.country.toLowerCase().includes(n)));
   }, [q, countryF]);
-  const radarOn = useGame((s) => s.settings.radarOn === true);
+  const radarOn = useGame((s) => s.settings.radarOn === true) && !LEAN; // no Glina o radar fica só no celular
   const setSettings = useGame((s) => s.setSettings);
   // na hora de viajar valem as cotações do dia real (fixas o dia todo); só ao entrar na cidade vale a escala do jogo
   const [rq, setRq] = useState<RealQuotes | null>(currentQuotes());
@@ -173,7 +173,7 @@ export default function WorldMapScreen() {
                 <span className="chip purple">💱 {nation.curName} ({nation.sym})</span>
               </div>
             )}
-            <RadarToggle />
+            {!LEAN && <RadarToggle />}
             {radarOn && (
               <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
                 <div className="row"><div className="bold grow">📡 Radar do Lume · cotações reais de {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>

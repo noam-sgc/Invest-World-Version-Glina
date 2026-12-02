@@ -353,7 +353,7 @@ export default function WorldScreen() {
     else {
       const gs2 = useGame.getState();
       let radarTip = '';
-      if (gs2.day > 1 && gs2.settings.radarOn === true) {
+      if (!LEAN && gs2.day > 1 && gs2.settings.radarOn === true) {
         const world = radarCities(gs2.market)[0];
         const loc = radarLocal(gs2.market, 1)[0];
         if (gs2.track === 'internacional') {
