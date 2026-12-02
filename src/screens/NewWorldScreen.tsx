@@ -53,7 +53,7 @@ export default function NewWorldScreen() {
           </div>
         </div>
       </div>
-      {testOpen && <LumeQuiz kind="pre" onLater={() => setTestOpen(false)} onDone={(r) => { setPre(r); setTestOpen(false); }} />}
+      {testOpen && <LumeQuiz kind="pre" mandatory onLater={() => setTestOpen(false)} onDone={(r) => { setPre(r); setTestOpen(false); }} />}
     </div>
   );
 }

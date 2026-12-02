@@ -10,7 +10,7 @@ import type { TestResult } from '../types';
  * Teste dentro do jogo: o Lume aparece num balão por cima da cidade (que continua visível)
  * e faz perguntas rápidas de múltipla escolha, dizendo exatamente onde tocar.
  */
-export default function LumeQuiz({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: TestResult) => void; onLater: () => void }) {
+export default function LumeQuiz({ kind, onDone, onLater, mandatory = false }: { kind: 'pre' | 'post'; onDone: (r: TestResult) => void; onLater: () => void; mandatory?: boolean }) {
   const [started, setStarted] = useState(false);
   if (!started) {
     return (
@@ -18,6 +18,7 @@ export default function LumeQuiz({ kind, onDone, onLater }: { kind: 'pre' | 'pos
         <LumeSVG size={72} mood="wow" talking />
         <div className="grow col" style={{ gap: 8 }}>
           <div className="lq-title">{kind === 'pre' ? '⚡ Desafio relâmpago!' : '🏆 Desafio final!'}</div>
+          {!mandatory && (
           <div className="lq-bubble">
             {kind === 'pre' ? (
               <>Oi! Antes de explorar, quero ver o que você já sabe: <b>10 perguntas rapidinhas</b>, cada vez sorteadas de um banco com mais de 200. Não tem problema errar!</>
@@ -28,13 +29,16 @@ export default function LumeQuiz({ kind, onDone, onLater }: { kind: 'pre' | 'pos
               👆 <b>Como jogar:</b> toque na resposta que achar certa e depois em <b>Próxima ➜</b>. O tempo do jogo fica pausado.
             </div>
           </div>
+          )}
           <div className="row wrap">
             <button className="btn green" onClick={() => setStarted(true)}>
               ▶ Começar
             </button>
-            <button className="btn ghost sm" onClick={onLater}>
-              Agora não, quero ver a cidade
-            </button>
+            {!mandatory && (
+              <button className="btn ghost sm" onClick={onLater}>
+                Agora não, quero ver a cidade
+              </button>
+            )}
           </div>
         </div>
       </div>
