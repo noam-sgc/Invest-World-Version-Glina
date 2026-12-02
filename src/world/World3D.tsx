@@ -13,7 +13,6 @@ import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
-import { useGame } from '../store/game';
 import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
@@ -500,10 +499,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     }
     // moedas com cifrão flutuando sobre as portas onde é preciso entrar
     {
-      const COIN_IDS = new Set<string>([...RING_ORDER.filter((e) => e !== 'cidade'), 'portal2', 'escape1', 'escape2', 'escape3', 'escape4']);
-      const ESC_KEY: Record<string, string> = { escape1: 'cambio', escape2: 'impostos', escape3: 'crash', escape4: 'pacman' };
       for (const d of doors) {
-        if (!COIN_IDS.has(d.id)) continue;
         const coin = makeCoinSprite();
         const baseY = d.id.startsWith('escape') ? 6 : d.id === 'portal2' ? 6.2 : 7.2;
         coin.position.set(d.x + d.dx * 1.2, baseY, d.z + d.dz * 1.2);
@@ -512,10 +508,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         scene.add(coin);
         clickables.push(coin);
         animators.push((t) => {
-          const gs = useGame.getState();
-          const show = d.id === 'portal2' ? !gs.journey.part2Entered || !!gs.part2Unlocked
-            : ESC_KEY[d.id] ? !!gs.part2Unlocked && !gs.escape?.[ESC_KEY[d.id]]
-              : !gs.visited.includes(d.id);
+          const show = true; // moeda em toda porta que se pode entrar
           coin.visible = show;
           coin.position.y = baseY + Math.sin(t * 2.4 + d.x) * 0.45;
           const k = 1 + Math.sin(t * 3 + d.z) * 0.08;
