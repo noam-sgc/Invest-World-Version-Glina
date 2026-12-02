@@ -556,7 +556,7 @@ export default function WorldScreen() {
 
       {isTouch && !paused && !quizOpen && <Joystick input={input} />}
 
-      {!ui.building && (
+      {!LEAN && !ui.building && (
         <div className="explore-tip">
           <div className="grow">
             Explore a cidade,
@@ -656,7 +656,7 @@ export default function WorldScreen() {
           }}
         />
       )}
-      {questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
+      {!LEAN && questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
       {scene && SCENES[scene] && (
         <DuoDialog
           lines={SCENES[scene].lines}
