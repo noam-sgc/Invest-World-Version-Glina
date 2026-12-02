@@ -216,7 +216,7 @@ async function fetchVoice(chunk: string, lang: string, gender: string, npc?: num
   return url;
 }
 
-export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M' }
+export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
   if (!enabled || typeof window === 'undefined') return;
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
@@ -230,8 +230,13 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   if (st.lang && st.lang !== 'pt') text = translate(text, st.lang as 'en' | 'es');
   const clean = cleanText(text);
   if (!clean) return;
-  const gender = who?.gender ?? ((st.voiceGender as string) === 'M' ? 'M' : 'F');
-  const npc = who?.npc;
+  const ch = who?.character ?? 'lume';
+  const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+  if (cv.on === false) return;
+  const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : (st.voiceGender as string) === 'M' ? 'M' : 'F');
+  const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
+  const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
+  const rate = Number(cv.rate ?? st.voiceRate) || 1;
   if (Date.now() < elevenOffUntil) { useSpeech.setState({ error: 'A voz da ElevenLabs não está disponível agora.' }); return; }
 
   const chunks = chunkText(clean);
@@ -256,8 +261,8 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
     useSpeech.setState({ error: null });
     const a = new Audio(url);
     audioEl = a;
-    a.volume = Math.min(1, Number(st.voiceVolume));
-    a.playbackRate = Number(st.voiceRate) || 1;
+    a.volume = vol;
+    a.playbackRate = rate;
     a.onended = () => { if (token === speakToken) void playChunk(i + 1); };
     a.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
     try {
@@ -269,6 +274,18 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
     }
   };
   void playChunk(0);
+}
+/** Estado da ElevenLabs neste site (consulta /api/tts por GET: nunca revela a chave). */
+export const useEleven = create<{ status: 'unknown' | 'checking' | 'ok' | 'nokey' | 'error'; detail: string }>(() => ({ status: 'unknown', detail: '' }));
+export async function checkEleven() {
+  useEleven.setState({ status: 'checking', detail: '' });
+  try {
+    const r = await fetch('/api/tts', { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.hasKey) useEleven.setState({ status: 'nokey', detail: 'A chave ELEVENLABS_API_KEY não existe neste site. Adicione-a na Vercel e faça um novo deploy.' });
+    else if (j.ok) { elevenOffUntil = 0; useSpeech.setState({ error: null }); useEleven.setState({ status: 'ok', detail: 'ElevenLabs ativa.' }); }
+    else useEleven.setState({ status: 'error', detail: `A ElevenLabs respondeu ${j.elevenStatus ?? ''} ${j.detail ?? ''}`.trim() + (j.elevenStatus === 401 ? ' (chave inválida ou sem permissão de Text to Speech)' : j.elevenStatus === 402 ? ' (plano sem acesso a essa voz)' : j.elevenStatus === 429 ? ' (limite de caracteres atingido)' : '') });
+  } catch { useEleven.setState({ status: 'error', detail: 'Não foi possível consultar /api/tts (site sem a função de voz).' }); }
 }
 /** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
 export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {

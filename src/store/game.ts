@@ -166,6 +166,9 @@ export interface GameState {
     /** voz do Lume: F = feminina, M = masculina */
     voiceGender?: 'F' | 'M';
     lumeSpeaks?: boolean;
+    /** configurações de voz por personagem (Lina e Lume) */
+    linaVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+    lumeVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
     /** o Lume lê as leituras da Biblioteca em voz alta (ligado por padrão) */
     lumeReads?: boolean;
     /** Radar de Bolsa do Lume (ligado por padrão) */

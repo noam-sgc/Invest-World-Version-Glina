@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Modal, SpeechControls, VOICE_DEFAULTS, speak, useSpeech } from './Common';
+import { useEffect, useState } from 'react';
+import { Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, speak, useEleven, useSpeech } from './Common';
 import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -45,6 +45,54 @@ function LanguageTab() {
   );
 }
 
+
+type CharVoice = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+/** Voz de um personagem (Lina ou Lume): liga/desliga, voz feminina ou masculina, velocidade e volume. */
+function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' | 'lume'; name: string; emoji: string; defGender: 'F' | 'M'; sample: string }) {
+  const raw = useGame((s) => s.settings);
+  const setSettings = useGame((s) => s.setSettings);
+  const key = who === 'lina' ? 'linaVoice' : 'lumeVoice';
+  const cv = ((raw as Record<string, unknown>)[key] ?? {}) as CharVoice;
+  const upd = (patch: CharVoice) => setSettings({ [key]: { ...cv, ...patch } } as never);
+  const gender = cv.gender ?? defGender;
+  const rate = cv.rate ?? raw.voiceRate ?? 1;
+  const vol = cv.volume ?? raw.voiceVolume ?? 0.9;
+  return (
+    <div className="card-light col" role="group" aria-label={`Voz de ${name}`} style={{ gap: 8, border: '2px solid #cbd5e1', borderRadius: 14, padding: 10 }}>
+      <div className="bold">{emoji} {name}</div>
+      <label className="row small">
+        <input type="checkbox" checked={cv.on !== false} onChange={(e) => upd({ on: e.target.checked })} /> {name} fala em voz alta
+      </label>
+      <div className="row" role="radiogroup" aria-label={`Voz de ${name}`} style={{ gap: 8 }}>
+        <button role="radio" aria-checked={gender === 'F'} className={`btn xs grow ${gender === 'F' ? 'yellow' : 'light'}`} onClick={() => upd({ gender: 'F' })}>👩 Feminina</button>
+        <button role="radio" aria-checked={gender === 'M'} className={`btn xs grow ${gender === 'M' ? 'yellow' : 'light'}`} onClick={() => upd({ gender: 'M' })}>👨 Masculina</button>
+      </div>
+      <label className="field">Velocidade: {rate.toFixed(2)}×
+        <input type="range" min={0.6} max={1.5} step={0.05} value={rate} onChange={(e) => upd({ rate: +e.target.value })} />
+      </label>
+      <label className="field">Volume: {Math.round(vol * 100)}%
+        <input type="range" min={0} max={1} step={0.05} value={vol} onChange={(e) => upd({ volume: +e.target.value })} />
+      </label>
+      <button className="btn xs yellow" onClick={() => speak(sample, true, 'main', { character: who })}>▶ Ouvir {name}</button>
+    </div>
+  );
+}
+
+/** Estado da ElevenLabs neste site, com botão para testar. */
+function ElevenStatus() {
+  const e = useEleven();
+  useEffect(() => { void checkEleven(); }, []);
+  const icon = { unknown: '…', checking: '⏳', ok: '✅', nokey: '❌', error: '⚠️' }[e.status];
+  return (
+    <div className={`notice ${e.status === 'ok' ? 'ok' : e.status === 'checking' || e.status === 'unknown' ? 'info' : 'warn'} small`} role="status">
+      <div className="row" style={{ gap: 8 }}>
+        <span className="grow">{icon} <b>ElevenLabs</b>: {e.status === 'ok' ? 'ativa' : e.status === 'checking' ? 'verificando…' : e.status === 'unknown' ? 'verificando…' : 'indisponível'}{e.detail && e.status !== 'ok' ? ` — ${e.detail}` : ''}</span>
+        <button className="btn xs" onClick={() => void checkEleven()}>↻ Testar</button>
+      </div>
+    </div>
+  );
+}
+
 /** Configurações da voz do Lume: volume, idioma, voz feminina ou masculina e velocidade. */
 export function VoiceSettings() {
   const raw = useGame((s) => s.settings);
@@ -57,6 +105,9 @@ export function VoiceSettings() {
 
   return (
     <div className="col" style={{ gap: 12 }}>
+      <ElevenStatus />
+      <CharacterVoice who="lina" name="Lina" emoji="👧" defGender="F" sample="Eu sou a Lina: vamos aprender e entender como investir pelo mundo!" />
+      <CharacterVoice who="lume" name="Lume" emoji="🌍" defGender={st.voiceGender === 'M' ? 'M' : 'F'} sample="Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?" />
       <label className="field">
         🔊 Volume da voz: {Math.round(st.voiceVolume * 100)}%
         <input type="range" min={0} max={1} step={0.05} value={st.voiceVolume} onChange={(e) => setSettings({ voiceVolume: +e.target.value })} />

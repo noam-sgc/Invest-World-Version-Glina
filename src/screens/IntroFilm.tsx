@@ -137,7 +137,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) speak(f.lines.join(' '), true);
+    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'lina' ? { character: 'lina' } : undefined);
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 
@@ -184,10 +184,18 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cosmos' && <div className="film-glint" aria-hidden="true" />}
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
-      {(f.scene === 'lume' || f.scene === 'lina') && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
+      {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
       <div className="film-lina-fixed" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
-      {!['lume', 'lina', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
-      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''}`} key={`t-${i}`} aria-live="polite">
+      {!['lume', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
+      {(f.scene === 'lume' || f.scene === 'lina') && (
+        <div className={`film-bubble film-bubble-${f.scene}`} key={`b-${i}`} role="status" aria-live="polite">
+          <b>{f.scene === 'lume' ? 'Lume' : 'Lina'}</b>
+          {f.lines.map((l, k) => (
+            <p key={k} style={{ animationDelay: `${0.4 + k * 1.1}s` }}>{l}</p>
+          ))}
+        </div>
+      )}
+      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''} ${f.scene === 'lume' || f.scene === 'lina' ? 'film-text-hidden' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>
             {l}

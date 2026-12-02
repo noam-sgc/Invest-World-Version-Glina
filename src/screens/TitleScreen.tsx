@@ -11,11 +11,10 @@ import { useSaves } from '../store/saves';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
-  const [linaOn, setLinaOn] = useState(false);
   // a Lina responde depois que o Lume termina de falar
   useEffect(() => {
     let cancel = () => {};
-    const t = setTimeout(() => { cancel = whenSpeechDone(() => { setLinaOn(true); speak('Eu sou a Lina: vamos aprender e entender como investir pelo mundo!'); }, 9000); }, 1800);
+    const t = setTimeout(() => { cancel = whenSpeechDone(() => { speak('Eu sou a Lina: vamos aprender e entender como investir pelo mundo!', true, 'main', { character: 'lina' }); }, 9000); }, 1800);
     return () => { clearTimeout(t); cancel(); };
   }, []);
   useEffect(() => { const t = setTimeout(() => speakHint('Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?'), 600); return () => { clearTimeout(t); stopSpeaking(); }; }, []);
@@ -46,20 +45,13 @@ export default function TitleScreen() {
           <Logo />
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
           <div className="glina-ribbon">Invest World · Versão Glina</div>
-          <img className="lina-right" src="/lina/lina2.png" alt="Lina, sua guia" draggable={false} />
-          {linaOn && <div className="lina-bubble lina-bubble-right" role="status">Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
+          <button className="lume-right bob hero-click" onClick={() => useUI.getState().setLume(true, null)} title="Conversar com o Lume" aria-label="Conversar com o Lume">
+            <LumeSVG size={130} />
+          </button>
         </div>
         <div className="title-hero">
-          <div className="hero-lume">
-            <div className="speech hero-speech">
-              Olá! Eu sou o Lume!
-              <br />
-              Vamos aprender sobre finanças juntos?
-            </div>
-            <button className="bob hero-click" onClick={() => useUI.getState().setLume(true, null)} title="Conversar com o Lume" aria-label="Conversar com o Lume">
-              <LumeSVG size={150} />
-              <span className="hero-tip">💬 Conversar</span>
-            </button>
+          <div className="hero-lina">
+            <img src="/lina/lina2.png" alt="Lina, sua guia" draggable={false} />
           </div>
         </div>
         <nav className="title-menu" aria-label="Menu principal">
