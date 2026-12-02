@@ -30,6 +30,7 @@ import { CITY_MAP, CITY_OF_ASSET, cityPulse } from '../data/worldAtlas';
 import { localRate, money, setLocalCurrency } from '../utils';
 import { annualFee, EXCHANGE_FEES, ipoFees, tradeFee } from '../data/exchange';
 import { drawNews, type NewsTemplate } from '../data/news';
+import { LEAN } from '../edition';
 import { appendBlock, genesis } from '../sim/ledger';
 import { DEFAULT_CHARACTER } from '../art/characters';
 import { DEFAULT_COUNTRY, type CountryId } from '../data/countries';
@@ -1601,8 +1602,8 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     return { ...l, price, available, lastProfit, valuation: price * l.totalCotas, history: pushHistory(l.history, price, 60), troubled: l.troubled && Math.random() > 0.08 };
   });
 
-  // 8) uma notícia nova a cada ~10 dias (3 por mês), sem repetir na partida; ela move as cotações
-  const hasNews = day % 10 === 0;
+  // 8) uma notícia nova a cada ~10 dias (3 por mês; na Glina a cada 20 dias), sem repetir na partida; ela move as cotações
+  const hasNews = day % (LEAN ? 20 : 10) === 0;
   const t = hasNews ? drawNews(s.usedNews) : null;
   const base: MarketState = { prices, open: m.prices, history, fx, fxOpen: m.fx, fxHistory, selic, inflation, demandMod };
   const news: NewsItem | null = t ? (({ key: _k, ...rest }) => ({ ...rest, id: uid(), day }))(t) : null;
