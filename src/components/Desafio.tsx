@@ -12,10 +12,6 @@ import { money } from '../utils';
 export function DesafioBasico() {
   return (
     <div className="col" style={{ gap: 16 }}>
-      <section aria-labelledby="d-intro" className="card-light col" style={{ gap: 6 }}>
-        <h2 id="d-intro" style={{ margin: 0 }}>🌍 Meu primeiro investimento internacional</h2>
-        <p className="tiny muted" style={{ margin: 0 }}>Todos os números são inventados e apresentados como simulação. Pesquisa e revisão das fontes: 28/10/2026.</p>
-      </section>
       <ScenarioCards />
       <KeyQuestionCard />
       <GlossaryPlus />
