@@ -28,8 +28,23 @@ async function lookup(name: string, city: string): Promise<Info> {
     const r = await fetch(`https://pt.wikipedia.org/w/rest.php/v1/search/title?q=${encodeURIComponent(`${name.replace(/\s*\(.*\)/, '')} ${city}`)}&limit=3`);
     if (r.ok) for (const p of (await r.json()).pages ?? []) { const b = await summary(p.key); if (b?.img) return b; }
   } catch { /* sem busca */ }
+  // último recurso: busca de imagem de página (pt e en), funciona mesmo sem título exato
+  for (const lang of ['pt', 'en']) {
+    try {
+      const q = encodeURIComponent(`${name.replace(/\s*\(.*\)/, '')} ${city}`);
+      const r = await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=700`);
+      if (r.ok) {
+        const pages = Object.values((await r.json()).query?.pages ?? {}) as { index: number; thumbnail?: { source: string } }[];
+        pages.sort((x, y) => x.index - y.index);
+        const hit = pages.find((x) => x.thumbnail?.source);
+        if (hit) return { img: hit.thumbnail!.source, text: a?.text };
+      }
+    } catch { /* tenta o próximo */ }
+  }
   return a ?? {};
 }
+const cache = new Map<string, Promise<Info>>();
+const lookupCached = (n: string, c: string) => { const k = n + '|' + c; if (!cache.has(k)) cache.set(k, lookup(n, c)); return cache.get(k)!; };
 
 /** Foto real do ponto turístico (Wikipédia) com a descrição do guia: clique para ver o que ele ensina. */
 export default function FotoPonto({ nome, tema, desc, cidade = '' }: { nome: string; tema: string; desc?: string; cidade?: string }) {
@@ -38,7 +53,7 @@ export default function FotoPonto({ nome, tema, desc, cidade = '' }: { nome: str
   const [show, setShow] = useState(false);
   useEffect(() => {
     let off = false;
-    lookup(clean, cidade).then((j) => { if (!off) setD(j); });
+    lookupCached(clean, cidade).then((j) => { if (!off) setD(j); });
     return () => { off = true; };
   }, [clean, cidade]);
   return (
