@@ -1145,3 +1145,19 @@ html[data-device="phone"] .duo-card { padding: 12px 12px 10px; }
 .duo-side .duo-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
 .arcade{width:min(100%,980px);margin:0 auto}.arcade-cv{width:100%;height:auto;background:#003a8c}
+
+/* Batalha Financeira · Retro Invest */
+.bf{background:#04122e;border:3px solid #facc15;border-radius:12px;padding:10px;color:#e0f2fe;font-family:ui-monospace,monospace;align-items:center}
+.bf-title{color:#facc15;font-weight:800;letter-spacing:1px;text-align:center;text-shadow:2px 2px #7c2d12}
+.bf-hud{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:#86efac}.bf-hud b{color:#facc15}
+.bf-board{display:grid;grid-template-columns:28px repeat(5,minmax(44px,64px));gap:3px;image-rendering:pixelated;padding:6px;background:#0b3b8c;border:3px solid #1e40af;border-radius:6px}
+.bf-axis{display:flex;align-items:center;justify-content:center;color:#facc15;font-weight:800}
+.bf-cell{aspect-ratio:1;border:2px solid #38bdf8;background:linear-gradient(#1d6fd8,#0e4fb0);font-size:22px;cursor:pointer;border-radius:3px;transition:transform .1s}
+.bf-cell:hover:not(:disabled){transform:scale(1.07);filter:brightness(1.2)}
+.bf-cell.water{background:#0a2a66;border-color:#1e3a8a}.bf-cell.found{background:#14532d;border-color:#facc15;box-shadow:0 0 8px #facc15}
+.bf-cell.fx-hit{animation:bfhit .5s}.bf-cell.fx-miss{animation:bfmiss .4s}
+@keyframes bfhit{0%{transform:scale(1)}50%{transform:scale(1.35);background:#facc15}100%{transform:scale(1)}}
+@keyframes bfmiss{0%{transform:translateY(0)}50%{transform:translateY(4px)}100%{transform:translateY(0)}}
+.bf-msg{min-height:38px;text-align:center;font-size:13px;color:#a5f3fc;max-width:420px}
+.bf-q{background:#0b1f4d;border:2px solid #22c55e;border-radius:8px;padding:10px;width:100%;max-width:460px}
+.bf-win{background:#052e16;border:3px solid #facc15;border-radius:10px;padding:12px;color:#fde68a;text-align:center}

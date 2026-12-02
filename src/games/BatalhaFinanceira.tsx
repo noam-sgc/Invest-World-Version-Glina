@@ -1,128 +1,95 @@
-import { earn } from './earn';
 import { useEffect, useMemo, useState } from 'react';
-import { GQS, mixed, shuffle, type GQ } from './qbank';
+import { earn } from './earn';
+import { shuffle } from './qbank';
 
-const N = 6;
-const TREASURES = 5;
-const cells = Array.from({ length: N * N }, (_, i) => i);
-const coord = (i: number) => `${'ABCDEF'[i % N]}${Math.floor(i / N) + 1}`;
+interface Treasure { id: string; icon: string; name: string; q: string; opts: string[]; ans: number; why: string }
+const TREASURES: Treasure[] = [
+  { id: 'blockchain', icon: '⛓️', name: 'BLOCKCHAIN', q: 'O que é blockchain?', opts: ['Registro digital compartilhado.', 'Banco tradicional.', 'Cartão de crédito.'], ans: 0, why: 'Blockchain é um registro digital compartilhado, organizado em blocos conectados.' },
+  { id: 'corretora', icon: '🏦', name: 'CORRETORA', q: 'Qual é a função de uma corretora?', opts: ['Fabricar dinheiro.', 'Intermediar investimentos.', 'Criar impostos.'], ans: 1, why: 'A corretora liga você ao mercado: é por ela que se compra e se vende.' },
+  { id: 'carteira', icon: '👛', name: 'CARTEIRA', q: 'Para que serve uma carteira digital?', opts: ['Gerenciar chaves digitais.', 'Emitir ações.', 'Calcular impostos.'], ans: 0, why: 'A carteira digital guarda e gerencia as chaves que dão acesso aos seus ativos.' },
+  { id: 'custodia', icon: '🔐', name: 'CUSTÓDIA', q: 'O que significa custódia?', opts: ['Comprar moedas.', 'Vender ações.', 'Guardar e administrar ativos.'], ans: 2, why: 'Custódia é guardar e administrar ativos para o investidor, com segurança.' },
+  { id: 'impostos', icon: '💰', name: 'IMPOSTOS', q: 'Segundo a tabela do material, qual IOF aparece no envio de dinheiro para investir?', opts: ['0,38%.', '15%.', '30%.'], ans: 0, why: 'Na tabela do material, o IOF no envio de dinheiro para investir é de 0,38%. É uma referência didática, não uma regra universal ou necessariamente atual.' },
+];
+const COLS = ['A', 'B', 'C', 'D', 'E'];
+const N = 25;
+const newGame = () => ({ spots: shuffle([...Array(N).keys()]).slice(0, 5), order: shuffle(TREASURES.map((_, i) => i)) });
 
-type Mark = 'hit' | 'water' | 'lost';
+/** Batalha Financeira · Retro Invest: batalha naval 5x5 em que os navios são tesouros financeiros. */
+export default function BatalhaFinanceira(_p: { onExit?: () => void } = {}) {
+  const [g, setG] = useState(newGame);
+  const [tried, setTried] = useState<Record<number, 'water' | 'found' | 'wrong'>>({});
+  const [asking, setAsking] = useState<{ cell: number; t: Treasure } | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [won, setWon] = useState(false);
+  const [msg, setMsg] = useState('Escolha uma casa do oceano para procurar tesouros!');
+  const [fx, setFx] = useState<{ cell: number; kind: 'hit' | 'miss' } | null>(null);
+  const found = Object.values(tried).filter((v) => v === 'found').length;
+  const treasureAt = useMemo(() => { const m: Record<number, Treasure> = {}; g.spots.forEach((c, i) => { m[c] = TREASURES[g.order[i]]; }); return m; }, [g]);
 
-/** Tabuleiro do Investidor: batalha naval financeira contra o bot. Tesouros = casas de pergunta com pontuação. */
-export default function BatalhaFinanceira({ onExit }: { onExit?: () => void }) {
-  const [phase, setPhase] = useState<'place' | 'play' | 'end'>('place');
-  const [paidBn, setPaidBn] = useState(false);
-  const [mine, setMine] = useState<number[]>([]); // onde estão os meus tesouros (o bot procura)
-  const [bot, setBot] = useState<number[]>([]); // tesouros do bot (eu procuro)
-  const [myMarks, setMyMarks] = useState<Record<number, Mark>>({}); // marcas no tabuleiro do bot
-  const [botMarks, setBotMarks] = useState<Record<number, Mark>>({});
-  const [score, setScore] = useState({ me: 0, bot: 0 });
-  const [turn, setTurn] = useState<'me' | 'bot'>('me');
-  const [q, setQ] = useState<{ cell: number; q: GQ } | null>(null);
-  const [sel, setSel] = useState<number | null>(null);
-  useEffect(() => { if (phase === 'end' && !paidBn) { setPaidBn(true); earn(score.me > score.bot ? 200 : 80, score.me > score.bot ? 'Batalha vencida!' : 'Batalha concluída'); } }, [phase, paidBn, score]);
-  const [msg, setMsg] = useState(`Escolha ${TREASURES} casas para esconder os seus tesouros.`);
-  const deck = useMemo(() => shuffle(GQS).map(mixed), [phase === 'place']);
-  const [qi, setQi] = useState(0);
-  const nextQ = () => { const x = deck[qi % deck.length]; setQi((v) => v + 1); return x; };
+  useEffect(() => { if (found === 5 && !won) { setWon(true); earn(200, 'Batalha Financeira vencida!'); } }, [found, won]);
 
-  const togglePlace = (c: number) => {
-    setMine((m) => (m.includes(c) ? m.filter((x) => x !== c) : m.length < TREASURES ? [...m, c] : m));
-  };
-  const start = () => {
-    setBot(shuffle(cells).slice(0, TREASURES));
-    setPhase('play'); setTurn('me'); setMsg('Sua vez: toque em uma casa do tabuleiro do bot.');
-  };
-  const reset = () => { setPhase('place'); setMine([]); setBot([]); setMyMarks({}); setBotMarks({}); setScore({ me: 0, bot: 0 }); setQ(null); setSel(null); setTurn('me'); setMsg(`Escolha ${TREASURES} casas para esconder os seus tesouros.`); };
-
-  const finishCheck = (mm: Record<number, Mark>, bm: Record<number, Mark>) => {
-    const meDone = bot.every((c) => mm[c]); const botDone = mine.every((c) => bm[c]);
-    if (meDone || botDone) { setPhase('end'); return true; }
-    return false;
-  };
-  const shoot = (c: number) => {
-    if (phase !== 'play' || turn !== 'me' || q || myMarks[c]) return;
-    if (bot.includes(c)) { setQ({ cell: c, q: nextQ() }); setSel(null); setMsg(`💎 Tesouro em ${coord(c)}! Responda para conquistar.`); }
-    else {
-      const mm = { ...myMarks, [c]: 'water' as Mark }; setMyMarks(mm); setMsg(`🌊 Água em ${coord(c)}. Vez do bot.`); setTurn('bot'); setTimeout(() => botPlay(mm), 700);
-    }
+  const shoot = (cell: number) => {
+    if (tried[cell] || asking || won) return;
+    const t = treasureAt[cell];
+    if (!t) { setTried((s) => ({ ...s, [cell]: 'water' })); setFx({ cell, kind: 'miss' }); setMsg('💧 Água! Nada por aqui. Tente outra casa.'); return; }
+    setFx({ cell, kind: 'hit' }); setMsg(`✨ Tesouro encontrado: ${t.icon} ${t.name}! Responda para conquistá-lo.`);
+    setAsking({ cell, t }); setPicked(null);
   };
   const answer = (k: number) => {
-    if (!q || sel !== null) return;
-    setSel(k);
-    const ok = k === q.q.answer;
-    const mm = { ...myMarks, [q.cell]: (ok ? 'hit' : 'lost') as Mark };
-    setMyMarks(mm);
-    if (ok) setScore((s) => ({ ...s, me: s.me + 100 }));
-    setMsg(`${ok ? 'ACERTOU! +100 pontos. ' : 'ERROU, +0 pontos. '}${q.q.why}`);
+    if (!asking || picked !== null) return;
+    setPicked(k);
+    if (k === asking.t.ans) { setScore((s) => s + 100); setMsg(`🏅 Acertou! +100 pontos. ${asking.t.why}`); }
+    else setMsg(`❌ Quase! O correto era: ${asking.t.opts[asking.t.ans]} ${asking.t.why}`);
   };
-  const continueAfter = () => {
-    setQ(null); setSel(null);
-    if (finishCheck(myMarks, botMarks)) return;
-    setTurn('bot'); setTimeout(() => botPlay(myMarks), 600);
-  };
-  const botPlay = (mm: Record<number, Mark>) => {
-    const free = cells.filter((c) => !botMarks[c]);
-    if (!free.length) { setPhase('end'); return; }
-    const c = free[Math.floor(Math.random() * free.length)];
-    const hit = mine.includes(c);
-    const ok = hit && Math.random() < 0.6;
-    const bm = { ...botMarks, [c]: (hit ? (ok ? 'hit' : 'lost') : 'water') as Mark };
-    setBotMarks(bm);
-    if (ok) setScore((s) => ({ ...s, bot: s.bot + 100 }));
-    setMsg(hit ? `O bot atacou ${coord(c)}: ${ok ? 'conquistou seu tesouro (+100 para ele).' : 'achou, mas errou a pergunta.'} Sua vez!` : `O bot atacou ${coord(c)}: água. Sua vez!`);
-    if (!finishCheck(mm, bm)) setTurn('me');
-  };
-
-  const Board = ({ marks, hidden, onClick, show }: { marks: Record<number, Mark>; hidden?: number[]; onClick?: (c: number) => void; show?: boolean }) => (
-    <div className="bn-grid" role="grid">
-      {cells.map((c) => {
-        const m = marks[c];
-        const mark = m === 'hit' ? '💎' : m === 'lost' ? '✖' : m === 'water' ? '🌊' : show && hidden?.includes(c) ? '🔹' : '';
-        return <button key={c} className={`bn-cell ${m ?? ''} ${show && hidden?.includes(c) ? 'mine' : ''}`} onClick={() => onClick?.(c)} aria-label={coord(c)}>{mark || <small>{coord(c)}</small>}</button>;
-      })}
-    </div>
-  );
+  const next = () => { if (!asking) return; setTried((s) => ({ ...s, [asking.cell]: 'found' })); setAsking(null); setPicked(null); };
+  const reset = () => { setG(newGame()); setTried({}); setAsking(null); setPicked(null); setScore(0); setWon(false); setFx(null); setMsg('Novo oceano! Escolha uma casa para procurar tesouros.'); };
 
   return (
-    <div className="panel col" style={{ maxWidth: 720, margin: '10px auto', gap: 8 }}>
-      <div className="row" style={{ alignItems: 'center' }}>
-        <h2 style={{ margin: 0, fontSize: 18 }} className="grow">⚓ Batalha Financeira</h2>
-        {onExit && <button className="btn xs ghost" onClick={onExit}>← Sair</button>}
+    <div className="bf col" style={{ gap: 8 }}>
+      <div className="bf-title">⚓ BATALHA FINANCEIRA · RETRO INVEST</div>
+      <div className="bf-hud">
+        <span>PLACAR <b>{score}</b></span><span>TESOUROS <b>{found}/5</b></span><span>RESTAM <b>{5 - found}</b></span>
       </div>
-      <div className="row" style={{ gap: 8 }}>
-        <span className="chip green">Você: {score.me} pts</span><span className="chip red">Bot: {score.bot} pts</span>
-        <button className="btn xs ghost" onClick={reset}>↻ Reiniciar partida</button>
+      <div className="bf-board" role="grid" aria-label="Oceano 5 por 5">
+        <div className="bf-corner" />
+        {COLS.map((c) => <div key={c} className="bf-axis">{c}</div>)}
+        {[0, 1, 2, 3, 4].map((r) => (
+          <div key={r} style={{ display: 'contents' }}>
+            <div className="bf-axis">{r + 1}</div>
+            {COLS.map((c, ci) => {
+              const cell = r * 5 + ci; const st = tried[cell]; const t = treasureAt[cell];
+              return (
+                <button key={c} className={`bf-cell ${st ?? ''} ${fx?.cell === cell ? `fx-${fx.kind}` : ''}`} onClick={() => shoot(cell)} disabled={!!st || !!asking || won} aria-label={`Casa ${c}${r + 1}${st === 'water' ? ', água' : st === 'found' ? ', tesouro' : ''}`}>
+                  {st === 'water' ? '💧' : st === 'found' ? t.icon : asking?.cell === cell ? t.icon : '🌊'}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
-      <div className="notice dark small" role="status">{msg}</div>
-      {phase === 'place' && (
-        <>
-          <Board marks={{}} hidden={mine} show onClick={togglePlace} />
-          <button className="btn yellow" disabled={mine.length !== TREASURES} onClick={start}>Conquistar tesouro! ({mine.length}/{TREASURES})</button>
-        </>
-      )}
-      {phase !== 'place' && (
-        <div className="row wrap" style={{ gap: 12, justifyContent: 'center' }}>
-          <div><div className="tiny bold">Tabuleiro do bot (ataque aqui)</div><Board marks={myMarks} onClick={shoot} /></div>
-          <div><div className="tiny bold">Seu tabuleiro</div><Board marks={botMarks} hidden={mine} show /></div>
+      <div className="bf-msg" aria-live="polite">{msg}</div>
+      {asking && (
+        <div className="bf-q col" style={{ gap: 6 }}>
+          <b>{asking.t.icon} {asking.t.name}</b>
+          <div>{asking.t.q}</div>
+          {asking.t.opts.map((o, k) => (
+            <button key={o} className={`btn sm light ${picked !== null ? (k === asking.t.ans ? 'green' : k === picked ? 'red' : 'ghost') : ''}`} disabled={picked !== null} onClick={() => answer(k)}>{'ABC'[k]}) {o}</button>
+          ))}
+          {picked !== null && <button className="btn yellow" onClick={next}>Continuar ➜</button>}
         </div>
       )}
-      {q && (
-        <div className="card-light col" style={{ gap: 6 }}>
-          <b>{q.q.topic.toUpperCase()}</b>
-          <div>{q.q.q}</div>
-          {q.q.options.map((o, k) => <button key={o} className={`btn sm light ${sel !== null ? (k === q.q.answer ? 'green' : k === sel ? 'red' : 'ghost') : ''}`} disabled={sel !== null} onClick={() => answer(k)}>{String.fromCharCode(65 + k)}. {o}</button>)}
-          {sel !== null && <button className="btn yellow" onClick={continueAfter}>Continuar</button>}
+      {won && (
+        <div className="bf-win col" style={{ alignItems: 'center', gap: 6 }}>
+          <div style={{ fontSize: 40 }}>🏆</div>
+          <b>VOCÊ VENCEU!</b>
+          <div>Você conquistou todos os tesouros financeiros!</div>
+          <div>Pontuação final: <b>{score}</b></div>
+          <button className="btn yellow" onClick={reset}>Jogar novamente</button>
         </div>
       )}
-      {phase === 'end' && (
-        <div className="card-light col" style={{ alignItems: 'center' }}>
-          <h3>{score.me > score.bot ? '🏆 Você venceu!' : score.me === score.bot ? '🤝 Empate!' : '🤖 O bot venceu'}</h3>
-          <div>{score.me} × {score.bot} pontos</div>
-          <button className="btn yellow" onClick={reset}>Jogar de novo</button>
-        </div>
-      )}
+      {!won && <button className="btn sm ghost" onClick={reset}>🔄 Reiniciar partida</button>}
+      <small className="muted">Os percentuais de impostos são referências do material didático, não regras universais ou necessariamente atuais.</small>
     </div>
   );
 }

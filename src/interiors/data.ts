@@ -444,9 +444,9 @@ if (LEAN) {
     { id: 'jogo', label: 'Tetris Financeiro', icon: '🧱', verb: 'Jogar: Ação ou Cotas Tokenizadas?', hint: 'Escolha um bloco, leia a característica e coloque no recipiente correto.', model: 'screen', pos: [-4, -3], panel: 'game:tetris' },
     foto('conectada'),
   ]);
-  set('global', 'Edifício 4 · Impostos (quando paga, qual imposto e quanto custa) e a Batalha Financeira contra o bot.', [
+  set('global', 'Edifício 4 · Impostos (quando paga, qual imposto e quanto custa) e a Batalha Financeira (batalha naval retrô com tesouros).', [
     { id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Momento, qual imposto paga e quanto custa.', model: 'board', pos: [-6, -3], panel: 'game:impostos' },
-    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [1, -6.5], panel: 'game:batalha' },
+    { id: 'batalha', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar a Batalha Financeira', hint: 'Batalha naval retrô: ache os 5 tesouros financeiros e responda às perguntas.', model: 'screen', pos: [1, -6.5], panel: 'game:batalha' },
     foto('global'),
   ]);
   set('biblioteca', 'Edifício 5 · Blockchain, ação, carteira e custódia. Clique na máquina de fliperama para começar o jogo.', [
