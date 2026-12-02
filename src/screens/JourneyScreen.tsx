@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { LEAN } from '../edition';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine, LineChart } from '../components/Charts';
 import { Modal, speak, stopSpeaking, whenSpeechDone } from '../components/Common';
@@ -23,7 +24,7 @@ function Lume({ children, mood = 'happy', lina }: { children: React.ReactNode; m
   const a = useRef<HTMLDivElement>(null);
   const b = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (useGame.getState().settings.lumeSpeaks === false) return;
+    if (LEAN || useGame.getState().settings.lumeSpeaks === false) return; // Glina: sem a fala do Lume (só o personagem)
     let cancel = () => {};
     const t = setTimeout(() => {
       speak(a.current?.textContent ?? '', true, 'main', { character: 'lume' });
@@ -38,12 +39,12 @@ function Lume({ children, mood = 'happy', lina }: { children: React.ReactNode; m
         <div style={{ flexShrink: 0 }}>
           <LumeSVG size={80} talking mood={mood} />
         </div>
-        <div className="speech left" style={{ marginBottom: 24, flex: 1 }}>
+        {!LEAN && <div className="speech left" style={{ marginBottom: 24, flex: 1 }}>
           <b className="guide-name">Lume</b>
           <div ref={a}>{children}</div>
-        </div>
+        </div>}
       </div>
-      {lina && (
+      {lina && !LEAN && (
         <div className="row" style={{ alignItems: 'flex-end', gap: 10, flexDirection: 'row-reverse' }}>
           <img src="/lina/lina2.png" alt="Lina" draggable={false} style={{ height: 96, width: 'auto', flexShrink: 0 }} />
           <div className="speech right" style={{ marginBottom: 12, flex: 1 }}>

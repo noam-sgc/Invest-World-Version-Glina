@@ -81,7 +81,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
     if (!hint) return;
     const last = useGame.getState().lumeChat.slice(-1)[0];
     if (last?.text !== hint) addChat({ from: 'lume', text: hint });
-    speakHint(hint);
+    if (!LEAN) speakHint(hint); // Glina: o Lume não fala as dicas
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hint]);
   const learned = useGame((s) => s.learned);
@@ -228,9 +228,9 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         )}
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''} ${LEAN && variant !== 'title' ? 'with-lina' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
           <div className="bob">
-            <LumeSVG size={108} talking={!!hint} />
+            <LumeSVG size={108} talking={!!hint && !LEAN} />
           </div>
-          {hint && <div className="speech bubble">{hint}</div>}
+          {hint && !LEAN && <div className="speech bubble">{hint}</div>}
         </button>
         </>
       )}
