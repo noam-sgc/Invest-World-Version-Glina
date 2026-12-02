@@ -444,13 +444,13 @@ if (LEAN) {
     { id: 'jogo', label: 'Tetris Financeiro', icon: '🧱', verb: 'Jogar: Ação ou Cotas Tokenizadas?', hint: 'Escolha um bloco, leia a característica e coloque no recipiente correto.', model: 'screen', pos: [-4, -3], panel: 'game:tetris' },
     foto('conectada'),
   ]);
-  set('global', 'Edifício 4 · Impostos: quando você paga, qual imposto e quanto custa.', [
-    { id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Momento, qual imposto paga e quanto custa.', model: 'board', pos: [-4, -3], panel: 'game:impostos' },
+  set('global', 'Edifício 4 · Impostos (quando paga, qual imposto e quanto custa) e a Batalha Financeira contra o bot.', [
+    { id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Momento, qual imposto paga e quanto custa.', model: 'board', pos: [-6, -3], panel: 'game:impostos' },
+    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [1, -6.5], panel: 'game:batalha' },
     foto('global'),
   ]);
-  set('biblioteca', 'Edifício 5 · Blockchain, ação, carteira e custódia. Jogue a Batalha Financeira ou clique na máquina de fliperama para começar o jogo.', [
+  set('biblioteca', 'Edifício 5 · Blockchain, ação, carteira e custódia. Clique na máquina de fliperama para começar o jogo.', [
     { id: 'explica', label: 'Conceitos explicados', icon: '📖', verb: 'Ler os 4 conceitos', hint: 'Blockchain, ação, carteira e custódia, de forma simples.', model: 'board', pos: [-8, -3], panel: 'game:explica-ativos' },
-    { id: 'jogo', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar contra o bot', hint: 'Batalha naval financeira: esconda tesouros e responda perguntas.', model: 'screen', pos: [-2, -6.5], panel: 'game:batalha' },
     { id: 'arcade', label: 'Fliperama: Blockchain – O Desafio', icon: '🕹️', verb: 'Jogar o fliperama', hint: 'Clique na máquina de fliperama para jogar.', model: 'kiosk', pos: [5, -4], panel: 'game:arcade' },
     foto('biblioteca', [9, 2]),
   ]);

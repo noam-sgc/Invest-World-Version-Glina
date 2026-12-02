@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GQS, mixed, type GQ } from './qbank';
 import { earn } from './earn';
 
-const W = 520, H = 260;
+const W = 520, H = 260, SC = 1.5; // mundo 520x260, desenhado em 780x390
 const DOORS = [
   { id: 'Blockchain', x: 60, y: 200, color: '#22d3ee' },
   { id: 'Corretora', x: 190, y: 140, color: '#facc15' },
@@ -18,6 +18,70 @@ const TEXTS: Record<string, string> = {
 };
 
 /** Blockchain – O Desafio: plataforma 8 bits com quatro portas, cada uma ensina um conceito. */
+type Sprite = string[];
+const spr = (c: CanvasRenderingContext2D, rows: Sprite, pal: Record<string, string>, x: number, y: number, px: number) => {
+  rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== ' ') { c.fillStyle = pal[ch]; c.fillRect(Math.round(x + i * px), Math.round(y + j * px), px, px); } }));
+};
+const HERO: Sprite = [' HHHHH ', 'HSSSSSH', 'SESSESS', ' SWWWS ', 'RRRRRRR', 'RRRRRRR', ' BBBBB ', ' B   B '];
+const HERO2: Sprite = [' HHHHH ', 'HSSSSSH', 'SESSESS', ' SWWWS ', 'RRRRRRR', 'RRRRRRR', ' BBBBB ', '  B B  '];
+const HPAL = { H: '#7a3b1e', S: '#f2c9a0', E: '#1b1b1b', W: '#ffffff', R: '#e53935', B: '#1e40af' };
+const COIN: Sprite = ['  YY  ', ' YOOY ', 'YOWOOY', 'YOOOOY', ' YOOY ', '  YY  '];
+const CPAL = { Y: '#d97706', O: '#fbbf24', W: '#fff7c2' };
+const HEART: Sprite = [' RR RR ', 'RWRRRRR', 'RRRRRRR', ' RRRRR ', '  RRR  ', '   R   '];
+const HRPAL = { R: '#ef233c', W: '#ffffff' };
+const CHEST: Sprite = ['GGGGGGGGG', 'GWWWWWWWG', 'GDDDYDDDG', 'GWWWWWWWG', 'GWWWWWWWG', 'GGGGGGGGG'];
+const CHPAL = { G: '#6b7280', W: '#cbd5e1', D: '#475569', Y: '#e5e7eb' };
+const CLOUDS = [[40, 18, 1], [250, 30, 0.8], [430, 14, 1.1]];
+
+function draw(c: CanvasRenderingContext2D, s: { x: number; y: number; coins: [number, number][]; done: string[] }, now: number) {
+  c.setTransform(SC, 0, 0, SC, 0, 0);
+  c.imageSmoothingEnabled = false;
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#003a8c'); g.addColorStop(0.55, '#0f8fd0'); g.addColorStop(1, '#38a9e0');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // colinas em zigue-zague
+  c.fillStyle = '#0a76bd';
+  for (let x = 0; x < W; x += 16) { c.fillRect(x, 96 + ((x / 16) % 2) * 6, 16, 150); c.fillRect(x + 4, 90 + ((x / 16) % 2) * 6, 8, 6); }
+  c.fillStyle = '#1a93d2'; for (let x = 8; x < W; x += 24) c.fillRect(x, 150, 12, 90);
+  // nuvens
+  for (const [cx, cy, k] of CLOUDS) { const dx = (now / 90 * k) % (W + 80) - 40; const x = (cx + dx) % (W + 60) - 30; c.fillStyle = '#f1f5f9'; c.fillRect(x, cy + 8, 60 * k, 8); c.fillRect(x + 10, cy, 24 * k, 8); c.fillRect(x + 30, cy + 3, 22 * k, 6); c.fillStyle = '#cbd5e1'; c.fillRect(x, cy + 14, 60 * k, 2); }
+  // árvores de fundo
+  for (const tx of [22, 395]) { c.fillStyle = '#7a4a24'; c.fillRect(tx + 10, 196, 8, 44); c.fillStyle = '#16a34a'; c.fillRect(tx, 168, 28, 32); c.fillRect(tx + 4, 160, 20, 8); c.fillStyle = '#0f7a3a'; c.fillRect(tx + 16, 176, 12, 24); }
+  // baú decorativo
+  spr(c, CHEST, CHPAL, 238, 224, 2);
+  // plataformas: grama, terra
+  for (const p of PLATFORMS) {
+    const ground = p.y >= 240;
+    const depth = ground ? H - p.y - 9 : 14;
+    c.fillStyle = '#00c070'; c.fillRect(p.x, p.y, p.w, 6);
+    c.fillStyle = '#0b6e45'; c.fillRect(p.x, p.y + 6, p.w, 3); for (let x = p.x; x < p.x + p.w; x += 8) c.fillRect(x, p.y + 9, 4, 2);
+    c.fillStyle = '#a0592e'; c.fillRect(p.x, p.y + 9, p.w, depth);
+    c.fillStyle = '#7c431f'; for (let x = p.x + 3; x < p.x + p.w; x += 14) for (let y = p.y + 12; y < p.y + 9 + depth; y += 8) c.fillRect(x + ((y / 8) % 2) * 5, y, 3, 2);
+  }
+  // pergaminhos (portas): cada um é um certificado de um conceito
+  for (const d of DOORS) {
+    const ok = s.done.includes(d.id); const x = d.x - 1, y = d.y - 30;
+    c.fillStyle = '#111'; c.fillRect(x - 1, y - 1, 24, 32);
+    c.fillStyle = ok ? '#9ca3af' : '#d9d6b8'; c.fillRect(x, y + 4, 22, 22);
+    c.fillStyle = ok ? '#cbd5e1' : '#efeedd'; c.fillRect(x - 1, y, 24, 5); c.fillRect(x - 1, y + 25, 24, 5);
+    c.fillStyle = '#444'; for (let k = 0; k < 4; k++) c.fillRect(x + 3, y + 8 + k * 4, 11 - (k % 2) * 3, 1);
+    c.fillStyle = ok ? '#16a34a' : '#dc2626'; c.fillRect(x + 13, y + 13, 7, 7); c.fillStyle = ok ? '#bbf7d0' : '#fecaca'; c.fillRect(x + 14, y + 14, 2, 2);
+    c.fillStyle = d.color; c.fillRect(x - 1, y - 7, 24, 5);
+    c.fillStyle = '#0b1220'; c.font = 'bold 5px monospace'; c.fillText(({ Blockchain: 'BLOCOS', Corretora: 'CORRETORA', Carteira: 'CARTEIRA', Custódia: 'CUSTÓDIA' } as Record<string, string>)[d.id], x - 1, y - 3);
+  }
+  // moedas
+  const bob = Math.sin(now / 200);
+  for (const [cx, cy] of s.coins) spr(c, COIN, CPAL, cx - 6, cy - 6 + bob * 1.5, 2);
+  // herói
+  spr(c, Math.floor(now / 160) % 2 ? HERO : HERO2, HPAL, s.x, s.y, 2);
+  c.fillStyle = '#e5e7eb'; c.fillRect(s.x + 15, s.y + 9, 7, 2); c.fillStyle = '#facc15'; c.fillRect(s.x + 13, s.y + 8, 2, 4);
+  // HUD: coração (portas) e moeda (moedas)
+  spr(c, HEART, HRPAL, 8, 6, 2);
+  c.fillStyle = '#1f2937'; c.fillRect(26, 9, 70, 8); c.fillStyle = '#ef233c'; c.fillRect(26, 9, 70 * (s.done.length / 4), 8); c.fillStyle = '#fff'; c.fillRect(26, 9, 70 * (s.done.length / 4), 2);
+  spr(c, COIN, CPAL, 110, 6, 2);
+  c.fillStyle = '#1f2937'; c.fillRect(128, 9, 70, 8); c.fillStyle = '#f59e0b'; c.fillRect(128, 9, Math.min(70, 70 * ((5 - s.coins.length) / 5)), 8);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+}
+
 export default function BlockchainDesafio() {
   const cv = useRef<HTMLCanvasElement>(null);
   const keys = useRef({ l: false, r: false, j: false });
@@ -49,14 +113,7 @@ export default function BlockchainDesafio() {
           setAsking({ door: d.id, q: mixed(GQS.find((q) => q.topic === d.id) ?? GQS[0]) }); setSel(null);
         }
       }
-      if (c) {
-        c.fillStyle = '#0b0b2a'; c.fillRect(0, 0, W, H);
-        c.fillStyle = '#1e1b4b'; for (let i = 0; i < 20; i++) c.fillRect((i * 97) % W, (i * 53) % 110, 2, 2);
-        c.fillStyle = '#7c3aed'; for (const p of PLATFORMS) c.fillRect(p.x, p.y, p.w, 8);
-        for (const d of DOORS) { c.fillStyle = s.done.includes(d.id) ? '#334155' : d.color; c.fillRect(d.x, d.y - 28, 20, 28); c.fillStyle = '#000'; c.font = '8px monospace'; c.fillText(d.id.slice(0, 5).toUpperCase(), d.x - 4, d.y - 32); }
-        c.fillStyle = '#facc15'; for (const [cx, cy] of s.coins) { c.fillRect(cx - 4, cy - 4, 8, 8); }
-        c.fillStyle = '#f87171'; c.fillRect(s.x, s.y, 14, 16); c.fillStyle = '#fff'; c.fillRect(s.x + 8, s.y + 3, 3, 3);
-      }
+      if (c) { draw(c, s, performance.now()); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -84,7 +141,7 @@ export default function BlockchainDesafio() {
   return (
     <div className="arcade col" style={{ gap: 6, alignItems: 'center' }}>
       <div className="arcade-title">PORTAS {doneDoors.length}/4 · MOEDAS {coins}</div>
-      <canvas ref={cv} width={W} height={H} className="arcade-cv" aria-label="Jogo de plataforma 8 bits" />
+      <canvas ref={cv} width={W * SC} height={H * SC} className="arcade-cv" aria-label="Jogo de plataforma 8 bits" />
       <div className="row" style={{ gap: 6 }}>
         <button className="btn sm ghost" onPointerDown={() => hold('l', true)} onPointerUp={() => hold('l', false)} onPointerLeave={() => hold('l', false)} aria-label="Esquerda">◀</button>
         <button className="btn sm ghost" onPointerDown={() => hold('j', true)} onPointerUp={() => hold('j', false)} aria-label="Pular">⤴ Pular</button>
