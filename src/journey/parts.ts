@@ -1,6 +1,7 @@
 import { RING_ORDER } from '../world/layout';
-import { ENV_MAP } from '../data/lessons';
+import { ENV_MAP, PLACE_MAP } from '../data/lessons';
 import type { EnvId } from '../types';
+import { LEAN } from '../edition';
 import type { GameState } from '../store/game';
 
 /** Parte 1 (aprendizado prático) → portal → Parte 2 (Wall Street Scape). */
@@ -12,7 +13,7 @@ export function part1Items(s: S): PartItem[] {
   const buildings: PartItem[] = (RING_ORDER.filter((e) => e !== 'cidade') as EnvId[]).map((e) => ({
     id: 'v-' + e,
     icon: ENV_MAP[e]?.icon ?? '🏢',
-    label: `Explorar: ${ENV_MAP[e]?.name ?? e}`,
+    label: `Explorar: ${PLACE_MAP[e as keyof typeof PLACE_MAP]?.name ?? ENV_MAP[e]?.name ?? e}`,
     done: s.visited.includes(e),
     group: 'predio',
   }));
@@ -23,8 +24,9 @@ export function part1Items(s: S): PartItem[] {
     { id: 'p-token', icon: '🪙', label: 'Cotas tokenizadas: abrir o app de cotas internacionais', done: s.appsOpened.includes('cotasint') || s.appsOpened.includes('cotas'), group: 'celular' },
     { id: 'p-acoes', icon: '📈', label: 'Ações: comprar uma ação', done: Object.keys(s.positions).length > 0, group: 'celular' },
     { id: 'p-registro', icon: '🔗', label: 'Registro: gerar um registro de operação', done: s.ledger.length > 1 || !!s.journey.tamperTried, group: 'celular' },
-    { id: 'p-risco', icon: '⚠️', label: 'Risco: decidir em um cenário de risco', done: s.scenarioDecisions.length > 0, group: 'celular' },
   ];
+  // a tarefa de decidir em um cenário de risco foi retirada da versão Glina
+  if (!LEAN) phone.push({ id: 'p-risco', icon: '⚠️', label: 'Risco: decidir em um cenário de risco', done: s.scenarioDecisions.length > 0, group: 'celular' });
   return [...buildings, ...phone];
 }
 

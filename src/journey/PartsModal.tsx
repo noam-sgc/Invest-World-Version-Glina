@@ -1,5 +1,6 @@
 import { Modal } from '../components/Common';
 import { useGame } from '../store/game';
+import { useUI } from '../store/ui';
 import { part1Progress } from './parts';
 
 /** Checklist da Parte 1: o que falta para abrir o portal da Parte 2 (Wall Street Scape). */
@@ -29,6 +30,14 @@ export default function PartsModal({ onClose }: { onClose: () => void }) {
       <div className="tiny" style={{ textAlign: 'center', margin: '4px 0' }}>{pr.done} de {pr.total} etapas</div>
       {group('predio', '🏙️ Prédios da cidade')}
       {group('celular', '📱 No celular')}
+      {!unlocked && (() => {
+        const nb = pr.items.find((i) => i.group === 'predio' && !i.done);
+        return nb ? (
+          <div style={{ textAlign: 'center', marginTop: 10 }}>
+            <button className="btn yellow" onClick={() => { useUI.getState().requestWalk({ place: nb.id.slice(2) }); onClose(); }}>🧭 Me leve até: {nb.label.replace('Explorar: ', '')}</button>
+          </div>
+        ) : null;
+      })()}
       <div style={{ marginTop: 12, textAlign: 'center', fontWeight: 700 }}>
         {unlocked ? '🌀 Parte 2 liberada! Entre no portal roxo da praça.' : pr.complete ? '🎉 Tudo feito! O portal está abrindo…' : '🔒 Parte 2 bloqueada até concluir tudo acima.'}
       </div>

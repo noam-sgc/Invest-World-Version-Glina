@@ -16,19 +16,19 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { icon: '👋', title: 'Bem-vindo à Cidade do Dinheiro!', text: 'Eu sou o Lume, seu guia. Em 1 minuto vou mostrar os botões e tudo o que dá para fazer aqui. Toque em Próximo ou use as setas do teclado.' },
+  { icon: '👋', title: 'Bem-vindo à cidade!', text: 'Eu sou o Lume e esta é a Lina: somos seus guias. Em 1 minuto mostramos os botões e tudo o que dá para fazer aqui. Toque em Próximo ou use as setas do teclado.' },
   { icon: '🕹️', title: 'Andar pela cidade', text: 'Arraste o joystick para andar. Chegue perto de uma porta e toque no botão que aparece para entrar.', target: '[aria-label="Joystick"]', touch: true },
   { icon: '⌨️', title: 'Andar pela cidade', text: 'Use W A S D ou as setas para andar. Chegue perto de uma porta e aperte Espaço (ou E) para entrar. Clique em moradores e lojas para conversar e ver detalhes.', desktop: true },
   { icon: '🧑', title: 'Sua jornada e nível', text: 'Aqui ficam seu avatar, seu nível e sua experiência (XP). Toque para ver missões, conquistas e seu progresso.', target: '.hud-player' },
   { icon: '🌍', title: 'Trocar de cidade', text: 'Toque aqui para abrir o Planeta Lume, girar o globo e viajar para outros países. Cada cidade tem sua moeda e sua Bolsa — é assim que você aprende investimento internacional.', target: '.city-pill' },
   { icon: '📅', title: 'O calendário', text: 'Cada dia dura cerca de 1 segundo na rua. Dentro dos prédios e no celular o tempo anda mais devagar, e nos testes ele para. Todo dia as cotações mudam e chegam notícias.', target: '.hud-day:not(.city-pill)' },
-  { icon: '💰', title: 'Seu dinheiro', text: 'Seu saldo fictício na moeda local. Toque no valor para ver a carteira e no ＋ para ir ao banco.', target: '.hud-money' },
-  { icon: '📱', title: 'O celular', text: 'O celular tem os apps: banco, carteira, IW Investimentos (Bolsa), cotas tokenizadas, câmbio, metas, sua empresa e mais. Atalho: tecla C.', target: '[aria-label="Abrir celular"]' },
+  { icon: '💰', title: 'Seu dinheiro', text: 'Seu saldo fictício na moeda local. Toque no valor para ver a carteira.', target: '.hud-money' },
+  { icon: '📱', title: 'O celular', text: 'O celular tem os apps: carteira, IW Investimentos (bolsa), cotas tokenizadas, câmbio e mais. Atalho: tecla C.', target: '[aria-label="Abrir celular"]' },
   { icon: '👁️', title: 'Visão aérea e primeira pessoa', text: 'Use os botões "Visão aérea" e "Visão em primeira pessoa" (ou a tecla V para alternar), na rua e dentro das lojas. Em primeira pessoa você anda para onde olha: W/S frente e trás, A/D de lado, ←/→ ou arrastar a tela para virar. No celular, o joystick anda e vira.', target: '.view-btns' },
   { icon: '⚙️', title: 'Configurações', text: 'Volume, voz, tamanho do texto e o botão para rever este tutorial quando quiser. A porta 🚪 ao lado volta à tela inicial, salvando ou não.', target: '[aria-label="Configurações"]' },
   { icon: '⚡', title: 'Atalhos rápidos', text: 'Carteira, Bolsa, metas, mapa da cidade e celular, sempre à mão aqui embaixo.', target: '.hud-bottom' },
   { icon: '💬', title: 'Fale comigo!', text: 'Toque em mim a qualquer hora: respondo dúvidas, explico cada tela, abro aulas e, se você disser “quero ir ao banco”, eu te levo até lá.', target: '.lume-fab' },
-  { icon: '🚀', title: 'O que dá para fazer', text: 'Abrir conta e investir no Banco, comprar ações na Bolsa, criar empresas com vários produtos (ou inventar o seu), dividir em cotas tokenizadas, abrir capital, viajar e trocar moedas, assistir às aulas dos cursos Nacional e Internacional… Siga o farol amarelo da missão para começar!' },
+  { icon: '🚀', title: 'O que dá para fazer', text: 'Explorar os prédios da cidade, conversar com as pessoas, ver a bolsa de valores, comprar cotas tokenizadas, trocar moedas, entender os impostos e, no fim, enfrentar a Wall Street. Siga o farol amarelo da missão para começar!' },
 ];
 
 /** Mini tutorial animado por cima da cidade, destacando cada botão. */

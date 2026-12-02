@@ -6,6 +6,8 @@ import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen from '../interiors/InteriorScreen';
 import LinaDock from '../components/LinaDock';
 import PartsModal from '../journey/PartsModal';
+import DuoDialog from '../components/DuoDialog';
+import { SCENES } from '../journey/dialogues';
 import { part1Progress } from '../journey/parts';
 import { setEscapeLocked } from '../world/escapeStreet';
 import QuestPanel from '../journey/QuestPanel';
@@ -132,6 +134,7 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
   );
 }
 
+const NO_DLG: string[] = [];
 export default function WorldScreen() {
   const profile = useGame((s) => s.profile);
   const xp = useGame((s) => s.xp);
@@ -154,6 +157,10 @@ export default function WorldScreen() {
   const [near, setNear] = useState<PlaceId | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
   const [partsOpen, setPartsOpen] = useState(false);
+  const [scene, setScene] = useState<string | null>(null);
+  const dlgSeenRaw = useGame((g) => g.dlgSeen);
+  const dlgSeen = dlgSeenRaw ?? NO_DLG;
+  const blockedShown = useRef(false);
   const part2 = useGame((g) => !!g.part2Unlocked);
   setEscapeLocked(!part2);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -212,7 +219,7 @@ export default function WorldScreen() {
     if (id === 'portal1') { input.current.teleport = 'plaza'; useUI.getState().toast({ icon: '🌀', title: 'De volta à praça', body: 'Você pode revisitar os prédios e o celular quando quiser.', kind: 'info' }); return; }
     if (id === 'portal2' || id.startsWith('escape')) {
       if (!useGame.getState().part2Unlocked) { setPartsOpen(true); return; }
-      if (id === 'portal2') { input.current.teleport = 'street'; useUI.getState().toast({ icon: '🌀', title: 'Wall Street Scape · Parte 2', body: 'Quatro desafios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', kind: 'success' }); return; }
+      if (id === 'portal2') { useGame.getState().setJourney({ part2Entered: true }); input.current.teleport = 'street'; useUI.getState().toast({ icon: '🌀', title: 'Wall Street Scape · Parte 2', body: 'Quatro desafios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', kind: 'success' }); return; }
     }
     const env = PLACE_MAP[id].env;
     if (!unlocked(env)) {
@@ -231,6 +238,37 @@ export default function WorldScreen() {
       useUI.getState().toast({ icon: '🌀', title: 'Parte 1 concluída!', body: 'O portal roxo da praça levou você à Parte 2: Wall Street Scape. Você pode voltar quando quiser.', kind: 'achievement' });
     }
   }, [p1.complete, part2, ui.building, ui.phoneOpen]);
+
+  // conversas da Lina e do Lume: depois do teste, ao chegar na rua bloqueada e ao concluir a missão
+  const doneRef = useRef(state.journey.done);
+  useEffect(() => {
+    if (state.journey.done && !doneRef.current) setScene('complete');
+    doneRef.current = state.journey.done;
+  }, [state.journey.done]);
+  useEffect(() => {
+    if (questActive && state.journey.step === 1 && !dlgSeen.includes('aftertest') && tutorialDone && !quizOpen && !ui.building && !ui.phoneOpen && !scene) setScene('aftertest');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questActive, state.journey.step, tutorialDone, quizOpen, ui.building, ui.phoneOpen]);
+  useEffect(() => {
+    if (near === 'portal2' && !part2) { if (!blockedShown.current && !scene) { blockedShown.current = true; setScene('blocked'); } }
+    else if (near !== 'portal2') blockedShown.current = false;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [near, part2]);
+  // passos da jornada que se concluem sozinhos (bolsa, biblioteca, portal, Wall Street)
+  useEffect(() => {
+    if (!questActive) return;
+    const st = questStep(state.journey.step);
+    if (st.auto && st.auto(useGame.getState())) {
+      const n = state.journey.step + 1;
+      useGame.getState().setJourney({ step: n });
+      if (n < QUEST.length) {
+        const ns = QUEST[n];
+        useUI.getState().toast({ icon: '⭐', title: `Passo concluído! Próximo: ${ns.title}`, body: ns.instruction, kind: 'success' });
+        useUI.getState().setHint(ns.lume);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questActive, state.journey.step, state.visited, state.escape, state.journey.part2Entered]);
 
   // jornada curta: abre o teste inicial assim que a pessoa chega na cidade
   useEffect(() => {
@@ -304,7 +342,7 @@ export default function WorldScreen() {
     return () => window.removeEventListener('keydown', h);
   });
 
-  const paused = !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen || questOpen || !!spotOpen;
+  const paused = !!scene || !!ui.building || ui.phoneOpen || ui.mapOpen || ui.lumeOpen || ui.settingsOpen || questOpen || !!spotOpen;
   const showComplete = state.mode === 'compacta' && state.journey.done && !state.journey.endSeen;
 
   if (ui.building)
@@ -438,8 +476,8 @@ export default function WorldScreen() {
             <span>{spot.kind === 'npc' ? '💬' : spot.id.startsWith('my:') ? '⭐' : (STOREFRONT_MAP[spot.id]?.icon ?? '🏢')}</span>
           </div>
           <div className="enter-info">
-            <div className="enter-title">{spot.name}</div>
-            <div className="tiny">{spot.kind === 'npc' ? 'Morador da cidade: pergunte sobre a estratégia e o patrimônio.' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
+            <div className="enter-title">{spot.kind === 'npc' ? '💬 Conversar' : spot.name}</div>
+            <div className="tiny">{spot.kind === 'npc' ? '' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
           </div>
           {spot.kind === 'shop' && !spot.id.startsWith('lot:') && (
             <button className="btn light sm" onClick={() => setSpotOpen(spot)}>
@@ -568,6 +606,16 @@ export default function WorldScreen() {
         />
       )}
       {questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
+      {scene && SCENES[scene] && (
+        <DuoDialog
+          lines={SCENES[scene].lines}
+          title={SCENES[scene].title}
+          lock={SCENES[scene].lock}
+          doneLabel={SCENES[scene].done}
+          onDone={() => { if (scene !== 'blocked') useGame.getState().markDlg(scene); setScene(null); }}
+          extra={scene === 'blocked' ? <button className="btn ghost" onClick={() => { setScene(null); setPartsOpen(true); }}>📋 Ver o que falta</button> : undefined}
+        />
+      )}
       {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>

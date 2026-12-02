@@ -1,3 +1,4 @@
+import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
 import { speak, stopSpeaking } from './Common';
 import { ASSET_MAP } from '../data/assets';
@@ -195,9 +196,9 @@ export function CitizenCard({ id }: { id: string }) {
       <div className="row" style={{ alignItems: 'center' }}>
         <Portrait a={c.avatar} size={64} />
         <div className="grow">
-          <div className="bold" style={{ fontSize: 18 }}>{c.name}</div>
-          <div className="tiny muted">{c.job}</div>
-          <span className="chip blue">{PROFILE_LABEL[c.profile]}</span>
+          {!LEAN && <div className="bold" style={{ fontSize: 18 }}>{c.name}</div>}
+          {!LEAN && <div className="tiny muted">{c.job}</div>}
+          {!LEAN && <span className="chip blue">{PROFILE_LABEL[c.profile]}</span>}
         </div>
       </div>
       <div className="speech left">💬 “{c.lines[line % c.lines.length]}”</div>

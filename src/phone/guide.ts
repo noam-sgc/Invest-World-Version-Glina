@@ -1,6 +1,7 @@
 import { ASSET_MAP } from '../data/assets';
 import type { GameState } from '../store/game';
 import type { AppId, Track } from '../types';
+import { LEAN } from '../edition';
 
 /**
  * Trilha de aprendizagem do Lume DENTRO do celular.
@@ -56,6 +57,7 @@ const INTL: GuideStep[] = [
 
 export function trailFor(track: Track | undefined): GuideStep[] {
   // as duas trilhas têm tudo: a nacional vem primeiro e a internacional continua depois; a modalidade só muda por onde o Lume começa
+  if (LEAN) return INTL; // Versão Glina: sem a aula nacional no celular
   return track === 'internacional' ? [...COMMON, ...INTL] : [...COMMON, ...INTL];
 }
 

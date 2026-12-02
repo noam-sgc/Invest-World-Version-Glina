@@ -1,6 +1,9 @@
 import { LESSONS } from './lessons';
 import type { GameState } from '../store/game';
-import type { EnvId } from '../types';
+import type { EnvId, PlaceId } from '../types';
+import { LEAN } from '../edition';
+import { PLACE_MAP } from './lessons';
+import { RING_ORDER } from '../world/layout';
 
 export interface Mission {
   id: string;
@@ -90,6 +93,18 @@ export const ACHIEVEMENT_RULES: { id: string; check: (s: GameState) => boolean }
   { id: 'anti-golpe', check: (s) => s.journey.scamSpotted === true || s.securityAnswers['golpe-lucro'] === true },
 ];
 
+/** Na Glina só existem os prédios do anel (sem Cidade do Dinheiro, Banco ou Câmbio) e os textos usam os nomes dos pontos turísticos. */
+const OLD_NAMES: [string, PlaceId][] = [['Distrito Empresarial', 'empresarial'], ['Mundo Digital', 'digital'], ['Economia Global Conectada', 'conectada'], ['Centro Global', 'global'], ['Biblioteca Financeira', 'biblioteca'], ['Centro Financeiro', 'financeiro']];
+function leanMission(m: Mission): Mission {
+  let { title, hint } = m;
+  for (const [old, place] of OLD_NAMES) {
+    const name = PLACE_MAP[place]?.name;
+    if (name && name !== old) { title = title.split(old).join(name); hint = hint.split(old).join(name); }
+  }
+  if (m.id.startsWith('escape-')) hint = hint.replace(/Na Rua Wall Street( \(depois da Rua Nova\)| \(Parte 2\))?,?/, 'Depois de abrir o portal da praça (Parte 2), na Rua Wall Street,');
+  return { ...m, title, hint };
+}
 export function nextMission(s: GameState, unlocked: (env: EnvId) => boolean): Mission | null {
-  return MISSIONS.find((m) => !s.missionsDone.includes(m.id) && unlocked(m.env)) ?? null;
+  const m = MISSIONS.find((x) => !s.missionsDone.includes(x.id) && unlocked(x.env) && (!LEAN || RING_ORDER.includes(x.env) || x.id.startsWith('escape-')));
+  return m ? (LEAN ? leanMission(m) : m) : null;
 }

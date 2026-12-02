@@ -1,6 +1,7 @@
 import type { PlaceId } from '../types';
 import { LEAN } from '../edition';
 import { PLACE_MAP } from '../data/lessons';
+import type { GameState } from '../store/game';
 
 /**
  * Jornada curta (hackathon) dentro da cidade: um passo a passo com destino,
@@ -13,6 +14,8 @@ export interface QuestStep {
   place: PlaceId | null; // null = feito pelo botão "Fazer agora"
   station: string | null;
   lume: string;
+  /** passo concluído sozinho quando a condição é atendida (sem painel) */
+  auto?: (s: GameState) => boolean;
 }
 
 export const QUEST: QuestStep[] = [
@@ -27,6 +30,22 @@ export const QUEST: QuestStep[] = [
   { id: 'final', title: 'Desafio final e conquista', instruction: 'Toque em "Fazer agora": o Lume faz o desafio final aqui mesmo na cidade, só com múltipla escolha.', place: null, station: null, lume: 'Último passo! Toque em "Fazer agora" e responda ao desafio final comigo, aqui na cidade.' },
 ];
 
+/** Versão Glina: explorar os prédios → portal → Wall Street Scape (4 desafios) → teste final. Sem passos de quiz. */
+const GLINA_QUEST: QuestStep[] = [
+  QUEST[0],
+  QUEST[1],
+  QUEST[2],
+  QUEST[3],
+  { id: 'risk', title: 'Entenda o risco', instruction: 'Entre na Economia Global Conectada, leia o telão de notícias e converse com a repórter.', place: 'conectada', station: 'telao', lume: 'Vamos entender o risco: entre no prédio, leia o telão de notícias e converse com a repórter.', auto: (s) => s.visited.includes('conectada') },
+  QUEST[5],
+  { id: 'bolsa', title: 'Conheça a Bolsa de Valores', instruction: 'Entre na bolsa da cidade, veja as cotações e converse com a corretora.', place: 'financeiro', station: 'pregao', lume: 'Agora vamos à bolsa de valores: veja as cotações no painel e converse com a corretora do prédio.', auto: (s) => s.visited.includes('financeiro') },
+  { id: 'lib', title: 'Passe pela Biblioteca', instruction: 'Entre na biblioteca e converse com a bibliotecária para saber por onde estudar mais.', place: 'biblioteca', station: 'estantes', lume: 'A Biblioteca guarda leituras com exemplos. Entre e converse com a bibliotecária.', auto: (s) => s.visited.includes('biblioteca') },
+  { id: 'portal', title: 'Abra o portal da Parte 2', instruction: 'Conclua o checklist da Parte 1 (botão no topo da tela) e entre no portal roxo da praça.', place: 'portal2', station: null, lume: 'Falta pouco! Termine o checklist da Parte 1 e entre no portal roxo da praça: ele leva à Wall Street Scape.', auto: (s) => !!s.journey.part2Entered },
+  { id: 'wall', title: 'Vença os 4 desafios da Wall Street', instruction: 'Na Rua Wall Street, entre nos 4 prédios: Monstro do Câmbio, Labirinto dos Impostos, Torre da Grande Crise e Pac-Man dos Impostos.', place: 'escape1', station: null, lume: 'Você está na Rua Wall Street! Entre nos quatro prédios e vença os desafios.', auto: (s) => !!(s.escape?.cambio && s.escape?.impostos && s.escape?.crash && s.escape?.pacman) },
+  QUEST[8],
+];
+if (LEAN) QUEST.splice(0, QUEST.length, ...GLINA_QUEST);
+
 const INTL_STEPS: QuestStep[] = [QUEST[5], QUEST[6]];
 const NAT_STEPS: QuestStep[] = [
   { id: 'natinv', title: 'Seu primeiro investimento nacional', instruction: 'Toque em "Fazer agora": o Lume te guia pelo celular para aplicar no Tesouro Selic e comprar uma ação do mercado local.', place: null, station: null, lume: 'Hora de investir no seu país! Toque em "Fazer agora": eu te guio, pelo celular, no Tesouro Selic e na primeira ação.' },
@@ -34,6 +53,7 @@ const NAT_STEPS: QuestStep[] = [
 ];
 /** Na modalidade Nacional a jornada curta não passa pelo Centro Global: os passos 6 e 7 são feitos no celular. */
 export function setQuestTrack(track: string | undefined) {
+  if (LEAN) return;
   const nat = track === 'nacional';
   QUEST[5] = nat ? NAT_STEPS[0] : INTL_STEPS[0];
   QUEST[6] = nat ? NAT_STEPS[1] : INTL_STEPS[1];
