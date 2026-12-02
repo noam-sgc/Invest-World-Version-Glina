@@ -273,8 +273,12 @@ export default function WorldScreen() {
     if (state.journey.step === 0) { useGame.getState().setJourney({ step: 1, started: true, startedAtMs: Date.now() }); return; } // Glina: o teste inicial fica nos Games
     const k = 'p' + state.journey.step;
     if (routedFor.current === k) return;
-    const t = setTimeout(() => { routedFor.current = k; autoRoute(); }, 700);
-    return () => clearTimeout(t);
+    // tenta de novo a cada 1,5 s até o personagem realmente começar a andar (o mundo 3D pode ainda estar carregando)
+    const t = setInterval(() => {
+      if (input.current.walking) { routedFor.current = k; clearInterval(t); return; }
+      if (!input.current.walkTo) autoRoute();
+    }, 1500);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [streetIdle, state.journey.step]);
   useEffect(() => {

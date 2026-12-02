@@ -26,6 +26,8 @@ export interface WorldInput {
   teleport?: 'street' | 'plaza' | null;
   /** com walkTo: entra no lugar ao chegar */
   enter?: boolean;
+  /** o personagem está andando sozinho até um destino (escrito pelo mundo 3D) */
+  walking?: boolean;
 }
 
 interface Props {
@@ -869,6 +871,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         lastNear = near;
         p.onNear(near);
       }
+      input.current.walking = !!target;
       drawTrail(pl.x, pl.z, target, route, performance.now() / 1000);
       if (autoEnter && near === autoEnter && !target) {
         const id = autoEnter;
