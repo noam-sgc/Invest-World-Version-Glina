@@ -347,7 +347,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         </button>
       </div>
 
-      {questActive ? (
+      {LEAN && questActive ? null : questActive ? (
         <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} exitNext={exitNext} />
       ) : (
         tgt && (
