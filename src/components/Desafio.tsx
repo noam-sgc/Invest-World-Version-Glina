@@ -20,7 +20,6 @@ export function DesafioBasico() {
       <KeyQuestionCard />
       <GlossaryPlus />
       <Fichas />
-      <References />
     </div>
   );
 }
