@@ -4,6 +4,7 @@ import { useGame } from '../store/game';
 import LumeQuiz from '../journey/LumeQuiz';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
+import { LEAN } from '../edition';
 
 export default function NewWorldScreen() {
   const newWorld = useGame((s) => s.newWorld);
@@ -13,10 +14,12 @@ export default function NewWorldScreen() {
   const [testOpen, setTestOpen] = useState(false);
 
   const start = () => {
-    if (!pre) { setTestOpen(true); return; }
+    // na Glina o único teste obrigatório é o Teste inicial do Novo Invest Games
+    const result: TestResult = pre ?? { answers: [], correct: 0, total: 0, day: 0 };
+    if (!LEAN && !pre) { setTestOpen(true); return; }
     useSaves.getState().startNewSlot();
     newWorld('compacta', 'internacional');
-    useGame.getState().savePreTest(pre);
+    useGame.getState().savePreTest(result);
     useGame.getState().setJourney({ step: 1, started: true, startedAtMs: Date.now() });
     useGame.getState().award('primeiro-passo');
     useUI.getState().setHint(null);
@@ -33,12 +36,12 @@ export default function NewWorldScreen() {
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container col newworld" style={{ gap: 16, alignItems: 'center' }}>
-          <section className={`test-gate ${pre ? 'done' : ''}`} aria-labelledby="tg-h" style={{ maxWidth: 560, width: '100%' }}>
+          {!LEAN && <section className={`test-gate ${pre ? 'done' : ''}`} aria-labelledby="tg-h" style={{ maxWidth: 560, width: '100%' }}>
             <div className="tg-tab">Etapa obrigatória</div>
             <h2 id="tg-h" style={{ fontSize: 18 }}>{pre ? '✅ Teste do Lume concluído' : '🧪 Teste do Lume'}</h2>
             <p className="small" style={{ margin: 0 }}>{pre ? `Você acertou ${pre.correct} de ${pre.total}. Agora é só começar a jornada abaixo.` : 'Para começar, o Lume mede o que você já sabe. É rapidinho e sem problema errar!'}</p>
             <button className={`btn ${pre ? 'ghost' : 'yellow'} big`} onClick={() => setTestOpen(true)}>{pre ? '↻ Refazer o teste' : 'Teste seu conhecimento para iniciar'}</button>
-          </section>
+          </section>}
           <div className="panel col" style={{ borderColor: '#fbbf24', maxWidth: 560, width: '100%', alignItems: 'center' }}>
             <div style={{ fontSize: 44 }}>🌍</div>
             <h2 style={{ fontSize: 24, color: 'var(--yellow)' }}>Jornada de Aprendizado Rápido</h2>
@@ -46,7 +49,7 @@ export default function NewWorldScreen() {
             <p className="muted">
               O Lume te leva, lugar por lugar, com setas mostrando o que fazer: cotas, tokenização e registro digital, carteira, riscos, câmbio e o seu primeiro investimento no exterior.
             </p>
-            <button className="btn yellow big block" onClick={start} disabled={!pre} title={pre ? undefined : 'Faça o teste do Lume primeiro'}>
+            <button className="btn yellow big block" onClick={start} disabled={!LEAN && !pre} title={LEAN || pre ? undefined : 'Faça o teste do Lume primeiro'}>
               Começar a jornada
             </button>
             <p className="tiny muted">Depois você pode continuar explorando a cidade.</p>

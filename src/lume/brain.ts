@@ -681,7 +681,7 @@ export function defaultChips(ctx: LumeContext): string[] {
 export const SCREEN_TIPS: Record<string, string> = {
   title: 'Esta é a tela inicial. “Continuar” retoma uma jornada salva; “Novo Invest Games” abre os jogos para aprender; toque em mim para conversar ou no personagem para mudar o visual.',
   avatar: 'Aqui você monta seu personagem: escolha um dos desenhos e troque pele, cabelo, roupa e tênis. Toque em “Salvar” quando gostar do resultado.',
-  newworld: 'Toque em “Começar a jornada”: são cerca de 15 minutos, com um teste rápido no começo e outro no fim, e eu te levo passo a passo pela cidade.',
+  newworld: 'Toque em “Começar a jornada”: são cerca de 15 minutos, com visitas aos prédios e um teste no fim, e eu te levo passo a passo pela cidade.',
   worldmap: 'Este planeta sou eu! 🌍 Arraste para girar, toque em uma cidade para ver a economia e as empresas dela e depois em “Viajar”. O botão “Ver como mapa” desdobra o planeta.',
   library: 'A Biblioteca tem dois cursos (Nacional e Internacional) com módulos e aulas em ordem. Cada módulo traz os 6 conteúdos: cotas, registro, blockchain, tokenização, carteira e offshore. No módulo Básico para Investimento Internacional estão a prática guiada, os cenários e as fichas de teste.',
   friends: 'Aqui você joga com amigos: crie uma sala e compartilhe o código, ou entre na sala de alguém. Vocês se veem na cidade, conversam e negociam cotas.',
