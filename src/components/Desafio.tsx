@@ -19,7 +19,6 @@ export function DesafioBasico() {
       <ScenarioCards />
       <KeyQuestionCard />
       <GlossaryPlus />
-      <Fichas />
     </div>
   );
 }
