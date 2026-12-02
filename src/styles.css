@@ -999,3 +999,15 @@ html[data-device="phone"] .title-lina .lina-bubble { position: static; order: -1
 html[data-device="phone"] .title-lina .lina-bubble::before { left: 50%; top: 100%; margin-left: -8px; }
 @keyframes linapop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 .lina-bubble { animation: linapop .4s ease-out both; }
+
+/* Lina à direita do título, ao lado da palavra WORLD */
+.title-logo-area { position: relative; }
+.lina-right { position: absolute; left: calc(50% + 210px); top: 56px; height: 270px; width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.3)); pointer-events: none; z-index: 2; }
+.lina-bubble-right { position: absolute; left: calc(50% + 330px); top: 70px; margin: 0; width: 190px; font-size: 13px; z-index: 3; }
+.lina-bubble-right::before { left: -8px; top: 22px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; }
+html[data-device="phone"] .lina-right { left: auto; right: 4px; top: 70px; height: 150px; }
+html[data-device="phone"] .lina-bubble-right { position: static; width: 220px; margin: 6px auto 0; left: auto; top: auto; }
+html[data-device="phone"] .lina-bubble-right::before { display: none; }
+html[data-device="tablet"] .lina-right { left: calc(50% + 190px); height: 220px; }
+html[data-device="tablet"] .lina-bubble-right { left: calc(50% + 290px); width: 160px; }
+html[data-device="phone"] .lina-right { top: 42px; right: 2px; height: 96px; }

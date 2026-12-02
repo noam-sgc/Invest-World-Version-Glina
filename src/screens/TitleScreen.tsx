@@ -46,12 +46,10 @@ export default function TitleScreen() {
           <Logo />
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
           <div className="glina-ribbon">Invest World · Versão Glina</div>
+          <img className="lina-right" src="/lina/lina2.png" alt="Lina, sua guia" draggable={false} />
+          {linaOn && <div className="lina-bubble lina-bubble-right" role="status">Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
         </div>
         <div className="title-hero">
-          <div className="title-lina">
-            <div className="lina-card" aria-hidden="true"><video className="lina-video" autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
-            {linaOn && <div className="lina-bubble" role="status">Eu sou a Lina: vamos aprender e entender como investir pelo mundo! 🌍</div>}
-          </div>
           <div className="hero-lume">
             <div className="speech hero-speech">
               Olá! Eu sou o Lume!
