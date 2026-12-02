@@ -8,7 +8,6 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
   const [qs] = useState(() => TEST_TOPICS.map((t) => GQS.find((q) => q.topic === t || (t === 'Cota tokenizada' && q.topic === 'Cota tokenizada'))).filter(Boolean).map((q) => mixed(q!)));
   const [i, setI] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
-  const [hits, setHits] = useState(0);
   const [order] = useState(() => shuffle(qs.map((_, k) => k)));
   const q = qs[order[i]];
   if (!q) {
@@ -17,7 +16,7 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
       <div className="panel col" style={{ alignItems: 'center', maxWidth: 520, margin: '20px auto' }}>
         <div style={{ fontSize: 44 }}>🏁</div>
         <h2>Teste inicial concluído!</h2>
-        <p>Você acertou <b>{hits} de {qs.length}</b>. {hits >= qs.length * 0.7 ? 'Mandou bem!' : 'Sem problema: cada jogo ensina um desses temas.'}</p>
+        <p>Você registrou todas as respostas. Sem gabarito por aqui: cada jogo ensina um desses temas, e depois você pode testar de novo.</p>
         <button className="btn yellow big" onClick={onExit}>Escolher um jogo</button>
       </div>
     );
@@ -29,16 +28,16 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
       {q.options.map((o, k) => (
         <button
           key={o}
-          className={`btn light ${sel !== null ? (k === q.answer ? 'green' : k === sel ? 'red' : 'ghost') : ''}`}
+          className={`btn light ${sel !== null ? (k === sel ? 'yellow' : 'ghost') : ''}`}
           disabled={sel !== null}
-          onClick={() => { setSel(k); if (k === q.answer) setHits((h) => h + 1); }}
+          onClick={() => setSel(k)}
         >
           {o}
         </button>
       ))}
       {sel !== null && (
         <>
-          <div className="notice dark small">{sel === q.answer ? '✅ Acertou! ' : '❌ Quase! '}{q.why}</div>
+          <div className="notice dark small">Resposta registrada. O gabarito não aparece no teste inicial: você vai aprender cada tema nos jogos!</div>
           <button className="btn yellow" onClick={() => { setSel(null); setI(i + 1); }}>{i + 1 >= qs.length ? 'Ver resultado' : 'Próxima ➜'}</button>
         </>
       )}
