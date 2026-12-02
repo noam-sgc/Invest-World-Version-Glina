@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { PLACE_MAP } from '../data/lessons';
 import FotoPonto from './FotoPonto';
+import { landmarkOf, currentCityName } from '../data/landmarks';
 import type { PlaceId } from '../types';
 
 const ContaCorretora = lazy(() => import('./ContaCorretora'));
@@ -34,7 +35,7 @@ const EXPLICA: Record<string, { title: string; items: [string, string, string][]
 export default function GameStation({ id }: { id: string }) {
   if (id.startsWith('foto-')) {
     const p = PLACE_MAP[id.slice(5) as PlaceId];
-    return <FotoPonto nome={p?.name ?? ''} tema={p?.subtitle ?? ''} />;
+    return <FotoPonto nome={p?.name ?? ''} tema={p?.subtitle ?? ''} desc={landmarkOf(id.slice(5))?.desc} cidade={currentCityName()} />;
   }
   const ex = EXPLICA[id];
   if (ex) {
