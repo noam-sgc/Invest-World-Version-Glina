@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { earn } from './earn';
+import { useEffect, useMemo, useState } from 'react';
 import { GQS, mixed, shuffle, type GQ } from './qbank';
 
 const N = 6;
@@ -11,6 +12,7 @@ type Mark = 'hit' | 'water' | 'lost';
 /** Tabuleiro do Investidor: batalha naval financeira contra o bot. Tesouros = casas de pergunta com pontuação. */
 export default function BatalhaFinanceira({ onExit }: { onExit?: () => void }) {
   const [phase, setPhase] = useState<'place' | 'play' | 'end'>('place');
+  const [paidBn, setPaidBn] = useState(false);
   const [mine, setMine] = useState<number[]>([]); // onde estão os meus tesouros (o bot procura)
   const [bot, setBot] = useState<number[]>([]); // tesouros do bot (eu procuro)
   const [myMarks, setMyMarks] = useState<Record<number, Mark>>({}); // marcas no tabuleiro do bot
@@ -19,6 +21,7 @@ export default function BatalhaFinanceira({ onExit }: { onExit?: () => void }) {
   const [turn, setTurn] = useState<'me' | 'bot'>('me');
   const [q, setQ] = useState<{ cell: number; q: GQ } | null>(null);
   const [sel, setSel] = useState<number | null>(null);
+  useEffect(() => { if (phase === 'end' && !paidBn) { setPaidBn(true); earn(score.me > score.bot ? 200 : 80, score.me > score.bot ? 'Batalha vencida!' : 'Batalha concluída'); } }, [phase, paidBn, score]);
   const [msg, setMsg] = useState(`Escolha ${TREASURES} casas para esconder os seus tesouros.`);
   const deck = useMemo(() => shuffle(GQS).map(mixed), [phase === 'place']);
   const [qi, setQi] = useState(0);

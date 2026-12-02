@@ -24,6 +24,8 @@ export interface WorldInput {
   walkTo: PlaceId | EnvId | null;
   /** teletransporte pelos portais */
   teleport?: 'street' | 'plaza' | null;
+  /** com walkTo: entra no lugar ao chegar */
+  enter?: boolean;
 }
 
 interface Props {
@@ -554,6 +556,21 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
 
     // marcador de destino
     const marker = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 24), new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.9 }));
+    // trilha de pontos amarelos no chão mostrando o caminho até o destino
+    const trail: THREE.Mesh[] = [];
+    { const g = new THREE.CircleGeometry(0.2, 12); g.rotateX(-Math.PI / 2); const m = new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.95 });
+      for (let k = 0; k < 70; k++) { const d = new THREE.Mesh(g, m); d.visible = false; d.position.y = 0.07; scene.add(d); trail.push(d); } }
+    const drawTrail = (px: number, pz: number, tg: THREE.Vector3 | null, rt: THREE.Vector3[], tt: number) => {
+      let n = 0;
+      if (tg) {
+        const pts = [new THREE.Vector3(px, 0, pz), tg, ...rt];
+        for (let a = 0; a < pts.length - 1 && n < trail.length; a++) {
+          const A = pts[a], B = pts[a + 1], len = Math.hypot(B.x - A.x, B.z - A.z), steps = Math.max(1, Math.floor(len / 1.1));
+          for (let k = 0; k < steps && n < trail.length; k++) { const f = k / steps; const d = trail[n++]; d.position.set(A.x + (B.x - A.x) * f, 0.07, A.z + (B.z - A.z) * f); d.visible = true; const sc = 0.8 + 0.3 * Math.sin(tt * 5 - n * 0.7); d.scale.set(sc, 1, sc); }
+        }
+      }
+      for (; n < trail.length; n++) trail[n].visible = false;
+    };
     marker.rotation.x = -Math.PI / 2;
     marker.position.y = 0.06;
     marker.visible = false;
@@ -761,13 +778,13 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         }
         if (input.current.walkTo) {
           const d = doors.find((dd) => dd.id === input.current.walkTo);
-          if (d) { const fin = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8); route = planRoute(pl.x, pl.z, fin); target = route.shift() ?? fin; walkFinal = fin; }
+          if (d) { const fin = new THREE.Vector3(d.x + d.dx * 0.8, 0, d.z + d.dz * 0.8); route = planRoute(pl.x, pl.z, fin); target = route.shift() ?? fin; walkFinal = fin; autoEnter = input.current.enter ? d.id : null; }
           else if (input.current.walkTo === 'cidade' && archFront) target = archFront.clone();
           if (target) {
             marker.position.set((walkFinal ?? target).x, 0.06, (walkFinal ?? target).z);
             marker.visible = true;
           }
-          input.current.walkTo = null;
+          input.current.walkTo = null; input.current.enter = false;
         }
       }
       if (mx || mz) {
@@ -852,6 +869,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         lastNear = near;
         p.onNear(near);
       }
+      drawTrail(pl.x, pl.z, target, route, performance.now() / 1000);
       if (autoEnter && near === autoEnter && !target) {
         const id = autoEnter;
         autoEnter = null;

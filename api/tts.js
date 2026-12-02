@@ -16,6 +16,37 @@ const NPC_VOICES = {
 };
 const MAX_CHARS = 1000;
 
+// Vozes dos personagens: Lina = "Ana Alice", Lume = "Will". Pode fixar o ID em ELEVEN_VOICE_LINA / ELEVEN_VOICE_LUME.
+const CHAR_VOICE = {
+  lina: { env: 'ELEVEN_VOICE_LINA', name: 'Ana Alice' },
+  lume: { env: 'ELEVEN_VOICE_LUME', name: 'Will', fixed: 'bIHbv24MWmeRgasZH58o' },
+};
+const resolved = {};
+async function resolveChar(char, key) {
+  const c = CHAR_VOICE[char];
+  if (!c) return null;
+  if (process.env[c.env]) return process.env[c.env].trim();
+  if (resolved[char]) return resolved[char];
+  const H = { 'xi-api-key': key };
+  const want = c.name.toLowerCase();
+  const pick = (list) => (list || []).find((v) => String(v.name || '').toLowerCase().startsWith(want));
+  try { // 1) vozes da conta (inclui as adicionadas da biblioteca)
+    const r = await fetch(`https://api.elevenlabs.io/v2/voices?search=${encodeURIComponent(c.name)}&page_size=50`, { headers: H });
+    if (r.ok) { const v = pick((await r.json()).voices); if (v) return (resolved[char] = v.voice_id); }
+  } catch { /* segue */ }
+  try { // 2) biblioteca pública de vozes
+    const r = await fetch(`https://api.elevenlabs.io/v1/shared-voices?search=${encodeURIComponent(c.name)}&language=pt&page_size=30`, { headers: H });
+    if (r.ok) {
+      const v = pick((await r.json()).voices);
+      if (v) {
+        try { await fetch(`https://api.elevenlabs.io/v1/voices/add/${v.public_owner_id}/${v.voice_id}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ new_name: c.name }) }); } catch { /* já adicionada */ }
+        return (resolved[char] = v.voice_id);
+      }
+    }
+  } catch { /* segue */ }
+  return c.fixed || null;
+}
+
 function voiceFor(lang, gender, npc) {
   if (Number.isInteger(npc) && npc >= 0) { const pool = NPC_VOICES[gender]; return pool[npc % pool.length]; }
   const key = `ELEVEN_VOICE_${lang.toUpperCase()}_${gender}`;
@@ -51,10 +82,11 @@ export default async function handler(req, res) {
   const lang = ['pt', 'en', 'es'].includes(body && body.lang) ? body.lang : 'pt';
   const gender = body && body.gender === 'M' ? 'M' : 'F';
   const npc = body && Number.isInteger(body.npc) ? Math.min(Math.max(body.npc, 0), 999) : -1;
+  const char = body && (body.char === 'lina' || body.char === 'lume') ? body.char : null;
   if (!text) return res.status(400).json({ error: 'empty' });
 
   try {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceFor(lang, gender, npc)}?output_format=mp3_44100_64`, {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${(char && (await resolveChar(char, key))) || voiceFor(lang, gender, npc)}?output_format=mp3_44100_64`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
       body: JSON.stringify({

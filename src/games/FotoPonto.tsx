@@ -1,4 +1,7 @@
+import { earn } from './earn';
 import { useEffect, useState } from 'react';
+
+const fotoPaid = new Set<string>();
 
 /** Foto real do ponto turístico (Wikipédia): clique para ver o que ele ensina. */
 export default function FotoPonto({ nome, tema }: { nome: string; tema: string }) {
@@ -15,7 +18,7 @@ export default function FotoPonto({ nome, tema }: { nome: string; tema: string }
   }, [clean]);
   return (
     <div className="col" style={{ gap: 6 }}>
-      <button className="foto-ponto" onClick={() => setShow(true)} aria-label={`Foto de ${clean}`}>
+      <button className="foto-ponto" onClick={() => { setShow(true); if (!fotoPaid.has(clean)) { fotoPaid.add(clean); earn(20, 'Ponto turístico visitado'); } }} aria-label={`Foto de ${clean}`}>
         {d?.img ? <img src={d.img} alt={clean} /> : <div className="foto-fallback">🏛️<br />{clean}</div>}
       </button>
       <b>{clean}</b>

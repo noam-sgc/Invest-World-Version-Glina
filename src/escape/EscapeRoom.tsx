@@ -1,3 +1,5 @@
+import { LEAN } from '../edition';
+import { earn } from '../games/earn';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
@@ -37,6 +39,7 @@ export default function EscapeRoom({ place }: { place: string }) {
   const finish = (stars: number, score: number, summary: string) => {
     stopSpeaking();
     const r = useGame.getState().completeEscape(def.key, stars, score);
+    if (LEAN) earn(30 + stars * 40, `Fase ${def.n} concluída`);
     setResult({ stars, summary, xp: r.xp, local: r.local });
   };
   return (

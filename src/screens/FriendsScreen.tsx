@@ -3,6 +3,7 @@ import { Portrait } from '../components/Characters';
 import { useNet } from '../net/multiplayer';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
+import { LEAN } from '../edition';
 
 export function ChatBox({ compact = false }: { compact?: boolean }) {
   const chat = useNet((s) => s.chat);
@@ -92,6 +93,14 @@ export default function FriendsScreen() {
             tokenizadas fictícias das empresas uns dos outros. O dono de cada empresa valida as operações.
           </div>
 
+          {LEAN && (
+            <div className="panel row wrap" style={{ alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 28 }} aria-hidden="true">🎮</span>
+              <div className="grow"><b>Escolha um Invest Game</b><div className="small muted">Online ou não, você escolhe qual jogo quer jogar: Labirinto das Cotas, Pac-Man dos Impostos, Monstro do Câmbio e outros.</div></div>
+              <button className="btn yellow" onClick={() => useUI.getState().go('games')}>Escolher jogo →</button>
+            </div>
+          )}
+
           {net.status !== 'online' ? (
             <div className="grid c2">
               <div className="panel col">
@@ -152,6 +161,7 @@ export default function FriendsScreen() {
                   <button className="btn red sm" onClick={() => net.leave()}>
                     Sair da sala
                   </button>
+                  {LEAN && <button className="btn yellow grow" onClick={() => useUI.getState().go('games')}>🎮 Escolher Invest Game</button>}
                   <button className="btn green grow" onClick={enterWorld}>
                     Ir para a cidade →
                   </button>

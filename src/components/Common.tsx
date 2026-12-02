@@ -202,11 +202,11 @@ function chunkText(t: string, max = 600): string[] {
   return out.flatMap((c) => (c.length > max + 200 ? c.match(new RegExp(`.{1,${max}}(\\s|$)`, 'g')) ?? [c] : [c]));
 }
 
-async function fetchVoice(chunk: string, lang: string, gender: string, npc?: number): Promise<string> {
-  const key = `${lang}|${gender}|${npc ?? ''}|${chunk}`;
+async function fetchVoice(chunk: string, lang: string, gender: string, npc?: number, char?: string): Promise<string> {
+  const key = `${lang}|${gender}|${npc ?? ''}|${char ?? ''}|${chunk}`;
   const hit = audioCache.get(key);
   if (hit) return hit;
-  const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk, lang, gender, ...(npc !== undefined ? { npc } : {}) }) });
+  const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk, lang, gender, ...(char ? { char } : npc !== undefined ? { npc } : {}) }) });
   if (!r.ok) {
     let why = '';
     try { const j = await r.json(); why = j.detail ? ` (${j.detail})` : ''; } catch { /* sem corpo */ }
@@ -263,6 +263,7 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   if (cv.on === false) return;
   const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : (st.voiceGender as string) === 'M' ? 'M' : 'F');
   const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
+  const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Alice, Lume = Will
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
@@ -275,8 +276,8 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
     if (i >= chunks.length) { useSpeech.setState({ speaking: false, paused: false }); return; }
     let url: string;
     try {
-      url = await fetchVoice(chunks[i], apiLang, gender, npc);
-      if (i + 1 < chunks.length) void fetchVoice(chunks[i + 1], apiLang, gender, npc).catch(() => undefined); // já deixa o próximo pronto
+      url = await fetchVoice(chunks[i], apiLang, gender, npc, voiceChar);
+      if (i + 1 < chunks.length) void fetchVoice(chunks[i + 1], apiLang, gender, npc, voiceChar).catch(() => undefined); // já deixa o próximo pronto
     } catch (e) {
       if (token !== speakToken) return;
       // a ElevenLabs falhou: usa a voz do aparelho para o jogo nunca ficar mudo e mostra o motivo nas configurações

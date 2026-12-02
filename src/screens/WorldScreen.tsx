@@ -205,6 +205,9 @@ export default function WorldScreen() {
       useUI.getState().toast({ icon: '🧭', title: 'Vamos lá!', body: `Estou te levando até ${PLACE_MAP[qStep.place]?.name}. Siga o farol amarelo.`, kind: 'info' });
     } else setQuestOpen(true);
   };
+  // Glina: sem caixinha do Lume — o jogo já traça a rota e leva o personagem até a porta certa
+  const leanDest = (): PlaceId | null => { const st = questStep(useGame.getState().journey.step); return (st.id === 'portal' ? 'portal2' : st.id === 'wall' ? null : (st.place as PlaceId | null)) ?? null; };
+  const autoRoute = () => { const d = leanDest(); if (d) { input.current.walkTo = d; input.current.enter = true; } };
   const guide = () => {
     if (beacon) {
       input.current.walkTo = beacon;
@@ -239,7 +242,7 @@ export default function WorldScreen() {
       const g = useGame.getState();
       const st = questStep(g.journey.step);
       const dest = st.id === 'portal' ? 'portal2' : st.id === 'wall' ? null : st.place;
-      if (g.mode === 'compacta' && dest) input.current.walkTo = dest;
+      if (g.mode === 'compacta' && dest) { input.current.walkTo = dest; input.current.enter = true; }
     }
     wasIn.current = !!ui.building;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -263,6 +266,17 @@ export default function WorldScreen() {
   // ao entrar na cidade: Lina e Lume dizem onde estão e citam os pontos turísticos
   const cityKey = 'city-' + place.id;
   const cityLm = LEAN ? CITY_LANDMARKS[place.id] : undefined;
+  const routedFor = useRef('');
+  const streetIdle = LEAN && questActive && tutorialDone && (!cityLm || dlgSeen.includes(cityKey)) && !scene && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && !ui.building;
+  useEffect(() => {
+    if (!streetIdle) return;
+    if (state.journey.step === 0) { useGame.getState().setJourney({ step: 1, started: true, startedAtMs: Date.now() }); return; } // Glina: o teste inicial fica nos Games
+    const k = 'p' + state.journey.step;
+    if (routedFor.current === k) return;
+    const t = setTimeout(() => { routedFor.current = k; autoRoute(); }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streetIdle, state.journey.step]);
   useEffect(() => {
     if (!cityLm || dlgSeen.includes(cityKey) || !tutorialDone || quizOpen || ui.building || ui.phoneOpen || scene) return;
     const names = cityLm.map((l) => l.name);
@@ -443,6 +457,7 @@ export default function WorldScreen() {
         <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
           ⚙️
         </button>
+        {LEAN && questActive && leanDest() && <button className="icon-btn" onClick={autoRoute} aria-label="Traçar rota até o próximo lugar" title="Traçar rota até o próximo lugar">🧭</button>}
         <ViewButtons />
         <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
           🚪
@@ -450,7 +465,7 @@ export default function WorldScreen() {
       </div>
 
       {/* guia escolhido conversando com o Lume */}
-      {guideGoal && !quizOpen && (
+      {!LEAN && guideGoal && !quizOpen && (
         <div className="mission-card" role="status" style={{ borderColor: '#22c55e' }}>
           <div className="bulb">🧭</div>
           <div className="grow">
@@ -465,7 +480,7 @@ export default function WorldScreen() {
         </div>
       )}
       {/* próximo passo, sempre visível */}
-      {guideGoal ? null : questActive ? (
+      {LEAN ? null : guideGoal ? null : questActive ? (
         tutorialDone && (!cityLm || dlgSeen.includes(cityKey)) && !scene && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && <MissionLume resetKey="rua" onGo={goMission} />
       ) : (
         mission && (

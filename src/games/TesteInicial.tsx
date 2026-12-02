@@ -1,3 +1,4 @@
+import { earn } from './earn';
 import { useState } from 'react';
 import { GQS, mixed, shuffle } from './qbank';
 
@@ -38,7 +39,7 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
       {sel !== null && (
         <>
           <div className="notice dark small">Resposta registrada. O gabarito não aparece no teste inicial: você vai aprender cada tema nos jogos!</div>
-          <button className="btn yellow" onClick={() => { setSel(null); setI(i + 1); }}>{i + 1 >= qs.length ? 'Ver resultado' : 'Próxima ➜'}</button>
+          <button className="btn yellow" onClick={() => { setSel(null); if (i + 1 >= qs.length) earn(100, 'Teste inicial concluído'); setI(i + 1); }}>{i + 1 >= qs.length ? 'Ver resultado' : 'Próxima ➜'}</button>
         </>
       )}
       <button className="btn xs ghost" onClick={onExit}>← Sair do teste (precisa terminar para liberar os jogos)</button>

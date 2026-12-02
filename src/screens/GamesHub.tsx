@@ -3,6 +3,7 @@ import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
 import DuoDialog from '../components/DuoDialog';
 import { Stars } from '../escape/common';
+import { earn } from '../games/earn';
 
 const TesteInicial = lazy(() => import('../games/TesteInicial'));
 const LabirintoCotas = lazy(() => import('../games/LabirintoCotas'));
@@ -36,7 +37,7 @@ export default function GamesHub() {
   useEffect(() => { if (!intro) useGame.getState().markDlg('games-hub'); }, [intro]);
   const back = () => { setPlaying(null); setRes(null); };
   const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { useUI.getState().go('newworld'); return; } setRes(null); setPlaying(k); };
-  const fin = (stars: number, _s: number, summary: string) => setRes({ stars, summary });
+  const fin = (stars: number, _s: number, summary: string) => { earn(30 + stars * 40, 'Jogo concluído'); setRes({ stars, summary }); };
 
   return (
     <div className="page">

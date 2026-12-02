@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LumeSVG } from './Characters';
 import { speak, stopSpeaking } from './Common';
 import { useGame } from '../store/game';
+import { LEAN } from '../edition';
 import type { DuoLine } from '../journey/dialogues';
 
 /**
@@ -20,7 +21,34 @@ export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vam
     const t = setTimeout(() => speak(line.text, true, 'main', { character: line.who }), 250);
     return () => clearTimeout(t);
   }, [i, line.text, line.who]);
+  const chatEnd = useRef<HTMLDivElement>(null);
+  useEffect(() => { chatEnd.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, [i]);
   const next = () => { if (last) { stopSpeaking(); onDone(); } else setI(i + 1); };
+  if (LEAN) {
+    // conversa na lateral, em balõezinhos, sem tampar o jogo
+    return (
+      <aside className="duo-side" role="dialog" aria-label="Conversa entre a Lina e o Lume">
+        <div className="duo-side-head">
+          <span>{lock && '🔒 '}{title ?? 'Lina e Lume'}</span>
+          <button className="duo-side-x" onClick={() => { stopSpeaking(); onDone(); }} aria-label="Fechar conversa">✕</button>
+        </div>
+        <div className="duo-chat" aria-live="polite">
+          {lines.slice(0, i + 1).map((l, k) => (
+            <div key={k} className={`duo-row ${l.who} ${k === i ? 'now' : ''}`}>
+              {l.who === 'lina' ? <img className="duo-av" src={linaSrc} alt="Lina" draggable={false} /> : <span className="duo-av"><LumeSVG size={44} talking={k === i} /></span>}
+              <div className="duo-sb"><b>{l.who === 'lina' ? 'Lina' : 'Lume'}</b>{l.text}</div>
+            </div>
+          ))}
+          <div ref={chatEnd} />
+        </div>
+        <div className="duo-actions">
+          <span className="tiny" style={{ opacity: .8 }}>{i + 1}/{lines.length}</span>
+          {extra}
+          <button className="btn green sm" onClick={next} autoFocus>{last ? doneLabel : 'Próximo ▶'}</button>
+        </div>
+      </aside>
+    );
+  }
   return (
     <div className="duo-overlay" role="dialog" aria-label="Conversa entre a Lina e o Lume" onClick={next}>
       <div className="duo-card" onClick={(e) => e.stopPropagation()}>
