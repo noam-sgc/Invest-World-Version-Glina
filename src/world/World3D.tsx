@@ -313,8 +313,8 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       labelsRef.current.set(id, label);
     }
 
-    // portal da Parte 2 (Wall Street Scape) na praça
-    {
+    // portal da Parte 2 (Wall Street Scape) na praça (a Glina não tem a Wall Street Scape)
+    if (!LEAN) {
       const px = 9;
       const pz = 3;
       const pg = makePortal('#a78bfa', ESCAPE_SPOTS.locked, animators);
@@ -333,7 +333,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     }
 
     // Glina: a Rua Wall Street (Parte 2) fica separada, além da praça, e só é alcançada pelo portal
-    if (!district) {
+    if (!LEAN && !district) {
       const ux = 1, uz = 0, px = 0, pz = 1, ax = 150 - ESCAPE_F0, az = 0;
       const P = (f: number, l: number) => new THREE.Vector2(ax + ux * f + px * l, az + uz * f + pz * l);
       const grass = new THREE.Mesh(new THREE.PlaneGeometry(150, 110), new THREE.MeshStandardMaterial({ color: '#86c36a', roughness: 1 }));

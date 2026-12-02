@@ -8,9 +8,9 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
       { who: 'lina', text: 'Então, Lume... o que vem depois do teste?' },
       { who: 'lume', text: 'Primeiro você explora os prédios da cidade: cada um ensina um assunto, com conversas, painéis e atividades.' },
       { who: 'lina', text: 'E depois?' },
-      { who: 'lume', text: 'Depois, você vai para a Rua dos Desafios! Lá, terá o Pac-Man dos Impostos, o Monstro do Câmbio e a Torre da Grande Crise!' },
+      { who: 'lume', text: 'Os jogos como o Pac-Man dos Impostos, o Monstro do Câmbio e a Torre da Grande Crise ficam no Invest Games!' },
       { who: 'lina', text: 'Legal! E o teste final?' },
-      { who: 'lume', text: 'Ele vem por último, depois da Wall Street, para ver o quanto você evoluiu. Siga a seta amarela!' },
+      { who: 'lume', text: 'Ele vem por último, depois dos prédios, para ver o quanto você evoluiu. Siga a seta amarela!' },
     ],
   },
   blocked: {
@@ -39,7 +39,7 @@ export const SCENES: Record<string, { title?: string; lock?: boolean; done: stri
     done: 'Explorar a cidade',
     lines: [
       { who: 'lume', text: 'Parabéns! Você terminou a jornada: aprendeu sobre cotas, registro digital, risco, câmbio, bolsa e impostos.' },
-      { who: 'lina', text: 'E ainda venceu a Wall Street! Agora você pode voltar a qualquer prédio quando quiser e treinar mais.' },
+      { who: 'lina', text: 'Agora você pode voltar a qualquer prédio quando quiser e treinar mais.' },
     ],
   },
 };

@@ -251,7 +251,7 @@ export default function WorldScreen() {
   const gAll = useGame();
   const p1 = part1Progress(gAll);
   useEffect(() => {
-    if (p1.complete && !part2 && !ui.building && !ui.phoneOpen) {
+    if (!LEAN && p1.complete && !part2 && !ui.building && !ui.phoneOpen) {
       useGame.getState().unlockPart2();
       useUI.getState().toast({ icon: '🌀', title: 'Parte 1 concluída!', body: 'O portal roxo da praça levou você à Parte 2: Wall Street Scape. Você pode voltar quando quiser.', kind: 'achievement' });
     }
@@ -436,7 +436,7 @@ export default function WorldScreen() {
           </div>
         </button>
         <div className="spacer" />
-        <button className="hud-day city-pill" onClick={() => setPartsOpen(true)} title="Progresso da Parte 1">{part2 ? '🌀 Parte 2 liberada' : `🧭 Parte 1 · ${p1.done}/${p1.total}`}</button>
+        {!LEAN && <button className="hud-day city-pill" onClick={() => setPartsOpen(true)} title="Progresso da Parte 1">{part2 ? '🌀 Parte 2 liberada' : `🧭 Parte 1 · ${p1.done}/${p1.total}`}</button>}
         <button className="hud-day city-pill" onClick={() => ui.go('worldmap')} title="Trocar de país">📍 {place.name}</button>
         <div className="hud-day" title="Calendário do jogo: cada dia dura cerca de 1 segundo na cidade (3× mais lento dentro dos prédios e no celular, e parado durante os testes); as cotações mudam todo dia e chegam cerca de 3 notícias por mês">
           📅 {monthLabel(day)} <span className="lbl tiny" style={{ opacity: 0.75 }}>· dia {dayOfMonth(day)}</span>

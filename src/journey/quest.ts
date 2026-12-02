@@ -43,7 +43,7 @@ const GLINA_QUEST: QuestStep[] = [
   { id: 'wall', title: 'Vença os 3 desafios da Wall Street', instruction: 'Na Rua Wall Street, entre nos 3 prédios: Monstro do Câmbio, Torre da Grande Crise e Pac-Man dos Impostos.', place: 'escape1', station: null, lume: 'Você está na Rua Wall Street! Entre nos três prédios e vença os desafios.', auto: (s) => !!(s.escape?.cambio && s.escape?.crash && s.escape?.pacman) },
   QUEST[8],
 ];
-if (LEAN) QUEST.splice(0, QUEST.length, ...GLINA_QUEST);
+if (LEAN) QUEST.splice(0, QUEST.length, ...GLINA_QUEST.filter((q) => q.id !== 'portal' && q.id !== 'wall')); // sem Wall Street Scape
 
 const INTL_STEPS: QuestStep[] = [QUEST[5], QUEST[6]];
 const NAT_STEPS: QuestStep[] = [
