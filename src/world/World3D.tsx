@@ -724,6 +724,14 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
           z = c.pos.y - nlx * sin2 + nlz * cos2;
         }
       }
+      // moradores sólidos: não dá para atravessar as pessoas
+      for (const q of citizens.positions()) {
+        const ddx = x - q.x, ddz = z - q.y, dd = Math.hypot(ddx, ddz);
+        if (dd < 1.0) {
+          if (dd > 0.001) { x = q.x + (ddx / dd) * 1.0; z = q.y + (ddz / dd) * 1.0; }
+          else x = q.x + 1.0;
+        }
+      }
       const r = Math.hypot(x, z);
       const lim = district?.inside(x, z) || (x > 120 && Math.abs(z) < 50) ? 400 : 70;
       if (r > lim) {

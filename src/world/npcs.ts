@@ -99,6 +99,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1) {
   const tmp = new THREE.Vector2();
   return {
     objects: npcs.map((n) => n.rig.group),
+    positions: () => npcs.map((n) => n.pos),
     positionOf: (id: string) => npcs.find((n) => n.c.id === id)?.pos ?? null,
     update(t: number, dt: number, player: THREE.Vector3, camYaw: number, talkingTo: string | null) {
       for (const n of npcs) {
