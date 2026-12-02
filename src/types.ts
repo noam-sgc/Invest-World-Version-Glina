@@ -329,4 +329,5 @@ export type AppId =
   | 'noticias'
   | 'metas'
   | 'jornada'
-  | 'biblioteca';
+  | 'biblioteca'
+  | 'conta';

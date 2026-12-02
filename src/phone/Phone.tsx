@@ -10,7 +10,9 @@ import { currentStep } from './guide';
 import { CarteiraApp, BancoApp, MetasApp, NoticiasApp, JornadaApp } from './apps/PersonalApps';
 import { BolsaApp, TesouroApp, CambioApp } from './apps/MarketApps';
 import { EmpresaApp, CotasApp } from './apps/BusinessApps';
+import { LEAN } from '../edition';
 import { LugaresApp } from './apps/LugaresApp';
+import { ContaApp } from './apps/ContaApp';
 import { PassaporteApp } from './apps/PassaporteApp';
 
 export const APPS: { id: AppId; name: string; icon: string; color: string }[] = [
@@ -28,6 +30,7 @@ export const APPS: { id: AppId; name: string; icon: string; color: string }[] = 
   { id: 'noticias', name: 'Notícias', icon: '📰', color: 'linear-gradient(135deg,#f43f5e,#be123c)' },
   { id: 'metas', name: 'Metas', icon: '🎯', color: 'linear-gradient(135deg,#f472b6,#be185d)' },
   { id: 'jornada', name: 'Minha Jornada', icon: '🧭', color: 'linear-gradient(135deg,#818cf8,#4338ca)' },
+  { id: 'conta', name: 'Abra sua conta', icon: '📲', color: 'linear-gradient(135deg,#f97316,#c2410c)' },
   { id: 'biblioteca', name: 'Biblioteca', icon: '📚', color: 'linear-gradient(135deg,#4ade80,#166534)' },
 ];
 
@@ -37,7 +40,7 @@ export default function Phone() {
   const day = useGame((s) => s.day);
   const clockBadge = useClockBadge();
   const track = useGame((s) => s.track ?? 'internacional');
-  const apps = APPS;
+  const apps = APPS.filter((a) => LEAN || a.id !== 'conta');
   const unreadNews = useGame((s) => s.news.filter((n) => s.day - n.day < 10).length);
 
   useEffect(() => {
@@ -125,6 +128,7 @@ export default function Phone() {
                 {app === 'noticias' && <NoticiasApp />}
                 {app === 'metas' && <MetasApp />}
                 {app === 'jornada' && <JornadaApp />}
+                {app === 'conta' && <ContaApp />}
                 <LibraryHelp topic={APP_TOPIC[app]} />
               </div>
               <div className="app-nav">
