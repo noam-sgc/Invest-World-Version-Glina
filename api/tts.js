@@ -63,12 +63,18 @@ export default async function handler(req, res) {
         voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0.25, use_speaker_boost: true },
       }),
     });
-    if (!r.ok) return res.status(r.status === 401 || r.status === 402 || r.status === 429 ? r.status : 502).json({ error: 'upstream' });
+    if (!r.ok) {
+      let detail = null;
+      try { const j = await r.json(); detail = (j && j.detail && (j.detail.status || j.detail.message)) || null; } catch { /* sem corpo */ }
+      console.error('ElevenLabs recusou:', r.status, detail);
+      return res.status(r.status === 401 || r.status === 402 || r.status === 429 ? r.status : 502).json({ error: 'upstream', status: r.status, detail });
+    }
     const buf = Buffer.from(await r.arrayBuffer());
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'private, max-age=86400');
     return res.status(200).send(buf);
-  } catch {
+  } catch (e) {
+    console.error('Falha ao chamar a ElevenLabs:', e && e.message);
     return res.status(502).json({ error: 'fetch' });
   }
 }

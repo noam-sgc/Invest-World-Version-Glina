@@ -207,13 +207,39 @@ async function fetchVoice(chunk: string, lang: string, gender: string, npc?: num
   const hit = audioCache.get(key);
   if (hit) return hit;
   const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk, lang, gender, ...(npc !== undefined ? { npc } : {}) }) });
-  if (!r.ok) throw new Error(`tts ${r.status}`);
+  if (!r.ok) {
+    let why = '';
+    try { const j = await r.json(); why = j.detail ? ` (${j.detail})` : ''; } catch { /* sem corpo */ }
+    throw new Error(`ElevenLabs respondeu ${r.status}${why}`);
+  }
   const blob = await r.blob();
   if (!blob.type.includes('audio')) throw new Error('tts type');
   const url = URL.createObjectURL(blob);
   audioCache.set(key, url);
   if (audioCache.size > 60) { const first = audioCache.keys().next().value as string; URL.revokeObjectURL(audioCache.get(first)!); audioCache.delete(first); }
   return url;
+}
+
+/** Reserva: voz do aparelho (Web Speech) quando a ElevenLabs não responde. */
+function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean, rate: number, vol: number, token: number) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) { useSpeech.setState({ speaking: false, paused: false }); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const full = lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR';
+    u.lang = full;
+    const v = pickVoice(full);
+    if (v) u.voice = v;
+    u.rate = rate;
+    u.volume = vol;
+    u.pitch = isLina ? 1.35 : gender === 'M' ? 0.8 : 1.1; // Lina mais aguda, Lume mais grave
+    u.onend = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
+    u.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
+    useSpeech.setState({ speaking: true, paused: false });
+    window.speechSynthesis.speak(u);
+  } catch {
+    useSpeech.setState({ speaking: false, paused: false });
+  }
 }
 
 export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
@@ -237,7 +263,7 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
-  if (Date.now() < elevenOffUntil) { useSpeech.setState({ error: 'A voz da ElevenLabs não está disponível agora.' }); return; }
+  if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
 
   const chunks = chunkText(clean);
   useSpeech.setState({ speaking: true, paused: false });
@@ -249,11 +275,13 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
     try {
       url = await fetchVoice(chunks[i], apiLang, gender, npc);
       if (i + 1 < chunks.length) void fetchVoice(chunks[i + 1], apiLang, gender, npc).catch(() => undefined); // já deixa o próximo pronto
-    } catch {
+    } catch (e) {
       if (token !== speakToken) return;
-      // sem ElevenLabs não há voz (nada de voz do aparelho): avisa nas configurações
+      // a ElevenLabs falhou: usa a voz do aparelho para o jogo nunca ficar mudo e mostra o motivo nas configurações
       if (first) elevenOffUntil = Date.now() + 60 * 1000;
-      useSpeech.setState({ speaking: false, paused: false, error: 'A voz da ElevenLabs não respondeu (confira a chave ELEVENLABS_API_KEY na Vercel).' });
+      const why = (e as Error)?.message ?? 'sem resposta';
+      useSpeech.setState({ error: `ElevenLabs indisponível (${why}). Usando a voz do aparelho. Confira a chave ELEVENLABS_API_KEY e o plano da ElevenLabs.` });
+      deviceSpeak(chunks.slice(i).join(' '), lang, gender, ch === 'lina', rate, vol, token);
       return;
     }
     if (token !== speakToken) return;
@@ -264,7 +292,7 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
     a.volume = vol;
     a.playbackRate = rate;
     a.onended = () => { if (token === speakToken) void playChunk(i + 1); };
-    a.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
+    a.onerror = () => { if (token === speakToken) deviceSpeak(chunks.slice(i).join(' '), apiLang, gender, ch === 'lina', rate, vol, token); };
     try {
       await a.play();
     } catch (e) {

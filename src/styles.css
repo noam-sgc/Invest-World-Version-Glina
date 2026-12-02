@@ -1044,3 +1044,16 @@ html[data-device="tablet"] .lume-right { left: calc(50% + 200px); }
 .lq-lina img { height: 70px; width: auto; flex: none; }
 .lq-lina .lq-bubble { flex: 1; font-size: 14px; }
 html[data-device="phone"] .lq-lina img { height: 52px; }
+
+/* ======== Personagens animados (Lina e Lume) ======== */
+@keyframes lina-idle { 0%,100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(-6px) rotate(1.2deg); } }
+@keyframes lina-talk { 0%,100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-5px) scale(1.02) rotate(-1.5deg); } 50% { transform: translateY(0) scale(1); } 75% { transform: translateY(-4px) scale(1.02) rotate(1.5deg); } }
+@keyframes lume-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes lume-wave { 0%,100% { transform: rotate(0deg) translateY(0); } 25% { transform: rotate(-4deg) translateY(-4px); } 75% { transform: rotate(4deg) translateY(-4px); } }
+.hero-lina img, .lina-right, .lq-lina img, .lina-dock .lina-mini, .duo-lina img { animation: lina-idle 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.duo-lina.talking img, .lq-lina.talking img { animation: lina-talk .9s ease-in-out infinite; }
+.lume-right, .duo-lume svg { animation: lume-float 3s ease-in-out infinite; }
+.duo-lume.talking svg { animation: lume-wave .8s ease-in-out infinite; }
+.film-lina-fixed { animation: lina-idle 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.film-lume-fixed { animation: lume-float 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-lina img, .lina-right, .lq-lina img, .lume-right, .duo-lina img, .duo-lume svg, .film-lina-fixed, .film-lume-fixed { animation: none !important; } }
