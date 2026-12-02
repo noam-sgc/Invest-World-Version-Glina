@@ -76,6 +76,7 @@ function scenarioResult(c: ScenarioCard, start = 1000) {
 
 export function ScenarioCards() {
   const [open, setOpen] = useState<Record<string, number>>({});
+  const [pick, setPick] = useState<Record<string, string>>({});
   return (
     <section aria-labelledby="d-cenarios" className="col" style={{ gap: 8 }}>
       <h2 id="d-cenarios">🃏 Cartões de cenário (simulação)</h2>
@@ -97,7 +98,7 @@ export function ScenarioCards() {
                 <div className="col" style={{ gap: 4 }}>
                   <div className="small bold">Sua escolha: o que acontece com o saldo na sua moeda?</div>
                   {['Aumenta', 'Diminui', 'Fica igual'].map((o) => (
-                    <button key={o} className="btn sm light" onClick={() => setOpen({ ...open, [c.id]: 1 })}>
+                    <button key={o} className="btn sm light" onClick={() => { setPick({ ...pick, [c.id]: o }); setOpen({ ...open, [c.id]: 1 }); }}>
                       {o}
                     </button>
                   ))}
@@ -105,6 +106,11 @@ export function ScenarioCards() {
               )}
               {stage >= 1 && (
                 <>
+                  {pick[c.id] && (
+                    <div className="small">
+                      Você escolheu <b>{pick[c.id]}</b> — {pick[c.id] === (r.end > 1000.5 ? 'Aumenta' : r.end < 999.5 ? 'Diminui' : 'Fica igual') ? '✅ acertou!' : '❌ o resultado foi outro.'}
+                    </div>
+                  )}
                   <div className="small">
                     <b>Consequência:</b> 1.000 → <b>{r.end.toFixed(2)}</b> ({r.end >= 1000 ? 'ganho' : 'perda'} de {Math.abs(r.end - 1000).toFixed(2)})
                   </div>
