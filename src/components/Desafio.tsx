@@ -125,6 +125,9 @@ export function ScenarioCards() {
                   <div className="small">
                     <b>E a blockchain?</b> {c.blockchain}
                   </div>
+                  <button className="btn sm ghost" onClick={() => setOpen({ ...open, [c.id]: 0 })}>
+                    ↩ Voltar e escolher de novo
+                  </button>
                 </>
               )}
             </article>
