@@ -291,7 +291,7 @@ export default function WorldScreen() {
         { who: 'lina', text: `Que legal! Vamos começar pela moeda com cifrão!` },
       ],
     };
-    setScene(cityKey);
+    useGame.getState().markDlg(cityKey); // sem a caixa de conversa de boas-vindas: só marca como vista
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cityLm, cityKey, tutorialDone, quizOpen, ui.building, ui.phoneOpen, scene, dlgSeenRaw]);
   useEffect(() => {
