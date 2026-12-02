@@ -98,11 +98,12 @@ function topCamera(camera: THREE.PerspectiveCamera, g: Grid, tilt = 0.9) {
   camera.lookAt(0, 0, 0.6);
 }
 
-export interface TaxApi { setPlayer: (x: number, y: number) => void; openGate: (i: number) => void; bump: () => void; hop: () => void }
+export interface TaxApi { setPlayer: (x: number, y: number) => void; openGate: (i: number) => void; bump: () => void; hop: () => void; setView: (v: 'top' | 'player') => void }
 export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [number, number][]): StageHandle<TaxApi> {
   scene.background = new THREE.Color('#fef3c7');
   lights(scene, 0xffffff, 0xb45309);
   topCamera(camera, g);
+  const topPos = camera.position.clone();
   add(scene, box(g.w * CELL + 4, 0.3, g.h * CELL + 4, lam('#fde68a')), 0, -0.2, 0);
   const paper = ['#ffffff', '#fecaca', '#bfdbfe', '#bbf7d0'];
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
@@ -117,6 +118,16 @@ export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [numbe
       f.userData.spin = true;
     }
   }
+  // abertura de entrada na parede da esquerda, ao lado do início (onde dá para entrar no labirinto)
+  g.rows.forEach((row, y) => {
+    if (row[0] !== 'S') return;
+    const ex = gx(g, -1), ez = gz(g, y);
+    for (const dz of [-1, 1]) add(scene, box(0.35, 2.6, 0.35, lam('#16a34a', '#15803d', 0.5)), ex, 1.3, ez + dz * CELL * 0.5);
+    add(scene, box(0.35, 0.35, CELL + 0.35, lam('#16a34a', '#15803d', 0.5)), ex, 2.6, ez);
+    const sg = nameSprite('ENTRADA', '#22c55e');
+    sg.position.set(ex, 3.4, ez);
+    scene.add(sg);
+  });
   const gateMeshes = gates.map(([x, y]) => {
     const m = box(CELL * 0.9, 1.6, CELL * 0.5, lam('#f59e0b', '#b45309', 0.6));
     add(scene, m, gx(g, x), 0.8, gz(g, y));
@@ -127,10 +138,15 @@ export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [numbe
   add(player, ball(0.55, lam('#38bdf8', '#0369a1', 0.35)), 0, 0.65, 0);
   eyes(player, 0.8, 0.45, 0.2, 0.14);
   let tx = 0, tz = 0, shake = 0, hopV = 0, hopY = 0;
+  let mode: 'top' | 'player' = 'top';
+  let yaw = -Math.PI / 2; // olhando para a direita (para dentro do labirinto)
+  let wantYaw = yaw;
   const targets = gates.map(() => 0.8);
+  const look = new THREE.Vector3();
   return {
     api: {
-      setPlayer: (x, y) => { tx = gx(g, x); tz = gz(g, y); },
+      setPlayer: (x, y) => { const nx = gx(g, x), nz = gz(g, y); if (Math.abs(nx - tx) + Math.abs(nz - tz) > 0.01 && (tx || tz)) wantYaw = Math.atan2(-(nx - tx), -(nz - tz)); tx = nx; tz = nz; },
+      setView: (v) => { mode = v; player.visible = v === 'top'; camera.fov = v === 'top' ? 50 : 72; camera.updateProjectionMatrix(); },
       openGate: (i) => { targets[i] = -1.2; },
       bump: () => { shake = 0.3; },
       hop: () => { if (hopY <= 0.01) hopV = 6.5; },
@@ -141,6 +157,19 @@ export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [numbe
       hopV -= 20 * dt; hopY = Math.max(0, hopY + hopV * dt); if (hopY === 0) hopV = 0;
       player.position.y = hopY + Math.abs(Math.sin(t * 6)) * 0.12;
       shake = Math.max(0, shake - dt);
+      // câmera: visão geral do alto ou visão individual (dentro do labirinto, olhando para onde você anda)
+      let dy = wantYaw - yaw;
+      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      yaw += dy * Math.min(1, dt * 7);
+      if (mode === 'player') {
+        const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        camera.position.set(player.position.x - fx * 0.15, 1.15 + player.position.y * 0.6, player.position.z - fz * 0.15);
+        look.set(player.position.x + fx * 3, 1.0, player.position.z + fz * 3);
+        camera.lookAt(look);
+      } else {
+        camera.position.lerp(topPos, 0.15);
+        camera.lookAt(0, 0, 0.6);
+      }
       gateMeshes.forEach((m, i) => { m.position.y = lerp(m.position.y, targets[i], 0.1); m.rotation.y = Math.sin(t * 2 + i) * 0.1; });
       scene.traverse((o) => { if (o.userData.spin) o.rotation.y += dt * 2; });
     },

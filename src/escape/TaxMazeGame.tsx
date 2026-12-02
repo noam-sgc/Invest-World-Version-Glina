@@ -1,11 +1,11 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Stage3D from './Stage3D';
 import { buildTaxMaze, makeGrid, isWall, type TaxApi } from './scenes';
 import { Dpad, LumeSays, RunJumpButtons, useArrowKeys, useRunJump, type PhaseProps } from './common';
 
 const GRID = makeGrid([
   '###############',
-  '#S............#',
+  'S.............#',
   '#####.#######.#',
   '#############.#',
   '#.............#',
@@ -80,16 +80,17 @@ const QS: Q[] = [
 
 export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   const api = useRef<TaxApi | null>(null);
-  const [, setPos] = useState<[number, number]>([1, 1]);
+  const [, setPos] = useState<[number, number]>([0, 1]);
   const [open, setOpen] = useState<boolean[]>(GATES.map(() => false));
   const [qIdx, setQIdx] = useState<number | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [view, setView] = useState<'top' | 'player'>('top');
   const [picked, setPicked] = useState<number | null>(null);
-  const [say, setSay] = useState('Bem-vindo ao Labirinto dos Impostos! 🧭 Use as setas (ou os botões) para andar. Os portões dourados só abrem se você responder certo. Procure também as dicas escondidas nos cantinhos!');
+  const [say, setSay] = useState('Bem-vindo ao Labirinto dos Impostos! 🧭 Use as setas (ou os botões) para andar. Os portões dourados só abrem se você responder certo. Entre pela abertura verde (ENTRADA) e, se quiser, toque em 👁️ Visão individual para ver de dentro do labirinto. Procure também as dicas escondidas nos cantinhos!');
   const [tips, setTips] = useState<string[]>([]);
   const done = useRef(false);
   // estado lido pelas teclas fica em ref (teclas rápidas não podem ler um valor antigo)
-  const S = useRef({ pos: [1, 1] as [number, number], open: GATES.map(() => false), q: null as number | null, mistakes: 0, tips: [] as string[] });
+  const S = useRef({ pos: [0, 1] as [number, number], open: GATES.map(() => false), q: null as number | null, mistakes: 0, tips: [] as string[] });
   const [runOn, setRunOn] = useState(false);
   const hop = useCallback(() => api.current?.hop(), []);
   const shiftRun = useRunJump(hop);
@@ -117,6 +118,13 @@ export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
     }
   }, [onFinish, runOn, shiftRun]);
   useArrowKeys(move, true);
+  // visão individual: a câmera entra no labirinto e acompanha o personagem (tecla V alterna)
+  useEffect(() => { api.current?.setView(view); }, [view]);
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'v') setView((v) => (v === 'top' ? 'player' : 'top')); };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
 
   const answer = (k: number) => {
     if (qIdx === null || picked !== null) return;
@@ -138,9 +146,13 @@ export default function TaxMazeGame({ onFinish, onExit }: PhaseProps) {
   };
   return (
     <div className="escape-phase">
-      <Stage3D<TaxApi> label="Labirinto dos Impostos em 3D" build={(c) => buildTaxMaze(c, GRID, GATES)} onReady={(a) => { api.current = a; a.setPlayer(1, 1); }} />
+      <Stage3D<TaxApi> label="Labirinto dos Impostos em 3D" build={(c) => buildTaxMaze(c, GRID, GATES)} onReady={(a) => { api.current = a; a.setPlayer(0, 1); }} />
       <div className="escape-panel">
         <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">Portões {open.filter(Boolean).length}/{GATES.length}</span><span className="chip">Dicas {tips.length}/{Object.keys(TIPS).length}</span><span className="chip red">Erros {mistakes}</span></div>
+        <div className="row" style={{ gap: 6 }}>
+          <button className={`btn xs ${view === 'player' ? 'yellow' : 'light'}`} onClick={() => setView('player')} aria-pressed={view === 'player'}>👁️ Visão individual <kbd>V</kbd></button>
+          <button className={`btn xs ${view === 'top' ? 'yellow' : 'light'}`} onClick={() => setView('top')} aria-pressed={view === 'top'}>🗺️ Mapa do alto</button>
+        </div>
         <LumeSays text={say} />
         {qIdx !== null ? (
           <>
