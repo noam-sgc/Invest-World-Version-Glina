@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Stage3D from '../escape/Stage3D';
 import { buildTaxMaze, makeGrid, isWall, type TaxApi } from '../escape/scenes';
-import { Dpad, LumeSays, useArrowKeys } from '../escape/common';
+import { LumeSays, useArrowKeys } from '../escape/common';
 import { GQS, mixed, shuffle, type GQ } from './qbank';
 import { earn } from './earn';
 
@@ -34,19 +34,29 @@ export default function LabirintoCotas({ onExit }: { onExit: () => void }) {
   const [lost, setLost] = useState(0); // acertos que faltam para voltar à rota
   const [mistakes, setMistakes] = useState(0);
   const [view, setView] = useState<'top' | 'player'>('player');
-  const [say, setSay] = useState('Você está dentro do Labirinto das Cotas, em primeira pessoa! Use as setas para andar. Em cada portão há uma porta para cada alternativa: escolha a certa. Errou? Você sai da rota e precisa acertar mais perguntas para voltar. 🚪');
+  const [say, setSay] = useState('Você está dentro do Labirinto das Cotas, em primeira pessoa! Use ▲ para andar para a frente, ◀ ▶ para virar e ▼ para recuar. Em cada portão há uma porta para cada alternativa: escolha a certa. Errou? Você sai da rota e precisa acertar mais perguntas para voltar. 🚪');
   const [won, setWon] = useState(false);
-  const S = useRef({ pos: [0, 1] as [number, number], open: GATES.map(() => false), q: false, trail: [[0, 1]] as [number, number][], lost: 0 });
+  const S = useRef({ pos: [0, 1] as [number, number], open: GATES.map(() => false), q: false, trail: [[0, 1]] as [number, number][], lost: 0, hd: [1, 0] as [number, number] });
 
-  const move = useCallback((dx: number, dy: number) => {
+  // controles em primeira pessoa: ▲ anda para a frente, ◀ ▶ viram o corpo, ▼ dá um passo para trás
+  const move = useCallback((ax: number, ay: number) => {
     const st = S.current;
     if (st.q || st.lost > 0) return;
+    const [hx, hy] = st.hd;
+    if (ax !== 0) {
+      st.hd = ax < 0 ? [hy, -hx] : [-hy, hx];
+      api.current?.setHeading(st.hd[0], st.hd[1]);
+      return;
+    }
+    const dir = ay < 0 ? 1 : -1; // frente ou trás
+    const dx = hx * dir, dy = hy * dir;
     const nx = st.pos[0] + dx, ny = st.pos[1] + dy;
     if (isWall(GRID, nx, ny)) { api.current?.bump(); return; }
     const gi = GATES.findIndex(([x, y]) => x === nx && y === ny);
     if (gi >= 0 && !st.open[gi]) { st.q = true; setQ({ q: nextQ(), kind: 'gate', gate: gi }); setPicked(null); setSay(`Portão ${gi + 1}! Há uma porta para cada alternativa. Qual é a certa?`); return; }
     st.pos = [nx, ny]; st.trail.push([nx, ny]);
     api.current?.setPlayer(nx, ny);
+    api.current?.setHeading(hx, hy); // andar para trás não vira a câmera
     if (GRID.rows[ny][nx] === 'E') {
       setSay('Você saiu do Labirinto das Cotas! 🎉'); st.q = true;
       earn(Math.max(50, 250 - mistakes * 40), 'Labirinto das Cotas concluído!');
@@ -84,7 +94,7 @@ export default function LabirintoCotas({ onExit }: { onExit: () => void }) {
       else { st.q = false; setQ(null); setSay('Você voltou à rota certa! Volte ao portão e tente de novo. 🧭'); }
     } else { st.lost = Math.min(NEED + 2, st.lost + 1); setLost(st.lost); setQ({ q: nextQ(), kind: 'detour', gate: q.gate }); setPicked(null); setSay(`Esse caminho te afastou mais. Faltam ${st.lost} acertos.`); }
   };
-  const again = () => { setDeck(shuffle(GQS).map(mixed)); cursor.current = 0; S.current = { pos: [0, 1], open: GATES.map(() => false), q: false, trail: [[0, 1]], lost: 0 }; setOpen(GATES.map(() => false)); setQ(null); setLost(0); setMistakes(0); setWon(false); api.current?.setPlayer(0, 1); api.current?.setView(view); };
+  const again = () => { setDeck(shuffle(GQS).map(mixed)); cursor.current = 0; S.current = { pos: [0, 1], open: GATES.map(() => false), q: false, trail: [[0, 1]], lost: 0, hd: [1, 0] }; setOpen(GATES.map(() => false)); setQ(null); setLost(0); setMistakes(0); setWon(false); api.current?.setPlayer(0, 1); api.current?.setHeading(1, 0); api.current?.setView(view); };
 
   if (won) {
     return (
@@ -118,7 +128,14 @@ export default function LabirintoCotas({ onExit }: { onExit: () => void }) {
               </div>
               {picked !== null && <button className="btn green" onClick={proceed}>{q.kind === 'gate' ? (picked === q.q.answer ? 'Abrir portão ▶' : 'Seguir pelo caminho errado ↩') : 'Continuar ▶'}</button>}
             </>
-          ) : <Dpad onDir={move} />}
+          ) : (
+            <div className="dpad" role="group" aria-label="Direções em primeira pessoa">
+              <button className="dpad-btn u" aria-label="Andar para a frente" onPointerDown={(e) => { e.preventDefault(); move(0, -1); }}>▲</button>
+              <button className="dpad-btn l" aria-label="Virar à esquerda" onPointerDown={(e) => { e.preventDefault(); move(-1, 0); }}>◀</button>
+              <button className="dpad-btn r" aria-label="Virar à direita" onPointerDown={(e) => { e.preventDefault(); move(1, 0); }}>▶</button>
+              <button className="dpad-btn d" aria-label="Recuar um passo" onPointerDown={(e) => { e.preventDefault(); move(0, 1); }}>▼</button>
+            </div>
+          )}
         </div>
       </div>
     </div>

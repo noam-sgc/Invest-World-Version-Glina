@@ -98,7 +98,7 @@ function topCamera(camera: THREE.PerspectiveCamera, g: Grid, tilt = 0.9) {
   camera.lookAt(0, 0, 0.6);
 }
 
-export interface TaxApi { setPlayer: (x: number, y: number) => void; openGate: (i: number) => void; bump: () => void; hop: () => void; setView: (v: 'top' | 'player') => void }
+export interface TaxApi { setPlayer: (x: number, y: number) => void; openGate: (i: number) => void; bump: () => void; hop: () => void; setView: (v: 'top' | 'player') => void; setHeading: (dx: number, dy: number) => void }
 export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [number, number][]): StageHandle<TaxApi> {
   scene.background = new THREE.Color('#fef3c7');
   lights(scene, 0xffffff, 0xb45309);
@@ -142,12 +142,14 @@ export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [numbe
   let yaw = -Math.PI / 2; // olhando para a direita (para dentro do labirinto)
   let wantYaw = yaw;
   const targets = gates.map(() => 0.8);
+  const opened = gates.map(() => false);
   const look = new THREE.Vector3();
   return {
     api: {
       setPlayer: (x, y) => { const nx = gx(g, x), nz = gz(g, y); if (Math.abs(nx - tx) + Math.abs(nz - tz) > 0.01 && (tx || tz)) wantYaw = Math.atan2(-(nx - tx), -(nz - tz)); tx = nx; tz = nz; },
       setView: (v) => { mode = v; player.visible = v === 'top'; camera.fov = v === 'top' ? 50 : 72; camera.updateProjectionMatrix(); },
-      openGate: (i) => { targets[i] = -1.2; },
+      setHeading: (dx, dy) => { wantYaw = Math.atan2(-dx, -dy); },
+      openGate: (i) => { targets[i] = -2.4; opened[i] = true; },
       bump: () => { shake = 0.3; },
       hop: () => { if (hopY <= 0.01) hopV = 6.5; },
     },
@@ -170,7 +172,7 @@ export function buildTaxMaze({ scene, camera }: StageCtx, g: Grid, gates: [numbe
         camera.position.lerp(topPos, 0.15);
         camera.lookAt(0, 0, 0.6);
       }
-      gateMeshes.forEach((m, i) => { m.position.y = lerp(m.position.y, targets[i], 0.1); m.rotation.y = Math.sin(t * 2 + i) * 0.1; });
+      gateMeshes.forEach((m, i) => { if (opened[i]) { m.position.y = lerp(m.position.y, targets[i], 0.3); m.scale.y = Math.max(0.01, m.scale.y * 0.8); m.visible = m.scale.y > 0.05; } else { m.position.y = 0.8; m.rotation.y = Math.sin(t * 2 + i) * 0.1; } });
       scene.traverse((o) => { if (o.userData.spin) o.rotation.y += dt * 2; });
     },
   };

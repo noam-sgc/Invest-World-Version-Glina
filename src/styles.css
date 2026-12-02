@@ -1122,3 +1122,9 @@ html[data-device="phone"] .duo-card { padding: 12px 12px 10px; }
 .conv-panel{position:fixed;top:70px;right:10px;z-index:60;width:230px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#0f1f4d;border:2px solid #fbbf24;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .conv-out{font-size:15px}
 .game-tile.locked{opacity:.55;filter:grayscale(.6);cursor:not-allowed}
+/* Lina ao lado do Lume dentro dos ambientes (Glina) */
+.lina-fab{position:fixed;right:112px;bottom:calc(96px + var(--safe-b));z-index:25;width:70px;height:128px;border:0;background:none;padding:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+.lina-fab img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.lume-fab.with-lina .bubble{right:0;bottom:128px}
+.lume-fab.with-lina .bubble::after{display:none}
+@media (max-width:640px){.lina-fab{right:90px;width:54px;height:100px;bottom:calc(86px + var(--safe-b))}.lume-fab.with-lina .bubble{bottom:106px}}

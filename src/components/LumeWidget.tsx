@@ -6,6 +6,7 @@ import { OFFICIAL_SOURCES, realIndicators, research } from '../lume/web';
 import { firstSentence } from '../lume/quiz';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
+import { LEAN } from '../edition';
 import { Rich, SpeechControls, speak, speakHint } from './Common';
 import { useGame, portfolioBreakdown } from '../store/game';
 import { useUI } from '../store/ui';
@@ -219,12 +220,19 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         </div>
       )}
       {!open && (
-        <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
+        <>
+        {LEAN && variant !== 'title' && (
+          <button className="lina-fab" onClick={() => useUI.getState().setLume(true, null)} aria-label="Lina, sua guia (abre o chat)">
+            <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+          </button>
+        )}
+        <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''} ${LEAN && variant !== 'title' ? 'with-lina' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
           <div className="bob">
             <LumeSVG size={108} talking={!!hint} />
           </div>
           {hint && <div className="speech bubble">{hint}</div>}
         </button>
+        </>
       )}
       {open && (
         <div className="lume-panel" role="dialog" aria-label="Chat do Lume">
