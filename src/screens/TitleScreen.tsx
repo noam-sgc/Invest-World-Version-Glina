@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import { Modal, speakHint, stopSpeaking, whenSpeechDone, speak } from '../components/Common';
+import { Modal } from '../components/Common';
 import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -11,13 +11,6 @@ import { useSaves } from '../store/saves';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
-  // a Lina responde depois que o Lume termina de falar
-  useEffect(() => {
-    let cancel = () => {};
-    const t = setTimeout(() => { cancel = whenSpeechDone(() => { speak('Eu sou a Lina: vamos aprender e entender como investir pelo mundo!', true, 'main', { character: 'lina' }); }, 9000); }, 1800);
-    return () => { clearTimeout(t); cancel(); };
-  }, []);
-  useEffect(() => { const t = setTimeout(() => speakHint('Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?'), 600); return () => { clearTimeout(t); stopSpeaking(); }; }, []);
   const started = useGame((s) => s.started);
   const go = useUI((s) => s.go);
   const netStatus = useNet((s) => s.status);

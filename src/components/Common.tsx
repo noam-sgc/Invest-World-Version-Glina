@@ -245,6 +245,8 @@ function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean
 export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
   if (!enabled || typeof window === 'undefined') return;
+  // na tela inicial (Continuar, Avatar, Novo Mundo) não há voz do Lume nem da Lina; só o teste de voz das Configurações
+  { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen) return; }
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
   if (st.voiceVolume <= 0) return;
   stopSpeaking();
