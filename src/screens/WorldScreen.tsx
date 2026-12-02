@@ -36,7 +36,7 @@ import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
 import { doorPosition, RING_ORDER } from '../world/layout';
 import { LEAN } from '../edition';
-import { applyLandmarks } from '../data/landmarks';
+import { applyLandmarks, CITY_LANDMARKS } from '../data/landmarks';
 import type { WorldInput } from '../world/World3D';
 import Phone from '../phone/Phone';
 import { ChatBox } from './FriendsScreen';
@@ -259,10 +259,31 @@ export default function WorldScreen() {
     if (state.journey.done && !doneRef.current) setScene('complete');
     doneRef.current = state.journey.done;
   }, [state.journey.done]);
+  // ao entrar na cidade: Lina e Lume dizem onde estão e citam os pontos turísticos
+  const cityKey = 'city-' + place.id;
+  const cityLm = LEAN ? CITY_LANDMARKS[place.id] : undefined;
   useEffect(() => {
-    if (questActive && state.journey.step === 1 && !dlgSeen.includes('aftertest') && tutorialDone && !quizOpen && !ui.building && !ui.phoneOpen && !scene) setScene('aftertest');
+    if (!cityLm || dlgSeen.includes(cityKey) || !tutorialDone || quizOpen || ui.building || ui.phoneOpen || scene) return;
+    const names = cityLm.map((l) => l.name);
+    const list = names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
+    SCENES[cityKey] = {
+      title: place.name,
+      done: 'Vamos explorar!',
+      lines: [
+        { who: 'lina', text: `Lume, onde estamos?` },
+        { who: 'lume', text: `Estamos em ${place.name}! Cada prédio aqui é um ponto turístico famoso, e cada um ensina um assunto de investimentos.` },
+        { who: 'lina', text: `Quais são eles?` },
+        { who: 'lume', text: `${list}. Depois deles, visitamos a bolsa de valores da cidade.` },
+        { who: 'lina', text: `Que legal! Vamos começar pela moeda com cifrão!` },
+      ],
+    };
+    setScene(cityKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questActive, state.journey.step, tutorialDone, quizOpen, ui.building, ui.phoneOpen]);
+  }, [cityLm, cityKey, tutorialDone, quizOpen, ui.building, ui.phoneOpen, scene, dlgSeenRaw]);
+  useEffect(() => {
+    if (questActive && state.journey.step === 1 && !dlgSeen.includes('aftertest') && (!cityLm || dlgSeen.includes(cityKey)) && tutorialDone && !quizOpen && !ui.building && !ui.phoneOpen && !scene) setScene('aftertest');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [questActive, state.journey.step, tutorialDone, quizOpen, ui.building, ui.phoneOpen, dlgSeenRaw]);
   useEffect(() => {
     if (near === 'portal2' && !part2) { if (!blockedShown.current && !scene) { blockedShown.current = true; setScene('blocked'); } }
     else if (near !== 'portal2') blockedShown.current = false;
@@ -444,7 +465,7 @@ export default function WorldScreen() {
       )}
       {/* próximo passo, sempre visível */}
       {guideGoal ? null : questActive ? (
-        tutorialDone && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && <MissionLume resetKey="rua" onGo={goMission} />
+        tutorialDone && (!cityLm || dlgSeen.includes(cityKey)) && !scene && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && <MissionLume resetKey="rua" onGo={goMission} />
       ) : (
         mission && (
           <div className="mission-card" role="status">
@@ -626,6 +647,7 @@ export default function WorldScreen() {
           title={SCENES[scene].title}
           lock={SCENES[scene].lock}
           doneLabel={SCENES[scene].done}
+          linaSrc={scene.startsWith('city-') ? '/lina/poster.png' : undefined}
           onDone={() => { if (scene !== 'blocked') useGame.getState().markDlg(scene); setScene(null); }}
           extra={scene === 'blocked' ? <button className="btn ghost" onClick={() => { setScene(null); setPartsOpen(true); }}>📋 Ver o que falta</button> : undefined}
         />

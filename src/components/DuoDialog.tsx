@@ -8,7 +8,7 @@ import type { DuoLine } from '../journey/dialogues';
  * Cena de conversa entre a Lina (esquerda) e o Lume (direita), em balões com o nome de cada um.
  * Toque no balão ou em "Próximo" para avançar; cada um fala com a sua voz.
  */
-export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vamos lá!', onDone, extra }: { lines: DuoLine[]; title?: string; lock?: boolean; doneLabel?: string; onDone: () => void; extra?: ReactNode }) {
+export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vamos lá!', onDone, extra, linaSrc = '/lina/lina2.png' }: { linaSrc?: string; lines: DuoLine[]; title?: string; lock?: boolean; doneLabel?: string; onDone: () => void; extra?: ReactNode }) {
   const [i, setI] = useState(0);
   const line = lines[Math.min(i, lines.length - 1)];
   const last = i >= lines.length - 1;
@@ -27,7 +27,7 @@ export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vam
         {title && <div className="duo-title">{lock && <span aria-hidden="true">🔒 </span>}{title}</div>}
         <button className="duo-skip" onClick={() => { stopSpeaking(); onDone(); }} aria-label="Fechar conversa">✕</button>
         <div className="duo-stage">
-          <div className={`duo-lina ${line.who === 'lina' ? 'talking' : ''}`}><img src="/lina/lina2.png" alt="Lina" draggable={false} /></div>
+          <div className={`duo-lina ${line.who === 'lina' ? 'talking' : ''}`}><img src={linaSrc} alt="Lina" draggable={false} /></div>
           <div className="duo-bubbles" onClick={next}>
             {prev && <div className={`duo-bubble prev ${prev.who}`}><b>{prev.who === 'lina' ? 'Lina' : 'Lume'}</b>{prev.text}</div>}
             <div key={i} className={`duo-bubble now ${line.who}`}><b>{line.who === 'lina' ? 'Lina' : 'Lume'}</b>{line.text}</div>
