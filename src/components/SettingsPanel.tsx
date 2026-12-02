@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, SpeechControls, VOICE_DEFAULTS, speak, useSpeech } from './Common';
+import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { SaveControls } from './SavesModal';
@@ -118,9 +119,11 @@ export default function SettingsPanel() {
   const go = useUI((s) => s.go);
   const [tab, setTab] = useState<'idioma' | 'voz' | 'jogo' | 'salvar'>(started && screen !== 'title' ? 'salvar' : 'voz');
   const [confirmReset, setConfirmReset] = useState(false);
+  const dev = useDevice();
   const close = () => useUI.getState().setSettings(false);
   return (
     <Modal title="⚙️ Configurações" onClose={close}>
+      <div className="tiny muted mb" data-testid="device-id">📱 Dispositivo: {{ phone: 'celular', tablet: 'tablet', desktop: 'computador' }[dev.kind]} · {dev.orientation === 'portrait' ? 'em pé' : 'deitado'} · tela: {screen} · {dev.width}×{dev.height}</div>
       <div className="tabs mb">
         <button role="tab" aria-selected={tab === 'idioma'} className={`tab ${tab === 'idioma' ? 'active' : ''}`} onClick={() => setTab('idioma')}>
           🌐 Idioma

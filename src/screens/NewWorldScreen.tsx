@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { LumeSVG } from '../components/Characters';
 import type { TestResult } from '../types';
 import { useGame } from '../store/game';
 import LumeQuiz from '../journey/LumeQuiz';
@@ -8,7 +7,6 @@ import { useSaves } from '../store/saves';
 
 export default function NewWorldScreen() {
   const newWorld = useGame((s) => s.newWorld);
-  const profileName = useGame((s) => s.profile.name);
   const go = useUI((s) => s.go);
   // o teste do Lume é obrigatório para começar
   const [pre, setPre] = useState<TestResult | null>(null);
@@ -41,15 +39,6 @@ export default function NewWorldScreen() {
             <p className="small" style={{ margin: 0 }}>{pre ? `Você acertou ${pre.correct} de ${pre.total}. Agora é só começar a jornada abaixo.` : 'Para começar, o Lume mede o que você já sabe. É rapidinho e sem problema errar!'}</p>
             <button className={`btn ${pre ? 'ghost' : 'yellow'} big`} onClick={() => setTestOpen(true)}>{pre ? '↻ Refazer o teste' : 'Teste seu conhecimento para iniciar'}</button>
           </section>
-          <LumeSVG size={110} talking />
-          <div className="speech" style={{ maxWidth: 560 }}>
-            Olá{profileName !== 'Jogador(a)' ? `, ${profileName}` : ''}! Vamos viajar pelo mundo dos investimentos? São cerca de 15 minutos, com um teste rápido no começo e outro no fim.
-          </div>
-          {profileName === 'Jogador(a)' && (
-            <div className="notice warn" style={{ maxWidth: 560 }}>
-              Dica: antes de começar, <button className="btn xs" onClick={() => go('avatar')}>personalize seu avatar e nome</button>.
-            </div>
-          )}
           <div className="panel col" style={{ borderColor: '#fbbf24', maxWidth: 560, width: '100%', alignItems: 'center' }}>
             <div style={{ fontSize: 44 }}>🌍</div>
             <h2 style={{ fontSize: 24, color: 'var(--yellow)' }}>Jornada de Aprendizado Rápido</h2>

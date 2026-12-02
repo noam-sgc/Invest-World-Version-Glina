@@ -10,11 +10,15 @@ import { useGame } from './store/game';
 import { useUI } from './store/ui';
 import { useNet } from './net/multiplayer';
 import { startAutosave, useSaves } from './store/saves';
+import { startDeviceWatcher } from './device';
+import { startFloatDismiss } from './floatDismiss';
 import './styles.css';
 
 // Gancho para testes automatizados e depuração no console.
 (window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves, radarCities, think, speak, useSpeech };
 startAutosave();
+startDeviceWatcher();
+startFloatDismiss();
 
 // O jogo foi atualizado enquanto esta aba estava aberta: os arquivos antigos somem e partes do jogo (como o multiplayer) deixam de carregar.
 // Nesse caso recarrega a página uma vez, para pegar a versão nova.

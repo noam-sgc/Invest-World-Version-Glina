@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { markScreen } from './device';
 import { AchievementPopup, LevelUpPopup, Toasts } from './components/Common';
 import LumeWidget from './components/LumeWidget';
 import { SCREEN_TIPS } from './lume/brain';
@@ -152,6 +153,7 @@ export default function App() {
     (document.getElementById('root') as HTMLElement & { style: CSSStyleDeclaration & { zoom?: string } }).style.zoom = String(textScale);
   }, [textScale]);
   const screen = useUI((s) => s.screen);
+  useEffect(() => { markScreen(screen); }, [screen]);
   const introDone = useUI((s) => s.introDone);
   const introOn = useGame((s) => s.settings.introOn !== false);
   const showIntro = !introDone && introOn && !location.search.includes('sala=') && (!navigator.webdriver || location.search.includes('abertura'));
