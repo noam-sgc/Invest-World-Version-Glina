@@ -1,0 +1,289 @@
+{
+  "titulo": "Tabuleiro do Investidor",
+  "subtitulo": "Finanças internacionais mais claras, acessíveis e seguras",
+  "aviso": "Tudo aqui é uma simulação com números inventados. Não é recomendação de investimento nem promessa de rentabilidade.",
+  "modos": {
+    "adulto": { "nome": "Adulto", "desc": "Linguagem direta, exemplos do dia a dia financeiro." },
+    "teen": { "nome": "Adolescente (escola)", "desc": "Lina com linguagem e exemplos da sua idade: mesada, jogos e turma." }
+  },
+  "ui": {
+    "escolhaModo": "Escolha a versão da Lina",
+    "comecar": "Começar",
+    "menuTitulo": "Menu",
+    "menuPerfil": "Descobrir meu perfil de investidor",
+    "menuJogar": "Jogar o tabuleiro (cerca de 15 minutos)",
+    "menuGlossario": "Glossário",
+    "menuCartoes": "Cartões de cenário",
+    "menuSair": "Voltar aos jogos",
+    "voltarMenu": "Voltar ao menu",
+    "perfilTitulo": "Questionário de perfil de investidor",
+    "perfilNota": "Pergunta {n} de {total}",
+    "perfilResultado": "Seu perfil neste questionário",
+    "pontos": "pontos",
+    "preTitulo": "Teste antes do jogo",
+    "preIntro": "Cinco perguntas rápidas para saber de onde você parte. Pode errar: é assim que a Lina descobre o que explicar melhor.",
+    "posTitulo": "Teste depois do jogo",
+    "posIntro": "As mesmas cinco ideias, agora de novo. Vamos ver o quanto você avançou.",
+    "pergunta": "Pergunta {n} de {total}",
+    "confirmar": "Responder",
+    "proxima": "Próxima",
+    "rodada": "Rodada {n} de {total}",
+    "licao": "Lição",
+    "analogia": "Analogia",
+    "exemplo": "Exemplo",
+    "naoGarante": "O que isso NÃO garante",
+    "reforco": "Explicação mais simples (reforço)",
+    "reforcoPre": "Você errou este tema no teste inicial, então aqui vai um reforço:",
+    "seguir": "Entendi, ir para a pergunta",
+    "quiz": "Pergunta para avançar no tabuleiro",
+    "acerto": "Acertou!",
+    "erro": "Quase! Veja o reforço e tente de novo.",
+    "erroFinal": "Esta ficou para revisar. Vamos seguir.",
+    "tentarDeNovo": "Tentar de novo",
+    "recompensa": "Você recebeu {v} de saldo da simulação.",
+    "mercado": "Mercado da rodada",
+    "evento": "Evento possível",
+    "chanceEvento": "Chance de acontecer (inventada): {p}%",
+    "saldo": "Saldo disponível",
+    "carteira": "Meus ativos",
+    "carteiraVazia": "Você ainda não tem ativos.",
+    "variacao": "Variação",
+    "total": "Patrimônio simulado",
+    "comprar": "Comprar",
+    "vender": "Vender tudo",
+    "venderMetade": "Vender metade",
+    "semSaldo": "Saldo insuficiente",
+    "simular": "Simular o evento",
+    "aconteceu": "O evento ACONTECEU",
+    "naoAconteceu": "O evento NÃO aconteceu",
+    "resultadoRodada": "Resultado da rodada",
+    "proximaRodada": "Próxima rodada",
+    "irParaTeste": "Ir para o teste final",
+    "explicaTitulo": "Explique com as suas palavras",
+    "explicaPergunta": "O que é uma cota tokenizada, o que ela NÃO garante e que perguntas você faria antes de investir?",
+    "explicaPlaceholder": "Escreva aqui, do seu jeito…",
+    "explicaChecar": "Ver o que apareceu na minha resposta",
+    "explicaPresente": "Apareceu",
+    "explicaFaltou": "Faltou mencionar",
+    "explicaModelo": "Uma boa resposta, por exemplo",
+    "finalTitulo": "Fim do tabuleiro!",
+    "finalAntes": "Teste antes",
+    "finalDepois": "Teste depois",
+    "finalGanho": "Evolução",
+    "metricas": "Métricas por lição",
+    "colLicao": "Lição",
+    "colTentativas": "Tentativas",
+    "colAcertou": "Acertou",
+    "colTempo": "Tempo",
+    "sim": "Sim",
+    "nao": "Não",
+    "revisar": "Conceitos para revisar",
+    "nadaRevisar": "Você acertou tudo no teste final. Boa!",
+    "diversificacao": "O que a diversificação mostrou",
+    "melhorPior": "Seu ativo que mais caiu variou {p}%, enquanto o conjunto da carteira variou {c}%.",
+    "semHistorico": "Faça compras no tabuleiro para ver o efeito da diversificação.",
+    "fichaTitulo": "Ficha anônima do participante",
+    "fichaCodigo": "Código",
+    "fichaDificuldade": "Dificuldade observada",
+    "fichaAjuste": "Ajuste feito",
+    "fichaCopiar": "Copiar ficha",
+    "fichaCopiada": "Ficha copiada!",
+    "fichaAviso": "Não escreva nome nem dados financeiros reais. Só o código, os tempos e as respostas.",
+    "jogarDeNovo": "Jogar de novo",
+    "glossarioTitulo": "Glossário",
+    "glTermo": "Termo",
+    "glExplicacao": "Em uma frase",
+    "glAnalogia": "Analogia",
+    "glLimite": "Limite da analogia",
+    "glFonte": "Fonte",
+    "cartoesTitulo": "Cartões de cenário (simulação)",
+    "cartaoNumeros": "Todos os números são inventados.",
+    "tabuleiroDica": "Arraste para girar o tabuleiro",
+    "peao": "Você está aqui",
+    "casaInicio": "Início",
+    "casaFim": "Chegada",
+    "tempoMin": "{m} min {s} s"
+  },
+  "lina": {
+    "boasVindas": {
+      "adulto": "Oi, eu sou a Lina! Em cerca de 15 minutos você vai passar de “não sei nada” a “sei o que é uma cota tokenizada e quais são os riscos”. Sem promessa de lucro e sem pegadinha.",
+      "teen": "Oi, eu sou a Lina! Em uns 15 minutos você vai entender o que é investir fora do país, sem decorar nada. Bora jogar?"
+    },
+    "acertou": {
+      "adulto": "Muito bem! Era isso mesmo.",
+      "teen": "Mandou bem! É isso aí!"
+    },
+    "errou": {
+      "adulto": "Sem problema, errar faz parte. Vou explicar de outro jeito.",
+      "teen": "Relaxa, todo mundo erra! Vou explicar de outro jeito."
+    },
+    "final": {
+      "adulto": "Você chegou ao fim! O mais importante não é decorar palavras, e sim saber que perguntas fazer antes de investir.",
+      "teen": "Você chegou ao fim! O mais importante é saber que perguntas fazer antes de colocar dinheiro em qualquer coisa."
+    }
+  },
+  "perfil": {
+    "intro": "Este questionário avalia tolerância a risco, horizonte e objetivo. O resultado é um retrato das suas respostas, não uma recomendação.",
+    "faixas": [
+      { "max": 10, "nome": "Conservador", "desc": "Você prefere estabilidade e menos oscilação, mesmo que isso signifique abrir mão de possíveis ganhos maiores." },
+      { "max": 25, "nome": "Moderado", "desc": "Você aceita algumas oscilações em troca de uma chance maior de crescimento, equilibrando segurança e risco." },
+      { "max": 999, "nome": "Agressivo", "desc": "Você tolera oscilações maiores e por mais tempo. Atenção: perfil agressivo não significa dominar o mercado, e sim aceitar mais risco." }
+    ],
+    "perguntas": [
+      { "q": "Idade", "opts": [ { "t": "18 a 30 anos", "p": 3 }, { "t": "31 a 40 anos", "p": 2 }, { "t": "41 a 55 anos", "p": 1 }, { "t": "Acima de 55 anos", "p": 0 } ] },
+      { "q": "Por quanto tempo você pretende permanecer no investimento?", "opts": [ { "t": "Mais de 5 anos", "p": 3 }, { "t": "Entre 3 e 5 anos", "p": 2 }, { "t": "Entre 1 e 3 anos", "p": 1 }, { "t": "Menos de 1 ano", "p": 0 } ] },
+      { "q": "Você pretende resgatar recursos deste investimento durante o primeiro terço do tempo que pretende permanecer investido?", "opts": [ { "t": "Não", "p": 3 }, { "t": "Sim, mas menos de 15% do total", "p": 2 }, { "t": "Sim, e pelo menos 15% do total", "p": 0 }, { "t": "Não tenho certeza", "p": 1 } ] },
+      { "q": "Como você descreveria sua expectativa de renda futura para os próximos 5 anos?", "opts": [ { "t": "Minha renda deve aumentar (promoção, novo emprego, etc.)", "p": 3 }, { "t": "Minha renda deve manter-se estável", "p": 2 }, { "t": "Minha renda deve diminuir (aposentadoria, mudança de emprego, etc.)", "p": 0 } ] },
+      { "q": "Qual é o percentual que você pretende investir de suas economias?", "opts": [ { "t": "Menos que 50%", "p": 3 }, { "t": "Entre 50% e 75%", "p": 1 }, { "t": "Mais que 75%", "p": 0 } ] },
+      { "q": "Além do montante que pretende investir, você tem outra economia que equivale a 6 meses de despesas mensais?", "opts": [ { "t": "Sim", "p": 3 }, { "t": "Não", "p": 0 } ] },
+      { "q": "Qual das opções a seguir representa o maior grau de conforto para você investir?", "opts": [ { "t": "Poucas oscilações (CDI, poupança)", "p": 0 }, { "t": "Aceito pequenas oscilações por períodos de até 1 ano", "p": 2 }, { "t": "Suporto oscilações negativas por até 2 anos", "p": 4 }, { "t": "Gosto de correr risco para obter maior retorno: aceito oscilações maiores que 2 anos", "p": 6 } ] },
+      { "q": "Sua experiência em investimentos é melhor descrita como:", "opts": [ { "t": "Limitada: tenho pouca experiência", "p": 0 }, { "t": "Moderada: tenho alguma experiência, mas gostaria de mais esclarecimentos", "p": 2 }, { "t": "Extensa: tenho ativos de risco e tomo minhas próprias decisões", "p": 4 } ] }
+    ]
+  },
+  "conceitos": [
+    {
+      "id": "cota", "nome": "Cota", "icone": "🍕",
+      "explica": { "adulto": "Uma cota é uma fatia de um investimento maior. Em vez de comprar o investimento inteiro, você compra uma parte dele e ganha ou perde conforme o valor dessa parte muda.", "teen": "Cota é uma fatia de algo maior. Em vez de comprar tudo, você compra só uma parte, e o valor da sua parte sobe ou desce junto com o todo." },
+      "analogia": { "adulto": "Uma pizza fatiada: você compra uma fatia, não a pizza inteira.", "teen": "A turma junta dinheiro para comprar um videogame caro: cada um paga uma parte, e essa parte é a sua cota." },
+      "exemplo": { "adulto": "Um fundo de R$ 1.000 dividido em 10 cotas: cada cota vale R$ 100. Se o fundo valer 10% mais, cada cota também vale 10% mais.", "teen": "Um prêmio de R$ 1.000 dividido entre 10 amigos: cada parte vale R$ 100. Se o prêmio aumentar 10%, a sua parte aumenta junto." },
+      "naoGarante": "Ter uma cota não garante lucro: o valor dela sobe e desce conforme o que existe dentro do investimento.",
+      "simples": { "adulto": "Pense assim: um bolo inteiro custa R$ 100 e foi cortado em 10 pedaços. Cada pedaço é uma cota e custa R$ 10.", "teen": "Pense assim: uma pizza de R$ 100 cortada em 10 fatias. Cada fatia é uma cota e custa R$ 10." },
+      "palavras": ["fatia", "parte", "pedaço", "cota"],
+      "teste": { "q": "O que é uma cota?", "opts": ["Uma fatia de um investimento maior", "Um empréstimo que o banco faz para você", "Um imposto cobrado sobre investimentos", "Uma garantia de lucro"], "ans": 0 },
+      "licao": { "q": "Um fundo vale R$ 1.000 e foi dividido em 10 cotas iguais. Qual é o valor de cada cota?", "opts": ["R$ 10", "R$ 100", "R$ 1.000", "R$ 10.000"], "ans": 1, "porque": "R$ 1.000 divididos por 10 cotas dão R$ 100 por cota." }
+    },
+    {
+      "id": "tokenizacao", "nome": "Tokenização", "icone": "🎟️",
+      "explica": { "adulto": "Tokenizar é criar uma representação digital de um direito (como uma cota) em um sistema de registro. Essa representação se chama token e facilita registrar e transferir esse direito.", "teen": "Tokenizar é transformar um direito, como a sua parte em algo, em um “cupom digital” chamado token, que fica registrado e é fácil de passar adiante." },
+      "analogia": { "adulto": "Um ingresso digital: ele não é o show, mas prova que você tem direito de entrar.", "teen": "Um ingresso de jogo no celular: não é o jogo, mas prova que você pode entrar." },
+      "exemplo": { "adulto": "Uma empresa emite 1.000 cotas tokenizadas de um fundo (simulado). Cada token representa uma cota.", "teen": "Uma empresa cria 1.000 cupons digitais (simulados). Cada cupom representa uma parte de algo maior." },
+      "naoGarante": "O token só vale o que o direito por trás dele vale. Se o show for cancelado, o ingresso perde valor.",
+      "simples": { "adulto": "Resumindo: o token é só o comprovante digital. O que vale mesmo é o direito que ele representa.", "teen": "Resumindo: o token é só o comprovante digital. O que vale mesmo é o que ele representa." },
+      "palavras": ["token", "digital", "representa", "ingresso", "comprovante"],
+      "teste": { "q": "Tokenizar uma cota significa…", "opts": ["Criar uma representação digital do direito sobre ela", "Garantir que ela nunca perca valor", "Transformá-la em dinheiro físico", "Escondê-la dos impostos"], "ans": 0 },
+      "licao": { "q": "O token é como um ingresso digital. Se o show for cancelado, o que acontece com o valor do ingresso?", "opts": ["Continua igual, porque é digital", "Perde valor, porque o direito por trás dele deixou de existir", "O token cobre o prejuízo sozinho", "O show acontece de qualquer jeito"], "ans": 1, "porque": "O token representa um direito. Sem o direito, o token perde o sentido." }
+    },
+    {
+      "id": "carteira", "nome": "Carteira e custódia", "icone": "🔑",
+      "explica": { "adulto": "A carteira digital guarda as chaves que dão acesso aos seus tokens. Ela não guarda o “dinheiro dentro”: o registro fica na rede, a carteira guarda a chave. Já o custodiante é uma instituição que guarda esses ativos ou chaves por você.", "teen": "A carteira digital guarda as chaves que abrem o acesso aos seus tokens. Ela não guarda “o dinheiro dentro”: o registro fica na rede. Custodiante é quem guarda as chaves por você." },
+      "analogia": { "adulto": "Um chaveiro: ele não guarda o cofre, guarda as chaves que o abrem.", "teen": "A senha do seu jogo: quem tem a senha entra na sua conta." },
+      "exemplo": { "adulto": "Se você entrega a chave privada para um desconhecido “liberar um prêmio”, ele passa a controlar seus ativos.", "teen": "Se você passa a senha da sua conta para um desconhecido “ganhar skin”, ele passa a controlar tudo." },
+      "naoGarante": "Perdeu a chave ou entregou a um golpista? Em muitos casos não há como pedir de volta. E um custodiante também precisa ser confiável.",
+      "simples": { "adulto": "Resumindo: quem tem a chave privada manda nos ativos. Por isso ela nunca se compartilha.", "teen": "Resumindo: quem tem a chave manda nos ativos. Por isso nunca se passa a chave para ninguém." },
+      "palavras": ["carteira", "chave", "custód", "senha"],
+      "teste": { "q": "O que a carteira digital guarda?", "opts": ["As chaves que dão acesso aos seus tokens", "Dinheiro em notas, dentro do aplicativo", "Uma garantia contra perdas", "O histórico de todos os usuários"], "ans": 0 },
+      "licao": { "q": "Alguém pede sua chave privada “para liberar um prêmio”. O que fazer?", "opts": ["Enviar, se a pessoa parecer simpática", "Nunca compartilhar: quem tem a chave controla os ativos", "Enviar só metade da chave", "Postar a chave para provar que é verdadeira"], "ans": 1, "porque": "A chave privada é secreta. Quem a tem controla os ativos." }
+    },
+    {
+      "id": "registro", "nome": "Registro, rede e contrato inteligente", "icone": "📒",
+      "explica": { "adulto": "Registro é o histórico de quem tem o quê e quando mudou. Na tokenização ele fica em uma rede (blockchain), copiada em muitos computadores, o que dificulta alterações escondidas. Um contrato inteligente é uma regra gravada nessa rede que se executa sozinha quando as condições são cumpridas.", "teen": "Registro é o caderno que anota quem tem o quê. Na tokenização esse caderno fica numa rede, copiado em muitos computadores, então é difícil mudar algo escondido. Contrato inteligente é uma regra que roda sozinha quando as condições são cumpridas." },
+      "analogia": { "adulto": "Um caderno de presença copiado por toda a turma: se alguém tentar mudar a própria cópia, as outras mostram a diferença.", "teen": "Um caderno de notas que todo mundo da sala tem cópia: se alguém mudar a dele, as outras cópias mostram." },
+      "exemplo": { "adulto": "O preço da cota em dólar continua igual, mas o dólar vale menos em reais. Seu saldo em reais cai. O registro em blockchain não impede isso: ele mostra a movimentação, não controla o câmbio.", "teen": "O preço continua igual em dólar, mas o dólar vale menos em reais. Seu saldo em reais cai. O registro não impede isso." },
+      "naoGarante": "O registro mostra QUE houve uma movimentação, mas não garante que o investimento é bom, que o emissor é confiável nem que o preço vai subir.",
+      "simples": { "adulto": "Resumindo: o registro é o caderno de anotações. Ele prova quem é o dono, mas não faz o investimento dar certo.", "teen": "Resumindo: o registro é o caderno. Ele prova quem é o dono, mas não faz o investimento dar certo." },
+      "palavras": ["registro", "blockchain", "rede", "histórico", "caderno"],
+      "teste": { "q": "O registro em blockchain garante que…", "opts": ["Houve uma movimentação e o histórico é difícil de alterar", "O investimento dará lucro", "A empresa emissora nunca vai deixar de existir", "O dólar não vai oscilar"], "ans": 0 },
+      "licao": { "q": "O preço da cota em dólar ficou igual, mas o dólar vale menos em reais. O saldo em reais pode cair? O registro em blockchain impediria isso?", "opts": ["Pode cair, e o registro não impede: câmbio é outro risco", "Não pode cair, o registro protege tudo", "Só cai se o token for apagado", "Sobe sempre, porque a cota não mudou"], "ans": 0, "porque": "Câmbio, preço do ativo e registro são coisas diferentes. A tecnologia não elimina esses riscos." }
+    },
+    {
+      "id": "risco", "nome": "Risco e diversificação", "icone": "☂️",
+      "explica": { "adulto": "Risco é a chance de o resultado ser diferente do esperado, inclusive perder parte do dinheiro. Há risco de mercado (preços), de câmbio, do emissor (não cumprir o prometido) e de liquidez (não conseguir vender rápido). Diversificar é dividir o dinheiro entre ativos e moedas diferentes.", "teen": "Risco é a chance de dar diferente do esperado, inclusive perder parte do dinheiro. Tem risco de preço, de câmbio, de quem emitiu o ativo e de não conseguir vender rápido. Diversificar é não colocar tudo no mesmo lugar." },
+      "analogia": { "adulto": "Previsão do tempo: mostra chance de chuva, não garante. Diversificar é sair de casa preparado para mais de um clima.", "teen": "Não levar só um chinelo para a viagem: se chover, você tem outra opção." },
+      "exemplo": { "adulto": "Se um ativo cai 10% e outro sobe 5%, a carteira com os dois oscila menos do que quem pôs tudo no primeiro.", "teen": "Se um ativo cai 10% e outro sobe 5%, quem tem os dois perde menos do que quem pôs tudo no primeiro." },
+      "naoGarante": "Menos risco não é risco zero. Diversificar reduz a oscilação, mas não elimina a chance de perda.",
+      "simples": { "adulto": "Resumindo: risco é a chance de perder. Diversificar espalha esse risco, mas não o apaga.", "teen": "Resumindo: risco é a chance de perder. Diversificar espalha o risco, mas não o apaga." },
+      "palavras": ["risco", "perder", "diversific", "emissor", "liquidez"],
+      "teste": { "q": "Diversificar ajuda porque…", "opts": ["Perdas de um ativo podem ser compensadas por outros, reduzindo a oscilação da carteira", "Elimina qualquer risco", "Garante lucro", "Faz o dinheiro render mais sempre"], "ans": 0 },
+      "licao": { "q": "A empresa que emitiu uma cota tokenizada deixa de existir. O que acontece?", "opts": ["O token garante o valor mesmo assim", "O direito pode ser perdido ou ficar muito reduzido: o token não elimina o risco do emissor", "O blockchain devolve todo o dinheiro", "Nada muda"], "ans": 1, "porque": "O token depende de quem o emitiu. Se o emissor some, o direito por trás pode ficar sem valor." }
+    }
+  ],
+  "rodadas": [
+    { "conceito": "cota", "evento": "juros" },
+    { "conceito": "tokenizacao", "evento": "lucro" },
+    { "conceito": "carteira", "evento": "dolarsobe" },
+    { "conceito": "registro", "evento": "dolarcai" },
+    { "conceito": "risco", "evento": "inflacao" },
+    { "cartao": "cen1", "evento": "cen1" },
+    { "cartao": "cen2", "evento": "cen2" },
+    { "cartao": "cen3", "evento": "cen3" },
+    { "cartao": "perguntas", "evento": "emissor" },
+    { "cartao": "diversificar", "evento": "regulacao" }
+  ],
+  "cartoes": {
+    "cen1": {
+      "titulo": "Cenário 1: o ativo sobe e o dólar cai",
+      "texto": "Simulação: a cota tokenizada sobe 5% em dólar, mas o dólar cai 6% frente ao real. Em reais, 1,05 × 0,94 = 0,987: a cota variou cerca de -1,3%.",
+      "q": "Neste cenário, o que tende a acontecer com o saldo em reais da cota?", "opts": ["Cai um pouco, porque a queda do dólar foi maior que a alta da cota", "Sobe 11%", "Fica exatamente igual", "O blockchain compensa a queda do dólar"], "ans": 0,
+      "porque": "Em reais, valem os dois movimentos juntos: preço do ativo e câmbio. O registro não muda isso.", "tema": "cota"
+    },
+    "cen2": {
+      "titulo": "Cenário 2: o ativo cai e o dólar sobe",
+      "texto": "Simulação: a cota tokenizada cai 5% em dólar, mas o dólar sobe 6% frente ao real. Em reais, 0,95 × 1,06 = 1,007: a cota variou cerca de +0,7%.",
+      "q": "O que esse cenário mostra?", "opts": ["A alta do dólar pode compensar parte (ou toda) a queda do ativo em reais", "Que cota em dólar nunca cai", "Que o dólar sempre sobe", "Que o câmbio não afeta investimentos no exterior"], "ans": 0,
+      "porque": "Câmbio pode ajudar ou atrapalhar. Por isso ele é um risco separado, nem bom nem ruim por si só.", "tema": "cota"
+    },
+    "cen3": {
+      "titulo": "Cenário 3: preciso resgatar antes do prazo",
+      "texto": "Simulação: você planejava ficar 3 anos, mas precisa do dinheiro agora. Ativos com prazo ou pouca procura podem exigir desconto para vender depressa.",
+      "q": "Qual risco está mais ligado a precisar do dinheiro antes do prazo?", "opts": ["Liquidez: pode ser difícil vender rápido, ou só com desconto", "Nenhum: investimento sempre pode ser vendido pelo mesmo preço", "Risco do registro: a rede pode apagar o token", "Risco zero, porque o dólar protege"], "ans": 0,
+      "porque": "Por isso o prazo do objetivo importa: dinheiro que pode ser necessário em breve pede mais cuidado.", "tema": "risco"
+    },
+    "perguntas": {
+      "titulo": "Quais perguntas fazer antes de investir",
+      "texto": "Antes de investir numa cota tokenizada, vale perguntar: quem emitiu? O que a cota dá direito? Quem guarda (custódia)? Quais são os riscos, as taxas e os impostos? E se o emissor deixar de existir?",
+      "q": "Qual destas é a pergunta mais importante antes de investir?", "opts": ["Quem emitiu, o que a cota dá direito, quem guarda e quais são os riscos", "Quanto o preço subiu na última semana", "Quantas pessoas já compraram", "Se o nome é bonito"], "ans": 0,
+      "porque": "Essas perguntas olham o que existe por trás do token, e não só a tecnologia ou a moda.", "tema": "risco"
+    },
+    "diversificar": {
+      "titulo": "Por que diversificar entre moedas e ativos",
+      "texto": "Exemplo (inventado): se todo o dinheiro estiver em um só ativo, qualquer problema com ele atinge tudo. Com ativos e moedas diferentes, a queda de um pode ser compensada em parte por outro.",
+      "q": "Ter todo o dinheiro em um único ativo…", "opts": ["Aumenta a dependência do que acontece com aquele ativo", "É a forma mais segura de investir", "Elimina o risco de câmbio", "Garante retorno maior"], "ans": 0,
+      "porque": "Diversificar não garante lucro, mas reduz a dependência de uma só coisa.", "tema": "risco"
+    }
+  },
+  "ativos": [
+    { "id": "cota", "nome": "Cota tokenizada em dólar", "icone": "🪙", "tipo": "Exterior · tokenizado (fictício)" },
+    { "id": "acao", "nome": "Ação de empresa", "icone": "📊", "tipo": "Renda variável (fictícia)" },
+    { "id": "dolar", "nome": "Dólar", "icone": "💵", "tipo": "Moeda" },
+    { "id": "lci", "nome": "LCI", "icone": "🏠", "tipo": "Renda fixa privada (fictícia)" },
+    { "id": "tesouro", "nome": "Tesouro Direto", "icone": "🏛️", "tipo": "Renda fixa pública (fictícia)" }
+  ],
+  "eventos": {
+    "juros":     { "titulo": "Juros podem subir", "texto": "O banco central discute subir os juros.", "p": 0.5, "ef": { "cota": [-2, 1], "acao": [-6, 1], "dolar": [-2, 0.5], "lci": [1.2, 0.8], "tesouro": [0.8, 0.5] }, "porque": "Juros mais altos costumam pesar sobre ações e favorecer a renda fixa, mas isso muda caso a caso." },
+    "lucro":     { "titulo": "Empresa divulga resultado", "texto": "Uma empresa divulga seu resultado trimestral.", "p": 0.5, "ef": { "cota": [1, 0.3], "acao": [8, -1.5], "dolar": [0, 0], "lci": [0.8, 0.8], "tesouro": [0.7, 0.6] }, "porque": "A ação reage ao resultado da empresa. A renda fixa quase não se mexe." },
+    "dolarsobe": { "titulo": "Dólar pode subir", "texto": "Tensão no exterior pode fazer o dólar subir.", "p": 0.5, "ef": { "cota": [6, -0.5], "acao": [-3, 1], "dolar": [7, -1], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "Ativos em dólar ganham valor em reais quando o dólar sobe, e perdem quando ele cai." },
+    "dolarcai":  { "titulo": "Dólar pode cair", "texto": "Entrada de capital no país pode derrubar o dólar.", "p": 0.5, "ef": { "cota": [-5, 0.5], "acao": [2, 0], "dolar": [-6, 1], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "Quem tem ativos em dólar sente a queda em reais, mesmo sem o preço em dólar mudar." },
+    "inflacao":  { "titulo": "Inflação pode surpreender", "texto": "A inflação do mês pode vir acima do esperado.", "p": 0.5, "ef": { "cota": [0, 1], "acao": [-4, 1], "dolar": [2, 0], "lci": [1.5, 0.7], "tesouro": [1.4, 0.5] }, "porque": "Alguns títulos acompanham a inflação; já ações podem sofrer com custos maiores." },
+    "cen1":      { "titulo": "Cenário 1 acontece", "texto": "O ativo sobe 5% em dólar e o dólar cai 6%.", "p": 1, "ef": { "cota": [-1.3, -1.3], "acao": [1, 1], "dolar": [-6, -6], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "A cota subiu em dólar, mas em reais o saldo caiu um pouco por causa do câmbio." },
+    "cen2":      { "titulo": "Cenário 2 acontece", "texto": "O ativo cai 5% em dólar e o dólar sobe 6%.", "p": 1, "ef": { "cota": [0.7, 0.7], "acao": [-3, -3], "dolar": [6, 6], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "O câmbio compensou a queda do ativo em reais." },
+    "cen3":      { "titulo": "Preciso do dinheiro agora", "texto": "Você precisa resgatar antes do prazo.", "p": 1, "ef": { "cota": [-4, -4], "acao": [-1, -1], "dolar": [0, 0], "lci": [-2, -2], "tesouro": [-1, -1] }, "porque": "Vender com pressa pode exigir desconto. Liquidez é parte do risco." },
+    "emissor":   { "titulo": "Problema com quem emitiu a cota", "texto": "A empresa que emitiu a cota tokenizada enfrenta dificuldades.", "p": 0.35, "ef": { "cota": [-35, 0.5], "acao": [0, 0.5], "dolar": [1, 0], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "O token depende do emissor. É por isso que se pergunta quem emitiu e quais são os riscos." },
+    "regulacao": { "titulo": "Nova regra pode surgir", "texto": "Um órgão regulador discute novas regras para cotas tokenizadas.", "p": 0.5, "ef": { "cota": [-4, 1], "acao": [-1, 0.5], "dolar": [0, 0], "lci": [0.8, 0.8], "tesouro": [0.6, 0.6] }, "porque": "Regras novas podem mudar custos e prazos e, por isso, o preço." }
+  },
+  "recompensas": { "primeira": 1000, "segunda": 600, "erro": 300 },
+  "compras": [250, 500, 1000],
+  "glossario": [
+    { "termo": "Cota", "explicacao": "Uma fatia de um investimento maior.", "analogia": "Uma fatia de pizza.", "limite": "Ter a fatia não garante que a pizza vale mais amanhã.", "fonte": "CVM – Portal do Investidor" },
+    { "termo": "Tokenização", "explicacao": "Criar uma representação digital de um direito em um sistema de registro.", "analogia": "Um ingresso digital.", "limite": "O ingresso vale o que o show vale: o token só vale o que o direito por trás dele vale.", "fonte": "CVM – Portal do Investidor (criptoativos e tokenização)" },
+    { "termo": "Token", "explicacao": "A representação digital de um direito registrada em uma rede.", "analogia": "O comprovante do ingresso.", "limite": "O comprovante não prova que o evento é bom.", "fonte": "Banco Central do Brasil – Cidadania Financeira" },
+    { "termo": "Carteira digital", "explicacao": "Aplicativo ou dispositivo que guarda as chaves de acesso aos seus tokens.", "analogia": "Um chaveiro.", "limite": "O chaveiro não guarda o cofre, e perder a chave pode significar perder o acesso.", "fonte": "Banco Central do Brasil – Cidadania Financeira" },
+    { "termo": "Custódia / custodiante", "explicacao": "Guarda dos ativos (ou das chaves) por uma instituição em nome do investidor.", "analogia": "Um cofre de banco.", "limite": "Um cofre só é seguro se quem o administra for confiável e regulado.", "fonte": "CVM – Portal do Investidor" },
+    { "termo": "Registro (blockchain)", "explicacao": "Histórico de quem possui o quê, copiado em muitos computadores e difícil de alterar.", "analogia": "Um caderno de presença copiado por toda a turma.", "limite": "Um registro público pode mostrar uma movimentação, mas não a qualidade do investimento.", "fonte": "Banco Central do Brasil – Cidadania Financeira" },
+    { "termo": "Rede", "explicacao": "Conjunto de computadores que mantêm cópias do mesmo registro.", "analogia": "Uma turma que guarda cópias do mesmo caderno.", "limite": "Muitas cópias protegem o histórico, não o preço do ativo.", "fonte": "Banco Central do Brasil – Cidadania Financeira" },
+    { "termo": "Contrato inteligente", "explicacao": "Regra gravada na rede que se executa sozinha quando as condições são cumpridas.", "analogia": "Uma máquina de vendas: coloca o valor certo e ela entrega.", "limite": "A máquina cumpre a regra programada, mesmo que a regra esteja mal escrita.", "fonte": "CVM – Portal do Investidor" },
+    { "termo": "Offshore", "explicacao": "Investimento feito fora do país de residência, geralmente em outra moeda.", "analogia": "Comprar numa loja de outra cidade.", "limite": "Outra cidade tem outras regras, taxas e impostos, e é preciso entendê-los.", "fonte": "Receita Federal / Banco Central do Brasil" },
+    { "termo": "Risco", "explicacao": "A chance de o resultado ser diferente do esperado, inclusive perder dinheiro.", "analogia": "A previsão do tempo.", "limite": "Previsão mostra chance, não garantia.", "fonte": "CVM – Portal do Investidor" },
+    { "termo": "Câmbio", "explicacao": "O preço de uma moeda em outra, como dólar em reais.", "analogia": "A taxa de troca no balcão.", "limite": "A taxa muda todo dia e pode ajudar ou atrapalhar.", "fonte": "Banco Central do Brasil" },
+    { "termo": "Diversificação", "explicacao": "Dividir o dinheiro entre ativos e moedas diferentes.", "analogia": "Levar guarda-chuva e casaco.", "limite": "Reduz a dependência de um só ativo, mas não elimina o risco.", "fonte": "CVM – Portal do Investidor" },
+    { "termo": "LCI", "explicacao": "Título de renda fixa emitido por banco, ligado ao crédito imobiliário.", "analogia": "Um empréstimo que você faz ao banco.", "limite": "Prazo e liquidez variam, e a proteção do FGC tem limites.", "fonte": "FGC / Banco Central do Brasil" },
+    { "termo": "Tesouro Direto", "explicacao": "Títulos públicos vendidos pelo governo a pessoas físicas.", "analogia": "Um empréstimo que você faz ao governo.", "limite": "Vender antes do vencimento pode render menos do que o esperado.", "fonte": "Tesouro Direto (Tesouro Nacional)" },
+    { "termo": "Ação", "explicacao": "Uma pequena parte de uma empresa.", "analogia": "Ser sócio de uma padaria.", "limite": "Se a padaria for mal, sua parte vale menos.", "fonte": "B3 – Educação" }
+  ],
+  "explicaModelo": "Uma cota tokenizada é uma fatia de um investimento representada por um token digital, registrado em uma rede. O registro mostra quem é dono, mas não garante lucro, nem que o emissor é confiável, nem protege do câmbio. Antes de investir eu perguntaria: quem emitiu, o que a cota dá direito, quem guarda, quais os riscos e o que acontece se o emissor deixar de existir.",
+  "explicaChecklist": [
+    { "t": "Disse o que é uma cota (fatia/parte)", "kw": ["fatia", "parte", "pedaço", "cota"] },
+    { "t": "Falou de token ou do registro digital", "kw": ["token", "registro", "digital", "blockchain", "rede"] },
+    { "t": "Disse que NÃO garante lucro ou segurança total", "kw": ["não garante", "nao garante", "risco", "perder", "sem garantia"] },
+    { "t": "Citou o emissor, a custódia ou uma pergunta a fazer", "kw": ["emissor", "custód", "quem emitiu", "pergunt", "quem guarda"] }
+  ]
+}

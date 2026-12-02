@@ -2,7 +2,15 @@ import { earn } from './earn';
 import { useState } from 'react';
 import { GQS, mixed, shuffle } from './qbank';
 
-const TEST_TOPICS = ['Cota tokenizada', 'Cota', 'Token', 'Offshore', 'Riscos', 'Golpe', 'Primeiro passo', 'Corretora', 'Impostos', 'Ações', 'Blockchain'];
+/** Guarda o que foi respondido (tema → acertou?) para o relatório do teste final comparar. */
+export const INICIAL_KEY = 'iw-teste-inicial';
+function saveInicial(topic: string, ok: boolean, first: boolean) {
+  try {
+    const cur: Record<string, boolean> = first ? {} : JSON.parse(localStorage.getItem(INICIAL_KEY) ?? '{}');
+    cur[topic] = ok; localStorage.setItem(INICIAL_KEY, JSON.stringify(cur));
+  } catch { /* sem armazenamento */ }
+}
+export const TEST_TOPICS = ['Cota tokenizada', 'Cota', 'Token', 'Offshore', 'Riscos', 'Golpe', 'Primeiro passo', 'Corretora', 'Impostos', 'Ações', 'Blockchain'];
 
 /** Teste inicial dos Invest Games: um tema por pergunta, com explicação depois de cada resposta. */
 export default function TesteInicial({ onExit, onDone }: { onExit: () => void; onDone?: () => void }) {
@@ -31,7 +39,7 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
           key={o}
           className={`btn light ${sel !== null ? (k === sel ? 'yellow' : 'ghost') : ''}`}
           disabled={sel !== null}
-          onClick={() => setSel(k)}
+          onClick={() => { setSel(k); saveInicial(q.topic, k === q.answer, i === 0); }}
         >
           {o}
         </button>

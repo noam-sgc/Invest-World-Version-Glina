@@ -5,14 +5,17 @@ import { useSaves } from '../store/saves';
 import DuoDialog from '../components/DuoDialog';
 import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
+import { LumeSVG } from '../components/Characters';
 
+const TesteFinal = lazy(() => import('../games/TesteFinal'));
+const Tabuleiro = lazy(() => import('../games/Tabuleiro'));
 const TesteInicial = lazy(() => import('../games/TesteInicial'));
 const LabirintoCotas = lazy(() => import('../games/LabirintoCotas'));
 const PacGame = lazy(() => import('../escape/PacGame'));
 const ExchangeGame = lazy(() => import('../escape/ExchangeGame'));
 const CrashGame = lazy(() => import('../escape/CrashGame'));
 
-type Key = 'teste' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'torre' | 'tabuleiro';
+type Key = 'teste' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'torre' | 'tabuleiro' | 'final';
 const TILES: { key: Key; icon: string; title: string; sub: string; color: string }[] = [
   { key: 'teste', icon: '🧪', title: 'Teste inicial', sub: 'Veja o que você já sabe', color: '#7c3aed' },
   { key: 'cidades', icon: '🏙️', title: 'Cidades do Dinheiro', sub: 'Passeie, aprenda e invista', color: '#0ea5e9' },
@@ -21,6 +24,7 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
   { key: 'cambio', icon: '👾', title: 'Monstro do Câmbio', sub: 'Dólar, IOF e spread', color: '#db2777' },
   { key: 'torre', icon: '💎', title: 'Torre da Grande Crise', sub: 'Mãos de Diamante contra o pânico', color: '#0891b2' },
   { key: 'tabuleiro', icon: '📈', title: 'Tabuleiro do Investidor', sub: 'Pronto para investir', color: '#2563eb' },
+  { key: 'final', icon: '🎓', title: 'Teste final', sub: 'Veja o quanto você aprendeu', color: '#9333ea' },
 ];
 
 const HUB_DLG = [
@@ -33,7 +37,6 @@ export default function GamesHub() {
   const [intro, setIntro] = useState(() => !(useGame.getState().dlgSeen ?? []).includes('games-hub'));
   const [playing, setPlaying] = useState<Key | null>(null);
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
-  const earned = useGame((g) => g.earned ?? 0);
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
   useEffect(() => { if (!intro) useGame.getState().markDlg('games-hub'); }, [intro]);
   const back = () => { setPlaying(null); setRes(null); };
@@ -61,6 +64,8 @@ export default function GamesHub() {
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         {!playing && !testDone && <div className="notice dark" style={{ maxWidth: 560, margin: '12px auto 0' }}>🧪 Comece pelo <b>Teste inicial</b>: ele é obrigatório e libera todos os jogos.</div>}
         {!playing && (
+          <div className="games-stage">
+          <div className="games-char lina" aria-hidden="true"><img src="/lina/lina2.png" alt="" draggable={false} /></div>
           <div className="container games-grid" aria-label="Jogos">
             {TILES.map((t) => (
               <button key={t.key} className={`game-tile ${t.key !== 'teste' && !testDone ? 'locked' : ''}`} style={{ ['--tile' as string]: t.color }} onClick={() => open(t.key)} disabled={t.key !== 'teste' && !testDone}>
@@ -70,19 +75,14 @@ export default function GamesHub() {
               </button>
             ))}
           </div>
+          <div className="games-char lume" aria-hidden="true"><LumeSVG size={230} talking /></div>
+          </div>
         )}
         <Suspense fallback={<div className="escape-loading">Carregando…</div>}>
           {playing === 'teste' && <TesteInicial onExit={back} onDone={() => useGame.getState().markDlg('games-test-done')} />}
           {playing === 'labirinto' && <LabirintoCotas onExit={back} />}
-          {playing === 'tabuleiro' && (
-            <div className="panel col" style={{ alignItems: 'center', maxWidth: 520, margin: '20px auto', gap: 8 }}>
-              <div style={{ fontSize: 44 }}>📈</div>
-              <h2>Prontos para investir!</h2>
-              <p>Você já acumulou <b>{earned.toLocaleString('pt-BR')}</b> nos jogos. Esse dinheiro vai para o simulador de investimentos.</p>
-              <p className="muted">O simulador será a nossa próxima aventura.</p>
-              <button className="btn ghost" onClick={back}>← Voltar aos jogos</button>
-            </div>
-          )}
+          {playing === 'tabuleiro' && <Tabuleiro onExit={back} />}
+          {playing === 'final' && <TesteFinal onExit={back} />}
           {playing === 'pacman' && !res && <div className="escape-root"><PacGame onFinish={fin} onExit={back} /></div>}
           {playing === 'torre' && !res && <div className="escape-root"><CrashGame onFinish={fin} onExit={back} /></div>}
           {playing === 'cambio' && !res && <div className="escape-root"><ExchangeGame onFinish={fin} onExit={back} /></div>}
