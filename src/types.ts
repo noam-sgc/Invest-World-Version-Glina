@@ -1,6 +1,6 @@
 // Tipos centrais do Invest World. Todos os valores são fictícios.
 
-export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY';
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY' | 'CAD' | 'MXN' | 'CLP' | 'ARS' | 'CNY' | 'INR' | 'ZAR' | 'NGN' | 'EGP' | 'AUD' | 'NZD' | 'FJD';
 
 export type HairStyle = 'curto' | 'cacheado' | 'longo' | 'trancas' | 'raspado' | 'coque';
 export type Accessory = 'nenhum' | 'oculos' | 'bone' | 'fone' | 'coroa' | 'laco';

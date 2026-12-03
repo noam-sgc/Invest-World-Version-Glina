@@ -1,5 +1,6 @@
 import type { Company, CotaListing, Currency, Product, Segment } from '../types';
-import { CITIES } from './worldAtlas';
+import { CITIES, EXCH_CURRENCY } from './worldAtlas';
+import { BASE_FX } from './fx';
 
 export interface SegmentDef {
   id: Segment;
@@ -138,8 +139,7 @@ const CITY_SEG: { seg: string; label: string; name: (s: string) => string; desc:
   { seg: 'Serviços', label: 'Serviços', name: (s) => `${s} Serviços`, desc: 'Prestadora de serviços para famílias e empresas.' },
 ];
 const NPC_OWNERS = ['Ana', 'Bruno', 'Carla', 'Davi', 'Elis', 'Fabio', 'Gina', 'Hugo', 'Iris', 'Joel', 'Lia', 'Mateus', 'Nina', 'Otto', 'Pia', 'Rui', 'Sara', 'Tito'];
-const CITY_PRICE: Record<string, [number, number]> = { BR: [4, 30], EUA: [8, 40], EUROPA: [6, 35], ASIA: [700, 3500] };
-const CITY_CUR: Record<string, Currency | undefined> = { BR: undefined, EUA: 'USD', EUROPA: 'EUR', ASIA: 'JPY' };
+const CITY_PRICE: Record<string, [number, number]> = { BR: [4, 30] };
 const hs = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 5);
 /** Duas empresas do Mercado de Cotas em cada cidade (quatro nas cidades-base). */
 export const CITY_COTA_COMPANIES: CotaListing[] = CITIES.flatMap((city) => {
@@ -148,9 +148,12 @@ export const CITY_COTA_COMPANIES: CotaListing[] = CITIES.flatMap((city) => {
   const n = city.hub ? 3 : 2;
   return Array.from({ length: n }, (_, i) => {
     const seg = CITY_SEG[(h + i * 2) % CITY_SEG.length];
-    const [lo, hi] = CITY_PRICE[city.market];
-    const cur = city.exch === 'BFDX' ? ('GBP' as Currency) : CITY_CUR[city.market];
-    const price = Math.round((lo + (((h >>> (i * 3)) % 100) / 100) * (hi - lo)) * 100) / 100;
+    const ec = EXCH_CURRENCY[city.exch];
+    const cur: Currency | undefined = ec && ec !== 'BRL' ? ec : undefined;
+    const [lo, hi] = CITY_PRICE.BR; // pensado em R$ e convertido para a moeda da bolsa da cidade
+    const brl = (lo + (((h >>> (i * 3)) % 100) / 100) * (hi - lo)) * 1.5;
+    const raw = cur ? brl / BASE_FX[cur] : brl;
+    const price = raw >= 100 ? Math.round(raw) : Math.round(raw * 100) / 100;
     const total = 100 + ((h >>> (i + 2)) % 4) * 50;
     const owner = Math.round(total * 0.6);
     const owner_name = `${NPC_OWNERS[(h + i * 5) % NPC_OWNERS.length]} (NPC)`;

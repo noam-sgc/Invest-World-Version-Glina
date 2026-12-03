@@ -4,8 +4,9 @@
  */
 import { COUNTRIES, COUNTRY_MAP, type CityTheme, type Country, type CountryId } from './countries';
 import { CITIES, CITY_MAP, WORLD_EXCHANGES, type AtlasCity } from './worldAtlas';
+import type { Currency } from '../types';
 
-export type FxTie = 'USD' | 'EUR' | 'GBP' | 'JPY';
+export type FxTie = Currency;
 export interface Nation {
   /** nome completo, igual ao usado nas cidades do atlas */
   name: string;
@@ -25,11 +26,11 @@ export interface Nation {
 
 /** tema visual e moeda das nações que não são um dos 12 países-base: [tema, nome da moeda, símbolo, valor em R$, moeda internacional que acompanha] */
 const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
-  'Canadá': ['aurora', 'Dólar do Canadá', 'FB$', 3.9],
-  México: ['solara', 'Peso Solmaiano', 'SM$', 0.28],
+  'Canadá': ['aurora', 'Dólar canadense', 'C$', 3.9, 'CAD'],
+  México: ['solara', 'Peso mexicano', 'MX$', 0.28, 'MXN'],
   Peru: ['verdejo', 'Sol Altiplano', 'AL$', 1.4],
-  Chile: ['verdejo', 'Peso Andelino', 'AN$', 0.05],
-  Argentina: ['solara', 'Peso Pamparense', 'PP$', 0.08],
+  Chile: ['verdejo', 'Peso chileno', 'CLP$', 0.0055, 'CLP'],
+  Argentina: ['solara', 'Peso argentino', 'AR$', 0.0055, 'ARS'],
   Alemanha: ['valorum', '', '', 0, 'EUR'],
   Itália: ['valorum', '', '', 0, 'EUR'],
   Espanha: ['valorum', '', '', 0, 'EUR'],
@@ -42,11 +43,11 @@ const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
   Dinamarca: ['aurora', 'Coroa Jutlandesa', 'JK$', 0.75],
   'Rússia': ['aurora', 'Rublo Tundral', 'TU$', 0.06],
   Turquia: ['dunaria', 'Lira Turquia', 'AT$', 0.15],
-  Egito: ['dunaria', 'Libra Nilota', 'NL$', 0.11],
-  'Nigéria': ['montesul', 'Naira Dourada', 'SV$', 0.01],
+  Egito: ['dunaria', 'Libra egípcia', 'E£', 0.11, 'EGP'],
+  'Nigéria': ['montesul', 'Naira', '₦', 0.0035, 'NGN'],
   Quênia: ['montesul', 'Xelim Safário', 'SF$', 0.04],
   'Emirados Árabes Unidos': ['dunaria', 'Dirham das Dunas', 'DH$', 1.4],
-  'Índia': ['portomar', 'Rupia Indara', 'IN$', 0.06],
+  'Índia': ['portomar', 'Rupia indiana', '₹', 0.06, 'INR'],
   'Taiwan': ['nippora', 'Dólar Chip', 'IC$', 0.17],
   'Filipinas': ['portomar', 'Peso Pérola', 'PE$', 0.09],
   Indonésia: ['portomar', 'Rupia Insular', 'IS$', 0.005],
@@ -54,8 +55,8 @@ const EXTRA: Record<string, [CountryId, string, string, number, FxTie?]> = {
   Malásia: ['portomar', 'Ringgit Malásia', 'ML$', 1.1],
   Vietnã: ['portomar', 'Dongue Mekong', 'MK$', 0.004],
   Cazaquistão: ['estepia', 'Tengue da Estepe', 'ET$', 0.01],
-  'Nova Zelândia': ['coral', 'Dólar Kiwi', 'KW$', 3.1],
-  'Fiji': ['coral', 'Dólar Lagoa', 'LG$', 2.2],
+  'Nova Zelândia': ['coral', 'Dólar neozelandês', 'NZ$', 3.1, 'NZD'],
+  'Fiji': ['coral', 'Dólar fijiano', 'FJ$', 2.2, 'FJD'],
 };
 
 const PALETTE = ['#16a34a', '#facc15', '#2563eb', '#dc2626', '#7c3aed', '#0891b2', '#f97316', '#e5e7eb', '#0f172a', '#db2777'];

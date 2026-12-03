@@ -95,25 +95,43 @@ export const num = (v: number, d = 2) =>
 export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}%`;
 
 /**
- * Moedas internacionais do Planeta Lume (todas fictícias, sem relação com países reais).
- * As chaves internas (USD, EUR, GBP, JPY) são só identificadores do código.
+ * Moedas do Planeta Lume: cada bolsa negocia na moeda do seu país.
  */
-export const CURRENCY_SYMBOL: Record<string, string> = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥' };
-export const CURRENCY_CODE: Record<string, string> = { BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥' };
+export const CURRENCY_SYMBOL: Record<string, string> = {
+  BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥', CAD: 'C$', MXN: 'MX$', CLP: 'CLP$', ARS: 'AR$',
+  CNY: 'CN¥', INR: '₹', ZAR: 'R', NGN: '₦', EGP: 'E£', AUD: 'A$', NZD: 'NZ$', FJD: 'FJ$',
+};
+export const CURRENCY_CODE: Record<string, string> = CURRENCY_SYMBOL;
 export const CURRENCY_NAME: Record<string, string> = {
   BRL: 'Real (R$) · Brasil',
   USD: 'Dólar americano (US$) · Estados Unidos',
   EUR: 'Euro (€) · França',
   GBP: 'Libra esterlina (£) · Reino Unido',
   JPY: 'Iene (¥) · Japão',
+  CAD: 'Dólar canadense (C$) · Canadá',
+  MXN: 'Peso mexicano (MX$) · México',
+  CLP: 'Peso chileno (CLP$) · Chile',
+  ARS: 'Peso argentino (AR$) · Argentina',
+  CNY: 'Yuan (CN¥) · China',
+  INR: 'Rupia indiana (₹) · Índia',
+  ZAR: 'Rand (R) · África do Sul',
+  NGN: 'Naira (₦) · Nigéria',
+  EGP: 'Libra egípcia (E£) · Egito',
+  AUD: 'Dólar australiano (A$) · Austrália',
+  NZD: 'Dólar neozelandês (NZ$) · Nova Zelândia',
+  FJD: 'Dólar fijiano (FJ$) · Fiji',
 };
-export const CURRENCY_FLAG: Record<string, string> = { BRL: '🇧🇷', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵' };
+export const CURRENCY_FLAG: Record<string, string> = {
+  BRL: '🇧🇷', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CAD: '🇨🇦', MXN: '🇲🇽', CLP: '🇨🇱', ARS: '🇦🇷',
+  CNY: '🇨🇳', INR: '🇮🇳', ZAR: '🇿🇦', NGN: '🇳🇬', EGP: '🇪🇬', AUD: '🇦🇺', NZD: '🇳🇿', FJD: '🇫🇯',
+};
+const NO_CENTS = new Set(['JPY', 'CLP', 'NGN', 'ARS']);
 
 /** Preço de uma ação listada: na moeda da listagem (se estrangeira) ou na moeda da casa. */
 export const priceMoney = (ipo: { currency?: string } | undefined, v: number) => (ipo?.currency ? fxMoney(v, ipo.currency) : money(v));
 
 export const fxMoney = (v: number, c: string) =>
-  `${CURRENCY_SYMBOL[c] ?? c} ${c === 'JPY' ? nf0.format(v) : nf2.format(v)}`;
+  `${CURRENCY_SYMBOL[c] ?? c} ${NO_CENTS.has(c) ? nf0.format(v) : nf2.format(v)}`;
 
 /** Gaussiana simples (Box–Muller). */
 export function randn(rng: () => number = Math.random) {

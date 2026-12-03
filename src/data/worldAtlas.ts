@@ -2,7 +2,8 @@
  * Atlas do Planeta Lume: um mundo com a geografia do nosso: as cidades e as bolsas têm nomes REAIS; os países, as moedas
  * e as empresas listadas têm nomes fictícios (parecidos para ajudar a lembrar). Tudo é só para aprender.
  */
-import type { AssetDef, Market } from '../types';
+import type { AssetDef, Currency, Market } from '../types';
+import { BASE_FX } from './fx';
 import type { CountryId } from './countries';
 
 export interface AtlasExchange { code: string; name: string; kind: string; country: string; desc: string }
@@ -34,12 +35,12 @@ export const WORLD_EXCHANGES: Record<string, AtlasExchange> = {
   BFER: { code: 'FWB', name: 'Deutsche Börse — Bolsa de Frankfurt', kind: 'Bolsa industrial', country: 'Alemanha', desc: 'Indústria pesada, carros e bancos. Negocia em Euro.' },
   BVL: { code: 'EPA', name: 'Euronext Paris', kind: 'Bolsa de empresas da França', country: 'França', desc: 'Negocia em Euro. Forte em luxo, energia e bancos.' },
   BNZ: { code: 'JPX', name: 'JPX — Bolsa de Tóquio', kind: 'Bolsa de empresas do Japão', country: 'Japão', desc: 'Negocia em Iene. Forte em robótica e indústria; abre quando a dos Estados Unidos já fechou.' },
-  BXAN: { code: 'SSE', name: 'SSE — Bolsa de Xangai', kind: 'Bolsa de comércio e bancos', country: 'China', desc: 'Comércio eletrônico, bancos e indústria, em Iene.' },
+  BXAN: { code: 'SSE', name: 'SSE — Bolsa de Xangai', kind: 'Bolsa de comércio e bancos', country: 'China', desc: 'Comércio eletrônico, bancos e indústria. Negocia em Yuan.' },
   BMOM: { code: 'BSE', name: 'BSE — Bolsa de Mumbai', kind: 'Bolsa de indústria e tecnologia', country: 'Índia', desc: 'Grandes conglomerados, tecnologia e carros de um país gigante.' },
   BCAB: { code: 'JSE', name: 'JSE — Bolsa de Joanesburgo', kind: 'Bolsa de mineração e indústria', country: 'África do Sul', desc: 'Mineração, mídia e bancos, na ponta sul do continente africano.' },
   BSAV: { code: 'NGX', name: 'NGX — Bolsa da Nigéria (Lagos)', kind: 'Bolsa de cimento e telecom', country: 'Nigéria', desc: 'A maior bolsa da savana: cimento, bancos e telecomunicações.' },
   BNIL: { code: 'EGX', name: 'EGX — Bolsa do Egito (Cairo)', kind: 'Bolsa de bancos e construção', country: 'Egito', desc: 'Bancos e construção, às margens do grande rio.' },
-  BCOR: { code: 'ASX', name: 'ASX — Bolsa da Austrália (Sydney)', kind: 'Bolsa de mineração e bancos', country: 'Austrália', desc: 'Mineração de ferro e bancos sólidos, em Iene.' },
+  BCOR: { code: 'ASX', name: 'ASX — Bolsa da Austrália (Sydney)', kind: 'Bolsa de mineração e bancos', country: 'Austrália', desc: 'Mineração de ferro e bancos sólidos. Negocia em Dólar australiano.' },
   BVEN: { code: 'NZX', name: 'NZX — Bolsa da Nova Zelândia', kind: 'Bolsa de laticínios e energia', country: 'Nova Zelândia', desc: 'Leite, carne e energia limpa de um país de ventos fortes.' },
   BPAC: { code: 'SPSE', name: 'SPSE — Bolsa do Pacífico Sul (Suva)', kind: 'Bolsa de turismo e açúcar', country: 'Fiji', desc: 'A menor bolsa do planeta: turismo, açúcar e pesca. Pouca liquidez, muita oscilação.' },
 };
@@ -155,14 +156,21 @@ const SECTOR: Record<string, { vol: number; div: number; risk: 'baixo' | 'médio
   Espaço: { vol: 0.035, div: 0.0, risk: 'alto', blurb: 'Satélites e foguetes: potencial enorme e risco enorme.' },
 };
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+/** moeda de cada bolsa: a do país onde ela fica */
+export const EXCH_CURRENCY: Record<string, Currency | 'BRL'> = {
+  BCN: 'USD', BFOL: 'CAD', BSMA: 'MXN', BSOL: 'BRL', BAND: 'CLP', BPRA: 'ARS', BFDX: 'GBP', BFER: 'EUR', BVL: 'EUR',
+  BNZ: 'JPY', BXAN: 'CNY', BMOM: 'INR', BCAB: 'ZAR', BSAV: 'NGN', BNIL: 'EGP', BCOR: 'AUD', BVEN: 'NZD', BPAC: 'FJD',
+};
 const PRICE: Record<Market, [number, number]> = { BR: [9, 80], EUA: [30, 400], EUROPA: [15, 320], ASIA: [1300, 9000] };
 
 function makeAsset(c: AtlasCompany, city: AtlasCity): AssetDef {
   const sp = SECTOR[c.sector] ?? SECTOR.Indústria;
   const h = hash(c.ticker);
-  const [lo, hi] = PRICE[city.market];
-  const base = lo + ((h % 1000) / 1000) * (hi - lo);
-  const currency = city.market === 'BR' ? 'BRL' : city.market === 'EUA' ? 'USD' : city.market === 'ASIA' ? 'JPY' : city.exch === 'BFDX' ? 'GBP' : 'EUR';
+  const currency = EXCH_CURRENCY[city.exch] ?? 'USD';
+  // preço pensado em R$ (de ~R$ 15 a ~R$ 900) e convertido para a moeda da bolsa
+  const [lo, hi] = currency === 'BRL' ? PRICE.BR : [15, 900];
+  const brl = lo + ((h % 1000) / 1000) * (hi - lo);
+  const base = currency === 'BRL' ? brl : brl / BASE_FX[currency];
   const ex = WORLD_EXCHANGES[city.exch];
   return {
     id: c.ticker,

@@ -1,4 +1,4 @@
-import type { AssetDef, Currency, FixedIncomeDef } from '../types';
+import type { AssetDef, FixedIncomeDef } from '../types';
 import { WORLD_ASSETS, WORLD_EXCHANGES, WORLD_EXCHANGE_OF } from './worldAtlas';
 
 // Todas as empresas, fundos e índices são FICTÍCIOS, criados para fins educativos.
@@ -65,7 +65,7 @@ export const MARKET_LABEL: Record<string, string> = {
   ASIA: '🌬️ Japão e Oriente',
 };
 
-export const BASE_FX: Record<Currency, number> = { USD: 5.1, EUR: 5.55, GBP: 6.45, JPY: 0.034 };
+export { BASE_FX } from './fx';
 /** Spread cobrado pela casa de câmbio do jogo (diferença entre compra e venda). */
 export const FX_SPREAD = 0.02;
 

@@ -31,11 +31,16 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
 
   if (sel) return <AssetDetail id={sel} onBack={() => setSel(null)} />;
 
+  // moeda da cidade onde você está: os ativos nela são do mercado local (sem câmbio); a Bolsa Mundial mostra só os de outras moedas
+  const homeCur = currentNation(useGame.getState()).tie;
+  const isLocal = (a: AssetDef) => a.market === 'BR' || (!!homeCur && a.currency === homeCur);
   const list = ASSETS.filter((a) => {
     if (tab === 'comparar' || tab === 'ensina') return false;
-    if (tab === 'indices') return a.kind === 'indice' && (global ? a.market !== 'BR' : a.market === 'BR');
-    if (tab === 'fundos') return (a.kind === 'etf' || a.kind === 'fii') && (global ? a.market !== 'BR' : a.market === 'BR');
-    return a.market === tab && a.kind !== 'indice' && (tab !== 'BR' || (a.kind !== 'etf' && a.kind !== 'fii'));
+    if (global && isLocal(a)) return false;
+    if (tab === 'indices') return a.kind === 'indice' && (global || isLocal(a));
+    if (tab === 'fundos') return (a.kind === 'etf' || a.kind === 'fii') && (global || isLocal(a));
+    if (tab === 'BR') return isLocal(a) && a.kind !== 'indice' && a.kind !== 'etf' && a.kind !== 'fii';
+    return a.market === tab && a.kind !== 'indice';
   }).filter((a) => { const n = search.trim().toLowerCase(); return !n || `${a.name} ${a.ticker} ${a.sector}`.toLowerCase().includes(n); });
 
   return (
@@ -51,9 +56,10 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
           </div>
           <div className="card-light row wrap small" style={{ gap: 8 }}>
             <b>Seus saldos:</b>
-            {(Object.keys(fxBalance) as Currency[]).map((c) => (
+            {(Object.keys(fxBalance) as Currency[]).filter((c) => (fxBalance[c] ?? 0) > 0.001).map((c) => (
               <span key={c} className="chip">{CURRENCY_FLAG[c]} {fxMoney(fxBalance[c] ?? 0, c)}</span>
             ))}
+            {(Object.keys(fxBalance) as Currency[]).every((c) => (fxBalance[c] ?? 0) <= 0.001) && <span className="muted">nenhuma moeda estrangeira ainda</span>}
             <button className="btn xs yellow" onClick={() => useUI.getState().openPhone('cambio')}>💱 Ir ao Câmbio</button>
           </div>
         </>
@@ -106,7 +112,8 @@ export function BolsaApp({ scope = 'local' }: { scope?: 'local' | 'global' } = {
       {tab === 'ensina' && (global ? <GlobalExchangeGuide /> : <div className="col" style={{ gap: 10 }}><MiniCard id="mercado" open /><MiniCard id="comprar" /></div>)}
       {tab !== 'BR' && tab !== 'fundos' && tab !== 'indices' && tab !== 'comparar' && tab !== 'ensina' && (
         <div className="notice info small">
-          Ativos {tab === 'EUA' ? 'dos Estados Unidos e das Américas' : tab === 'EUROPA' ? 'da França, Reino Unido, África e Golfo' : 'do Japão e do Oriente'} {(({ EUA: ['USD'], EUROPA: ['EUR', 'GBP'], ASIA: ['JPY'] } as Record<string, string[]>)[tab] ?? []).includes(currentNation(useGame.getState()).tie ?? '') ? 'usam a moeda da sua cidade: dá para comprar direto com o seu saldo, sem câmbio (ativos em outra moeda do mesmo mercado ainda pedem câmbio).' : <>são negociados em moeda estrangeira fictícia. Converta no app Câmbio antes de comprar{global ? '' : ' — ou compare com os RSDRs'}.</>}
+          Ativos {tab === 'EUA' ? 'das Américas' : tab === 'EUROPA' ? 'da Europa e da África' : 'da Ásia e da Oceania'}: cada um é negociado na moeda do seu país ({[...new Set(list.map((a) => a.currency))].map((c) => CURRENCY_CODE[c] ?? c).join(', ')}). Compre a moeda no app Câmbio antes de comprar.
+          {global && homeCur && <> Os ativos em {CURRENCY_NAME[homeCur]?.split(' (')[0] ?? homeCur}, a moeda de onde você está, ficam no IW Investimentos: não faz sentido fazer câmbio para a moeda que você já tem.</>}
         </div>
       )}
       {tab === 'indices' && <div className="notice info small">Índices são "termômetros" do mercado. Não dá para comprar um índice diretamente: compra-se um ETF que o acompanha.</div>}

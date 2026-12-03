@@ -207,6 +207,15 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
       if (!m.history || !Array.isArray(m.history[a.id]) || !m.history[a.id].length) (m.history ??= {})[a.id] = Array.from({ length: 20 }, () => m.prices[a.id]);
     }
   }
+  // moedas novas (cada bolsa na moeda do seu país) entram também em saves antigos
+  if (m?.fx) for (const c of Object.keys(BASE_FX) as Currency[]) {
+    if (m.fx[c] === undefined) m.fx[c] = BASE_FX[c];
+    if (!m.fxOpen) m.fxOpen = { ...m.fx };
+    if (m.fxOpen[c] === undefined) m.fxOpen[c] = m.fx[c];
+    if (!m.fxHistory) m.fxHistory = {} as Record<Currency, number[]>;
+    if (!Array.isArray(m.fxHistory[c]) || !m.fxHistory[c].length) m.fxHistory[c] = Array.from({ length: 20 }, () => m.fx[c]);
+  }
+  if (p.fxBalance) for (const c of Object.keys(BASE_FX) as Currency[]) if (p.fxBalance[c] === undefined) p.fxBalance[c] = 0;
   if (!Array.isArray(p.otherCompanies)) (p as Partial<GameState>).otherCompanies = [];
   if (!Array.isArray(p.seenQuestions)) (p as Partial<GameState>).seenQuestions = [];
   if (!Array.isArray(p.learned)) (p as Partial<GameState>).learned = [];
@@ -301,7 +310,7 @@ const freshWorld = (profile: Profile, mode: JourneyMode, track: Track = 'interna
   country: DEFAULT_COUNTRY,
   day: 1,
   cash: 5000,
-  fxBalance: { USD: 0, EUR: 0, GBP: 0, JPY: 0 },
+  fxBalance: Object.fromEntries(Object.keys(BASE_FX).map((c) => [c, 0])) as Record<Currency, number>,
   transactions: [{ id: uid(), day: 1, description: 'Saldo inicial fictício do Invest World', amount: 5000, category: 'premio' }],
   positions: {},
   fixedIncome: [],
@@ -379,7 +388,7 @@ export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: Count
   return nationRate(s, nation);
 }
 
-export function nationRate(s: Pick<GameState, 'market' | 'day'>, nation: { sym: string; base: number; tie?: 'USD' | 'EUR' | 'GBP' | 'JPY'; name: string }): number {
+export function nationRate(s: Pick<GameState, 'market' | 'day'>, nation: { sym: string; base: number; tie?: Currency; name: string }): number {
   if (nation.sym === 'R$') return 1;
   if (nation.tie) return s.market.fx[nation.tie] ?? nation.base;
   const seed = nation.name.length * 1.7 + nation.name.charCodeAt(0) / 20;

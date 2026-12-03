@@ -3,6 +3,7 @@
  * perfil de investidores, capital (economia) e oportunidades de investimento — tudo fictício.
  */
 import type { ArchStyle } from '../world/styles';
+import type { Currency } from '../types';
 
 export type CountryId = 'solara' | 'techvania' | 'valorum' | 'montesul' | 'coral' | 'nippora' | 'aurora' | 'dunaria' | 'verdejo' | 'portomar' | 'estepia' | 'lunaria';
 
@@ -45,7 +46,7 @@ export interface Country {
   /** símbolo da moeda local mostrado nos preços e no saldo */
   symbol: string;
   /** câmbio: quantos R$ vale 1 unidade local (base) ou moeda internacional que ela acompanha */
-  fx: { base: number; tie?: 'USD' | 'EUR' | 'GBP' | 'JPY' };
+  fx: { base: number; tie?: Currency };
   risk: 'baixo' | 'médio' | 'alto';
   sectors: string[];
   companies: { name: string; ticker?: string; sector: string }[];
@@ -146,7 +147,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 3% ao ano',
     currency: 'Rand sul-africano (R)',
     symbol: 'R',
-    fx: { base: 0.29 },
+    fx: { base: 0.29, tie: 'ZAR' },
     risk: 'médio',
     sectors: ['Mineração', 'Indústria', 'Automotivo', 'Infraestrutura'],
     companies: [
@@ -171,7 +172,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio-alto · crescimento de 2% ao ano',
     currency: 'Dólar australiano (A$)',
     symbol: 'A$',
-    fx: { base: 3.7 },
+    fx: { base: 3.7, tie: 'AUD' },
     risk: 'médio',
     sectors: ['Turismo', 'Imobiliário', 'Restaurantes', 'Serviços'],
     companies: [
@@ -321,7 +322,7 @@ export const COUNTRIES: Country[] = [
     gdp: 'PIB fictício médio · crescimento de 2,8% ao ano',
     currency: 'Yuan renminbi (CN¥)',
     symbol: 'CN¥',
-    fx: { base: 0.062 },
+    fx: { base: 0.75, tie: 'CNY' },
     risk: 'alto',
     sectors: ['Grãos', 'Mineração', 'Ferrovias', 'Fertilizantes'],
     companies: [
