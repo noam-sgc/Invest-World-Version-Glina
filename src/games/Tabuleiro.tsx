@@ -154,11 +154,10 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
       {children}
     </div>
   );
-  const linaSay = (k: 'acertou' | 'errou' | 'boasVindas' | 'final') => <div className="tab-lina"><LinaVideo clip="busto" talking /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
+  const linaSay = (k: 'acertou' | 'errou' | 'final') => <div className="tab-lina"><LinaVideo clip="busto" talking /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
 
   if (screen === 'modo') return shell(
     <div className="panel col" style={{ gap: 10 }}>
-      {linaSay('boasVindas')}
       <h3 style={{ margin: 0 }}>{U.escolhaModo}</h3>
       {(['adulto', 'teen'] as Mode[]).map((m) => (
         <button key={m} className={`btn ${mode === m ? 'yellow' : 'light'}`} onClick={() => setMode(m)}><b>{T.modos[m].nome}</b><br /><small>{T.modos[m].desc}</small></button>
