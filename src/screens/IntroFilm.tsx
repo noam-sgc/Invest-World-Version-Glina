@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { speak, stopSpeaking, whenSpeechDone } from '../components/Common';
 import { useGame } from '../store/game';
+import LinaVideo from '../components/LinaVideo';
 
 /**
  * Abertura cinematográfica do Invest World: um filme curto que anda sozinho.
@@ -159,8 +160,10 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => setStarted(true)}>
         <div className="film-bg" />
         <Stars />
-        <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking={false} /></div>
-        <div className="film-lina-fixed" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
+        <div className="film-duo" aria-hidden="true">
+          <LumeSVG size={200} talking={false} />
+          <LinaVideo clip="inteira" talking />
+        </div>
         <div className="film-text" style={{ bottom: '22vh' }}>
           <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
           <p style={{ animationDelay: '0.4s' }}>Versão Glina</p>
@@ -185,7 +188,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
       {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
-      <div className="film-lina-fixed" aria-hidden="true"><video autoPlay muted loop playsInline preload="auto" poster="/lina/poster.png"><source src="/lina/ola.webm" type="video/webm" /></video></div>
+      <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking /></div>
       {!['lume', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
       {(f.scene === 'lume' || f.scene === 'lina') && (
         <div className={`film-bubble film-bubble-${f.scene}`} key={`b-${i}`} role="status" aria-live="polite">

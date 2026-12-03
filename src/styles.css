@@ -1405,3 +1405,23 @@ html[data-device="phone"] .cg-lina .lina-video{height:200px}
 }
 
 body:has(.il-root) .lina-fab,body:has(.il-root) .lume-fab,body:has(.il-root) .lume-hint-chips{display:none}
+/* abertura: Lina (vídeo sem fundo) */
+.film-lina-fixed{aspect-ratio:auto}
+.film-lina-fixed .lina-video{height:100%}
+.film-duo{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;align-items:flex-end;gap:clamp(8px,2vw,28px);z-index:2;animation:filmlume 1.4s ease-out both}
+.film-duo > svg{width:min(220px,30vh,40vw);height:auto;filter:drop-shadow(0 0 40px rgba(103,232,249,.8));margin-bottom:4vh}
+.film-duo .lina-video{height:min(46vh,420px)}
+html[data-device="phone"] .film-duo .lina-video{height:30vh}
+/* videoaula v2: lousa menor e mais alta, legenda gradual */
+.ilv-board{left:29%;width:42%;top:5%;height:50%;animation:ilv-fade .5s ease-out}
+@keyframes ilv-fade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ilv-chip{top:auto;bottom:auto;top:58%;left:50%;transform:translateX(-50%);max-width:46%}
+.ilv-lina{height:78%;left:3%}
+.ilv-sub{bottom:4%;left:24%;right:24%}
+.tw-rest{visibility:hidden}
+@media (max-width:640px){
+  .ilv-board{left:34%;width:60%;top:6%;height:52%}
+  .ilv-chip{top:auto;bottom:3%;left:auto;right:3%;transform:none;max-width:70%}
+  .ilv-lina{height:88%;left:0}
+  .ilv-lume{bottom:16%}
+}

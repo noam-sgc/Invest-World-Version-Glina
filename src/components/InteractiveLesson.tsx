@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { SpeechControls, speak, stopSpeaking, whenSpeechDone } from './Common';
+import { SpeechControls, speak, stopSpeaking, useSpeech, whenSpeechDone } from './Common';
 import LessonArt, { artFor, type ArtKey } from './LessonArt';
 import { askLumeAbout } from './LumeWidget';
 import { LENSES, moduleOfLesson, type LensKey } from '../data/course';
@@ -18,21 +18,46 @@ const sentences = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃ
 const plain = (s: string) => s.replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[⬆⬇➡↔]/g, '').trim();
 
 /** Monta o roteiro da aula: a Lina e o Lume se revezam, com etapas para tocar e perguntas no meio. */
-function buildSteps(topics: Topic[], lessonId?: string): Step[] {
+// imagens que se revezam na lousa ao longo do assunto (a principal e outras relacionadas)
+const RELATED: Partial<Record<ArtKey, ArtKey[]>> = {
+  globe: ['globe', 'exchange', 'stock', 'wallet', 'risk'], exchange: ['exchange', 'globe', 'tax', 'wallet'], stock: ['stock', 'globe', 'compound', 'risk'],
+  security: ['security', 'registry', 'chain', 'wallet'], tax: ['tax', 'exchange', 'analysis', 'globe'], wallet: ['wallet', 'risk', 'compound', 'globe'],
+  risk: ['risk', 'wallet', 'analysis', 'stock'], token: ['token', 'chain', 'registry', 'cota'], chain: ['chain', 'registry', 'token', 'security'],
+  cota: ['cota', 'company', 'token', 'stock'], offshore: ['offshore', 'globe', 'tax', 'registry'], funds: ['funds', 'wallet', 'stock', 'globe'],
+  company: ['company', 'cota', 'stock', 'compound'], bond: ['bond', 'compound', 'risk', 'wallet'], compound: ['compound', 'bond', 'inflation', 'goals'],
+};
+const artAt = (base: ArtKey, n: number) => { const l = RELATED[base] ?? [base, 'analysis', 'wallet']; return l[n % l.length]; };
+
+function buildSteps(topics: Topic[], lessonId?: string, conversa = false): Step[] {
   const out: Step[] = [];
   topics.forEach((t, ti) => {
-    const art = artFor(t.id);
-    const n = topics.length > 1 ? `Parte ${ti + 1} de ${topics.length}: ` : '';
-    out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: '🎬 Novo assunto', topic: ti, art, text: `${n}${t.title}. ${ti === 0 ? 'Bora aprender juntos?' : 'Vamos lá!'}` });
+    const base = artFor(t.id);
+    let n = 0;
+    const art0 = base;
+    const nextArt = () => (conversa ? artAt(base, ++n) : base);
+    let lumeFirst = true;
+    const lumeSays = (txt: string) => { if (!conversa || !lumeFirst) return txt; lumeFirst = false; return `É isso aí, Lina! ${txt}`; };
+    const n0 = topics.length > 1 ? `Parte ${ti + 1} de ${topics.length}: ` : '';
+    const art = art0;
+    if (conversa) {
+      const intro = ti === 0 ? `Olá, Lume! Vamos conversar com o pessoal sobre ${t.title.toLowerCase()}?` : `Agora, Lume, vamos conversar com o pessoal sobre ${t.title.toLowerCase()}.`;
+      out.push({ kind: 'intro', who: 'lina', label: `🎬 ${n0 || 'Novo assunto'}`.replace(/: $/, ''), topic: ti, art, text: intro });
+    } else out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: '🎬 Novo assunto', topic: ti, art, text: `${n0}${t.title}. ${ti === 0 ? 'Bora aprender juntos?' : 'Vamos lá!'}` });
     const ss = sentences(t.explanation);
     const half = Math.ceil(ss.length / 2);
     const a = ss.slice(0, half).join(' '), b = ss.slice(half).join(' ');
-    out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art, text: a });
-    if (b) out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art, text: b });
-    if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: '👆 Toque em cada etapa', topic: ti, art, items: t.illustration, text: 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.' });
-    out.push({ kind: 'talk', who: 'lume', label: '💡 Pense assim', topic: ti, art, text: t.analogy });
-    out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art, text: t.situation });
-    out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art, text: t.question.q });
+    if (conversa) {
+      // o Lume responde primeiro ("É isso aí, Lina!") e a Lina completa
+      out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art: nextArt(), text: lumeSays(a) });
+      if (b) out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art: nextArt(), text: b });
+    } else {
+      out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art, text: a });
+      if (b) out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art, text: b });
+    }
+    if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: '👆 Toque em cada etapa', topic: ti, art: nextArt(), items: t.illustration, text: conversa ? 'Pessoal, agora é com vocês: toquem em cada cartão para ver como funciona, passo a passo.' : 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.' });
+    out.push({ kind: 'talk', who: 'lume', label: '💡 Pense assim', topic: ti, art: nextArt(), text: conversa ? lumeSays(`Pense assim: ${t.analogy}`) : t.analogy });
+    out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art: nextArt(), text: conversa ? `Olha um exemplo, Lume: ${t.situation}` : t.situation });
+    out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art: conversa ? 'analysis' : art, text: t.question.q });
   });
   const m = lessonId ? moduleOfLesson(lessonId) : undefined;
   if (m) out.push({ kind: 'lenses', who: 'lume', label: '🧭 Os 6 conteúdos do módulo', topic: topics.length - 1, art: 'lenses', text: `Para fechar: toque nos seis cartões e veja como cotas, registro, blockchain, tokenização, carteira e offshore aparecem em ${m.title.toLowerCase()}.` });
@@ -43,7 +68,7 @@ function Cast({ who, talking }: { who: Who; talking: boolean }) {
   return (
     <div className="il-cast" aria-hidden="true">
       <div className={`il-who lina ${who === 'lina' ? 'on' : ''} ${who === 'lina' && talking ? 'talking' : ''}`}>
-        <LinaVideo clip="aula" alt="Lina" />
+        <LinaVideo clip="busto" alt="Lina" />
         <span>Lina</span>
       </div>
       <div className={`il-who lume ${who === 'lume' ? 'on' : ''} ${who === 'lume' && talking ? 'talking' : ''}`}>
@@ -58,6 +83,24 @@ function Cast({ who, talking }: { who: Who; talking: boolean }) {
  * Aula interativa narrada pela Lina e pelo Lume: ilustração animada do assunto, falas em balões
  * (cada um com a sua voz), cartões para tocar, perguntas no meio da aula e resumo no fim.
  */
+/** Legenda que vai aparecendo palavra por palavra, no ritmo da fala (completa quando a fala acaba). */
+function Typewriter({ text }: { text: string }) {
+  const words = useMemo(() => text.split(/(\s+)/), [text]);
+  const [n, setN] = useState(0);
+  const speaking = useSpeech((s) => s.speaking);
+  const narration = useGame((s) => s.settings.narration !== false);
+  const started = useRef(false);
+  useEffect(() => { setN(0); started.current = false; }, [text]);
+  useEffect(() => { if (speaking) started.current = true; else if (started.current) setN(words.length); }, [speaking, words.length]);
+  useEffect(() => {
+    if (n >= words.length) return;
+    const msPerChar = narration ? 62 : 38;
+    const t = setTimeout(() => setN((x) => x + 2), Math.max(40, (words[n]?.length ?? 1) * msPerChar));
+    return () => clearTimeout(t);
+  }, [n, words, narration]);
+  return <span className="tw">{words.slice(0, n).join('')}<span className="tw-rest">{words.slice(n).join('')}</span></span>;
+}
+
 /** Aulas que já usam o formato de videoaula (Lina e Lume dentro do vídeo). */
 export const VIDEO_LESSONS = new Set(['a20']);
 
@@ -65,7 +108,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
   const videoMode = !!lessonId && VIDEO_LESSONS.has(lessonId);
   const lesson = lessonId ? LESSON_MAP[lessonId] : undefined;
   const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean), [lessonId, topicIds?.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
-  const steps = useMemo(() => buildSteps(topics, lessonId), [topics, lessonId]);
+  const steps = useMemo(() => buildSteps(topics, lessonId, !!lessonId && VIDEO_LESSONS.has(lessonId)), [topics, lessonId]);
   const module = lessonId ? moduleOfLesson(lessonId) : undefined;
   const narration = useGame((s) => s.settings.narration !== false);
 
@@ -188,7 +231,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
     ? quizAnswer === topic.question.answer
       ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
       : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
-    : <span>{step.text}</span>;
+    : <Typewriter text={step.text} />;
   const canNext = step.kind === 'quiz' ? answered : step.kind === 'reveal' ? revealed.length >= (step.items?.length ?? 0) : true;
 
   return (
@@ -212,7 +255,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
             <div className="ilv-studio" aria-hidden="true" />
             <div className="ilv-board"><LessonArt k={step.art} caption={false} /></div>
             <div className="ilv-chip">{step.label} · {topic.icon} {step.kind === 'lenses' ? module?.title : topic.title}</div>
-            <div className={`ilv-lina ${speaker === 'lina' ? 'on' : ''}`}><LinaVideo clip="aula" alt="Lina" /></div>
+            <div className={`ilv-lina ${speaker === 'lina' ? 'on' : ''}`}><LinaVideo clip="busto" alt="Lina" /></div>
             <div className={`ilv-lume ${speaker === 'lume' ? 'on' : ''}`}><LumeSVG size={140} talking={speaker === 'lume' && talking} /></div>
             <div className={`ilv-sub ${speaker}`} role="status" aria-live="polite">
               <b>{speaker === 'lina' ? 'Lina' : 'Lume'}</b>

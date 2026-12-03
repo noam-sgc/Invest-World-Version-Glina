@@ -11,6 +11,8 @@ import LinaImg from './LinaImg';
 export const LINA_CLIPS = {
   /** meio corpo, gesticulando (aulas da Biblioteca) */
   aula: { src: '/lina/lina-aula.mp4', w: 420, h: 400, fallback: '/lina/lina2.png' },
+  /** meio corpo, falando (videoaulas) — recorte limpo do vídeo de fundo verde */
+  busto: { src: '/lina/lina-busto.mp4', w: 340, h: 400, fallback: '/lina/lina2.png' },
   /** corpo inteiro, falando (telas iniciais) */
   inteira: { src: '/lina/lina-inteira.mp4', w: 300, h: 636, fallback: '/lina/poster.png' },
 } as const;
