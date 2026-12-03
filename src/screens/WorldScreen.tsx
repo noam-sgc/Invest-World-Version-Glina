@@ -110,6 +110,13 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
             {st.lines.map((L, i) => <polyline key={'r' + i} points={L.map(([x, z]) => `${P(x, z).join(',')}`).join(' ')} fill="none" stroke="#64748b" strokeWidth={ROAD_HALF * 2 * k} strokeLinejoin="round" />)}
             {st.crossing && <rect x={P(-8, -8)[0]} y={P(-8, -8)[1]} width={16 * k} height={16 * k} fill="#64748b" />}
             {st.kind === 'bund' && <rect x={P(-120, -82)[0]} y={P(-120, -82)[1]} width={240 * k} height={60 * k} fill="#60a5fa" opacity={0.85} />}
+            {st.kind === 'ell' && (
+              <g>
+                <line x1={P(-160, -79)[0]} y1={P(-160, -79)[1]} x2={P(160, -79)[0]} y2={P(160, -79)[1]} stroke="#60a5fa" strokeWidth={18 * k} />
+                <line x1={P(0, -58)[0]} y1={P(0, -58)[1]} x2={P(0, -100)[0]} y2={P(0, -100)[1]} stroke="#e2e8f0" strokeWidth={8 * k} strokeLinecap="round" />
+                <text x={P(0, -79)[0]} y={P(0, -79)[1] + 4} textAnchor="middle" fontSize={11}>🌉</text>
+              </g>
+            )}
           </g>
         ) : (
           <>

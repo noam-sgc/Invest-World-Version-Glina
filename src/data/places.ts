@@ -187,13 +187,16 @@ const CITY_SQUARE: Record<string, string> = {
 };
 
 /** Cidades em rua (sem praça redonda): Xangai à beira-rio, Joanesburgo num cruzamento e Londres numa rua em curva. */
-const CITY_STREET: Record<string, CityTheme['street']> = { xangal: 'bund', ferrovale: 'cross', fiordelux: 'crescent' };
+const CITY_STREET: Record<string, CityTheme['street']> = { xangal: 'bund', ferrovale: 'cross', fiordelux: 'crescent', 'porto-solar': 'ell' };
 /** Moradores com aparência da população local. */
 const CITY_PEOPLE: Record<string, CityTheme['people']> = { 'neo-zefiro': 'eastasian', xangal: 'eastasian' };
 
 export function cityTheme(city: AtlasCity): CityTheme {
   const street = CITY_STREET[city.id];
-  return { ...cityThemeBase(city), square: street ? undefined : CITY_SQUARE[city.id], street, people: CITY_PEOPLE[city.id] };
+  const base = cityThemeBase(city);
+  // São Paulo: horizonte de arranha-céus bem mais alto e denso
+  const sp = street === 'ell' ? { towerHeight: base.towerHeight * 1.7, towerCount: base.towerCount + 22 } : {};
+  return { ...base, ...sp, square: street ? undefined : CITY_SQUARE[city.id], street, people: CITY_PEOPLE[city.id] };
 }
 
 function cityThemeBase(city: AtlasCity): CityTheme {
