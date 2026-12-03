@@ -20,7 +20,7 @@ interface Frame {
 const FRAMES: Frame[] = [
   { scene: 'cosmos', secs: 5.5, lines: ['Em algum lugar do universo,', 'existe um planeta feito de ideias, moedas e oportunidades…'] },
   { scene: 'planeta', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
-  { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo fictício. Tudo para aprender.'] },
+  { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo para aprender.'] },
   { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
   { scene: 'lume', secs: 6, lines: ['Eu sou o Lume.', 'Vou te guiar neste mundo de investimentos.'] },
   { scene: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },

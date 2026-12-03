@@ -28,7 +28,7 @@ const RELATED: Partial<Record<ArtKey, ArtKey[]>> = {
 };
 const artAt = (base: ArtKey, n: number) => { const l = RELATED[base] ?? [base, 'analysis', 'wallet']; return l[n % l.length]; };
 
-function buildSteps(topics: Topic[], lessonId?: string, conversa = false): Step[] {
+function buildSteps(topics: Topic[], _lessonId?: string, conversa = false): Step[] {
   const out: Step[] = [];
   topics.forEach((t, ti) => {
     const base = artFor(t.id);
@@ -62,8 +62,6 @@ function buildSteps(topics: Topic[], lessonId?: string, conversa = false): Step[
     out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art: nextArt(), text: conversa ? `Olha um exemplo, Lume: ${t.situation}` : t.situation });
     out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art: conversa ? 'analysis' : art, text: t.question.q });
   });
-  const m = lessonId ? moduleOfLesson(lessonId) : undefined;
-  if (m) out.push({ kind: 'lenses', who: 'lume', label: '🧭 Os 6 conteúdos do módulo', topic: topics.length - 1, art: 'lenses', text: `Para fechar: toque nos seis cartões e veja como cotas, registro, blockchain, tokenização, carteira e offshore aparecem em ${m.title.toLowerCase()}.` });
   return out;
 }
 

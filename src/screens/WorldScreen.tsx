@@ -352,7 +352,7 @@ export default function WorldScreen() {
     if (questActive && state.journey.step === 1 && !dlgSeen.includes('aftertest') && (!cityLm || dlgSeen.includes(cityKey)) && tutorialDone && !quizOpen && !ui.building && !ui.phoneOpen && !scene) setScene('aftertest');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questActive, state.journey.step, tutorialDone, quizOpen, ui.building, ui.phoneOpen, dlgSeenRaw]);
-  // Cidade do México: na porta de cada edifício, a Lina e o Lume conversam com o avatar (uma vez por prédio)
+  // Em todas as cidades: na porta de cada edifício, a Lina e o Lume conversam com o avatar (uma vez por prédio)
   const [arrival, setArrival] = useState<string | null>(null);
   useEffect(() => {
     if (!near || arrival || ui.building) return;

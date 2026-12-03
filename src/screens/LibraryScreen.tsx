@@ -8,7 +8,7 @@ import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
 import { DesafioBasico, ScenarioCards, TokenLimits } from '../components/Desafio';
 import InvestorProfile from '../components/InvestorProfile';
 import PhoneGuideLibrary from '../components/PhoneGuideLibrary';
-import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
+import { COURSE, COURSES, COURSE_MAP } from '../data/course';
 import { LESSONS, LESSON_MAP, lessonRange } from '../data/lessons';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -378,15 +378,6 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
             </button>
           );
         })}
-      </div>
-      <h3>🧩 Os 6 conteúdos deste módulo</h3>
-      <div className="grid c3">
-        {LENSES.map((l) => (
-          <div key={l.key} className="card-light col" style={{ gap: 4, borderTop: `5px solid ${l.color}` }}>
-            <div className="bold">{l.icon} {l.label}</div>
-            <div className="small">{m.lenses[l.key]}</div>
-          </div>
-        ))}
       </div>
       {(id === 'm6' || id === 'mi7') && (
         <>

@@ -71,14 +71,14 @@ export default function TitleScreen() {
           </button>
         </nav>
       </div>
-      <div className="disclaimer">ⓘ Todos os valores e ativos são fictícios, parte de uma simulação educacional. Não realizamos investimentos reais nem fazemos recomendações.</div>
+      <div className="disclaimer">ⓘ Todos os valores e ativos fazem parte de uma simulação educacional. Não realizamos investimentos reais nem fazemos recomendações.</div>
 
       {saves && <SavesModal onClose={() => setSaves(false)} />}
       {about && (
         <Modal title="Sobre o Invest World" onClose={() => setAbout(false)}>
           <p>
             O <b>Invest World</b> é uma plataforma gamificada de educação financeira internacional. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
-            celular virtual para administrar sua vida financeira — com dinheiro <b>fictício</b>.
+            celular virtual para administrar sua vida financeira — sem usar dinheiro de verdade.
           </p>
           <p>
             🌍 <b>O jogo ensina você sobre investimento internacional:</b> câmbio, ações e fundos de fora, BDRs, offshore, tokenização e como investir no exterior
@@ -89,7 +89,7 @@ export default function TitleScreen() {
             investimentos no exterior e como montar uma carteira global. A Lina e o Lume são seus guias e o Lume responde dúvidas com uma IA que roda no seu próprio aparelho.
           </p>
           <p className="small muted">
-            Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações fictícias; nunca prometer rentabilidade
+            Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações simuladas; nunca prometer rentabilidade
             nem recomendar investimentos reais.
           </p>
         </Modal>
