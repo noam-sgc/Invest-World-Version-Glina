@@ -406,6 +406,13 @@ export function ImportsPanel() {
     { name: 'Casaco do Reino Unido', icon: '🧥', cur: 'GBP', price: 90 },
     { name: 'Robô de brinquedo do Japão', icon: '🤖', cur: 'JPY', price: 6500 },
     { name: 'Livro do Japão', icon: '📘', cur: 'JPY', price: 2200 },
+    { name: 'Xarope de bordo do Canadá', icon: '🍁', cur: 'CAD', price: 18 },
+    { name: 'Chapéu do México', icon: '👒', cur: 'MXN', price: 450 },
+    { name: 'Doce de leite da Argentina', icon: '🍯', cur: 'ARS', price: 4500 },
+    { name: 'Chá da China', icon: '🍵', cur: 'CNY', price: 85 },
+    { name: 'Tecido da Índia', icon: '🧣', cur: 'INR', price: 1500 },
+    { name: 'Bumerangue da Austrália', icon: '🪃', cur: 'AUD', price: 35 },
+    { name: 'Escultura da África do Sul', icon: '🗿', cur: 'ZAR', price: 380 },
   ];
   const buy = (i: (typeof items)[number], payWith: 'local' | 'fx') => {
     const r = useGame.getState().buyImported(i.name, i.cur, i.price, payWith);

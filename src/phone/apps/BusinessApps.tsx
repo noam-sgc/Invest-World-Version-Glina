@@ -1,3 +1,4 @@
+import { BASE_FX } from '../../data/fx';
 import { useState } from 'react';
 import { Bars, LineChart, MultiLine } from '../../components/Charts';
 import { NumberInput } from '../../components/Common';
@@ -878,7 +879,7 @@ function CompanyIpo() {
             <div className="bold small">Em qual bolsa listar?</div>
             <div className="row wrap" role="radiogroup" aria-label="Bolsa da listagem" style={{ gap: 4 }}>
               <button role="radio" aria-checked={listCur === 'local'} className={`btn xs ${listCur === 'local' ? 'yellow' : 'light'}`} onClick={() => { setListCur('local'); setPrice(Math.max(1, Math.round((valuation / total) * 100) / 100)); }}>🏠 Bolsa local</button>
-              {(['USD', 'EUR', 'GBP', 'JPY'] as Currency[]).map((k) => (
+              {(Object.keys(BASE_FX) as Currency[]).filter((k) => k !== 'BRX').map((k) => (
                 <button key={k} role="radio" aria-checked={listCur === k} className={`btn xs ${listCur === k ? 'yellow' : 'light'}`} onClick={() => { setListCur(k); setPrice(Math.max(0.1, Math.round((valuation / total / fxAll[k]) * 100) / 100)); }}>
                   {CURRENCY_FLAG[k]} {fxMoney(0, k).split(' ')[0]}
                 </button>

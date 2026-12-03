@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { useGame } from '../store/game';
-import { localSymbol } from '../utils';
+import { CURRENCY_NAME, CURRENCY_SYMBOL, localRate, localSymbol, localTie } from '../utils';
+import { BASE_FX } from '../data/fx';
 
-const CUR = [
-  { code: 'USD', name: 'Dólar americano', sym: 'US$' },
-  { code: 'EUR', name: 'Euro', sym: '€' },
-  { code: 'GBP', name: 'Libra esterlina', sym: '£' },
-  { code: 'JPY', name: 'Iene', sym: '¥' },
-] as const;
+/** todas as moedas das cidades (menos a da cidade onde você está) */
+const allCur = () => {
+  const tie = localTie();
+  const inBrazil = localSymbol() === 'R$';
+  return Object.keys(BASE_FX)
+    .filter((c) => c !== tie && !(c === 'BRX' && inBrazil))
+    .map((code) => ({ code, name: (CURRENCY_NAME[code] ?? code).split(' (')[0], sym: CURRENCY_SYMBOL[code] ?? code }));
+};
 
 /** Contador de ganhos (com o nome do jogador) e conversor de câmbio ao lado. */
 export default function EarnBar() {
@@ -16,8 +19,11 @@ export default function EarnBar() {
   const fx = useGame((s) => s.market.fx);
   const [open, setOpen] = useState(false);
   const [amt, setAmt] = useState('100');
-  const [cur, setCur] = useState<(typeof CUR)[number]>(CUR[0]);
-  const rate = fx?.[cur.code as keyof typeof fx] ?? 5;
+  const CUR = allCur();
+  const [code, setCode] = useState(CUR[0]?.code ?? 'USD');
+  const cur = CUR.find((c) => c.code === code) ?? CUR[0];
+  // quanto vale 1 unidade da moeda escolhida na moeda da cidade
+  const rate = (fx?.[cur.code as keyof typeof fx] ?? 5) / localRate();
   const a = Number(amt.replace(',', '.')) || 0;
   return (
     <>
@@ -29,11 +35,11 @@ export default function EarnBar() {
           <label className="tiny">Valor em {localSymbol()}
             <input className="input" inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} />
           </label>
-          <select className="input" aria-label="Moeda de destino" value={cur.code} onChange={(e) => setCur(CUR.find((c) => c.code === e.target.value)!)}>
+          <select className="input" aria-label="Moeda de destino" value={cur.code} onChange={(e) => setCode(e.target.value)}>
             {CUR.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.sym})</option>)}
           </select>
           <div className="conv-out">{a.toLocaleString('pt-BR')} {localSymbol()} ≈ <b>{cur.sym} {(a / rate).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</b></div>
-          <small className="muted">1 {cur.name.toLowerCase()} = {rate.toFixed(2)} {localSymbol()}</small>
+          <small className="muted">1 {cur.name.toLowerCase()} = {rate.toLocaleString('pt-BR', { maximumFractionDigits: rate < 0.1 ? 4 : 2 })} {localSymbol()}</small>
           <button className="btn xs ghost" onClick={() => setOpen(false)}>Fechar</button>
         </div>
       )}
