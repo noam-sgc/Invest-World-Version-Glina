@@ -3,6 +3,8 @@ import { PLACE_MAP } from '../data/lessons';
 import FotoPonto from './FotoPonto';
 import { landmarkOf, currentCityName } from '../data/landmarks';
 import type { PlaceId } from '../types';
+import HqVideo from '../components/HqVideo';
+import { HQ } from '../data/hqScripts';
 
 const ContaCorretora = lazy(() => import('./ContaCorretora'));
 const Cruzadinha = lazy(() => import('./Cruzadinha'));
@@ -35,20 +37,30 @@ const EXPLICA: Record<string, { title: string; items: [string, string, string][]
 export default function GameStation({ id }: { id: string }) {
   if (id.startsWith('foto-')) {
     const p = PLACE_MAP[id.slice(5) as PlaceId];
-    return <FotoPonto nome={p?.name ?? ''} tema={p?.subtitle ?? ''} desc={landmarkOf(id.slice(5))?.desc} cidade={currentCityName()} />;
+    return <FotoPonto place={id.slice(5)} nome={p?.name ?? ''} tema={p?.subtitle ?? ''} lm={landmarkOf(id.slice(5))} cidade={currentCityName()} />;
   }
   const ex = EXPLICA[id];
   if (ex) {
+    const hq = HQ[id];
     return (
-      <div className="col" style={{ gap: 8 }}>
-        <b>📖 {ex.title}</b>
-        {ex.items.map(([ico, t, d]) => (
-          <div key={t} className="card-light" style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 28 }} aria-hidden="true">{ico}</span>
-            <div><b>{t}</b><div className="small">{d}</div></div>
-          </div>
-        ))}
-      </div>
+      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} textSummary={
+        <div className="col" style={{ gap: 6 }}>
+          {ex.items.map(([ico, t, d]) => <div key={t} className="small"><span aria-hidden="true">{ico}</span> <b>{t}:</b> {d}</div>)}
+        </div>
+      } />
+    );
+  }
+  if (id === 'impostos') {
+    const hq = HQ.impostos;
+    return (
+      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} textSummary={
+        <div style={{ overflowX: 'auto' }}>
+          <table className="tax-table">
+            <thead><tr><th>Momento</th><th>Qual imposto paga?</th><th>Quanto custa?</th></tr></thead>
+            <tbody>{TAXES.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+          </table>
+        </div>
+      } />
     );
   }
   return (
@@ -58,18 +70,6 @@ export default function GameStation({ id }: { id: string }) {
       {id === 'tetris' && <TetrisFinanceiro />}
       {id === 'arcade' && <BlockchainDesafio />}
       {id === 'batalha' && <BatalhaFinanceira onExit={() => undefined} />}
-      {id === 'impostos' && (
-        <div className="col" style={{ gap: 8 }}>
-          <b>🧾 Quais impostos eu pago?</b>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="tax-table">
-              <thead><tr><th>Momento</th><th>Qual imposto paga?</th><th>Quanto custa?</th></tr></thead>
-              <tbody>{TAXES.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
-            </table>
-          </div>
-          <small className="muted">Valores de referência para a simulação. Na vida real, confira as regras atuais.</small>
-        </div>
-      )}
     </Suspense>
   );
 }

@@ -430,13 +430,13 @@ export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1
 if (LEAN) {
   // Versão Glina: nos 5 edifícios (em todas as cidades) o conteúdo antigo é TROCADO pelo do tema de cada um.
   const set = (id: 'empresarial' | 'digital' | 'conectada' | 'global' | 'biblioteca', intro: string, list: Station[]) => { BASE_INTERIORS[id].intro = intro; BASE_INTERIORS[id].stations = [...list, exit]; };
-  const foto = (id: string, pos: [number, number] = [7, -3]): Station => ({ id: 'foto', label: 'Desenho do ponto turístico', icon: '🎨', verb: 'Ver o desenho e aprender', hint: 'Toque no desenho do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos, panel: `game:foto-${id}` });
+  const foto = (id: string, pos: [number, number] = [7, -3]): Station => ({ id: 'foto', label: 'Desenho do ponto turístico', icon: '🎨', verb: 'Assistir à HQ do ponto turístico', hint: 'A Lina e o Lume contam a história do ponto turístico e o tema deste prédio numa HQ.', model: 'screen', pos, panel: `game:foto-${id}` });
   set('empresarial', 'Edifício 1 · Primeiro passo para investir no exterior. Toque no celular da parede: abra sua conta, faça o primeiro câmbio e compre uma ação estrangeira.', [
     { id: 'jogo', label: 'Celular: abra sua conta', icon: '📲', verb: 'Abrir conta numa corretora', hint: 'Abra uma conta em uma corretora (experiências no celular), faça seu primeiro câmbio de moedas e compre uma ação estrangeira.', model: 'kiosk', pos: [-5, -3], panel: 'game:conta' },
     foto('empresarial'),
   ]);
-  set('digital', 'Edifício 2 · Conceitos importantes: cota, token, cotas tokenizadas e offshore. Leia os cartões e monte a cruzadinha na tela grande.', [
-    { id: 'explica', label: 'Conceitos explicados', icon: '📖', verb: 'Ler os 4 conceitos', hint: 'Cota, token, cotas tokenizadas e offshore, de forma simples.', model: 'board', pos: [-8, -3], panel: 'game:explica-cotas' },
+  set('digital', 'Edifício 2 · Conceitos importantes: cota, token, cotas tokenizadas e offshore. Assista à HQ da Lina e do Lume e monte a cruzadinha na tela grande.', [
+    { id: 'explica', label: 'HQ: conceitos explicados', icon: '🎬', verb: 'Assistir à HQ dos 4 conceitos', hint: 'A Lina e o Lume explicam cota, token, cotas tokenizadas e offshore numa HQ.', model: 'board', pos: [-8, -3], panel: 'game:explica-cotas' },
     { id: 'jogo', label: 'Tela grande: cruzadinha', icon: '🧩', verb: 'Montar a cruzadinha', hint: 'A cruzadinha é editável: você pode colocar suas próprias palavras.', model: 'screen', pos: [0, -7], panel: 'game:cruza' },
     foto('digital', [8, -3]),
   ]);
@@ -445,12 +445,12 @@ if (LEAN) {
     foto('conectada'),
   ]);
   set('global', 'Edifício 4 · Impostos (quando paga, qual imposto e quanto custa) e a Batalha Financeira (batalha naval retrô com tesouros).', [
-    { id: 'jogo', label: 'Quadro dos impostos', icon: '🧾', verb: 'Ver quais impostos pagar', hint: 'Momento, qual imposto paga e quanto custa.', model: 'board', pos: [-6, -3], panel: 'game:impostos' },
+    { id: 'jogo', label: 'HQ dos impostos', icon: '🎬', verb: 'Assistir à HQ dos impostos', hint: 'A Lina e o Lume mostram quando se paga imposto, qual e quanto custa.', model: 'board', pos: [-6, -3], panel: 'game:impostos' },
     { id: 'batalha', label: 'Batalha Financeira', icon: '⚓', verb: 'Jogar a Batalha Financeira', hint: 'Batalha naval retrô: ache os 5 tesouros financeiros e responda às perguntas.', model: 'screen', pos: [1, -6.5], panel: 'game:batalha' },
     foto('global'),
   ]);
   set('biblioteca', 'Edifício 5 · Blockchain, ação, carteira e custódia. Clique na máquina de fliperama para começar o jogo.', [
-    { id: 'explica', label: 'Conceitos explicados', icon: '📖', verb: 'Ler os 4 conceitos', hint: 'Blockchain, ação, carteira e custódia, de forma simples.', model: 'board', pos: [-8, -3], panel: 'game:explica-ativos' },
+    { id: 'explica', label: 'HQ: conceitos explicados', icon: '🎬', verb: 'Assistir à HQ dos 4 conceitos', hint: 'A Lina e o Lume explicam blockchain, ação, carteira e custódia numa HQ.', model: 'board', pos: [-8, -3], panel: 'game:explica-ativos' },
     { id: 'arcade', label: 'Fliperama: Blockchain – O Desafio', icon: '🕹️', verb: 'Jogar o fliperama', hint: 'Clique na máquina de fliperama para jogar.', model: 'kiosk', pos: [5, -4], panel: 'game:arcade' },
     foto('biblioteca', [9, 2]),
   ]);

@@ -1,33 +1,45 @@
 import { earn } from './earn';
-import { useEffect, useState } from 'react';
-import { lookupCached, type Info } from '../data/wikiPhoto';
+import { useMemo } from 'react';
+import HqVideo, { type HqScene } from '../components/HqVideo';
+import { paintLandmark } from '../interiors/landmarkArt';
+import { ARRIVALS } from '../data/arrivals';
+import { useGame } from '../store/game';
+import type { Landmark } from '../data/landmarks';
 
 const fotoPaid = new Set<string>();
 
-/** Foto real do ponto turístico (Wikipédia) com a descrição do guia: clique para ver o que ele ensina. */
-export default function FotoPonto({ nome, tema, desc, cidade = '' }: { nome: string; tema: string; desc?: string; cidade?: string }) {
+/** assuntos da Biblioteca indicados no fim da HQ de cada edifício */
+const LIB: Record<string, string[]> = {
+  empresarial: ['intl-primeiros-passos', 'o-que-e-cota'],
+  digital: ['tokenizacao', 'registro-propriedade'],
+  conectada: ['riscos-internacionais', 'analise-informacoes'],
+  global: ['bolsas-internacionais', 'intl-cambio-basico'],
+  biblioteca: ['blockchain-registros', 'carteira-investimentos'],
+};
+
+/** O ponto turístico do edifício contado numa HQ da Lina e do Lume, com o desenho do monumento. */
+export default function FotoPonto({ place, nome, tema, lm, cidade = '' }: { place: string; nome: string; tema: string; lm?: Landmark; cidade?: string }) {
   const clean = nome.replace(/^[①②③④⑤⑥]\s*/, '');
-  const [d, setD] = useState<Info | null>(null);
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    let off = false;
-    lookupCached(clean, cidade).then((j) => { if (!off) setD(j); });
-    return () => { off = true; };
-  }, [clean, cidade]);
+  const cityId = useGame((s) => s.city ?? '');
+  const scenes = useMemo<HqScene[]>(() => {
+    let art = '🏛️';
+    try { const c = lm ? paintLandmark(lm) : null; if (c) art = c.toDataURL('image/jpeg', 0.82); } catch { /* sem desenho: fica o ícone */ }
+    const topic = tema.replace(/^Aprender:\s*/, '');
+    const talk = ARRIVALS[cityId]?.[place];
+    const out: HqScene[] = [
+      { who: 'lina', art, caption: `${clean}${cidade ? ` · ${cidade}` : ''}`, text: lm?.desc ? `Este é o ${clean}! ${lm.desc}` : `Este é o ${clean}, um dos lugares mais famosos de ${cidade || 'cidade'}!` },
+    ];
+    if (talk) talk.forEach((l, i) => out.push({ who: l.who, art: i === 0 ? art : '💡', text: l.text }));
+    out.push({ who: 'lume', art: '🎓', caption: 'O que você aprende aqui', sfx: 'UAU!', text: `E neste prédio a gente aprende sobre ${topic}. Vamos lá?` });
+    return out;
+  }, [lm, clean, cidade, cityId, place, tema]);
   return (
-    <div className="col" style={{ gap: 6 }}>
-      <button className="foto-ponto" onClick={() => { setShow(true); if (!fotoPaid.has(clean)) { fotoPaid.add(clean); earn(20, 'Ponto turístico visitado'); } }} aria-label={`Foto de ${clean}`}>
-        {d?.img ? <img src={d.img} alt={clean} /> : <div className="foto-fallback">🏛️<br />{clean}</div>}
-      </button>
-      <b>{clean}</b>
-      {desc && <div className="small">{desc}</div>}
-      {show && (
-        <div className="notice dark small">
-          {!desc && d?.text ? <p style={{ margin: '0 0 6px' }}>{d.text}</p> : null}
-          <b>O que você aprende aqui:</b> {tema}
-        </div>
-      )}
-      {!show && <small className="muted">Toque na foto para aprender.</small>}
-    </div>
+    <HqVideo
+      title={clean}
+      scenes={scenes}
+      library={LIB[place] ?? []}
+      onFirstPlay={() => { if (!fotoPaid.has(clean)) { fotoPaid.add(clean); earn(20, 'Ponto turístico visitado'); } }}
+      textSummary={<div className="small">{lm?.desc} <b>O que você aprende aqui:</b> {tema}</div>}
+    />
   );
 }
