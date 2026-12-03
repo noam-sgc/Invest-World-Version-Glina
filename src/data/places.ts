@@ -160,9 +160,28 @@ const MEXICO_THEME = (base: CityTheme): CityTheme => ({
   towerHeight: 0.4,
 });
 
+/** Nova York: dia claro, arranha-céus coloridos bem juntinhos e táxis amarelos. */
+const NY_THEME = (base: CityTheme): CityTheme => ({
+  ...base,
+  skyTop: '#1e5bd8',
+  skyBottom: '#cfe3ff',
+  fog: '#d4e4f7',
+  ground: '#8b95a3',
+  sun: '#fff7ed',
+  sunIntensity: 2.4,
+  hemi: 0.8,
+  exposure: 1.0,
+  night: false,
+  trees: 'round',
+  plaza: '#e5e7eb',
+  style: 'manhattan',
+  towerCount: 0,
+});
+
 /** visual 3D da cidade: o do país-base, com pequenas variações para cada cidade parecer diferente */
 export function cityTheme(city: AtlasCity): CityTheme {
   const base = COUNTRY_MAP[NATIONS[city.country].theme].theme;
+  if (city.id === 'nova-silicio') return { ...NY_THEME(base), exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange };
   if (city.id === 'cidade-solmaya') return { ...MEXICO_THEME(base), exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange };
   if (city.hub) return base;
   const h = hashStr(city.id);

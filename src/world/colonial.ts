@@ -12,7 +12,7 @@ type Rnd = () => number;
 export const COLONIAL_FACADES = ['#f6c445', '#f08a24', '#2f6fd6', '#d6402f', '#e8578f', '#1fa39a', '#9bc53d', '#8a5cd0', '#c8553d', '#f3e2b3', '#4fb3e8', '#ff7a59'];
 
 /** Junta geometrias por cor (uma malha por cor). */
-class Batch {
+export class Batch {
   private buckets = new Map<string, THREE.BufferGeometry[]>();
   add(color: string, geo: THREE.BufferGeometry, m: THREE.Matrix4) {
     const g = (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(m);
@@ -34,7 +34,7 @@ class Batch {
   }
 }
 
-const BOX = new THREE.BoxGeometry(1, 1, 1);
+export const BOX = new THREE.BoxGeometry(1, 1, 1);
 const extrude = (shape: THREE.Shape) => {
   const g = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 12 });
   g.translate(0, 0, -0.5);
@@ -59,7 +59,7 @@ const HALF_DISC = (() => {
 })();
 const CLOCK = new THREE.CylinderGeometry(0.5, 0.5, 1, 20).rotateX(Math.PI / 2);
 const DOME = new THREE.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-const CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
+export const CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
 
 const tmpM = new THREE.Matrix4();
 const tmpQ = new THREE.Quaternion();
@@ -68,7 +68,7 @@ const v = new THREE.Vector3();
 const sc = new THREE.Vector3();
 
 /** Soma uma peça na casa (coordenadas locais) já aplicando a posição/rotação da casa. */
-function piece(b: Batch, base: THREE.Matrix4, color: string, geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, ry = 0) {
+export function piece(b: Batch, base: THREE.Matrix4, color: string, geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, ry = 0) {
   tmpQ.setFromEuler(tmpE.set(0, ry, 0));
   tmpM.compose(v.set(x, y, z), tmpQ, sc.set(sx, sy, sz));
   b.add(color, geo, new THREE.Matrix4().multiplyMatrices(base, tmpM));

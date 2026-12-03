@@ -17,9 +17,10 @@ import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escape
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
 import { buildColonial, cobbleTexture, yellowArch } from './colonial';
+import { buildManhattan } from './manhattan';
 import { mexicanLook } from '../art/look';
 
-const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7 };
+const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7, manhattan: 2 };
 
 export interface WorldInput {
   joy: { x: number; y: number };
@@ -149,6 +150,8 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const scene = new THREE.Scene();
     sceneRef.current = scene;
     const colonial = theme.style === 'colonial';
+    const manhattan = theme.style === 'manhattan';
+    const ownCity = colonial || manhattan; // cidades com bairro próprio (sem monotrilho nem carros voadores)
     scene.background = new THREE.Color(theme.skyBottom);
     scene.fog = new THREE.Fog(theme.fog, 110, 260);
     // mapa de ambiente para reflexos realistas no vidro
@@ -383,7 +386,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       const a = rnd() * Math.PI * 2;
       const r = 38 + rnd() * 40;
       const sc = 0.8 + rnd() * 0.8;
-      if (colonial && r > 40.5) continue; // ali ficam as casas e a rua colonial
+      if (ownCity && r > 40.5) continue; // ali ficam as casas e a rua colonial
       if (district?.inside(Math.sin(a) * r, Math.cos(a) * r)) continue;
       const t = makeTree(sc, theme.trees);
       t.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
@@ -447,6 +450,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         colliders.push({ pos: new THREE.Vector2(px, pz), rot: ARCH_A, minX: -1.2, maxX: 1.2, minZ: -1.4, maxZ: 1.4 });
       }
     }
+    if (manhattan) buildManhattan(scene, animators, quality === 'low').colliders.forEach((c) => colliders.push(c));
     // megacidade ao fundo
     const srnd = mulberry(7);
     for (let i = 0; i < theme.towerCount; i++) {
@@ -475,7 +479,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       const pillarR = cylM(0.3, 0.45, 9, facade('#f1f5f9'), 12);
       pillarR.position.set(Math.sin(a) * railR, 4.5, Math.cos(a) * railR);
       if (district?.inside(pillarR.position.x, pillarR.position.z)) continue;
-      if (!colonial) scene.add(pillarR);
+      if (!ownCity) scene.add(pillarR);
     }
     const train = new THREE.Group();
     for (let k = 0; k < 4; k++) {
@@ -490,11 +494,11 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       train.add(win);
     }
     scene.add(train);
-    if (colonial) [rail, railGlow, train].forEach((o) => (o.visible = false));
+    if (ownCity) [rail, railGlow, train].forEach((o) => (o.visible = false));
     // carros voadores
     const cars = ['#f43f5e', '#f8fafc', '#facc15', '#22d3ee', '#a78bfa'].map((c, i) => {
       const car = makeFlyingCar(c);
-      if (!colonial) scene.add(car);
+      if (!ownCity) scene.add(car);
       return { car, r: 34 + i * 9, h: 16 + i * 3.5, speed: (0.08 + i * 0.015) * (i % 2 ? 1 : -1), a: i * 1.3 };
     });
 

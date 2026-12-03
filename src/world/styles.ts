@@ -6,7 +6,7 @@ import { cylM, facade, glass, holoSign, makeBuilding, mat, metal, neon, rbox, sp
  * Estilos de arquitetura por país. Cada cidade troca materiais (pedra, concreto, vidro, madeira),
  * ganha detalhes próprios nos telhados e na entrada e um portal diferente para a Cidade do Dinheiro.
  */
-export type ArchStyle = 'tropical' | 'neon' | 'classico' | 'industrial' | 'praia' | 'zen' | 'colonial';
+export type ArchStyle = 'tropical' | 'neon' | 'classico' | 'industrial' | 'praia' | 'zen' | 'colonial' | 'manhattan';
 
 interface Palette {
   facade: string[] | null; // null = mantém as cores originais
@@ -20,6 +20,7 @@ const PALETTES: Record<ArchStyle, Palette> = {
   industrial: { facade: ['#cbd5e1', '#a8a29e', '#b45309', '#94a3b8'], glass: ['#94a3b8', '#64748b', '#7dd3fc'] },
   praia: { facade: ['#ffffff', '#fefce8', '#f0fdfa'], glass: ['#5eead4', '#67e8f9', '#99f6e4'] },
   zen: { facade: ['#f5f5f4', '#e7e5e4', '#44403c'], glass: ['#e2e8f0', '#fda4af', '#c7d2fe'] },
+  manhattan: { facade: ['#e8642c', '#c0392b', '#f4c542', '#9aa7b8'], glass: ['#2f6fe0', '#5fa8e8', '#1fa39a'] },
   colonial: { facade: ['#f6c445', '#f08a24', '#2f6fd6', '#d6402f', '#e8578f', '#1fa39a'], glass: ['#1f3550', '#28466b'] },
 };
 
