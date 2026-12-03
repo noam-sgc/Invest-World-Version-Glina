@@ -129,8 +129,8 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
       break;
     }
     case 'screen': {
-      // "Foto do ponto turístico": quadro com o desenho do ponto turístico (quando já existe desenho)
-      const art = s.id === 'foto' && s.panel?.startsWith('game:foto-') ? landmarkArtTexture(landmarkOf(s.panel.slice(10)), 'Central Park') : null;
+      // "Desenho do ponto turístico": quadro com o desenho do ponto turístico (quando já existe desenho)
+      const art = s.id === 'foto' && s.panel?.startsWith('game:foto-') ? landmarkArtTexture(landmarkOf(s.panel.slice(10))) : null;
       if (art) {
         add(rbox(6.6, 3.9, 0.3, mat('#5b3a12', { roughness: 0.6 }), 0.12), 0, 2.6, 0);
         add(new THREE.Mesh(new THREE.PlaneGeometry(6.3, 3.55), new THREE.MeshBasicMaterial({ map: art, toneMapped: false })), 0, 2.6, 0.17);

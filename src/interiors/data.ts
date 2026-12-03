@@ -430,7 +430,7 @@ export const INTERIORS: Record<PlaceId, Interior> = { ...BASE_INTERIORS, escape1
 if (LEAN) {
   // Versão Glina: nos 5 edifícios (em todas as cidades) o conteúdo antigo é TROCADO pelo do tema de cada um.
   const set = (id: 'empresarial' | 'digital' | 'conectada' | 'global' | 'biblioteca', intro: string, list: Station[]) => { BASE_INTERIORS[id].intro = intro; BASE_INTERIORS[id].stations = [...list, exit]; };
-  const foto = (id: string, pos: [number, number] = [7, -3]): Station => ({ id: 'foto', label: 'Foto do ponto turístico', icon: '📷', verb: 'Ver a foto e aprender', hint: 'Toque na foto do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos, panel: `game:foto-${id}` });
+  const foto = (id: string, pos: [number, number] = [7, -3]): Station => ({ id: 'foto', label: 'Desenho do ponto turístico', icon: '🎨', verb: 'Ver o desenho e aprender', hint: 'Toque no desenho do ponto turístico para aprender o tema deste prédio.', model: 'screen', pos, panel: `game:foto-${id}` });
   set('empresarial', 'Edifício 1 · Primeiro passo para investir no exterior. Toque no celular da parede: abra sua conta, faça o primeiro câmbio e compre uma ação estrangeira.', [
     { id: 'jogo', label: 'Celular: abra sua conta', icon: '📲', verb: 'Abrir conta numa corretora', hint: 'Abra uma conta em uma corretora (experiências no celular), faça seu primeiro câmbio de moedas e compre uma ação estrangeira.', model: 'kiosk', pos: [-5, -3], panel: 'game:conta' },
     foto('empresarial'),
