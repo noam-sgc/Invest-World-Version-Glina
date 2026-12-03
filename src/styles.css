@@ -1635,3 +1635,7 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 .tab-game .tab-card{min-width:0;max-height:none}
 .tab-game .tab-assets{grid-template-columns:1fr}
 @media (max-width:900px){.tab-game{grid-template-columns:1fr}.tab-side{position:static}.tab-side .tab-board{height:270px;min-height:0}}
+
+/* botão de sair da cidade: com texto, para ficar fácil de achar */
+.icon-btn.exit-btn{width:auto;padding:0 12px;gap:6px;background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca;color:#fff;font-weight:800}
+.icon-btn.exit-btn span{font-size:15px}

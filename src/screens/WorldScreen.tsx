@@ -500,8 +500,8 @@ export default function WorldScreen() {
         </button>
         {LEAN && questActive && leanDest() && <button className="icon-btn" onClick={autoRoute} aria-label="Traçar rota até o próximo lugar" title="Traçar rota até o próximo lugar">🧭</button>}
         <ViewButtons />
-        <button className="icon-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
-          🚪
+        <button className="icon-btn exit-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
+          🚪 <span>Sair</span>
         </button>
       </div>
 

@@ -55,6 +55,9 @@ export default function WorldMapScreen() {
           ←
         </button>
         <h1 className="grow">🌍 Planeta Lume — {CITIES.length} cidades para conhecer</h1>
+        <button className="btn sm ghost" onClick={() => useUI.getState().setExit(true)} aria-label="Sair para a tela inicial">
+          🚪 Sair
+        </button>
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container worldmap-grid">
