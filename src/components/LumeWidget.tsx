@@ -17,6 +17,7 @@ import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
 import { questStep } from '../journey/quest';
 import { INTERIORS } from '../interiors/data';
+import LinaImg from './LinaImg';
 
 export const memory: LumeMemory = {};
 
@@ -223,7 +224,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         <>
         {LEAN && variant !== 'title' && (
           <button className="lina-fab" onClick={() => useUI.getState().setLume(true, null)} aria-label="Lina, sua guia (abre o chat)">
-            <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+            <LinaImg src="/lina/lina2.png" />
           </button>
         )}
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''} ${LEAN && variant !== 'title' ? 'with-lina' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">

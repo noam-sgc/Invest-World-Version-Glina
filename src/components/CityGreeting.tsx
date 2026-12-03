@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LumeSVG } from './Characters';
-import { speak, stopSpeaking } from './Common';
+import { speak, stopSpeaking, useSpeech, whenSpeechDone } from './Common';
 import { useGame } from '../store/game';
+import LinaImg from './LinaImg';
 
 /**
  * Ao entrar numa cidade: a Lina e o Lume aparecem grandes, com balões de fala (e voz),
@@ -21,22 +22,26 @@ export default function CityGreeting({ cityName, active }: { cityName: string; a
     setPhase('lina');
   }, [active, cityName, shownFor]);
 
+  // com voz: a Lina fala inteira, depois o Lume (fila de fala); os balões seguem quem está falando
+  const sp = useSpeech();
+  const voice = useGame((g) => g.settings.lumeSpeaks !== false);
   useEffect(() => {
-    if (phase === 'gone') return;
-    const voice = useGame.getState().settings.lumeSpeaks !== false;
-    if (phase === 'lina') {
-      if (voice) speak(linaText, true, 'main', { character: 'lina' });
-      const t = setTimeout(() => setPhase('lume'), 4200);
-      return () => clearTimeout(t);
-    }
-    if (phase === 'lume') {
-      if (voice) speak(lumeText, true, 'main', { character: 'lume' });
-      const t = setTimeout(() => setPhase('end'), 2800);
-      return () => clearTimeout(t);
-    }
+    if (phase !== 'lina') return;
+    if (!voice) { const t = setTimeout(() => setPhase('lume'), 4200); return () => clearTimeout(t); }
+    speak(linaText, true, 'main', { character: 'lina' });
+    speak(lumeText, true, 'main', { character: 'lume' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+  useEffect(() => { if (voice && phase === 'lina' && sp.speaking && sp.who === 'lume') setPhase('lume'); }, [voice, phase, sp.speaking, sp.who]);
+  useEffect(() => {
+    if (phase !== 'lume') return;
+    if (!voice) { const t = setTimeout(() => setPhase('end'), 2800); return () => clearTimeout(t); }
+    return whenSpeechDone(() => setPhase('end'), 15000);
+  }, [phase, voice]);
+  useEffect(() => {
+    if (phase !== 'end') return;
     const t = setTimeout(() => setPhase('gone'), 2500);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
   if (phase === 'gone') return null;
@@ -45,7 +50,7 @@ export default function CityGreeting({ cityName, active }: { cityName: string; a
     <div className="city-greet" onClick={close} role="status" aria-live="polite">
       <div className={`cg-char cg-lina ${phase === 'lina' ? 'talking' : ''}`}>
         <div className="cg-say lina">{linaText}</div>
-        <img src="/lina/poster.png" alt="Lina" draggable={false} />
+        <LinaImg src="/lina/poster.png" />
       </div>
       <div className={`cg-char cg-lume ${phase === 'lume' ? 'talking' : ''}`}>
         {phase !== 'lina' && <div className="cg-say lume">{lumeText}</div>}

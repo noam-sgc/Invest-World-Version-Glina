@@ -10,6 +10,7 @@ import { toast, useUI } from '../store/ui';
 import { validateChain } from '../sim/ledger';
 import { localSymbol, money, pct, pushHistory } from '../utils';
 import { LearningTest, ReportView } from './LearningTest';
+import LinaImg from '../components/LinaImg';
 
 const STEPS = ['Início', 'Teste inicial', 'Cota', 'Tokenização', 'Carteira', 'Risco', 'Internacional', 'Comparar', 'Explique', 'Teste final', 'Relatório'];
 
@@ -46,7 +47,7 @@ function Lume({ children, mood = 'happy', lina }: { children: React.ReactNode; m
       </div>
       {lina && !LEAN && (
         <div className="row" style={{ alignItems: 'flex-end', gap: 10, flexDirection: 'row-reverse' }}>
-          <img src="/lina/lina2.png" alt="Lina" draggable={false} style={{ height: 96, width: 'auto', flexShrink: 0 }} />
+          <span style={{ flexShrink: 0 }} className="journey-lina"><LinaImg src="/lina/lina2.png" /></span>
           <div className="speech right" style={{ marginBottom: 12, flex: 1 }}>
             <b className="guide-name">Lina</b>
             <div ref={b}>{lina}</div>

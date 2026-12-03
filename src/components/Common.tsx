@@ -168,6 +168,7 @@ let pending: { text: string; kind: 'main' | 'hint' } | null = null;
 export function speakHint(text: string) {
   if (useGame.getState().settings.lumeSpeaks === false) return;
   if (useSpeech.getState().speaking && currentKind === 'main' && Date.now() < mainUntil) return;
+  if (useSpeech.getState().speaking && useSpeech.getState().who === 'lina') return;
   speak(text, true, 'hint');
 }
 if (typeof window !== 'undefined') {
@@ -242,14 +243,41 @@ function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean
   }
 }
 
+// a Lina nunca é interrompida: quem fala enquanto ela fala entra na fila e espera ela terminar
+type SpeakArgs = [string, boolean, 'main' | 'hint', VoiceOpts | undefined];
+const speechQueue: SpeakArgs[] = [];
+let halting = false;
+let flushT: ReturnType<typeof setTimeout> | null = null;
+function flushQueue() {
+  if (flushT || !speechQueue.length) return;
+  flushT = setTimeout(() => {
+    flushT = null;
+    const st = useSpeech.getState();
+    if (st.speaking || st.paused) return;
+    const a = speechQueue.shift();
+    if (a) speakNow(a[0], a[1], a[2], a[3], true);
+  }, 150);
+}
+
 export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
+  speakNow(text, enabled, kind, who, false);
+}
+function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: VoiceOpts | undefined, fromQueue: boolean) {
   if (!enabled || typeof window === 'undefined') return;
+  { // a Lina está falando: espera a vez (dica do Lume é descartada)
+    const sp = useSpeech.getState();
+    if ((sp.speaking || sp.paused) && sp.who === 'lina') {
+      if (kind === 'main') speechQueue.push([text, enabled, kind, who]);
+      return;
+    }
+  }
+  if (!fromQueue) speechQueue.length = 0;
   // na tela inicial (Continuar, Avatar, Novo Mundo) não há voz do Lume nem da Lina; só o teste de voz das Configurações
   { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen) return; }
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
   if (st.voiceVolume <= 0) return;
-  stopSpeaking();
+  haltAudio();
   const token = ++speakToken;
   currentKind = kind;
   mainUntil = Date.now() + Math.min(60000, 3000 + text.length * 90);
@@ -266,10 +294,11 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Clara, Lume = Will
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
+  useSpeech.setState({ who: who?.npc !== undefined ? 'npc' : ch });
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
 
   const chunks = chunkText(clean);
-  useSpeech.setState({ speaking: true, paused: false });
+  useSpeech.setState({ speaking: true, paused: false, who: who?.npc !== undefined ? 'npc' : ch });
   let first = true;
   const playChunk = async (i: number): Promise<void> => {
     if (token !== speakToken) return;
@@ -328,15 +357,22 @@ export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {
   if (!useSpeech.getState().speaking && !useSpeech.getState().paused) grace = setTimeout(fire, 350);
   return () => { done = true; unsub(); clearTimeout(cap); clearTimeout(grace); };
 }
+/** Para a fala atual e esquece as falas que esperavam a vez. */
 export const stopSpeaking = () => {
+  speechQueue.length = 0;
+  haltAudio();
+};
+function haltAudio() {
   speakToken++;
   if (audioEl) { audioEl.onended = null; audioEl.onerror = null; audioEl.pause(); audioEl = null; }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  halting = true;
   useSpeech.setState({ speaking: false, paused: false });
-};
+  halting = false;
+}
 
 /** Estado da fala do Lume (para o botão de pausar/continuar em aulas, leituras e chat). */
-export const useSpeech = create<{ speaking: boolean; paused: boolean; error: string | null }>(() => ({ speaking: false, paused: false, error: null }));
+export const useSpeech = create<{ speaking: boolean; paused: boolean; error: string | null; who: 'lina' | 'lume' | 'npc' | null }>(() => ({ speaking: false, paused: false, error: null, who: null }));
 export function pauseSpeaking() {
   if (audioEl) audioEl.pause();
   else if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.pause();
@@ -398,3 +434,6 @@ export function RadarToggle() {
     </button>
   );
 }
+
+// quando uma fala termina, a próxima da fila começa
+useSpeech.subscribe((st, prev) => { if (prev.speaking && !st.speaking && !st.paused && !halting) flushQueue(); });

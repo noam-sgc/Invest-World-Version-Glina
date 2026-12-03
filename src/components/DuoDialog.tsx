@@ -4,6 +4,7 @@ import { speak, stopSpeaking } from './Common';
 import { useGame } from '../store/game';
 import { LEAN } from '../edition';
 import type { DuoLine } from '../journey/dialogues';
+import LinaImg from './LinaImg';
 
 /**
  * Cena de conversa entre a Lina (esquerda) e o Lume (direita), em balões com o nome de cada um.
@@ -35,7 +36,7 @@ export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vam
         <div className="duo-chat" aria-live="polite">
           {lines.slice(0, i + 1).map((l, k) => (
             <div key={k} className={`duo-row ${l.who} ${k === i ? 'now' : ''}`}>
-              {l.who === 'lina' ? <img className="duo-av" src={linaSrc} alt="Lina" draggable={false} /> : <span className="duo-av"><LumeSVG size={44} talking={k === i} /></span>}
+              {l.who === 'lina' ? <LinaImg className="duo-av" src={linaSrc} talking={k === i ? undefined : false} /> : <span className="duo-av"><LumeSVG size={44} talking={k === i} /></span>}
               <div className="duo-sb"><b>{l.who === 'lina' ? 'Lina' : 'Lume'}</b>{l.text}</div>
             </div>
           ))}
@@ -55,7 +56,7 @@ export default function DuoDialog({ lines, title, lock = false, doneLabel = 'Vam
         {title && <div className="duo-title">{lock && <span aria-hidden="true">🔒 </span>}{title}</div>}
         <button className="duo-skip" onClick={() => { stopSpeaking(); onDone(); }} aria-label="Fechar conversa">✕</button>
         <div className="duo-stage">
-          <div className={`duo-lina ${line.who === 'lina' ? 'talking' : ''}`}><img src={linaSrc} alt="Lina" draggable={false} /></div>
+          <div className={`duo-lina ${line.who === 'lina' ? 'talking' : ''}`}><LinaImg src={linaSrc} /></div>
           <div className="duo-bubbles" onClick={next}>
             {prev && <div className={`duo-bubble prev ${prev.who}`}><b>{prev.who === 'lina' ? 'Lina' : 'Lume'}</b>{prev.text}</div>}
             <div key={i} className={`duo-bubble now ${line.who}`}><b>{line.who === 'lina' ? 'Lina' : 'Lume'}</b>{line.text}</div>

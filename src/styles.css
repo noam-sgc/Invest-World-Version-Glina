@@ -1336,3 +1336,23 @@ html[data-device="phone"] .city-greet{bottom:calc(84px + var(--safe-b));left:6px
   .il-recap-item{grid-template-columns:90px 1fr}
   .lesson-art svg{max-width:340px}
 }
+
+/* Lina animada: balanço e boca que abre e fecha enquanto ela fala */
+.lina-face{position:relative;display:inline-block;line-height:0;vertical-align:bottom;transform-origin:50% 100%;animation:lina-breathe 3.4s ease-in-out infinite}
+.lina-face > img{display:block;animation:none!important}
+.lina-face.talking{animation:lina-talkbody .9s ease-in-out infinite}
+@keyframes lina-breathe{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(.6deg)}}
+@keyframes lina-talkbody{0%,100%{transform:rotate(-1deg)}25%{transform:translateY(-4px) rotate(.5deg)}50%{transform:rotate(1.2deg)}75%{transform:translateY(-3px) rotate(-.4deg)}}
+.lina-mouth{position:absolute;aspect-ratio:1.7/1;transform:translate(-50%,-50%) rotate(var(--rot));border-radius:50%;background:radial-gradient(ellipse at center,var(--skin) 58%,transparent 72%);opacity:0;transition:opacity .1s;pointer-events:none}
+.lina-face.talking .lina-mouth{opacity:1}
+.lina-mouth i{position:absolute;left:50%;top:50%;width:64%;height:78%;transform:translate(-50%,-50%) scaleY(.2);transform-origin:50% 30%;border-radius:45% 45% 55% 55% / 35% 35% 65% 65%;background:radial-gradient(ellipse at 50% 95%,#ef6b7b 0 34%,#5c1515 36%);box-shadow:0 0 0 1.5px #7a3b26;overflow:hidden}
+.lina-mouth i::before{content:'';position:absolute;left:12%;right:12%;top:0;height:24%;background:#fff;border-radius:0 0 40% 40%}
+.lina-face.talking .lina-mouth i{animation:lina-mouth .62s ease-in-out infinite}
+@keyframes lina-mouth{0%{transform:translate(-50%,-50%) scaleY(.2)}18%{transform:translate(-50%,-50%) scaleY(.9)}34%{transform:translate(-50%,-50%) scaleY(.35)}52%{transform:translate(-50%,-50%) scaleY(1)}70%{transform:translate(-50%,-50%) scaleY(.5)}86%{transform:translate(-50%,-50%) scaleY(.8)}100%{transform:translate(-50%,-50%) scaleY(.2)}}
+@media (prefers-reduced-motion:reduce){.lina-face,.lina-face.talking{animation:none}.lina-face.talking .lina-mouth i{animation-duration:1.2s}}
+.games-char .lina-face img{width:auto;max-width:none;height:min(62vh,520px);max-height:none;object-fit:initial}
+@media (max-width:760px){.games-char .lina-face img{height:32vh}}
+.lina-fab .lina-face{width:100%;height:100%}
+.journey-lina img{height:96px;width:auto}
+.tab-lina .lina-face img{width:96px;height:auto}
+.lina-face.duo-av{width:auto;height:auto}.lina-face.duo-av img{height:44px;width:auto}

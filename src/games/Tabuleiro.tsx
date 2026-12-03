@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import T from '../tabuleiro/textos.json';
 import { earn } from './earn';
 import { shuffle } from './qbank';
+import LinaImg from '../components/LinaImg';
 
 type Mode = 'adulto' | 'teen';
 type Hold = { cost: number; val: number };
@@ -185,7 +186,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
       {children}
     </div>
   );
-  const linaSay = (k: 'acertou' | 'errou' | 'boasVindas' | 'final') => <div className="tab-lina"><img src="/lina/lina2.png" alt="Lina" /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
+  const linaSay = (k: 'acertou' | 'errou' | 'boasVindas' | 'final') => <div className="tab-lina"><LinaImg src="/lina/lina2.png" /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
 
   if (screen === 'modo') return shell(
     <div className="panel col" style={{ gap: 10 }}>

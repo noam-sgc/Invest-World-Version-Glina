@@ -4,6 +4,7 @@ import { LumeSVG } from '../components/Characters';
 import { PLACE_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
 import { QUEST, questStep } from './quest';
+import LinaImg from '../components/LinaImg';
 
 
 /** A Lina completa a fala do Lume com uma explicação simples de cada passo. */
@@ -64,7 +65,7 @@ export default function MissionLume({ onGo, resetKey }: { onGo: () => void; rese
           )}
         </div>
         <div className="lq-lina">
-          <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+          <LinaImg src="/lina/lina2.png" />
           <div className="lq-bubble lina"><b className="guide-name">Lina</b>{linaSays}</div>
         </div>
         <div className="row wrap">

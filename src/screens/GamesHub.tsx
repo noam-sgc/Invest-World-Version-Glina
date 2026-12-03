@@ -2,10 +2,11 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
 import { useSaves } from '../store/saves';
-import { speak, stopSpeaking } from '../components/Common';
+import { speak, stopSpeaking, useSpeech } from '../components/Common';
 import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
 import { LumeSVG } from '../components/Characters';
+import LinaImg from '../components/LinaImg';
 
 const TesteFinal = lazy(() => import('../games/TesteFinal'));
 const Tabuleiro = lazy(() => import('../games/Tabuleiro'));
@@ -32,19 +33,24 @@ const LUME_SAYS = 'E é divertido!';
 
 /** Novo Invest Games: seis jogos clicáveis, com a Lina e o Lume dando as boas-vindas. */
 export default function GamesHub() {
-  // quem está falando agora nos balões: a Lina, depois o Lume
-  const [talk, setTalk] = useState<'lina' | 'lume' | null>('lina');
+  // quem está falando agora nos balões (segue a voz: o Lume só fala depois que a Lina termina)
+  const sp = useSpeech();
+  const [quietTalk, setQuietTalk] = useState<'lina' | 'lume' | null>('lina');
   const [playing, setPlaying] = useState<Key | null>(null);
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
+  const voiceOn = useGame((g) => g.settings.lumeSpeaks !== false);
   useEffect(() => {
     if (playing) { stopSpeaking(); return; }
-    if (useGame.getState().settings.lumeSpeaks === false) return;
-    const t1 = setTimeout(() => { setTalk('lina'); speak(LINA_SAYS, true, 'main', { character: 'lina' }); }, 300);
-    const t2 = setTimeout(() => { setTalk('lume'); speak(LUME_SAYS, true, 'main', { character: 'lume' }); }, 300 + 4200);
-    const t3 = setTimeout(() => setTalk(null), 300 + 6500);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); stopSpeaking(); };
-  }, [playing]);
+    if (!voiceOn) { // sem voz: os balões se revezam pelo tempo de leitura
+      const t1 = setTimeout(() => setQuietTalk('lume'), 3500);
+      const t2 = setTimeout(() => setQuietTalk(null), 6000);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
+    }
+    const t = setTimeout(() => { speak(LINA_SAYS, true, 'main', { character: 'lina' }); speak(LUME_SAYS, true, 'main', { character: 'lume' }); }, 300);
+    return () => { clearTimeout(t); stopSpeaking(); };
+  }, [playing, voiceOn]);
+  const talk = voiceOn ? (sp.speaking && (sp.who === 'lina' || sp.who === 'lume') ? sp.who : null) : quietTalk;
   const back = () => { setPlaying(null); setRes(null); };
   // Cidades do Dinheiro: vai direto para o mapa, sem janela intermediária
   const startCity = () => {
@@ -73,7 +79,7 @@ export default function GamesHub() {
           <div className="games-stage">
           <div className={`games-char lina ${talk === 'lina' ? 'talking' : ''}`}>
             <div className="games-say lina-say" role="status">{LINA_SAYS}</div>
-            <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+            <LinaImg src="/lina/lina2.png" />
           </div>
           <div className="container games-grid" aria-label="Jogos">
             {TILES.map((t) => (
