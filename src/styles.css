@@ -1587,3 +1587,39 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 .tab-rrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:640px){.tab-rrow{grid-template-columns:minmax(0,1.4fr) 1fr 52px;font-size:12.5px}.tab-big{font-size:22px}.tab-assets{grid-template-columns:1fr}}
 @media (max-width:640px){.tab-panel{position:static}}
+
+/* ===== Cartões de cenário (Biblioteca): galeria + cartão aberto ===== */
+.sc-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.sc-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px 12px 14px;border-radius:18px;border:3px solid #fff;color:#fff;cursor:pointer;
+  background:linear-gradient(160deg,hsl(var(--h),75%,55%),hsl(calc(var(--h) + 40),70%,38%));box-shadow:0 6px 0 rgba(0,0,0,.25),0 12px 22px rgba(0,0,0,.2);transition:transform .15s}
+.sc-tile:hover{transform:translateY(-3px) rotate(-1deg)}
+.sc-tile:active{transform:translateY(2px)}
+.sc-tile .sc-ico{font-size:34px;letter-spacing:2px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.sc-tile b{font-family:var(--font-title);font-size:16px;line-height:1.2}
+.sc-tile small{font-size:11.5px;opacity:.9}
+.sc-num{position:absolute;top:8px;left:10px;font-size:10px;font-weight:800;background:rgba(0,0,0,.25);padding:2px 8px;border-radius:999px}
+.sc-tile.seen::after{content:'✓';position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-weight:900;font-size:13px}
+.sc-open{animation:rise .3s}
+.sc-open-head{display:flex;align-items:center;gap:12px}
+.sc-open-head .sc-ico{font-size:34px;flex:none}
+.sc-choices{display:flex;gap:8px;flex-wrap:wrap}.sc-choices .btn{flex:1 1 120px}
+.sc-verdict{padding:8px 12px;border-radius:12px;font-size:14px}
+.sc-verdict.ok{background:#dcfce7;color:#14532d}.sc-verdict.bad{background:#fee2e2;color:#7f1d1d}
+.sc-result{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;border-radius:14px;background:#f1f5f9;color:#0f172a}
+.sc-result div{display:flex;flex-direction:column;align-items:center}.sc-result small{font-size:11px;color:#64748b}.sc-result b{font-size:20px}.sc-result span{font-size:22px;color:#64748b}
+.sc-quiz{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#eef2ff;color:#1e1b4b}
+.sc-opt{text-align:left}.sc-opt.ok{background:#2563eb!important;color:#fff!important;opacity:1!important}.sc-opt.bad{background:#dc2626!important;color:#fff!important;opacity:1!important}
+
+/* ===== Perfil de investidor (Biblioteca) ===== */
+.ip-card{gap:10px;max-width:640px;width:100%;margin:0 auto;padding:18px;border-radius:20px;background:linear-gradient(160deg,#1e3a8a,#0b1a4a);border:2px solid rgba(147,197,253,.4);box-shadow:0 10px 24px rgba(0,0,0,.3);color:#fff}
+.ip-hero{font-size:52px;text-align:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.ip-card h2,.ip-card h3{text-align:center}
+.ip-bands{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ip-bands div{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid;background:rgba(255,255,255,.06)}
+.ip-progress{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.ip-progress span{display:block;height:100%;background:linear-gradient(90deg,#facc15,#f97316);transition:width .3s}
+.ip-opt{text-align:left}.ip-opt.sel{outline:3px solid #facc15}
+.ip-gauge{position:relative;padding:4px 0 22px}
+.ip-gauge-bar{height:14px;border-radius:999px;background:linear-gradient(90deg,#16a34a,#f59e0b 50%,#dc2626)}
+.ip-gauge-pin{position:absolute;top:-2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:4px solid #0b1a4a;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.ip-gauge-leg{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1}

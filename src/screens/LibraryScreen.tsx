@@ -5,7 +5,8 @@ import { NumberInput } from '../components/Common';
 import { LessonPlayer, QuestionCard, TopicCard } from '../components/Lesson';
 import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
-import { DesafioBasico, TokenLimits } from '../components/Desafio';
+import { DesafioBasico, ScenarioCards, TokenLimits } from '../components/Desafio';
+import InvestorProfile from '../components/InvestorProfile';
 import PhoneGuideLibrary from '../components/PhoneGuideLibrary';
 import { COURSE, COURSES, COURSE_MAP, LENSES } from '../data/course';
 import { LESSONS, LESSON_MAP, lessonRange } from '../data/lessons';
@@ -17,7 +18,7 @@ import { localSymbol, money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
 import { CotaScene3D, FxScene3D, GrowthCompare3D, InflationSim3D, InterestScene3D, PortfolioBuilder3D, TypesCompare3D } from '../components/SimScenes';
 
-type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
+type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'cenarios' | 'perfil' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
 export default function LibraryScreen() {
   const ui = useUI();
@@ -58,7 +59,7 @@ export default function LibraryScreen() {
       </div>
       <div style={{ padding: '8px 14px 0' }}>
         <div className="tabs" role="tablist" aria-label="Seções">
-          {(['internacional', 'glossario', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
+          {(['internacional', 'glossario', 'cenarios', 'perfil', 'simuladores', 'comparadores', 'quizzes', 'progresso'] as Tab[]).map((t) => (
             <button
               key={t}
               role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`}
@@ -69,7 +70,7 @@ export default function LibraryScreen() {
                 setMod(null);
               }}
             >
-              {(({ nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', glossario: '🔤 Glossário', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }) as Record<string, string>)[t]}
+              {(({ nacional: '🏠 Curso Nacional', internacional: '🌍 Curso Internacional', celular: '📱 Guia do celular', glossario: '🔤 Glossário', cenarios: '🃏 Cartões de cenário', perfil: '🧭 Perfil de investidor', simuladores: '🧮 Simuladores', comparadores: '⚖️ Comparadores', quizzes: '❓ Quizzes', progresso: '📈 Progresso' }) as Record<string, string>)[t]}
             </button>
           ))}
         </div>
@@ -105,6 +106,10 @@ export default function LibraryScreen() {
             ) : null
           ) : tab === 'glossario' ? (
             <Glossary onTopic={setTopic} />
+          ) : tab === 'cenarios' ? (
+            <ScenarioCards />
+          ) : tab === 'perfil' ? (
+            <InvestorProfile />
           ) : tab === 'simuladores' ? (
             <Simulators />
           ) : tab === 'comparadores' ? (

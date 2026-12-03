@@ -79,9 +79,8 @@ function Panel({ cash, hold, history }: { cash: number; hold: Record<string, Hol
 
 let fichaN = 0;
 export default function Tabuleiro({ onExit }: { onExit: () => void }) {
-  const [screen, setScreen] = useState<'modo' | 'menu' | 'perfil' | 'pre' | 'jogo' | 'glossario' | 'cartoes' | 'pos' | 'explica' | 'final'>('modo');
+  const [screen, setScreen] = useState<'modo' | 'menu' | 'pre' | 'jogo' | 'pos' | 'explica' | 'final'>('modo');
   const [mode, setMode] = useState<Mode>('adulto');
-  const [pAns, setPAns] = useState<number[]>([]);
   const [pre, setPre] = useState<boolean[]>([]);
   const [post, setPost] = useState<boolean[]>([]);
   const [tIdx, setTIdx] = useState(0);
@@ -108,8 +107,6 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const lm = <K extends keyof typeof T.lina>(k: K) => T.lina[k][mode];
 
   const tests = useMemo(() => T.conceitos.map((c) => c.teste), []);
-  const profileScore = pAns.reduce((s, a, i) => s + (T.perfil.perguntas[i]?.opts[a]?.p ?? 0), 0);
-  const faixa = T.perfil.faixas.find((f) => profileScore <= f.max) ?? T.perfil.faixas[0];
   const round = T.rodadas[Math.min(r, TOTAL - 1)];
   const concept = 'conceito' in round && round.conceito ? T.conceitos.find((c) => c.id === round.conceito)! : null;
   const card = 'cartao' in round && round.cartao ? (T.cartoes as Record<string, typeof T.cartoes.cen1>)[round.cartao] : null;
@@ -179,34 +176,11 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   if (screen === 'menu') return shell(
     <div className="panel col" style={{ gap: 8 }}>
       <h3 style={{ margin: 0 }}>{U.menuTitulo}</h3>
-      <button className="btn light" onClick={() => { setPAns([]); setTIdx(0); setScreen('perfil'); }}>🧭 {U.menuPerfil}</button>
       <button className="btn yellow" onClick={() => { setPre([]); setTIdx(0); setScreen('pre'); }}>🎲 {U.menuJogar}</button>
-      <button className="btn light" onClick={() => setScreen('glossario')}>📖 {U.menuGlossario}</button>
-      <button className="btn light" onClick={() => setScreen('cartoes')}>🃏 {U.menuCartoes}</button>
+      <small className="muted">O glossário, os cartões de cenário e o perfil de investidor ficam na Biblioteca Financeira.</small>
       <button className="btn ghost" onClick={onExit}>{U.menuSair}</button>
     </div>
   );
-
-  if (screen === 'perfil') {
-    const qs = T.perfil.perguntas;
-    if (tIdx >= qs.length) return shell(
-      <div className="panel col" style={{ gap: 8 }}>
-        <h3 style={{ margin: 0 }}>{U.perfilResultado}: <span style={{ color: BLUE }}>{faixa.nome}</span></h3>
-        <div>{profileScore} {U.pontos}</div>
-        <p>{faixa.desc}</p>
-        <small className="muted">{T.perfil.intro}</small>
-        <button className="btn yellow" onClick={() => setScreen('menu')}>{U.voltarMenu}</button>
-      </div>
-    );
-    const q = qs[tIdx];
-    return shell(
-      <div className="panel col" style={{ gap: 8 }}>
-        <small className="muted">{U.perfilTitulo} · {fill(U.perfilNota, { n: tIdx + 1, total: qs.length })}</small>
-        <h3 style={{ margin: 0 }}>{q.q}</h3>
-        {q.opts.map((o, i) => <button key={o.t} className="btn light" onClick={() => { setPAns((a) => { const n = [...a]; n[tIdx] = i; return n; }); setTIdx(tIdx + 1); }}>{o.t}</button>)}
-      </div>
-    );
-  }
 
   if (screen === 'pre' || screen === 'pos') {
     const isPre = screen === 'pre'; const arr = isPre ? pre : post; const setArr = isPre ? setPre : setPost;
@@ -225,30 +199,6 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
       </div>
     );
   }
-
-  if (screen === 'glossario') return shell(
-    <div className="panel col" style={{ gap: 8 }}>
-      <h3 style={{ margin: 0 }}>{U.glossarioTitulo}</h3>
-      {T.glossario.map((g) => (
-        <div key={g.termo} className="notice dark small" style={{ textAlign: 'left' }}>
-          <b>{g.termo}</b>: {g.explicacao}<br />
-          <i>{U.glAnalogia}:</i> {g.analogia}<br />
-          <i>{U.glLimite}:</i> {g.limite}<br />
-          <i>{U.glFonte}:</i> {g.fonte}
-        </div>
-      ))}
-      <button className="btn yellow" onClick={() => setScreen('menu')}>{U.voltarMenu}</button>
-    </div>
-  );
-
-  if (screen === 'cartoes') return shell(
-    <div className="panel col" style={{ gap: 8 }}>
-      <h3 style={{ margin: 0 }}>{U.cartoesTitulo}</h3>
-      <small className="muted">{U.cartaoNumeros}</small>
-      {(['cen1', 'cen2', 'cen3'] as const).map((k) => <div key={k} className="notice dark small" style={{ textAlign: 'left' }}><b>{T.cartoes[k].titulo}</b><br />{T.cartoes[k].texto}<br /><i>{T.cartoes[k].porque}</i></div>)}
-      <button className="btn yellow" onClick={() => setScreen('menu')}>{U.voltarMenu}</button>
-    </div>
-  );
 
   if (screen === 'explica') {
     const present = T.explicaChecklist.map((c) => c.kw.some((k) => text.toLowerCase().includes(k)));
@@ -282,13 +232,12 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
       { icon: '📈', name: 'Evolução', desc: 'Acertou mais no teste final do que no inicial', got: posN > preN },
       { icon: '💎', name: 'Patrimônio', desc: 'Terminou com mais de R$ 8.000', got: (history[history.length - 1] ?? 0) > 8000 },
     ];
-    const ficha = JSON.stringify({ codigo: code, modo: mode, tempo: fill(U.tempoMin, { m: mm, s: ss }), antes: pre, depois: post, perfil: faixa.nome, dificuldade: diff, ajuste: adj }, null, 2);
+    const ficha = JSON.stringify({ codigo: code, modo: mode, tempo: fill(U.tempoMin, { m: mm, s: ss }), antes: pre, depois: post, dificuldade: diff, ajuste: adj }, null, 2);
     return shell(
       <div className="panel col" style={{ gap: 8 }}>
         {linaSay('final')}
         <h3 style={{ margin: 0 }}>{U.finalTitulo}</h3>
         <div>{U.finalAntes}: <b>{preN}/{tests.length}</b> · {U.finalDepois}: <b>{posN}/{tests.length}</b> · {U.finalGanho}: <b style={{ color: tone(posN - preN) }}>{posN - preN > 0 ? '+' : ''}{posN - preN}</b></div>
-        <div>{U.perfilResultado}: <b>{faixa.nome}</b>{pAns.length === 0 ? '' : ` (${profileScore} ${U.pontos})`}</div>
         <h4 style={{ margin: '6px 0 0' }}>🏅 Medalhas</h4>
         <Medals list={medals} />
         <h4 style={{ margin: '6px 0 0' }}>{U.metricas}</h4>

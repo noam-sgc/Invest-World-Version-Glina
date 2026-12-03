@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { GLOSSARY_PLUS, KEY_QUESTION, REFERENCES, SCENARIOS, TARGET_SENTENCES, type ScenarioCard } from '../data/hackathon';
 import { CONCEPT_LABEL } from '../lume/quiz';
 import { useGame } from '../store/game';
@@ -74,66 +74,112 @@ function scenarioResult(c: ScenarioCard, start = 1000) {
   return { end: usdEnd * rate, lines: [`Em dólar: US$ ${usd.toFixed(2)} → US$ ${usdEnd.toFixed(2)} (${(c.assetUsd * 100).toFixed(0)}%)`, `Dólar: 5,00 → ${rate.toFixed(2)} (${c.fx > 0 ? '+' : ''}${(c.fx * 100).toFixed(0)}%)`] };
 }
 
-export function ScenarioCards() {
-  const [open, setOpen] = useState<Record<string, number>>({});
-  const [pick, setPick] = useState<Record<string, string>>({});
+const CHOICES = ['Aumenta', 'Diminui', 'Fica igual'] as const;
+
+/** Pergunta rápida do cartão (opções embaralhadas). */
+function CardQuiz({ quiz }: { quiz: NonNullable<ScenarioCard['quiz']> }) {
+  const order = useMemo(() => quiz.opts.map((_, i) => i).sort(() => Math.random() - 0.5), [quiz]);
+  const [sel, setSel] = useState<number | null>(null);
   return (
-    <section aria-labelledby="d-cenarios" className="col" style={{ gap: 8 }}>
-      <h2 id="d-cenarios">🃏 Cartões de cenário (simulação)</h2>
-      <p className="small muted" style={{ margin: 0 }}>Leia a situação, faça sua escolha e só depois veja a consequência e a explicação.</p>
-      <div className="grid c3">
-        {SCENARIOS.map((c) => {
-          const stage = open[c.id] ?? 0;
-          const r = scenarioResult(c);
-          return (
-            <article key={c.id} className="card-light col" style={{ gap: 6 }} aria-labelledby={`sc-${c.id}`}>
-              <h3 id={`sc-${c.id}`} style={{ margin: 0 }}>
-                {c.icon} {c.title}
-              </h3>
-              <div className="tiny bold">SIMULAÇÃO · números inventados</div>
-              <p className="small" style={{ margin: 0 }}>
-                <b>Situação:</b> {c.setup}
-              </p>
-              {stage === 0 && (
-                <div className="col" style={{ gap: 4 }}>
-                  <div className="small bold">Sua escolha: o que acontece com o saldo na sua moeda?</div>
-                  {['Aumenta', 'Diminui', 'Fica igual'].map((o) => (
-                    <button key={o} className="btn sm light" onClick={() => { setPick({ ...pick, [c.id]: o }); setOpen({ ...open, [c.id]: 1 }); }}>
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {stage >= 1 && (
-                <>
-                  {pick[c.id] && (
-                    <div className="small">
-                      Você escolheu <b>{pick[c.id]}</b> — {pick[c.id] === (r.end > 1000.5 ? 'Aumenta' : r.end < 999.5 ? 'Diminui' : 'Fica igual') ? '✅ acertou!' : '❌ o resultado foi outro.'}
-                    </div>
-                  )}
-                  <div className="small">
-                    <b>Consequência:</b> 1.000 → <b>{r.end.toFixed(2)}</b> ({r.end >= 1000 ? 'ganho' : 'perda'} de {Math.abs(r.end - 1000).toFixed(2)})
-                  </div>
-                  <ul className="tiny" style={{ margin: 0, paddingLeft: 18 }}>
-                    {r.lines.map((l) => (
-                      <li key={l}>{l}</li>
-                    ))}
-                  </ul>
-                  <div className="small">
-                    <b>Explicação:</b> {c.lesson}
-                  </div>
-                  <div className="small">
-                    <b>E a blockchain?</b> {c.blockchain}
-                  </div>
-                  <button className="btn sm ghost" onClick={() => setOpen({ ...open, [c.id]: 0 })}>
-                    ↩ Voltar e escolher de novo
-                  </button>
-                </>
-              )}
-            </article>
-          );
-        })}
+    <div className="sc-quiz">
+      <div className="small bold">🧠 {quiz.q}</div>
+      {order.map((i) => (
+        <button key={i} className={`btn sm light sc-opt ${sel !== null && i === quiz.ans ? 'ok' : sel === i ? 'bad' : ''}`} disabled={sel !== null} onClick={() => setSel(i)}>
+          {quiz.opts[i]}
+        </button>
+      ))}
+      {sel !== null && <div className="small">{sel === quiz.ans ? '✅ Isso mesmo!' : '❌ Não foi dessa vez.'} {quiz.why}</div>}
+    </div>
+  );
+}
+
+/**
+ * Cartões de cenário: primeiro aparecem as opções (galeria); ao abrir um cartão,
+ * a pessoa faz a escolha, vê a consequência e tem um botão para voltar às opções.
+ */
+export function ScenarioCards() {
+  const [cur, setCur] = useState<string | null>(null);
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [seen, setSeen] = useState<string[]>([]);
+  const card = SCENARIOS.find((c) => c.id === cur);
+  const open = (id: string) => setCur(id);
+  const back = () => setCur(null);
+
+  if (!card)
+    return (
+      <section aria-labelledby="d-cenarios" className="col" style={{ gap: 10 }}>
+        <h2 id="d-cenarios" style={{ margin: 0 }}>🃏 Cartões de cenário (simulação)</h2>
+        <p className="small muted" style={{ margin: 0 }}>Escolha um cartão. Leia a situação, faça sua escolha e só depois veja a consequência e a explicação.</p>
+        <div className="sc-gallery">
+          {SCENARIOS.map((c, i) => (
+            <button key={c.id} className={`sc-tile ${seen.includes(c.id) ? 'seen' : ''}`} onClick={() => open(c.id)} style={{ ['--h' as string]: `${(i * 57) % 360}` }}>
+              <span className="sc-num">Cartão {i + 1}</span>
+              <span className="sc-ico" aria-hidden="true">{c.icon}</span>
+              <b>{c.title}</b>
+              <small>{seen.includes(c.id) ? '✅ Já jogado · abrir de novo' : 'Toque para abrir'}</small>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+
+  const idx = SCENARIOS.indexOf(card);
+  const r = scenarioResult(card);
+  const done = !!pick[card.id];
+  const right = card.noMath ? null : r.end > 1000.5 ? 'Aumenta' : r.end < 999.5 ? 'Diminui' : 'Fica igual';
+  const choose = (o: string) => { setPick({ ...pick, [card.id]: o }); if (!seen.includes(card.id)) setSeen([...seen, card.id]); };
+  const go = (d: number) => { const n = SCENARIOS[(idx + d + SCENARIOS.length) % SCENARIOS.length]; setCur(n.id); };
+
+  return (
+    <section aria-labelledby="d-cenario-aberto" className="col" style={{ gap: 10 }}>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn sm yellow" onClick={back}>← Voltar aos cartões</button>
+        <span className="spacer" />
+        <small className="muted">Cartão {idx + 1} de {SCENARIOS.length}</small>
       </div>
+      <article className="sc-open card-light col" style={{ gap: 8 }}>
+        <div className="sc-open-head">
+          <span className="sc-ico" aria-hidden="true">{card.icon}</span>
+          <div>
+            <h2 id="d-cenario-aberto" style={{ margin: 0 }}>{card.title}</h2>
+            <div className="tiny bold">SIMULAÇÃO · números inventados</div>
+          </div>
+        </div>
+        <p className="small" style={{ margin: 0 }}><b>Situação:</b> {card.setup}</p>
+        {card.noMath ? (
+          card.quiz && <CardQuiz key={card.id} quiz={card.quiz} />
+        ) : !done ? (
+          <div className="col" style={{ gap: 6 }}>
+            <div className="small bold">Sua escolha: o que acontece com o saldo na sua moeda?</div>
+            <div className="sc-choices">
+              {CHOICES.map((o) => <button key={o} className="btn light" onClick={() => choose(o)}>{o === 'Aumenta' ? '📈' : o === 'Diminui' ? '📉' : '➖'} {o}</button>)}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className={`sc-verdict ${pick[card.id] === right ? 'ok' : 'bad'}`}>
+              Você escolheu <b>{pick[card.id]}</b>: {pick[card.id] === right ? '✅ acertou!' : `❌ o resultado foi “${right}”.`}
+            </div>
+            <div className="sc-result">
+              <div><small>Começou com</small><b>{money(1000)}</b></div>
+              <span aria-hidden="true">➜</span>
+              <div><small>Terminou com</small><b style={{ color: r.end >= 1000 ? '#16a34a' : '#dc2626' }}>{money(r.end)}</b></div>
+            </div>
+            <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{r.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+            <div className="small"><b>Explicação:</b> {card.lesson}</div>
+            <div className="small"><b>E a blockchain?</b> {card.blockchain}</div>
+            {card.quiz && <CardQuiz key={card.id} quiz={card.quiz} />}
+            <button className="btn sm ghost" style={{ alignSelf: 'flex-start' }} onClick={() => { const n = { ...pick }; delete n[card.id]; setPick(n); }}>↩ Escolher de novo</button>
+          </>
+        )}
+        {card.noMath && <><div className="small"><b>Explicação:</b> {card.lesson}</div><div className="small"><b>E a blockchain?</b> {card.blockchain}</div></>}
+      </article>
+      <div className="row" style={{ gap: 8 }}>
+        <button className="btn sm ghost" onClick={() => go(-1)}>← Cartão anterior</button>
+        <span className="spacer" />
+        <button className="btn sm ghost" onClick={() => go(1)}>Próximo cartão →</button>
+      </div>
+      <button className="btn yellow" onClick={back}>🃏 Ver todas as opções de cartões</button>
     </section>
   );
 }

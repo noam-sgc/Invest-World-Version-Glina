@@ -41,6 +41,10 @@ export interface ScenarioCard {
   early?: { discount: number; tax: number; fee: number }; // resgate antes do prazo
   lesson: string;
   blockchain: string;
+  /** cartão sem conta de saldo: a escolha principal é esta pergunta */
+  noMath?: boolean;
+  /** pergunta rápida (veio dos cartões do Tabuleiro do Investidor) */
+  quiz?: { q: string; opts: string[]; ans: number; why: string };
 }
 
 export const SCENARIOS: ScenarioCard[] = [
@@ -53,6 +57,7 @@ export const SCENARIOS: ScenarioCard[] = [
     fx: -0.12,
     lesson: 'O ativo foi bem, mas o câmbio levou parte (ou todo) o ganho: em moeda local o resultado é menor do que os 10%.',
     blockchain: 'Registrar as cotas em blockchain não mudaria nada aqui: o registro não controla o preço nem o câmbio.',
+    quiz: { q: "Neste cenário, o que tende a acontecer com o saldo na sua moeda?", opts: ["Cai, ou sobe bem menos, porque a queda do dólar come o ganho da cota", "Sobe mais que 10%", "Fica exatamente igual", "A blockchain compensa a queda do dólar"], ans: 0, why: "Na sua moeda valem os dois movimentos juntos: preço do ativo e câmbio. O registro não muda isso." },
   },
   {
     id: 'cai-sobe',
@@ -63,6 +68,7 @@ export const SCENARIOS: ScenarioCard[] = [
     fx: 0.1,
     lesson: 'O câmbio amorteceu a queda: em moeda local você perde menos do que os 15%. Por isso, a mesma aplicação pode dar resultados diferentes dependendo da moeda em que você mede.',
     blockchain: 'O token continua existindo e registrado, mas isso não impede a perda do ativo.',
+    quiz: { q: "O que esse cenário mostra?", opts: ["A alta do dólar pode compensar parte (ou toda) a queda do ativo", "Que cota em dólar nunca cai", "Que o dólar sempre sobe", "Que o câmbio não afeta investimentos no exterior"], ans: 0, why: "Câmbio pode ajudar ou atrapalhar. Por isso ele é um risco separado, nem bom nem ruim por si só." },
   },
   {
     id: 'sobe-sobe',
@@ -93,6 +99,7 @@ export const SCENARIOS: ScenarioCard[] = [
     fx: 0,
     lesson: 'Espalhar o dinheiro em vários lugares não elimina o risco, mas evita depender de um só. Aqui o resultado foi um ganho moderado e sem susto cambial.',
     blockchain: 'Tokens de vários países podem ficar numa mesma carteira digital, o que ajuda a acompanhar tudo em um só lugar.',
+    quiz: { q: "Ter todo o dinheiro em um único ativo…", opts: ["Aumenta a dependência do que acontece com aquele ativo", "É a forma mais segura de investir", "Elimina o risco de câmbio", "Garante retorno maior"], ans: 0, why: "Diversificar não garante lucro, mas reduz a dependência de uma só coisa." },
   },
   {
     id: 'resgate',
@@ -104,6 +111,19 @@ export const SCENARIOS: ScenarioCard[] = [
     early: { discount: 0.04, tax: 0.225, fee: 0.005 },
     lesson: 'Liquidez também é risco: vender na hora errada pode custar caro. Por isso a reserva de emergência fica em algo que dá para resgatar a qualquer momento sem perda.',
     blockchain: 'Um token desse título também não garantiria comprador nem preço: liquidez depende de quem quer comprar.',
+    quiz: { q: "Qual risco está mais ligado a precisar do dinheiro antes do prazo?", opts: ["Liquidez: pode ser difícil vender rápido, ou só com desconto", "Nenhum: investimento sempre pode ser vendido pelo mesmo preço", "Risco do registro: a rede pode apagar o token", "Risco zero, porque o dólar protege"], ans: 0, why: "Por isso o prazo do objetivo importa: dinheiro que pode ser necessário em breve pede mais cuidado." },
+  },
+  {
+    id: 'perguntas',
+    title: 'Perguntas antes de investir',
+    icon: '❓🔍🪙',
+    setup: 'Um amigo manda um link: “compre esta cota tokenizada, todo mundo está comprando!”. Antes de colocar 1.000 nela, vale perguntar: quem emitiu? O que a cota dá direito? Quem guarda (custódia)? Quais são os riscos, as taxas e os impostos? E se o emissor deixar de existir?',
+    assetUsd: 0,
+    fx: 0,
+    noMath: true,
+    lesson: 'Essas perguntas olham o que existe por trás do token, e não só a tecnologia ou a moda. Se ninguém sabe responder, é sinal de alerta.',
+    blockchain: 'A blockchain mostra que o token existe e de quem ele é, mas não diz se o investimento por trás dele é bom.',
+    quiz: { q: 'Qual destas é a pergunta mais importante antes de investir?', opts: ['Quem emitiu, o que a cota dá direito, quem guarda e quais são os riscos', 'Quanto o preço subiu na última semana', 'Quantas pessoas já compraram', 'Se o nome é bonito'], ans: 0, why: 'Olhar o emissor, os direitos, a custódia e os riscos protege mais do que seguir a moda.' },
   },
 ];
 
