@@ -31,12 +31,12 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
 /** Falas do game center: a 1ª é a boas-vindas; ao voltar de um jogo, Lina e Lume trocam de frase. */
 const HUB_LINES: [string, string][] = [
   ['Aqui no Invest World Games você escolhe como quer aprender.', 'E é divertido!'],
-  ['Que tal ter novas experiências? Escolhe outro jogo!', 'Explore mais o nosso game center!'],
-  ['Mandou bem! Agora experimenta um jogo diferente.', 'Cada jogo ensina uma coisa nova!'],
-  ['Ainda tem muita coisa para descobrir por aqui.', 'Bora explorar mais um jogo?'],
-  ['Aprender brincando é muito melhor, né?', 'Escolhe o próximo desafio!'],
-  ['Que tal testar o que você aprendeu em outro jogo?', 'Eu aposto que você vai gostar!'],
-];
+  ['Que bom ter você de volta! Que tal viver uma nova experiência?', 'Tem muito mais para explorar no nosso game center.'],
+  ['Foi muito legal jogar com você. Vamos conhecer outro jogo?', 'Cada um traz uma descoberta diferente.'],
+  ['Com calma, cada jogo ensina um pouquinho mais.', 'Escolha o que chamar a sua atenção.'],
+  ['Aprender brincando fica bem mais leve, não acha?', 'Vamos juntos para o próximo?'],
+  ['Que tal colocar em prática o que você aprendeu?', 'Tenho certeza de que você vai gostar.'],
+]
 let hubVisit = 0;
 
 /** Novo Invest Games: seis jogos clicáveis, com a Lina e o Lume dando as boas-vindas. */
