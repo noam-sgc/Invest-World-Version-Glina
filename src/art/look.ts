@@ -231,6 +231,52 @@ export function mexicanLook(seed: number): Look {
   return look;
 }
 
+/** Moradores com aparência do Leste Asiático (Tóquio e Xangai): pele clara a morena clara, olhos amendoados, cabelo preto liso, roupas urbanas. */
+export function eastAsianLook(seed: number): Look {
+  const base = randomLook(seed);
+  const r = rng(seed + 211);
+  const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length) % a.length];
+  const woman = r() < 0.5;
+  const look: Look = {
+    ...base,
+    skin: pick(['#fbe3cf', '#f6dcc2', '#f2d2b0', '#ecc8a4', '#e4bb92', '#f8e1c8']),
+    eyes: r() < 0.75 ? 'amendoados' : 'sorridentes',
+    eyeColor: pick(['#1a120c', '#2b1a10', '#111827']),
+    brows: pick(['finas', 'finas', 'grossas'] as const),
+    hairColor: pick(['#0d0907', '#0d0907', '#120c08', '#1f140c', '#3b2416']),
+    cheeks: r() < 0.35 ? 'rosadas' : 'nenhum',
+    glasses: r() < 0.28 ? pick(['redondo', 'quadrado'] as const) : 'nenhum',
+    glassesColor: pick(['#111827', '#78350f', '#94a3b8']),
+    pose: pick(['relaxado', 'aceno', 'joinha', 'relaxado'] as const),
+  };
+  if (woman) {
+    look.hair = pick(['lisolongo', 'lisolongo', 'coque', 'rabo', 'lisocurto'] as const);
+    look.face = pick(['oval', 'redondo'] as const);
+    look.top = pick(['camisa', 'jaqueta', 'moletom', 'vestido', 'camiseta'] as const);
+    look.topColor = pick(['#f8fafc', '#e2e8f0', '#fbcfe8', '#1e293b', '#c7d2fe', '#fde68a', '#a7f3d0']);
+    look.top2 = pick(['#f8fafc', '#1e293b', '#f472b6', '#38bdf8']);
+    look.bottom = pick(['saia', 'calca', 'legging', 'jeans'] as const);
+    look.bottomColor = pick(['#1e293b', '#334155', '#e2e8f0', '#78716c', '#1e2a5a']);
+    look.shoes = pick(['tenis', 'sapato'] as const);
+    look.shoesColor = pick(['#f8fafc', '#0f172a', '#e2e8f0']);
+    look.hat = r() < 0.15 ? 'tiara' : 'nenhum';
+    look.acc = pick(['mochila', 'relogio', 'nenhum', 'brincos'] as const);
+  } else {
+    look.hair = pick(['lisocurto', 'lisocurto', 'raspado', 'ondulado'] as const);
+    look.face = pick(['oval', 'quadrado', 'redondo'] as const);
+    look.top = pick(['camisa', 'jaqueta', 'polo', 'moletom', 'camiseta'] as const);
+    look.topColor = pick(['#f8fafc', '#1e293b', '#334155', '#e2e8f0', '#93c5fd', '#0f172a']);
+    look.top2 = pick(['#f8fafc', '#1e293b', '#ef4444', '#38bdf8']);
+    look.bottom = pick(['calca', 'jeans', 'calca'] as const);
+    look.bottomColor = pick(['#0f172a', '#1e293b', '#334155', '#78716c']);
+    look.shoes = pick(['sapato', 'tenis'] as const);
+    look.shoesColor = pick(['#0f172a', '#f8fafc', '#334155']);
+    look.hat = r() < 0.12 ? 'bone' : r() < 0.1 ? 'fone' : 'nenhum';
+    look.acc = pick(['mochila', 'relogio', 'nenhum', 'nenhum'] as const);
+  }
+  return look;
+}
+
 // ---------------- desenho ----------------
 
 const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));

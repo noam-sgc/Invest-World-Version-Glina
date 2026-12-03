@@ -36,7 +36,8 @@ import { useGame } from '../store/game';
 import { useClockBadge, useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
 import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
-import { doorPosition, RING_ORDER } from '../world/layout';
+import { currentStreet, doorPosition, RING_ORDER, setStreetLayout } from '../world/layout';
+import { ROAD_HALF, WALK_EDGE } from '../world/streetPlan';
 import { LEAN } from '../edition';
 import EarnBar from '../games/EarnBar';
 import { applyLandmarks, CITY_LANDMARKS } from '../data/landmarks';
@@ -91,6 +92,11 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
   const players = useNet((s) => s.players);
   const S = 2.6;
   const C = 100;
+  // projeção do mundo no mapa: praça redonda (centro) ou rua (enquadra a rua inteira)
+  const st = currentStreet();
+  const [bx0, bx1, bz0, bz1] = st?.bounds ?? [0, 0, 0, 0];
+  const k = st ? 176 / Math.max(bx1 - bx0, bz1 - bz0) : S * 0.62 * 1.15;
+  const P = (x: number, z: number): [number, number] => (st ? [C + (x - (bx0 + bx1) / 2) * k, C + (z - (bz0 + bz1) / 2) * k] : [C + x * k, C + z * k]);
   return (
     <Modal title="🗺️ Mapa da cidade" onClose={onClose} wide>
       <svg viewBox="0 0 200 200" className="map-svg map-click" role="group" aria-label="Mapa clicável da cidade">
@@ -98,23 +104,32 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
           <radialGradient id="mapg" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#bbf7d0" /><stop offset="100%" stopColor="#4ade80" /></radialGradient>
         </defs>
         <circle cx={C} cy={C} r={97} fill="url(#mapg)" />
-        <circle cx={C} cy={C} r={16 * S * 0.62} fill="none" stroke="#94a3b8" strokeWidth={4 * S * 0.62} />
-        <circle cx={C} cy={C} r={10 * S * 0.62} fill="#efe4cc" />
-        <circle cx={C} cy={C} r={3 * S * 0.62} fill="#38bdf8" />
-        {RING_ORDER.map((id) => {
-          const [x, z] = doorPosition(id);
-          const px = C + x * S * 0.62 * 1.15;
-          const pz = C + z * S * 0.62 * 1.15;
-          return <line key={id} x1={C + (px - C) * 0.42} y1={C + (pz - C) * 0.42} x2={px} y2={pz} stroke="#e7d7b8" strokeWidth={5} strokeLinecap="round" />;
-        })}
+        {st ? (
+          <g>
+            {st.lines.map((L, i) => <polyline key={'w' + i} points={L.map(([x, z]) => `${P(x, z).join(',')}`).join(' ')} fill="none" stroke="#efe4cc" strokeWidth={WALK_EDGE * 2 * k} strokeLinecap="square" strokeLinejoin="round" />)}
+            {st.lines.map((L, i) => <polyline key={'r' + i} points={L.map(([x, z]) => `${P(x, z).join(',')}`).join(' ')} fill="none" stroke="#64748b" strokeWidth={ROAD_HALF * 2 * k} strokeLinejoin="round" />)}
+            {st.crossing && <rect x={P(-8, -8)[0]} y={P(-8, -8)[1]} width={16 * k} height={16 * k} fill="#64748b" />}
+            {st.kind === 'bund' && <rect x={P(-120, -82)[0]} y={P(-120, -82)[1]} width={240 * k} height={60 * k} fill="#60a5fa" opacity={0.85} />}
+          </g>
+        ) : (
+          <>
+            <circle cx={C} cy={C} r={16 * S * 0.62} fill="none" stroke="#94a3b8" strokeWidth={4 * S * 0.62} />
+            <circle cx={C} cy={C} r={10 * S * 0.62} fill="#efe4cc" />
+            <circle cx={C} cy={C} r={3 * S * 0.62} fill="#38bdf8" />
+            {RING_ORDER.map((id) => {
+              const [x, z] = doorPosition(id);
+              const [px, pz] = P(x, z);
+              return <line key={id} x1={C + (px - C) * 0.42} y1={C + (pz - C) * 0.42} x2={px} y2={pz} stroke="#e7d7b8" strokeWidth={5} strokeLinecap="round" />;
+            })}
+          </>
+        )}
         {RING_ORDER.map((id) => {
           const [x, z] = doorPosition(id);
           const env = ENV_MAP[id];
-          const px = C + x * S * 0.62 * 1.15;
-          const pz = C + z * S * 0.62 * 1.15;
+          const [px, pz] = P(x, z);
           const ok = unlocked(id);
           const name = env.name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+—.*$/, '').trim();
-          const dy = pz > C + 40 ? 24 : -19;
+          const dy = st ? (pz > C ? 24 : -19) : pz > C + 40 ? 24 : -19;
           const w = Math.min(96, name.length * 3.3 + 8);
           return (
             <g key={id} className="map-spot" style={{ cursor: 'pointer' }} onClick={() => onGo(id)} role="button" tabIndex={0} aria-label={`Ir até ${name}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onGo(id); }}>
@@ -127,7 +142,7 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
           );
         })}
         {Object.values(players).map((p) => (
-          <circle key={p.id} cx={C + p.x * S * 0.62 * 1.15} cy={C + p.z * S * 0.62 * 1.15} r={3} fill="#a855f7" stroke="#fff" />
+          <circle key={p.id} cx={P(p.x, p.z)[0]} cy={P(p.x, p.z)[1]} r={3} fill="#a855f7" stroke="#fff" />
         ))}
       </svg>
       <p className="small muted mt">👆 Toque em um lugar do mapa para caminhar até ele. 🔒 = para entrar, complete os passos anteriores.</p>
@@ -164,6 +179,7 @@ export default function WorldScreen() {
   const cityId = useGame((s) => s.city);
   const lang = useGame((s) => s.settings.lang ?? 'pt');
   const place = currentCity({ country, city: cityId });
+  setStreetLayout(cityTheme(place).street); // cidades em rua: portas e mapa seguem o desenho da rua
   // Versão Glina: os lugares passam a ter o nome dos pontos turísticos da cidade atual (lido durante a renderização)
   if (LEAN) applyLandmarks(place.id);
   const state = useGame();

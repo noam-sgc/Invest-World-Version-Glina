@@ -26,6 +26,8 @@ export interface CityTheme {
   exchange: string; // nome da bolsa local
   ticker: string; // letreiro de cotações da bolsa
   square?: string; // praça central inspirada na cidade real (ver world/plazas.ts)
+  street?: 'bund' | 'cross' | 'crescent'; // cidade em rua, sem praça redonda (ver world/street.ts)
+  people?: 'eastasian'; // aparência dos moradores parecida com a população local
 }
 
 export interface Country {

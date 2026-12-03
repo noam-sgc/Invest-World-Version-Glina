@@ -186,8 +186,14 @@ const CITY_SQUARE: Record<string, string> = {
   'baia-azul': 'sydney', mombaia: 'mumbai', ferrovale: 'joburg', lagosul: 'lagos', suvana: 'suva', ventoria: 'wellington',
 };
 
+/** Cidades em rua (sem praça redonda): Xangai à beira-rio, Joanesburgo num cruzamento e Londres numa rua em curva. */
+const CITY_STREET: Record<string, CityTheme['street']> = { xangal: 'bund', ferrovale: 'cross', fiordelux: 'crescent' };
+/** Moradores com aparência da população local. */
+const CITY_PEOPLE: Record<string, CityTheme['people']> = { 'neo-zefiro': 'eastasian', xangal: 'eastasian' };
+
 export function cityTheme(city: AtlasCity): CityTheme {
-  return { ...cityThemeBase(city), square: CITY_SQUARE[city.id] };
+  const street = CITY_STREET[city.id];
+  return { ...cityThemeBase(city), square: street ? undefined : CITY_SQUARE[city.id], street, people: CITY_PEOPLE[city.id] };
 }
 
 function cityThemeBase(city: AtlasCity): CityTheme {

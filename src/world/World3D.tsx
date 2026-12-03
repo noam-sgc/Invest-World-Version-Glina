@@ -8,7 +8,8 @@ import { COUNTRY_MAP, DEFAULT_COUNTRY, type CityTheme } from '../data/countries'
 import { useNet } from '../net/multiplayer';
 import { decorateSkyline, styleBuilding } from './styles';
 import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, holoSign, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
-import { RING_ORDER, SPAWN, doorPosition } from './layout';
+import { RING_ORDER, currentStreet, doorFacing, doorPosition, layoutKey, setStreetLayout, spawnPoint } from './layout';
+import { buildStreet } from './street';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { landmarkOf } from '../data/landmarks';
@@ -20,7 +21,7 @@ import { buildColonial, cobbleTexture, yellowArch } from './colonial';
 import { buildManhattan } from './manhattan';
 import { buildCentralPark } from './centralpark';
 import { buildCitySquare } from './plazas';
-import { mexicanLook } from '../art/look';
+import { eastAsianLook, mexicanLook } from '../art/look';
 
 const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7, manhattan: 2 };
 
@@ -86,7 +87,10 @@ const ARCH_A = Math.PI + Math.PI / 6;
 const RING_N = 28;
 const ringPt = (i: number) => new THREE.Vector3(Math.sin((i / RING_N) * Math.PI * 2) * RING_R, 0, Math.cos((i / RING_N) * Math.PI * 2) * RING_R);
 const ringNodeOf = (x: number, z: number) => (Math.round((((Math.atan2(x, z) / (Math.PI * 2)) % 1) + 1) % 1 * RING_N)) % RING_N;
+/** cidades em rua: rota pelas calçadas (definida quando a rua é montada) */
+let streetRoute: ((px: number, pz: number, final: THREE.Vector3) => THREE.Vector3[]) | null = null;
 function planRoute(px: number, pz: number, final: THREE.Vector3): THREE.Vector3[] {
+  if (streetRoute && px < 100 && final.x < 100) return streetRoute(px, pz, final);
   if (px > 100 || final.x > 100 || Math.hypot(final.x - px, final.z - pz) < 6) return [final];
   const a = ringNodeOf(px, pz);
   const b = ringNodeOf(final.x, final.z);
@@ -115,7 +119,7 @@ function makeCoinSprite(): THREE.Sprite {
   return sp;
 }
 
-const lastPos = { x: SPAWN[0], z: SPAWN[1], rot: Math.PI };
+const lastPos = { ...spawnPoint(), layout: 'praca' };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
 
 export default function World3D({ onEnterPlace, avatar, name, level, unlocked, lockOf, visited = [], input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
@@ -153,7 +157,12 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     sceneRef.current = scene;
     const colonial = theme.style === 'colonial';
     const manhattan = theme.style === 'manhattan';
-    const square = !colonial && !manhattan && theme.square ? theme.square : null; // praça da cidade real
+    // cidades em rua (Xangai, Joanesburgo, Londres): sem praça redonda, os prédios ficam ao longo da rua
+    setStreetLayout(theme.street);
+    const plan = currentStreet();
+    streetRoute = null;
+    if (lastPos.layout !== layoutKey()) Object.assign(lastPos, spawnPoint(), { layout: layoutKey() });
+    const square = !colonial && !manhattan && !plan && theme.square ? theme.square : null; // praça da cidade real
     const ownCity = colonial || manhattan; // cidades com bairro próprio (sem monotrilho nem carros voadores)
     scene.background = new THREE.Color(theme.skyBottom);
     scene.fog = new THREE.Fog(theme.fog, 110, 260);
@@ -205,7 +214,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     ringRoad.receiveShadow = true;
     scene.add(ringRoad);
     // faixa tracejada
-    for (let i = 0; i < (colonial ? 0 : 48); i++) {
+    for (let i = 0; i < (colonial || plan ? 0 : 48); i++) {
       const a = (i / 48) * Math.PI * 2;
       const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 1.1), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
       dash.rotation.x = -Math.PI / 2;
@@ -215,7 +224,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     }
     const sidewalk = new THREE.Mesh(new THREE.RingGeometry(10, 14, 96), colonial ? new THREE.MeshStandardMaterial({ map: cobbleTexture('#c2a57c', ['#d9bf98', '#cfb28a', '#e3cba6', '#c7a77e'], 10), roughness: 0.8 }) : new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.6 }));
     // linhas de luz nas bordas da avenida
-    (colonial ? [] : [14, 18]).forEach((r) => {
+    (colonial || plan ? [] : [14, 18]).forEach((r) => {
       const edge = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 6, 128), neon('#38bdf8', 1.2));
       edge.rotation.x = Math.PI / 2;
       edge.position.y = 0.06;
@@ -264,7 +273,10 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     coinRing.position.y = 4.4;
     scene.add(coinRing);
     // Nova York: no lugar da praça fica o Central Park (lago, anjo, árvores e muro de pedra)
-    if (manhattan || square) [basin, water, rim, pillar, top, spout, coinStatue, coinRing, ...jets].forEach((o) => (o.visible = false));
+    if (manhattan || square || plan) [basin, water, rim, pillar, top, spout, coinStatue, coinRing, ...jets].forEach((o) => (o.visible = false));
+    if (plan) [plaza, ringRoad, sidewalk].forEach((o) => (o.visible = false));
+    if (plan) (ground.material as THREE.MeshStandardMaterial).color.set(plan.kind === 'crescent' ? '#86a873' : plan.kind === 'bund' ? '#b8b0a0' : '#b9a98a');
+    if (plan) { sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; }
 
     // prédios
     const colliders: Collider[] = [];
@@ -277,9 +289,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     for (const id of RING_ORDER) {
       const env = ENVS.find((e) => e.id === id)!;
       const [x, z] = doorPosition(id);
-      const len = Math.hypot(x, z);
-      const dx = -x / len;
-      const dz = -z / len;
+      const [dx, dz] = doorFacing(id);
       if (id === 'cidade') {
         // bairro Cidade do Dinheiro: arco, avenida, rua do bairro, casas e praça
         const d = buildDistrict(scene, [x, z], env.color, theme, pavingTexture, propsRef.current.companies, propsRef.current.ownedLots);
@@ -385,6 +395,10 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       res.labels.forEach(([k, lb]) => labelsRef.current.set(k, lb));
     }
 
+    // a rua (no lugar da praça redonda)
+    const streetRes = plan ? buildStreet(plan, scene, animators, quality === 'low') : null;
+    if (streetRes) { streetRes.colliders.forEach((c) => colliders.push(c)); streetRoute = streetRes.route; }
+
     // árvores, postes, bancos
     const rnd = mulberry(42);
     for (let i = 0; i < 70; i++) {
@@ -393,25 +407,27 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       const sc = 0.8 + rnd() * 0.8;
       if (ownCity && r > 40.5) continue; // ali ficam as casas e a rua colonial
       if (district?.inside(Math.sin(a) * r, Math.cos(a) * r)) continue;
+      if (streetRes?.inside(Math.sin(a) * r, Math.cos(a) * r)) continue;
       const t = makeTree(sc, theme.trees);
       t.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
       scene.add(t);
     }
     RING_ORDER.forEach((_, i) => {
       const a = Math.PI + ((i + 0.5) / RING_ORDER.length) * Math.PI * 2;
+      if (plan) return;
       if (colonial && i === 0) return; // lugar do arco amarelo
       const t = makeTree(1.1, theme.trees);
       t.position.set(Math.sin(a) * 24, 0, Math.cos(a) * 24);
       scene.add(t);
       colliders.push({ pos: new THREE.Vector2(Math.sin(a) * 24, Math.cos(a) * 24), rot: 0, minX: -0.6, maxX: 0.6, minZ: -0.6, maxZ: 0.6 });
     });
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < (plan ? 0 : 12); i++) {
       const a = (i / 12) * Math.PI * 2 + 0.13;
       const l = makeLamp();
       l.position.set(Math.sin(a) * 12.8, 0, Math.cos(a) * 12.8);
       scene.add(l);
     }
-    for (let i = 0; i < (manhattan || square ? 0 : 6); i++) {
+    for (let i = 0; i < (manhattan || square || plan ? 0 : 6); i++) {
       const a = (i / 6) * Math.PI * 2 + 0.5;
       const b = makeBench();
       b.position.set(Math.sin(a) * 7.5, 0, Math.cos(a) * 7.5);
@@ -420,7 +436,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     }
     // canteiros de flores e arbustos
     const flowerColors = ['#f472b6', '#facc15', '#f87171', '#a78bfa', '#fb923c'];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (plan ? 0 : 16); i++) {
       const a = (i / 16) * Math.PI * 2 + 0.2;
       const r = 19.5 + (i % 2) * 0.8;
       if (colonial && Math.abs(Math.atan2(Math.sin(a - ARCH_A), Math.cos(a - ARCH_A))) < 0.32) continue;
@@ -433,7 +449,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         scene.add(f);
       }
     }
-    for (let i = 0; i < (manhattan || square ? 0 : 24); i++) {
+    for (let i = 0; i < (manhattan || square || plan ? 0 : 24); i++) {
       const a = (i / 24) * Math.PI * 2;
       const bush = sph(0.62, new THREE.MeshStandardMaterial({ color: i % 2 ? '#16a34a' : '#22c55e', roughness: 0.85 }), 16);
       bush.scale.set(1.2, 0.8, 1);
@@ -499,7 +515,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       const pillarR = cylM(0.3, 0.45, 9, facade('#f1f5f9'), 12);
       pillarR.position.set(Math.sin(a) * railR, 4.5, Math.cos(a) * railR);
       if (district?.inside(pillarR.position.x, pillarR.position.z)) continue;
-      if (!ownCity) scene.add(pillarR);
+      if (!ownCity && !plan) scene.add(pillarR);
     }
     const train = new THREE.Group();
     for (let k = 0; k < 4; k++) {
@@ -514,7 +530,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       train.add(win);
     }
     scene.add(train);
-    if (ownCity) [rail, railGlow, train].forEach((o) => (o.visible = false));
+    if (ownCity || plan) [rail, railGlow, train].forEach((o) => (o.visible = false));
     // carros voadores
     const cars = ['#f43f5e', '#f8fafc', '#facc15', '#22d3ee', '#a78bfa'].map((c, i) => {
       const car = makeFlyingCar(c);
@@ -538,7 +554,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
 
     // moradores (NPCs) caminhando pela cidade toda
     const central = centralGraph(doors, RING_ORDER.filter((e) => e !== 'cidade'));
-    const graph = { nodes: [...central.nodes], edges: [...central.edges], stops: [...central.stops] };
+    const graph = streetRes ? streetRes.graph : { nodes: [...central.nodes], edges: [...central.edges], stops: [...central.stops] };
     if (district) {
       const off = graph.nodes.length;
       district.nodes.forEach((n) => graph.nodes.push(n));
@@ -582,7 +598,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         });
       }
     }
-    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, colonial ? (i) => mexicanLook(i * 13 + 5) : undefined);
+    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, colonial ? (i) => mexicanLook(i * 13 + 5) : theme.people === 'eastasian' ? (i) => eastAsianLook(i * 17 + 3) : undefined);
     clickables.push(...citizens.objects);
 
     // jogador
@@ -844,7 +860,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         }
         if (input.current.teleport) {
           if (input.current.teleport === 'street') { pl.x = ESCAPE_SPOTS.entry.x; pl.z = ESCAPE_SPOTS.entry.z; rig.group.rotation.y = ESCAPE_SPOTS.entry.rot; }
-          else { pl.x = SPAWN[0]; pl.z = SPAWN[1]; rig.group.rotation.y = Math.PI; }
+          else { const sp = spawnPoint(); pl.x = sp.x; pl.z = sp.z; rig.group.rotation.y = sp.rot; }
           input.current.teleport = null;
           target = null;
         }
