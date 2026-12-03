@@ -280,9 +280,11 @@ const initialMarket = (): MarketState => {
     let v = BASE_FX[c];
     const h: number[] = [];
     for (let i = 0; i < 20; i++) {
-      if (c !== 'BRX') v = v * (1 + 0.006 * randn()); // o Real é a base: vale sempre R$ 1
+      v = v * (1 + 0.006 * randn());
       h.push(v);
     }
+    // o Real começa valendo 1 (é a referência do saldo), mas oscila frente às outras moedas como qualquer moeda
+    if (c === 'BRX') { const k = 1 / v; h.forEach((x, i) => (h[i] = x * k)); v = 1; }
     fx[c] = v;
     fxHistory[c] = h;
   });
@@ -389,7 +391,7 @@ export function localRateOf(s: Pick<GameState, 'market' | 'day'>, country: Count
 }
 
 export function nationRate(s: Pick<GameState, 'market' | 'day'>, nation: { sym: string; base: number; tie?: Currency; name: string }): number {
-  if (nation.sym === 'R$') return 1;
+  if (nation.sym === 'R$') return s.market.fx.BRX ?? 1; // o Real também oscila frente às outras moedas
   if (nation.tie) return s.market.fx[nation.tie] ?? nation.base;
   const seed = nation.name.length * 1.7 + nation.name.charCodeAt(0) / 20;
   const d = s.day;
@@ -1535,7 +1537,6 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   const fx = { ...m.fx };
   const fxHistory = { ...m.fxHistory };
   (Object.keys(fx) as Currency[]).forEach((c) => {
-    if (c === 'BRX') { fx[c] = 1; fxHistory[c] = pushHistory(m.fxHistory[c] ?? [], 1, 60); return; }
     const meanRevert = (BASE_FX[c] - fx[c]) / BASE_FX[c] * 0.02;
     fx[c] = fx[c] * (1 + 0.006 * randn() + meanRevert);
     fxHistory[c] = pushHistory(m.fxHistory[c], fx[c], 60);
