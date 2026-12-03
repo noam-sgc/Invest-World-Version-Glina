@@ -6,9 +6,10 @@ import InteractiveLesson from './InteractiveLesson';
 import LessonArt, { artFor } from './LessonArt';
 
 /** Conteúdo completo de um tópico: explicação, analogia, ilustração, situação e pergunta. */
-export function TopicCard({ topic, onAnswered }: { topic: Topic; onAnswered?: (correct: boolean) => void }) {
-  const narration = useGame((s) => s.settings.narration);
-  const lumeReads = useGame((s) => s.settings.lumeReads !== false);
+export function TopicCard({ topic, onAnswered, quiet }: { topic: Topic; onAnswered?: (correct: boolean) => void; quiet?: boolean }) {
+  // quiet: ambiente só de leitura (Biblioteca) — Lina e Lume não falam sozinhos
+  const narration = useGame((s) => s.settings.narration) && !quiet;
+  const lumeReads = useGame((s) => s.settings.lumeReads !== false) && !quiet;
   const [live, setLive] = useState(false);
   useEffect(() => {
     useGame.getState().markTopic(topic.id);

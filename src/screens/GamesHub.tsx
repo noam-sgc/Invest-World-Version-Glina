@@ -28,16 +28,27 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
   { key: 'final', icon: '🎓', title: 'Teste final', sub: 'Veja o quanto você aprendeu', color: '#9333ea' },
 ];
 
-/** Falas do game center: a 1ª é a boas-vindas; ao voltar de um jogo, Lina e Lume trocam de frase. */
-const HUB_LINES: [string, string][] = [
-  ['Aqui no Invest World Games você escolhe como quer aprender.', 'E é divertido!'],
-  ['Que bom ter você de volta! Que tal viver uma nova experiência?', 'Tem muito mais para explorar no nosso game center.'],
-  ['Foi muito legal jogar com você. Vamos conhecer outro jogo?', 'Cada um traz uma descoberta diferente.'],
-  ['Com calma, cada jogo ensina um pouquinho mais.', 'Escolha o que chamar a sua atenção.'],
-  ['Aprender brincando fica bem mais leve, não acha?', 'Vamos juntos para o próximo?'],
-  ['Que tal colocar em prática o que você aprendeu?', 'Tenho certeza de que você vai gostar.'],
-]
+/**
+ * Falas do game center. Na 1ª visita, Lina e Lume dão as boas-vindas juntos;
+ * depois, a cada volta de um jogo, só um deles fala, revezando: Lina, Lume, Lina…
+ */
+const HUB_WELCOME: [string, string] = ['Aqui no Invest World Games você escolhe como quer aprender.', 'E é divertido!'];
+const HUB_LINES: { who: 'lina' | 'lume'; text: string }[] = [
+  { who: 'lina', text: 'Que bom ter você de volta! Que tal viver uma nova experiência?' },
+  { who: 'lume', text: 'Tem muito mais para explorar no nosso game center.' },
+  { who: 'lina', text: 'Foi muito legal jogar com você. Vamos conhecer outro jogo?' },
+  { who: 'lume', text: 'Cada jogo traz uma descoberta diferente.' },
+  { who: 'lina', text: 'Com calma, cada jogo ensina um pouquinho mais.' },
+  { who: 'lume', text: 'Escolha o que chamar a sua atenção.' },
+  { who: 'lina', text: 'Aprender jogando fica bem mais leve, não acha?' },
+  { who: 'lume', text: 'Vamos juntos para o próximo?' },
+  { who: 'lina', text: 'Que tal colocar em prática o que você aprendeu?' },
+  { who: 'lume', text: 'Tenho certeza de que você vai gostar.' },
+];
 let hubVisit = 0;
+let hubStamp = 0;
+/** próxima visita ao hub (ignora chamadas repetidas no mesmo instante, como o modo estrito do React) */
+const nextVisit = () => { const now = Date.now(); if (now - hubStamp > 800) { hubStamp = now; hubVisit += 1; } return hubVisit - 1; };
 
 /** Novo Invest Games: seis jogos clicáveis, com a Lina e o Lume dando as boas-vindas. */
 export default function GamesHub() {
@@ -48,22 +59,28 @@ export default function GamesHub() {
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
   const voiceOn = useGame((g) => g.settings.lumeSpeaks !== false);
-  const [lineIdx, setLineIdx] = useState(() => (hubVisit === 0 ? 0 : 1 + ((hubVisit - 1) % (HUB_LINES.length - 1))));
-  const [LINA_SAYS, LUME_SAYS] = HUB_LINES[lineIdx];
+  // visita atual ao hub: 0 = boas-vindas; depois, uma fala por volta
+  const [visit, setVisit] = useState(hubVisit);
+  const line = visit === 0 ? null : HUB_LINES[(visit - 1) % HUB_LINES.length];
+  const LINA_SAYS = visit === 0 ? HUB_WELCOME[0] : line?.who === 'lina' ? line.text : '';
+  const LUME_SAYS = visit === 0 ? HUB_WELCOME[1] : line?.who === 'lume' ? line.text : '';
   useEffect(() => {
     if (playing) { stopSpeaking(); return; }
-    // cada volta ao game center usa a próxima frase (a boas-vindas só na primeira vez)
-    const idx = hubVisit === 0 ? 0 : 1 + ((hubVisit - 1) % (HUB_LINES.length - 1));
-    hubVisit += 1;
-    setLineIdx(idx);
-    setQuietTalk('lina');
-    const [linaLine, lumeLine] = HUB_LINES[idx];
+    const v = nextVisit();
+    setVisit(v);
+    const one = v === 0 ? null : HUB_LINES[(v - 1) % HUB_LINES.length];
+    const first = one ? one.who : 'lina';
+    setQuietTalk(first);
     if (!voiceOn) { // sem voz: os balões se revezam pelo tempo de leitura
+      if (one) { const t = setTimeout(() => setQuietTalk(null), 4500); return () => clearTimeout(t); }
       const t1 = setTimeout(() => setQuietTalk('lume'), 3500);
       const t2 = setTimeout(() => setQuietTalk(null), 6000);
       return () => { clearTimeout(t1); clearTimeout(t2); };
     }
-    const t = setTimeout(() => { speak(linaLine, true, 'main', { character: 'lina' }); speak(lumeLine, true, 'main', { character: 'lume' }); }, 300);
+    const t = setTimeout(() => {
+      if (one) speak(one.text, true, 'main', { character: one.who });
+      else { speak(HUB_WELCOME[0], true, 'main', { character: 'lina' }); speak(HUB_WELCOME[1], true, 'main', { character: 'lume' }); }
+    }, 300);
     return () => { clearTimeout(t); stopSpeaking(); };
   }, [playing, voiceOn]);
   const talk = voiceOn ? (sp.speaking && (sp.who === 'lina' || sp.who === 'lume') ? sp.who : null) : quietTalk;
@@ -94,7 +111,7 @@ export default function GamesHub() {
         {!playing && (
           <div className="games-stage">
           <div className={`games-char lina ${talk === 'lina' ? 'talking' : ''}`}>
-            <div className="games-say lina-say" role="status">{LINA_SAYS}</div>
+            {LINA_SAYS && <div className="games-say lina-say" role="status">{LINA_SAYS}</div>}
             <LinaVideo clip="inteira" />
           </div>
           <div className="container games-grid" aria-label="Jogos">
@@ -107,7 +124,7 @@ export default function GamesHub() {
             ))}
           </div>
           <div className={`games-char lume ${talk === 'lume' ? 'talking' : ''}`}>
-            <div className="games-say lume-say" role="status">{LUME_SAYS}</div>
+            {LUME_SAYS && <div className="games-say lume-say" role="status">{LUME_SAYS}</div>}
             <LumeSVG size={300} talking={talk === 'lume'} />
           </div>
           </div>

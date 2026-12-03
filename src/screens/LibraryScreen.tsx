@@ -82,7 +82,7 @@ export default function LibraryScreen() {
               <button className="btn sm ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setTopic(null)}>
                 ← Voltar
               </button>
-              <TopicCard topic={TOPIC_MAP[topic]} />
+              <TopicCard topic={TOPIC_MAP[topic]} quiet />
               <TopicNav current={topic} onGo={setTopic} />
             </>
           ) : tab === 'nacional' || tab === 'internacional' ? (
