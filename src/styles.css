@@ -1222,3 +1222,17 @@ html[data-device="phone"] .duo-card { padding: 12px 12px 10px; }
 html[data-device="phone"] .lume-fab.title-lume { width: 92px; height: 92px; }
 html[data-device="phone"] .lume-fab.title-lume .bob svg { width: 92px; height: 92px; }
 html[data-device="phone"] .hero-lina img { height: 250px; }
+
+/* Cidade: Lina e Lume dão as boas-vindas com balões de fala */
+.city-greet{position:fixed;left:12px;bottom:calc(92px + var(--safe-b));z-index:60;pointer-events:auto;display:flex;align-items:flex-end;gap:4px;cursor:pointer;animation:linapop .4s ease-out both}
+.cg-char{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cg-lina img{height:min(300px,40vh);width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.cg-lume svg{filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}
+.cg-say{position:relative;max-width:240px;padding:10px 14px;border-radius:16px;background:#fff;color:#1e293b;font-weight:800;font-size:16px;line-height:1.3;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,.3);animation:linapop .35s ease-out both}
+.cg-say::after{content:'';position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.cg-say.lina{background:#ffe4ef}.cg-say.lina::after{border-top-color:#ffe4ef}
+.cg-char.talking .cg-say{box-shadow:0 0 0 3px var(--yellow),0 8px 18px rgba(0,0,0,.3)}
+html[data-device="phone"] .cg-lina img{height:190px}
+html[data-device="phone"] .cg-lume svg{width:96px;height:96px}
+html[data-device="phone"] .cg-say{font-size:12.5px;max-width:150px;padding:7px 9px}
+html[data-device="phone"] .city-greet{bottom:calc(84px + var(--safe-b));left:6px}

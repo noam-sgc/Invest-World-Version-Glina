@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Portrait } from '../components/Characters';
 import { Modal } from '../components/Common';
 import LumeWidget from '../components/LumeWidget';
+import CityGreeting from '../components/CityGreeting';
 import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen from '../interiors/InteriorScreen';
 import LinaDock from '../components/LinaDock';
@@ -671,6 +672,7 @@ export default function WorldScreen() {
         />
       )}
       {!LEAN && questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
+      <CityGreeting cityName={place.name} active={tutorialDone && !ui.building && !ui.phoneOpen && !quizOpen} />
       {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>
