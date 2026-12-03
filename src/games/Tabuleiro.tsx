@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
 import T from '../tabuleiro/textos.json';
 import { earn } from './earn';
 import { shuffle } from './qbank';
-import LinaImg from '../components/LinaImg';
+import LinaVideo from '../components/LinaVideo';
+import TabBoard3D, { type BoardTile } from './TabBoard3D';
+import { ASSET_COLOR, AllocBar, DeltaBar, Medals, ProbWheel, RiskBadge, RoundTrack, Sparkline, type Medal } from './TabParts';
 
 type Mode = 'adulto' | 'teen';
 type Hold = { cost: number; val: number };
@@ -12,64 +13,10 @@ type Q = { q: string; opts: string[]; ans: number };
 const U = T.ui as Record<string, string>;
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 const brl = (n: number) => `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
-const pct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1).replace('.', ',')}%`;
+const pct = (n: number) => { const r = Math.round(n * 10) / 10; return `${r > 0 ? "+" : ""}${(r === 0 ? 0 : r).toFixed(1).replace(".", ",")}%`; };
 const TOTAL = T.rodadas.length;
 const BLUE = '#2563eb', RED = '#dc2626';
 const tone = (v: number) => (v < 0 ? RED : BLUE);
-
-/** Tabuleiro 3D: 12 casas em volta; o peão avança a cada rodada. Arraste para girar. */
-function Board3D({ pos }: { pos: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const posRef = useRef(pos);
-  posRef.current = pos;
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; }
-    const w = el.clientWidth || 320, h = 230;
-    renderer.setSize(w, h); renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); el.appendChild(renderer.domElement);
-    const scene = new THREE.Scene();
-    const cam = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#8aa', 1.1)); const sun = new THREE.DirectionalLight('#fff', 1.2); sun.position.set(5, 9, 4); scene.add(sun);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.8, 0.5, 48), new THREE.MeshStandardMaterial({ color: '#14532d' })); base.position.y = -0.45; scene.add(base);
-    const N = 12, RX = 5.4, RZ = 3.6;
-    const at = (i: number) => { const a = (i / N) * Math.PI * 2 - Math.PI / 2; return new THREE.Vector3(Math.cos(a) * RX, 0, Math.sin(a) * RZ); };
-    const colorOf = (i: number) => (i === 0 ? '#22c55e' : i === N - 1 ? '#facc15' : T.rodadas[i - 1].conceito ? '#3b82f6' : '#f97316');
-    const disposables: { dispose(): void }[] = [];
-    for (let i = 0; i < N; i++) {
-      const p = at(i);
-      const g = new THREE.BoxGeometry(1.7, 0.4, 1.7), m = new THREE.MeshStandardMaterial({ color: colorOf(i) });
-      const tile = new THREE.Mesh(g, m); tile.position.copy(p); tile.rotation.y = -Math.atan2(p.z / RZ, p.x / RX) + Math.PI / 2; scene.add(tile);
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d')!;
-      c.fillStyle = '#fff'; c.font = 'bold 40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i === 0 ? '▶' : i === N - 1 ? '🏁' : String(i), 32, 34);
-      const tex = new THREE.CanvasTexture(cv); const sm = new THREE.SpriteMaterial({ map: tex }); const sp = new THREE.Sprite(sm); sp.position.set(p.x, 0.75, p.z); sp.scale.set(0.9, 0.9, 1); scene.add(sp);
-      disposables.push(g, m, tex, sm);
-    }
-    const pawn = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 18), new THREE.MeshStandardMaterial({ color: '#fde047' })); body.position.y = 0.75;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), new THREE.MeshStandardMaterial({ color: '#f59e0b' })); head.position.y = 1.5;
-    pawn.add(body, head); scene.add(pawn);
-    let yaw = 0, drag = false, lx = 0, raf = 0, k = 0;
-    const cur = at(posRef.current).clone();
-    const down = (e: PointerEvent) => { drag = true; lx = e.clientX; }; const up = () => { drag = false; };
-    const mv = (e: PointerEvent) => { if (drag) { yaw += (e.clientX - lx) * 0.01; lx = e.clientX; } };
-    renderer.domElement.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); renderer.domElement.addEventListener('pointermove', mv);
-    const loop = () => {
-      raf = requestAnimationFrame(loop); k += 0.016;
-      const t = at(posRef.current); cur.lerp(t, 0.06);
-      pawn.position.set(cur.x, Math.abs(Math.sin(k * 6)) * 0.06 + (cur.distanceTo(t) > 0.15 ? Math.abs(Math.sin(k * 10)) * 0.5 : 0), cur.z);
-      if (!drag) yaw += 0.0012;
-      cam.position.set(Math.sin(yaw) * 12.5, 9.5, Math.cos(yaw) * 12.5); cam.lookAt(0, 0, 0);
-      renderer.render(scene, cam);
-    };
-    loop();
-    return () => {
-      cancelAnimationFrame(raf); window.removeEventListener('pointerup', up);
-      disposables.forEach((d) => d.dispose()); renderer.dispose(); renderer.domElement.remove();
-    };
-  }, []);
-  return <div ref={ref} className="tab-board" role="img" aria-label={U.tabuleiroDica}><small className="tab-board-hint">{U.tabuleiroDica}</small></div>;
-}
 
 function Quiz({ q, onDone, extraOnWrong }: { q: Q; onDone: (r: { ok: boolean; first: boolean; tent: number }) => void; extraOnWrong?: React.ReactNode }) {
   const order = useMemo(() => shuffle(q.opts.map((_, i) => i)), [q]);
@@ -99,20 +46,33 @@ function Quiz({ q, onDone, extraOnWrong }: { q: Q; onDone: (r: { ok: boolean; fi
   );
 }
 
-function Panel({ cash, hold, mode }: { cash: number; hold: Record<string, Hold>; mode: Mode }) {
+function Panel({ cash, hold, history }: { cash: number; hold: Record<string, Hold>; history: number[] }) {
   const tot = Object.values(hold).reduce((s, h) => s + h.val, 0) + cash;
-  void mode;
+  const cost = Object.values(hold).reduce((s, h) => s + (h.val > 0.5 ? h.cost : 0), 0);
+  const inv = Object.values(hold).reduce((s, h) => s + (h.val > 0.5 ? h.val : 0), 0);
+  const gain = cost > 0 ? (inv / cost - 1) * 100 : 0;
+  const owned = T.ativos.filter((a) => hold[a.id]?.val > 0.5);
   return (
     <div className="tab-panel" aria-live="polite">
-      <div className="row" style={{ justifyContent: 'space-between' }}><span>💰 {U.saldo}</span><b>{brl(cash)}</b></div>
+      <div className="tab-panel-top">
+        <div className="tab-kpi">
+          <small>{U.total}</small>
+          <b className="tab-big">{brl(tot)}</b>
+          <span className="tab-kpi-row">
+            <span>💰 {U.saldo}: <b>{brl(cash)}</b></span>
+            {cost > 0 && <span>📈 <b style={{ color: gain < 0 ? '#fca5a5' : '#93c5fd' }}>{pct(gain)}</b></span>}
+          </span>
+        </div>
+        <Sparkline data={history} />
+      </div>
+      <AllocBar parts={[...owned.map((a) => ({ id: a.id, label: a.nome, icon: a.icone, v: hold[a.id].val })), { id: 'caixa', label: U.saldo, icon: '💰', v: cash }]} />
       <div className="tab-hold">
-        {Object.keys(hold).filter((k) => hold[k].val > 0.5).length === 0 && <small className="muted">{U.carteiraVazia}</small>}
-        {T.ativos.filter((a) => hold[a.id]?.val > 0.5).map((a) => {
+        {owned.length === 0 && <small className="muted">{U.carteiraVazia}</small>}
+        {owned.map((a) => {
           const h = hold[a.id]; const v = (h.val / h.cost - 1) * 100;
-          return <div key={a.id} className="tab-hrow"><span>{a.icone} {a.nome}</span><span>{brl(h.val)}</span><b style={{ color: tone(v) }}>{pct(v)}</b></div>;
+          return <div key={a.id} className="tab-hrow"><span><i className="tab-dot" style={{ background: ASSET_COLOR[a.id] }} />{a.icone} {a.nome}</span><span>{brl(h.val)}</span><b style={{ color: v < 0 ? '#fca5a5' : '#93c5fd' }}>{pct(v)}</b></div>;
         })}
       </div>
-      <div className="row" style={{ justifyContent: 'space-between' }}><small>{U.total}</small><b>{brl(tot)}</b></div>
     </div>
   );
 }
@@ -132,6 +92,10 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const [metrics, setMetrics] = useState<Record<string, Metric>>({});
   const [outcome, setOutcome] = useState<{ happened: boolean; ef: Record<string, number> } | null>(null);
   const [worst, setWorst] = useState(0);
+  const [history, setHistory] = useState<number[]>([]);
+  const [burst, setBurst] = useState(0);
+  const [spun, setSpun] = useState(false);
+  const [maxAssets, setMaxAssets] = useState(0);
   const [text, setText] = useState('');
   const [checked, setChecked] = useState(false);
   const [diff, setDiff] = useState('');
@@ -152,6 +116,15 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const ev = (T.eventos as Record<string, { titulo: string; texto: string; p: number; ef: Record<string, number[]>; porque: string }>)[round.evento];
 
   const buy = (id: string, v: number) => { if (cash < v) return; setCash((c) => c - v); setHold((h) => ({ ...h, [id]: { cost: (h[id]?.cost ?? 0) + v, val: (h[id]?.val ?? 0) + v } })); };
+  const tiles = useMemo<BoardTile[]>(() => [
+    { icon: '🚀', label: 'Partida', color: '#16a34a' },
+    ...T.rodadas.map((rd) => {
+      const c = 'conceito' in rd && rd.conceito ? T.conceitos.find((x) => x.id === rd.conceito) : null;
+      const k = 'cartao' in rd && rd.cartao ? (T.cartoes as Record<string, { titulo: string }>)[rd.cartao] : null;
+      return c ? { icon: c.icone, label: c.nome, color: '#2563eb' } : { icon: '🃏', label: k?.titulo ?? 'Cartão', color: '#f97316' };
+    }),
+    { icon: '🏆', label: 'Chegada', color: '#eab308' },
+  ], []);
   const sell = (id: string, f: number) => {
     const h = hold[id]; if (!h) return;
     setCash((c) => c + h.val * f);
@@ -161,15 +134,18 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
     const happened = Math.random() < ev.p; const ef: Record<string, number> = {};
     const nh: Record<string, Hold> = {};
     for (const a of T.ativos) { const e = ev.ef[a.id]; const pc = happened ? e[0] : e[1]; ef[a.id] = pc; const h = hold[a.id]; if (h) nh[a.id] = { cost: h.cost, val: h.val * (1 + pc / 100) }; }
-    setHold((h) => ({ ...h, ...nh })); setOutcome({ happened, ef });
+    setHold((h) => ({ ...h, ...nh })); setOutcome({ happened, ef }); setSpun(false);
+    const merged = { ...hold, ...nh }; const owned = Object.values(merged).filter((h) => h.val > 0.5);
+    setMaxAssets((m) => Math.max(m, owned.length));
+    setHistory((hs) => [...hs, cash + owned.reduce((a, h) => a + h.val, 0)]);
     for (const a of T.ativos) { const h = nh[a.id]; if (h && h.val > 0.5) setWorst((w) => Math.min(w, (h.val / h.cost - 1) * 100)); }
     setStep('sim');
   };
-  const startGame = () => { setR(0); setStep('teach'); setCash(0); setHold({}); setMetrics({}); setWorst(0); roundT0.current = Date.now(); setScreen('jogo'); };
+  const startGame = () => { setR(0); setStep('teach'); setCash(0); setHold({}); setMetrics({}); setWorst(0); setHistory([]); setMaxAssets(0); roundT0.current = Date.now(); setScreen('jogo'); };
   const finishQuiz = (res: { ok: boolean; first: boolean; tent: number }) => {
     const key = concept ? concept.id : String(round.cartao);
     setMetrics((m) => ({ ...m, [key]: { tent: res.tent, ok1: res.first, ms: Date.now() - roundT0.current } }));
-    const rw = T.recompensas; setCash((c) => c + (res.first ? rw.primeira : res.ok ? rw.segunda : rw.erro)); setStep('market');
+    const rw = T.recompensas; setCash((c) => c + (res.first ? rw.primeira : res.ok ? rw.segunda : rw.erro)); setBurst((b) => b + 1); setStep('market');
   };
   const nextRound = () => { setOutcome(null); if (r + 1 >= TOTAL) { setTIdx(0); setScreen('pos'); } else { setR(r + 1); setStep('teach'); roundT0.current = Date.now(); } };
   const reward = (m?: Metric) => (m ? (m.ok1 ? T.recompensas.primeira : m.tent > 1 ? T.recompensas.segunda : T.recompensas.erro) : 0);
@@ -182,11 +158,11 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const shell = (children: React.ReactNode, showPanel = false) => (
     <div className="tab-root">
       <div className="tab-head"><b>{T.titulo}</b><small>{T.aviso}</small></div>
-      {showPanel && <Panel cash={cash} hold={hold} mode={mode} />}
+      {showPanel && <Panel cash={cash} hold={hold} history={history} />}
       {children}
     </div>
   );
-  const linaSay = (k: 'acertou' | 'errou' | 'boasVindas' | 'final') => <div className="tab-lina"><LinaImg src="/lina/lina2.png" /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
+  const linaSay = (k: 'acertou' | 'errou' | 'boasVindas' | 'final') => <div className="tab-lina"><LinaVideo clip="busto" talking /><div className="tab-bubble"><b>Lina</b><br />{lm(k)}</div></div>;
 
   if (screen === 'modo') return shell(
     <div className="panel col" style={{ gap: 10 }}>
@@ -298,6 +274,14 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
     const preN = pre.filter(Boolean).length, posN = post.filter(Boolean).length;
     const weak = T.conceitos.filter((_, i) => !post[i]);
     const hs = Object.values(hold).filter((h) => h.cost > 0.5); const cVar = hs.length ? (hs.reduce((a, h) => a + h.val, 0) / hs.reduce((a, h) => a + h.cost, 0) - 1) * 100 : 0;
+    const ms1 = Object.values(metrics);
+    const medals: Medal[] = [
+      { icon: '🧠', name: 'Sabichão', desc: 'Acertou de primeira 8 ou mais lições', got: ms1.filter((m) => m.ok1).length >= 8 },
+      { icon: '🧺', name: 'Diversificador', desc: 'Teve 3 ou mais ativos ao mesmo tempo', got: maxAssets >= 3 },
+      { icon: '🧊', name: 'Sangue frio', desc: 'Nenhum ativo caiu mais de 5%', got: hs.length > 0 && worst > -5 },
+      { icon: '📈', name: 'Evolução', desc: 'Acertou mais no teste final do que no inicial', got: posN > preN },
+      { icon: '💎', name: 'Patrimônio', desc: 'Terminou com mais de R$ 8.000', got: (history[history.length - 1] ?? 0) > 8000 },
+    ];
     const ficha = JSON.stringify({ codigo: code, modo: mode, tempo: fill(U.tempoMin, { m: mm, s: ss }), antes: pre, depois: post, perfil: faixa.nome, dificuldade: diff, ajuste: adj }, null, 2);
     return shell(
       <div className="panel col" style={{ gap: 8 }}>
@@ -305,6 +289,8 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
         <h3 style={{ margin: 0 }}>{U.finalTitulo}</h3>
         <div>{U.finalAntes}: <b>{preN}/{tests.length}</b> · {U.finalDepois}: <b>{posN}/{tests.length}</b> · {U.finalGanho}: <b style={{ color: tone(posN - preN) }}>{posN - preN > 0 ? '+' : ''}{posN - preN}</b></div>
         <div>{U.perfilResultado}: <b>{faixa.nome}</b>{pAns.length === 0 ? '' : ` (${profileScore} ${U.pontos})`}</div>
+        <h4 style={{ margin: '6px 0 0' }}>🏅 Medalhas</h4>
+        <Medals list={medals} />
         <h4 style={{ margin: '6px 0 0' }}>{U.metricas}</h4>
         <table className="tab-table"><thead><tr><th>{U.colLicao}</th><th>{U.colTentativas}</th><th>{U.colAcertou}</th><th>{U.colTempo}</th></tr></thead>
           <tbody>{Object.entries(metrics).map(([k, m]) => { const c = T.conceitos.find((x) => x.id === k); const nm = c ? c.nome : (T.cartoes as Record<string, { titulo: string }>)[k]?.titulo ?? k; return <tr key={k}><td>{nm}</td><td>{m.tent}</td><td style={{ color: m.ok1 ? BLUE : RED }}>{m.ok1 ? U.sim : U.nao}</td><td>{Math.round(m.ms / 1000)}s</td></tr>; })}</tbody></table>
@@ -312,7 +298,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
         {weak.length === 0 ? <div>{U.nadaRevisar}</div> : weak.map((c) => <div key={c.id} className="notice dark small" style={{ textAlign: 'left' }}><b>{c.icone} {c.nome}</b>: {c.simples[mode]}</div>)}
         <h4 style={{ margin: '6px 0 0' }}>{U.diversificacao}</h4>
         <div className="small">{Object.values(hold).filter((h) => h.cost > 0).length === 0 ? U.semHistorico : fill(U.melhorPior, { p: worst.toFixed(1).replace('.', ','), c: cVar.toFixed(1).replace('.', ',') })}</div>
-        <Panel cash={cash} hold={hold} mode={mode} />
+        <Panel cash={cash} hold={hold} history={history} />
         <h4 style={{ margin: '6px 0 0' }}>{U.fichaTitulo}</h4>
         <small className="muted">{U.fichaAviso}</small>
         <div>{U.fichaCodigo}: <b>{code}</b> · {fill(U.tempoMin, { m: mm, s: ss })}</div>
@@ -339,39 +325,71 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const quizQ: Q | null = concept ? { q: concept.licao.q, opts: concept.licao.opts, ans: concept.licao.ans } : card ? { q: card.q, opts: card.opts, ans: card.ans } : null;
   const reforco = concept ? concept.simples[mode] : card?.porque ?? '';
 
+  const roundIcons = tiles.slice(1, -1).map((t) => t.icon);
+  const roundLabels = tiles.slice(1, -1).map((t) => t.label);
+  const portfolioDelta = outcome ? T.ativos.reduce((acc, a) => { const h = hold[a.id]; if (!h || h.val <= 0.5) return acc; const pc = outcome.ef[a.id]; return acc + h.val - h.val / (1 + pc / 100); }, 0) : 0;
+
   return shell(
     <div className="col" style={{ gap: 8 }}>
-      <Board3D pos={step === 'teach' || step === 'quiz' ? r : Math.min(r + 1, 11)} />
-      <div className="panel col" style={{ gap: 8 }}>
-        <small className="muted">{fill(U.rodada, { n: r + 1, total: TOTAL })}</small>
+      <RoundTrack icons={roundIcons} cur={step === 'sim' ? r + 1 : r} labels={roundLabels} />
+      <TabBoard3D tiles={tiles} burst={burst} hint={U.tabuleiroDica} pos={step === 'teach' || step === 'quiz' ? r : Math.min(r + 1, 11)} />
+      <div className="panel col tab-card" style={{ gap: 8 }}>
+        <div className="tab-card-head">
+          <span className="tab-pill" style={{ background: concept ? '#2563eb' : '#f97316' }}>{concept ? '📘 Lição' : '🃏 Cartão de cenário'}</span>
+          <small className="muted">{fill(U.rodada, { n: r + 1, total: TOTAL })}</small>
+        </div>
         {step === 'teach' && (<>{teachText}<button className="btn yellow" onClick={() => setStep('quiz')}>{U.seguir}</button></>)}
         {step === 'quiz' && quizQ && (<>
           <b>{U.quiz}</b>
           <Quiz q={quizQ} onDone={finishQuiz} extraOnWrong={<div style={{ marginTop: 4 }}><b>{U.reforco}:</b> {reforco}<br />{lm('errou')}</div>} />
         </>)}
         {step === 'market' && (<>
-          <div className="notice dark small"><b>✅ {fill(U.recompensa, { v: brl(reward(metrics[concept ? concept.id : String(round.cartao)])) })}</b></div>
-          <h3 style={{ margin: 0 }}>{U.mercado}</h3>
-          <div className="notice dark small" style={{ textAlign: 'left' }}><b>{U.evento}: {ev.titulo}</b><br />{ev.texto}<br /><small>{fill(U.chanceEvento, { p: Math.round(ev.p * 100) })}</small></div>
-          {T.ativos.map((a) => {
-            const h = hold[a.id]; const has = !!h && h.val > 0.5;
-            return (
-              <div key={a.id} className="tab-asset">
-                <div><b>{a.icone} {a.nome}</b><br /><small className="muted">{a.tipo}</small></div>
-                <div className="tab-actions">
-                  {T.compras.map((v) => <button key={v} className="btn sm light" disabled={cash < v} title={cash < v ? U.semSaldo : ''} onClick={() => buy(a.id, v)}>{U.comprar} {brl(v)}</button>)}
-                  {has && <><button className="btn sm ghost" onClick={() => sell(a.id, 0.5)}>{U.venderMetade}</button><button className="btn sm ghost" onClick={() => sell(a.id, 1)}>{U.vender}</button></>}
+          <div className="tab-reward"><span>🪙</span><b>{fill(U.recompensa, { v: brl(reward(metrics[concept ? concept.id : String(round.cartao)])) })}</b></div>
+          <div className="tab-event" key={`ev-${r}`}>
+            <div className="tab-event-tag">📰 {U.evento}</div>
+            <h3>{ev.titulo}</h3>
+            <p>{ev.texto}</p>
+            <div className="tab-chance"><span style={{ width: `${Math.round(ev.p * 100)}%` }} /><em>{fill(U.chanceEvento, { p: Math.round(ev.p * 100) })}</em></div>
+          </div>
+          <h3 style={{ margin: '4px 0 0' }}>{U.mercado}</h3>
+          <div className="tab-assets">
+            {T.ativos.map((a) => {
+              const h = hold[a.id]; const has = !!h && h.val > 0.5;
+              const v = has ? (h.val / h.cost - 1) * 100 : 0;
+              return (
+                <div key={a.id} className="tab-asset" style={{ ['--ac' as string]: ASSET_COLOR[a.id] }}>
+                  <div className="tab-asset-top">
+                    <span className="tab-asset-ico">{a.icone}</span>
+                    <div className="tab-asset-name"><b>{a.nome}</b><small>{a.tipo}</small></div>
+                    <RiskBadge id={a.id} />
+                  </div>
+                  {has && <div className="tab-asset-pos">Você tem <b>{brl(h.val)}</b> <b style={{ color: v < 0 ? '#fca5a5' : '#93c5fd' }}>{pct(v)}</b></div>}
+                  <div className="tab-actions">
+                    {T.compras.map((val) => <button key={val} className="btn sm light" disabled={cash < val} title={cash < val ? U.semSaldo : ''} onClick={() => buy(a.id, val)}>+ {brl(val)}</button>)}
+                    {has && <><button className="btn sm ghost" onClick={() => sell(a.id, 0.5)}>{U.venderMetade}</button><button className="btn sm ghost" onClick={() => sell(a.id, 1)}>{U.vender}</button></>}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          <button className="btn yellow big" onClick={simulate}>{U.simular}</button>
+              );
+            })}
+          </div>
+          <button className="btn yellow big" onClick={simulate}>🎡 {U.simular}</button>
         </>)}
         {step === 'sim' && outcome && (<>
-          <h3 style={{ margin: 0 }}>{U.resultadoRodada}: <span style={{ color: outcome.happened ? BLUE : RED }}>{outcome.happened ? U.aconteceu : U.naoAconteceu}</span></h3>
-          <div className="notice dark small" style={{ textAlign: 'left' }}>{ev.porque}</div>
-          {T.ativos.map((a) => <div key={a.id} className="tab-hrow"><span>{a.icone} {a.nome}</span><b style={{ color: tone(outcome.ef[a.id]) }}>{pct(outcome.ef[a.id])}</b></div>)}
-          <button className="btn yellow big" onClick={nextRound}>{r + 1 >= TOTAL ? U.irParaTeste : U.proximaRodada}</button>
+          <h3 style={{ margin: 0 }}>{ev.titulo}</h3>
+          <ProbWheel key={`w-${r}`} p={ev.p} happened={outcome.happened} onDone={() => setSpun(true)} />
+          {spun && (<div className="tab-result">
+            <h3 style={{ margin: 0 }}>{U.resultadoRodada}: <span style={{ color: outcome.happened ? '#93c5fd' : '#fca5a5' }}>{outcome.happened ? U.aconteceu : U.naoAconteceu}</span></h3>
+            <div className="notice dark small" style={{ textAlign: 'left' }}>{ev.porque}</div>
+            {T.ativos.map((a) => (
+              <div key={a.id} className={`tab-rrow ${hold[a.id]?.val > 0.5 ? 'mine' : ''}`}>
+                <span>{a.icone} {a.nome}{hold[a.id]?.val > 0.5 ? ' ⭐' : ''}</span>
+                <DeltaBar v={outcome.ef[a.id]} />
+                <b style={{ color: outcome.ef[a.id] < 0 ? '#fca5a5' : '#93c5fd' }}>{pct(outcome.ef[a.id])}</b>
+              </div>
+            ))}
+            <div className="tab-pl">Sua carteira nesta rodada: <b style={{ color: portfolioDelta < 0 ? '#fca5a5' : '#93c5fd' }}>{portfolioDelta < 0 ? '−' : '+'} {brl(Math.abs(portfolioDelta))}</b></div>
+            <button className="btn yellow big" onClick={nextRound}>{r + 1 >= TOTAL ? U.irParaTeste : U.proximaRodada}</button>
+          </div>)}
         </>)}
       </div>
     </div>,
