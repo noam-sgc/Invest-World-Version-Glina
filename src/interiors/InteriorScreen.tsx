@@ -20,7 +20,6 @@ import { BolsaApp, CambioApp, TesouroApp } from '../phone/apps/MarketApps';
 import { CotasApp, EmpresaApp, TypesComparison } from '../phone/apps/BusinessApps';
 import { Joystick } from '../screens/WorldScreen';
 import { QUEST, questStep } from '../journey/quest';
-import DuoDialog from '../components/DuoDialog';
 import NpcTalk from '../components/NpcTalk';
 import { BUILDING_DIALOGUES, NPC_TALK } from '../journey/dialogues';
 import { LEAN } from '../edition';
@@ -198,15 +197,14 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const [near, setNear] = useState<string | null>(null);
   const [open, setOpen] = useState<Station | null>(null);
   const [questOpen, setQuestOpen] = useState(false);
-  const [dlgOpen, setDlgOpen] = useState(false);
   const [talkOpen, setTalkOpen] = useState(false);
   const dlgSeenRaw = useGame((g) => g.dlgSeen);
   const dlgSeen = dlgSeenRaw ?? NO_DLG;
   const bdlg = LEAN && !store ? BUILDING_DIALOGUES[def.env] : undefined;
   const npcT = LEAN && !store ? NPC_TALK[def.env] : undefined;
-  // primeira vez no prédio: o Lume e a Lina explicam o assunto, em conversa
+  // sem caixa de conversa da Lina e do Lume dentro dos prédios: entrar já conta como visto (a missão segue)
   useEffect(() => {
-    if (bdlg && !dlgSeen.includes(`b-${def.env}`)) setDlgOpen(true);
+    if (bdlg && !dlgSeen.includes(`b-${def.env}`)) useGame.getState().markDlg(`b-${def.env}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def.env]);
   const [used, setUsed] = useState<string[]>([]);
@@ -312,7 +310,6 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 
   return (
     <div className="screen interior">
-      {dlgOpen && bdlg && <DuoDialog lines={bdlg.lines} doneLabel="Entendi, vamos explorar!" onDone={() => { useGame.getState().markDlg(`b-${def.env}`); setDlgOpen(false); }} />}
       {talkOpen && <NpcTalk place={def.env} onClose={() => setTalkOpen(false)} />}
       <Suspense fallback={<div className="screen center title-bg"><div className="loader" /></div>}>
         <Interior3D key={`${glEpoch}-${langKey}-${store?.id ?? place}`} interior={interior} avatar={profile.avatar} name={profile.name} input={input} onNear={setNear} paused={paused} highlight={highlight} firstPerson={firstPerson} />
@@ -330,7 +327,6 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           </div>
         </div>
         <div className="spacer" />
-        {bdlg && <button className="btn sm light" onClick={() => setDlgOpen(true)} aria-label="Conversa do Lume e da Lina">💬 Lume e Lina</button>}
         {npcT && <button className="btn sm light" onClick={() => setTalkOpen(true)} aria-label="Conversar com a pessoa do prédio">{npcT.icon} Conversar</button>}
         {cartCount > 0 && <div className="hud-day">🛒 {cartCount}</div>}
         {LEAN && <EarnBar />}
