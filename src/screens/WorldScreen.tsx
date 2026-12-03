@@ -6,7 +6,6 @@ import { ENV_ART, ENV_MAP, PLACE_MAP, placeArt } from '../data/lessons';
 import InteriorScreen from '../interiors/InteriorScreen';
 import LinaDock from '../components/LinaDock';
 import PartsModal from '../journey/PartsModal';
-import DuoDialog from '../components/DuoDialog';
 import { SCENES } from '../journey/dialogues';
 import { part1Progress } from '../journey/parts';
 import { setEscapeLocked } from '../world/escapeStreet';
@@ -267,6 +266,17 @@ export default function WorldScreen() {
   const cityKey = 'city-' + place.id;
   const cityLm = LEAN ? CITY_LANDMARKS[place.id] : undefined;
   const routedFor = useRef('');
+  // sem caixa de conversa da Lina e do Lume na cidade: a cena é marcada como vista na hora
+  // (o portal bloqueado vira um aviso rápido com o botão de ver o que falta)
+  useEffect(() => {
+    if (!scene) return;
+    if (scene === 'blocked') {
+      const l = SCENES.blocked?.lines?.[0];
+      useUI.getState().toast({ icon: '🔒', title: SCENES.blocked?.title ?? 'Ainda bloqueado', body: l?.text ?? 'Complete as etapas que faltam para abrir este portal.', kind: 'info' });
+      setPartsOpen(true);
+    } else useGame.getState().markDlg(scene);
+    setScene(null);
+  }, [scene]);
   const streetIdle = LEAN && questActive && tutorialDone && (!cityLm || dlgSeen.includes(cityKey)) && !scene && !quizOpen && !questOpen && !spotOpen && !ui.phoneOpen && !ui.mapOpen && !ui.building;
   useEffect(() => {
     if (!streetIdle) return;
@@ -661,17 +671,6 @@ export default function WorldScreen() {
         />
       )}
       {!LEAN && questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
-      {scene && SCENES[scene] && (
-        <DuoDialog
-          lines={SCENES[scene].lines}
-          title={SCENES[scene].title}
-          lock={SCENES[scene].lock}
-          doneLabel={SCENES[scene].done}
-          linaSrc={scene.startsWith('city-') ? '/lina/poster.png' : undefined}
-          onDone={() => { if (scene !== 'blocked') useGame.getState().markDlg(scene); setScene(null); }}
-          extra={scene === 'blocked' ? <button className="btn ghost" onClick={() => { setScene(null); setPartsOpen(true); }}>📋 Ver o que falta</button> : undefined}
-        />
-      )}
       {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (
         <Modal title={<span>⭐ {qStep.title}</span>} onClose={() => setQuestOpen(false)} wide>

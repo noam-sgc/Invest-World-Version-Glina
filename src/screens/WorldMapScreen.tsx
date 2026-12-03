@@ -1,20 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { RadarToggle } from '../components/Common';
-import { LumeSVG } from '../components/Characters';
-import { LEAN } from '../edition';
+import { useMemo, useState } from 'react';
 import LumeGlobe from '../components/LumeGlobe';
-import { ASSET_MAP, EXCHANGES, EXCHANGE_OF } from '../data/assets';
-import { COUNTRY_MAP, type Country } from '../data/countries';
+import { type Country } from '../data/countries';
 import { CITIES, CITY_MAP } from '../data/worldAtlas';
-import { currentCity, econOf, nationOfCity } from '../data/places';
-import { originalName } from '../data/localMarket';
+import { currentCity, nationOfCity } from '../data/places';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
-import { fxMoney, money } from '../utils';
-import { realMarket } from '../lume/realMarket';
-import { applyRealQuotes, currentQuotes, loadRealQuotes, REAL_MIRROR, type RealQuotes } from '../lume/realQuotes';
-import { SIGNAL_LABEL, assetSignal, radarCities, radarLocal } from '../lume/radar';
 
 
 function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] }; size?: number }) {
@@ -27,54 +18,24 @@ function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] 
   );
 }
 
-const RISK_CHIP = { baixo: 'green', médio: 'yellow', alto: 'red' } as const;
-
-/** Planeta Lume: um mundo com a geografia do nosso, mas com países, cidades, bolsas e empresas de nomes fictícios. */
+/** Planeta Lume: o planeta de um lado e a lista de cidades do outro. */
 export default function WorldMapScreen() {
   const current = useGame((s) => s.country);
-  const track = useGame((s) => s.track);
   const cityNow = useGame((s) => s.city);
   const started = useGame((s) => s.started);
   const homeCity = currentCity({ country: current, city: cityNow }).id;
   const [sel, setSel] = useState<string>(homeCity);
   const [travel, setTravel] = useState(false);
   const [flat, setFlat] = useState(false);
-  const [q] = useState('');
+  const [q, setQ] = useState('');
   const [countryF, setCountryF] = useState('');
   const city = CITY_MAP[sel];
   const nation = nationOfCity(city);
-  const eco = econOf(nation.name);
-  const ratio = eco.inc / eco.cost;
-  const hubCountry = city.hub ? COUNTRY_MAP[city.hub] : null;
   const countries = useMemo(() => [...new Set(CITIES.map((c) => c.country))].sort((a, b) => a.localeCompare(b)), []);
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
     return CITIES.filter((c) => (!countryF || c.country === countryF) && (!n || c.name.toLowerCase().includes(n) || c.country.toLowerCase().includes(n)));
   }, [q, countryF]);
-  const radarOn = useGame((s) => s.settings.radarOn === true) && !LEAN; // no Glina o radar fica só no celular
-  const setSettings = useGame((s) => s.setSettings);
-  // na hora de viajar valem as cotações do dia real (fixas o dia todo); só ao entrar na cidade vale a escala do jogo
-  const [rq, setRq] = useState<RealQuotes | null>(currentQuotes());
-  const [rqTried, setRqTried] = useState(!!currentQuotes());
-  useEffect(() => {
-    let alive = true;
-    void loadRealQuotes().then((q) => {
-      if (!alive) return;
-      if (q) setRq(q);
-      setRqTried(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  const real = useMemo(() => applyRealQuotes(realMarket(), rq), [rq]);
-  const radar = useMemo(() => radarCities(real), [real]);
-  const cotas = useGame((s) => s.cotaMarket);
-  const cityCotas = cotas.filter((l) => l.cityId === sel);
-  const ex = EXCHANGES[city.exch];
-  // só as 3 primeiras de cada lugar, para não poluir (o radar continua olhando todas)
-  const ids = [...city.companies.map((c) => c.ticker), ...city.assets].slice(0, 3);
-  const flag = nation.flag;
 
   const go = () => {
     setTravel(true);
@@ -105,12 +66,20 @@ export default function WorldMapScreen() {
               </button>
               {travel && <div className="globe-travel">✈️ Viajando para {city.name}…</div>}
             </div>
-            <div style={{ padding: '8px 10px 0' }}>
+          </div>
+          <div className="panel col worldmap-cities">
+            <div className="row" style={{ gap: 10 }}>
+              <Flag c={{ flag: nation.flag }} size={46} />
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="tiny bold" style={{ color: 'var(--yellow)' }}>{city.country.toUpperCase()}</div>
+                <h2 style={{ margin: 0 }}>{city.name}</h2>
+              </div>
+            </div>
             <button className="btn yellow big block" disabled={travel} onClick={go}>
               {travel ? `✈️ Viajando para ${city.name}…` : city.id === homeCity ? `Entrar em ${city.name}` : started ? `Viajar para ${city.name}` : `Morar em ${city.name}`}
             </button>
-            </div>
-            <div className="row wrap" style={{ gap: 6, padding: '8px 10px' }}>
+            <div className="row wrap" style={{ gap: 6 }}>
+              <input className="input grow" aria-label="Buscar cidade" placeholder="🔎 Buscar cidade ou país" value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 140 }} />
               <select className="input" aria-label="Filtrar por país" value={countryF} onChange={(e) => setCountryF(e.target.value)} style={{ maxWidth: 190 }}>
                 <option value="">Todos os países</option>
                 {countries.map((c) => (
@@ -118,7 +87,7 @@ export default function WorldMapScreen() {
                 ))}
               </select>
             </div>
-            <div className="row wrap" style={{ gap: 5, padding: '0 10px 8px', maxHeight: 120, overflowY: 'auto' }} role="list" aria-label="Cidades">
+            <div className="worldmap-list" role="list" aria-label="Cidades">
               {list.map((k) => (
                 <button key={k.id} role="listitem" className={`btn xs ${k.id === sel ? 'yellow' : 'light'}`} onClick={() => setSel(k.id)}>
                   {k.hub ? '⭐ ' : ''}{k.name}
@@ -126,184 +95,9 @@ export default function WorldMapScreen() {
               ))}
               {!list.length && <span className="small muted">Nenhuma cidade encontrada.</span>}
             </div>
-            <div className="tiny muted" style={{ padding: '0 10px 8px' }}>
-              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania. Cidades, países e bolsas têm nomes reais; as moedas e as empresas listadas são fictícias.
+            <div className="tiny muted">
+              Arraste o Lume para girar o planeta e toque em uma cidade. ⭐ = cidades com identidade própria · todas são jogáveis · 🟢 Brasil 🔵 Américas 🟣 Europa e África 🔴 Ásia e Oceania.
             </div>
-          </div>
-          <div className="panel col country-card">
-            <div className="row">
-              <Flag c={{ flag }} size={46} />
-              <div className="grow">
-                <div className="tiny bold" style={{ color: 'var(--yellow)' }}>{(hubCountry?.continent ?? city.country).toUpperCase()}</div>
-                <h2 style={{ fontSize: 22 }}>{city.name}</h2>
-                <div className="small muted">{city.country}{hubCountry ? ` · “${hubCountry.motto}”` : ''}</div>
-              </div>
-            </div>
-            {!LEAN && (
-            <>
-            {hubCountry ? (
-              <>
-                <p className="small" style={{ margin: 0 }}>{hubCountry.description}</p>
-                <div className="row wrap" style={{ gap: 6 }}>
-                  <span className="chip blue">👥 Investidores: {hubCountry.profile}</span>
-                  <span className={`chip ${RISK_CHIP[hubCountry.risk]}`}>⚠️ Risco {hubCountry.risk}</span>
-                  <span className="chip purple">💱 {hubCountry.currency}</span>
-                </div>
-                <div className="card-light small">
-                  <div className="bold">🏛️ Capital e economia</div>
-                  {hubCountry.capital}
-                  <div className="tiny muted mt">{hubCountry.gdp}</div>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="small" style={{ margin: 0 }}>
-                  {city.name} fica em <b>{city.country}</b>, uma nação de economia forte em {nation.sectors.slice(0, 3).join(', ').toLowerCase() || 'serviços'}. Você pode viajar para lá, jogar na cidade em 3D e investir nas empresas dela.
-                </p>
-                <div className="row wrap" style={{ gap: 6 }}>
-                  <span className="chip purple">💱 {nation.curName} ({nation.sym})</span>
-                  <span className="chip blue">🏙️ {nation.cityIds.length} cidade(s) no atlas</span>
-                </div>
-              </>
-            )}
-            </>
-            )}
-            {LEAN && (
-              <div className="row wrap" style={{ gap: 6, justifyContent: 'center' }}>
-                <span className="chip purple">💱 {nation.curName} ({nation.sym})</span>
-              </div>
-            )}
-            {!LEAN && <RadarToggle />}
-            {radarOn && (
-              <div className="card-light small col" style={{ background: 'linear-gradient(135deg,#0f766e,#1e3a8a)', color: '#fff' }}>
-                <div className="row"><div className="bold grow">📡 Radar do Lume · cotações reais de {real.label}</div><button className="btn xs light" onClick={() => setSettings({ radarOn: false })}>Desativar</button></div>
-                <div className="tiny" style={{ opacity: 0.9 }}>ℹ️ Só informativo: mostra onde as ações parecem mais interessantes hoje. Não é recomendação.</div>
-                {track === 'nacional' && (
-                  <>
-                    <div className="tiny bold">🏠 No seu mercado local (foco da sua modalidade):</div>
-                    {radarLocal(real, 3).map((sg) => (
-                      <div key={sg.id} className="tiny">{SIGNAL_LABEL[sg.level].icon} <b>{ASSET_MAP[sg.id].name}</b>: {sg.reasons.join('; ') || 'condições equilibradas'}</div>
-                    ))}
-                    <div className="tiny bold">🌍 No mundo:</div>
-                  </>
-                )}
-                {radar.slice(0, 3).map((p, i) => {
-                  const a = ASSET_MAP[p.best.id];
-                  return (
-                    <button key={p.city.id} className="list-item" style={{ color: '#0f172a' }} onClick={() => setSel(p.city.id)}>
-                      <b>{i + 1}º</b>
-                      <div className="grow" style={{ minWidth: 0 }}>
-                        <div className="bold small">{p.city.name} · {a.market === 'BR' ? originalName(a.id) : a.name} ({a.ticker})</div>
-                        <div className="tiny muted">{p.best.reasons.join('; ') || 'condições equilibradas'}</div>
-                      </div>
-                      <span className="chip green">{SIGNAL_LABEL[p.best.level].icon} {SIGNAL_LABEL[p.best.level].text}</span>
-                    </button>
-                  );
-                })}
-                <div className="tiny" style={{ opacity: 0.85 }}>Sinais simples sobre dados fictícios, só para treinar o olhar — não é recomendação.</div>
-              </div>
-            )}
-            <div className="card-light small">
-              <div className="bold">⚖️ Ganho × gasto em {nation.short}</div>
-              <div className="row wrap" style={{ gap: 6, margin: '4px 0' }}>
-                <span className="chip green">💼 Renda ×{eco.inc.toFixed(1)}</span>
-                <span className="chip yellow">🛒 Custo de vida ×{eco.cost.toFixed(1)}</span>
-                <span className={`chip ${ratio >= 1.2 ? 'green' : ratio >= 0.95 ? 'blue' : 'red'}`}>Sobra ×{ratio.toFixed(2)}</span>
-              </div>
-              {!LEAN && <div className="tiny muted">Comparado com Brasil (1.0). {ratio >= 1.2 ? 'A moeda é forte e tudo custa mais, mas a renda cresce mais que o custo: sobra mais dinheiro. Por isso muita gente vai para lá.' : ratio >= 0.95 ? 'Renda e custo andam juntos: sobra quase o mesmo.' : 'Tudo é mais barato, mas a renda é menor: sobra menos para investir.'} Sua empresa aqui vende e gasta nesse nível de preços.</div>}
-            </div>
-            {ex && (
-              <div className="card-light small">
-                <div className="bold">📈 {ex.name} ({ex.code})</div>
-                {!LEAN && <>{ex.kind}. {ex.desc}</>}
-              </div>
-            )}
-            {!LEAN && sel === 'porto-solar' && (
-              <div className="card-light small col" style={{ borderLeft: '5px solid #16a34a' }}>
-                <div className="bold">📈 São Paulo hoje — ações da bolsa de São Paulo com cotação real</div>
-                {rq ? (
-                  (() => {
-                    const rows = Object.keys(REAL_MIRROR).filter((id) => rq[id]).sort((a, b) => rq[b].pct - rq[a].pct);
-                    const best = rows[0];
-                    return (
-                      <>
-                        {rows.map((id) => (
-                          <div key={id} className="row" style={{ gap: 6 }}>
-                            <span className="grow"><b>{originalName(id)}</b> <span className="chip blue">{ASSET_MAP[id].ticker}</span></span>
-                            <span className="bold" style={{ color: rq[id].pct >= 0 ? '#16a34a' : '#dc2626' }}>{rq[id].pct >= 0 ? '▲' : '▼'} {Math.abs(rq[id].pct).toFixed(2).replace('.', ',')}%</span>
-                          </div>
-                        ))}
-                        <div className="tiny muted">{rq[best].pct >= 0 ? `Destaque positivo de hoje: ${originalName(best)}.` : 'Nenhuma está no positivo hoje; a menos pior é ' + originalName(best) + '.'} São empresas que existem de verdade, com outro nome aqui: a variação é a real do dia (fixada na primeira consulta de hoje).</div>
-                      </>
-                    );
-                  })()
-                ) : (
-                  <div className="tiny muted">{rqTried ? 'Não consegui buscar a cotação real agora (sem conexão com a fonte pública). Usando a cotação simulada do dia.' : 'Buscando a cotação real do dia…'}</div>
-                )}
-              </div>
-            )}
-            {!LEAN && (
-            <div className="card-light small col">
-              <div className="bold">🪙 Mercado de Cotas de {city.name}</div>
-              {cityCotas.length === 0 && <span className="muted">Nenhuma empresa listada.</span>}
-              {cityCotas.map((l) => {
-                const blocked = false;
-                return (
-                  <div key={l.id} className="row wrap" style={{ gap: 6 }}>
-                    <div className="grow">
-                      <b>{l.name}</b>
-                      <div className="tiny muted">{l.segment} · {l.available} cotas à venda · {l.currency ? fxMoney(l.price, l.currency) : money(l.price)} cada</div>
-                    </div>
-                    <button className="btn xs yellow" disabled={blocked} title={blocked ? 'Disponível na modalidade Internacional' : undefined} onClick={() => useUI.getState().openPhone(l.currency ? 'cotasint' : 'cotas')}>
-                      {blocked ? '🔒 Internacional' : 'Ver cotas'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-            )}
-            <div className="card-light small col">
-              <div className="bold">🏢 Empresas para investir <span className="tiny muted">· cotações reais de {real.label}</span></div>
-              {ids.length === 0 && <span className="muted">Sem empresas listadas.</span>}
-              {ids.map((id) => {
-                const a = ASSET_MAP[id];
-                if (!a) return null;
-                const p = real.prices[id] ?? a.basePrice;
-                const ch = p / (real.open[id] ?? p) - 1;
-                const blocked = false;
-                const sig = radarOn ? assetSignal(real, id) : null;
-                return (
-                  <div key={id} className="row wrap" style={{ gap: 6 }}>
-                    <div className="grow">
-                      <b>{a.market === 'BR' ? originalName(id) : a.name}</b> <span className="chip blue">{a.ticker}</span>{sig && <span className="chip" style={{ marginLeft: 4, color: SIGNAL_LABEL[sig.level].color }}>{SIGNAL_LABEL[sig.level].icon} {SIGNAL_LABEL[sig.level].text}</span>}
-                      <div className="tiny muted">
-                        {a.sector}{EXCHANGE_OF[id] ? ` · ${EXCHANGE_OF[id]}` : ''} · {a.currency === 'BRL' ? money(p) : fxMoney(p, a.currency)}{' '}
-                        <span style={{ color: ch >= 0 ? '#16a34a' : '#dc2626' }}>{ch >= 0 ? '▲' : '▼'}{Math.abs(ch * 100).toFixed(2)}%</span>
-                      </div>
-                    </div>
-                    <button
-                      className="btn xs yellow"
-                      disabled={blocked}
-                      title={blocked ? 'Disponível na modalidade Internacional' : undefined}
-                      onClick={() => useUI.getState().openPhone(a.market === 'BR' ? 'bolsa' : 'bolsaint', { asset: id })}
-                    >
-                      {blocked ? '🔒 Internacional' : 'Ver e investir'}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-            {!LEAN && (
-            <div className="row" style={{ alignItems: 'flex-end' }}>
-              <LumeSVG size={56} talking />
-              <div className="speech left small" style={{ flex: 1 }}>
-                {hubCountry
-                  ? <>Em {city.name}, o perfil dos investidores é <b>{hubCountry.profile}</b>. Lembre: nenhum lugar é sempre melhor — compare riscos e objetivos!</>
-                  : <>Empresas de países diferentes pagam em moedas diferentes: o <b>câmbio</b> entra na conta do seu ganho. Compare antes de investir!</>}
-              </div>
-            </div>
-            )}
-            {!LEAN && !started && <div className="notice dark small">🏠 A nação da primeira cidade que você escolher vira o seu <b>país de casa</b>: o modo Nacional usa a moeda e a economia dela.</div>}
           </div>
         </div>
       </div>
