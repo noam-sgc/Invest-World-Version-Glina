@@ -58,7 +58,11 @@ function Cast({ who, talking }: { who: Who; talking: boolean }) {
  * Aula interativa narrada pela Lina e pelo Lume: ilustração animada do assunto, falas em balões
  * (cada um com a sua voz), cartões para tocar, perguntas no meio da aula e resumo no fim.
  */
+/** Aulas que já usam o formato de videoaula (Lina e Lume dentro do vídeo). */
+export const VIDEO_LESSONS = new Set(['a20']);
+
 export default function InteractiveLesson({ lessonId, topicIds, onClose }: { lessonId?: string; topicIds?: string[]; onClose: () => void }) {
+  const videoMode = !!lessonId && VIDEO_LESSONS.has(lessonId);
   const lesson = lessonId ? LESSON_MAP[lessonId] : undefined;
   const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean), [lessonId, topicIds?.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps = useMemo(() => buildSteps(topics, lessonId), [topics, lessonId]);
@@ -179,6 +183,12 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
 
   const quizAnswer = answers[step.topic];
   const answered = step.kind === 'quiz' && quizAnswer !== undefined;
+  const speaker: Who = step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who;
+  const subText = step.kind === 'quiz' && answered
+    ? quizAnswer === topic.question.answer
+      ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
+      : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
+    : <span>{step.text}</span>;
   const canNext = step.kind === 'quiz' ? answered : step.kind === 'reveal' ? revealed.length >= (step.items?.length ?? 0) : true;
 
   return (
@@ -196,6 +206,76 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
       </div>
       <div className="progress" aria-hidden="true"><div style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
 
+      {videoMode ? (
+        <>
+          <div className="il-video" key={i}>
+            <div className="ilv-studio" aria-hidden="true" />
+            <div className="ilv-board"><LessonArt k={step.art} caption={false} /></div>
+            <div className="ilv-chip">{step.label} · {topic.icon} {step.kind === 'lenses' ? module?.title : topic.title}</div>
+            <div className={`ilv-lina ${speaker === 'lina' ? 'on' : ''}`}><LinaVideo clip="aula" alt="Lina" /></div>
+            <div className={`ilv-lume ${speaker === 'lume' ? 'on' : ''}`}><LumeSVG size={140} talking={speaker === 'lume' && talking} /></div>
+            <div className={`ilv-sub ${speaker}`} role="status" aria-live="polite">
+              <b>{speaker === 'lina' ? 'Lina' : 'Lume'}</b>
+              {subText}
+            </div>
+          </div>
+          <div className={`ilv-sub-out ${speaker}`} aria-hidden="true"><b>{speaker === 'lina' ? 'Lina' : 'Lume'}</b>{subText}</div>
+          <div className="ilv-inter">
+          {step.kind === 'reveal' && (
+            <div className="il-cards">
+              {step.items!.map((it, k) => {
+                const open = revealed.includes(k);
+                return (
+                  <button key={k} className={`il-card ${open ? 'open' : ''}`} disabled={open} style={{ animationDelay: `${k * 0.08}s` }}
+                    onClick={() => {
+                      const r = [...revealed, k];
+                      setRevealed(r);
+                      say(plain(it), k % 2 ? 'lina' : 'lume');
+                      if (r.length >= step.items!.length && playing) setTimeout(() => { if (alive.current) whenSpeechDone(next, 8000); }, 900);
+                    }}>
+                    <span className="il-card-n">{k + 1}</span>
+                    {open ? <span className="il-card-txt">{it}</span> : <span className="il-card-q">?</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {step.kind === 'quiz' && (
+            <div className="il-quiz">
+              {topic.question.options.map((o, k) => (
+                <button key={k}
+                  className={`quiz-opt ${answered ? (k === topic.question.answer ? 'right' : k === quizAnswer ? 'wrong' : '') : ''}`}
+                  disabled={answered}
+                  onClick={() => {
+                    setAnswers((a) => ({ ...a, [step.topic]: k }));
+                    const ok = k === topic.question.answer;
+                    say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
+                  }}>
+                  {String.fromCharCode(65 + k)}) {o}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {step.kind === 'lenses' && module && (
+            <div className="il-lenses">
+              {LENSES.map((l, k) => {
+                const open = lensOpen.includes(l.key);
+                return (
+                  <button key={l.key} className={`il-lens ${open ? 'open' : ''}`} style={{ ['--c' as string]: l.color }}
+                    onClick={() => { if (!open) setLensOpen([...lensOpen, l.key]); say(`${l.label}. ${module.lenses[l.key]}`, k % 2 ? 'lina' : 'lume'); }}>
+                    <span className="il-lens-ico">{l.icon}</span>
+                    <b>{l.label}</b>
+                    {open && <span className="small">{module.lenses[l.key]}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          </div>
+        </>
+      ) : (
       <div className="il-stage" key={i}>
         <div className="il-left">
           <div className="il-label">{step.label}</div>
@@ -267,6 +347,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
           )}
         </div>
       </div>
+      )}
 
       <div className="il-controls">
         <button className="btn ghost" disabled={i === 0} onClick={prev} aria-label="Voltar um passo">⏮ Voltar</button>

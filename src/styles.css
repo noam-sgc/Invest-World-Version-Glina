@@ -1370,3 +1370,38 @@ html[data-device="phone"] .cg-lina .lina-video{height:200px}
 .il-who.lina .lina-video{height:170px}
 .il-done .il-who.lina .lina-video{height:150px}
 @media (max-width:760px){.il-who.lina .lina-video{height:112px}}
+
+/* ---------- Videoaula: Lina e Lume dentro do vídeo ---------- */
+.il-video{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;container-type:inline-size;box-shadow:0 12px 28px rgba(0,0,0,.4);border:3px solid #1e3a8a;animation:rise .3s}
+.ilv-studio{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#3b5bdb 0%,#1e3a8a 45%,#0b1a4a 100%)}
+.ilv-studio::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(180deg,#312e81,#1e1b4b);border-top:3px solid rgba(255,255,255,.15)}
+.ilv-board{position:absolute;left:23%;width:54%;top:9%;height:62%;border-radius:2cqw;background:#0f172a;border:1cqw solid #92400e;box-shadow:0 1.2cqw 2.4cqw rgba(0,0,0,.45),inset 0 0 0 .3cqw #fbbf24;overflow:hidden;display:flex}
+.ilv-board .lesson-art{height:100%;width:100%}
+.ilv-board .lesson-art svg{width:100%;height:100%;max-width:none;border-radius:0;box-shadow:none}
+.ilv-chip{position:absolute;left:2cqw;top:2cqw;max-width:60%;padding:.6cqw 1.4cqw;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font-weight:800;font-size:clamp(10px,1.45cqw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ilv-lina{position:absolute;left:1%;bottom:0;height:80%;display:flex;align-items:flex-end;transition:filter .3s,transform .3s;transform-origin:50% 100%}
+.ilv-lina .lina-video,.ilv-lina .lina-face{height:100%}
+.ilv-lina .lina-face img{height:100%;width:auto}
+.ilv-lume{position:absolute;right:2.5%;bottom:5%;width:19%;transition:filter .3s,transform .3s;transform-origin:50% 100%}
+.ilv-lume svg{width:100%;height:auto;filter:drop-shadow(0 1cqw 1.4cqw rgba(0,0,0,.4))}
+.ilv-lina:not(.on),.ilv-lume:not(.on){filter:brightness(.72) saturate(.8);transform:scale(.94)}
+.ilv-sub{position:absolute;left:22%;right:22%;bottom:3%;padding:1cqw 1.6cqw;border-radius:1.4cqw;background:rgba(2,6,23,.78);color:#fff;font-size:clamp(11px,1.9cqw,22px);line-height:1.35;text-align:center;font-weight:600;max-height:30%;overflow:auto}
+.ilv-sub b{display:block;font-size:.72em;letter-spacing:.06em;text-transform:uppercase}
+.ilv-sub.lina b{color:#f9a8d4}.ilv-sub.lume b{color:#93c5fd}
+.ilv-inter:empty{display:none}
+.ilv-inter{display:flex;flex-direction:column;gap:8px}
+.ilv-sub-out{display:none}
+@media (max-width:640px){
+  .il-video{aspect-ratio:4/3}
+  .ilv-sub{display:none}
+  .ilv-sub-out{display:block;padding:10px 12px;border-radius:14px;background:#fff;color:#1e293b;font-size:15px;line-height:1.4;font-weight:600}
+  .ilv-sub-out b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .ilv-sub-out.lina{background:#ffe4ef}.ilv-sub-out.lina b{color:#be185d}
+  .ilv-sub-out.lume{background:#e0f2fe}.ilv-sub-out.lume b{color:#1d4ed8}
+  .ilv-board{left:33%;width:63%;top:15%;height:56%}
+  .ilv-lina{height:86%;left:0}
+  .ilv-lume{right:2%;bottom:3%;width:20%}
+  .ilv-chip{font-size:11px;max-width:92%}
+}
+
+body:has(.il-root) .lina-fab,body:has(.il-root) .lume-fab,body:has(.il-root) .lume-hint-chips{display:none}
