@@ -19,6 +19,7 @@ import { centralGraph, createCitizens } from './npcs';
 import { buildColonial, cobbleTexture, yellowArch } from './colonial';
 import { buildManhattan } from './manhattan';
 import { buildCentralPark } from './centralpark';
+import { buildCitySquare } from './plazas';
 import { mexicanLook } from '../art/look';
 
 const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7, manhattan: 2 };
@@ -152,6 +153,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     sceneRef.current = scene;
     const colonial = theme.style === 'colonial';
     const manhattan = theme.style === 'manhattan';
+    const square = !colonial && !manhattan && theme.square ? theme.square : null; // praça da cidade real
     const ownCity = colonial || manhattan; // cidades com bairro próprio (sem monotrilho nem carros voadores)
     scene.background = new THREE.Color(theme.skyBottom);
     scene.fog = new THREE.Fog(theme.fog, 110, 260);
@@ -262,7 +264,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     coinRing.position.y = 4.4;
     scene.add(coinRing);
     // Nova York: no lugar da praça fica o Central Park (lago, anjo, árvores e muro de pedra)
-    if (manhattan) [basin, water, rim, pillar, top, spout, coinStatue, coinRing, ...jets].forEach((o) => (o.visible = false));
+    if (manhattan || square) [basin, water, rim, pillar, top, spout, coinStatue, coinRing, ...jets].forEach((o) => (o.visible = false));
 
     // prédios
     const colliders: Collider[] = [];
@@ -409,7 +411,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       l.position.set(Math.sin(a) * 12.8, 0, Math.cos(a) * 12.8);
       scene.add(l);
     }
-    for (let i = 0; i < (manhattan ? 0 : 6); i++) {
+    for (let i = 0; i < (manhattan || square ? 0 : 6); i++) {
       const a = (i / 6) * Math.PI * 2 + 0.5;
       const b = makeBench();
       b.position.set(Math.sin(a) * 7.5, 0, Math.cos(a) * 7.5);
@@ -431,7 +433,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         scene.add(f);
       }
     }
-    for (let i = 0; i < (manhattan ? 0 : 24); i++) {
+    for (let i = 0; i < (manhattan || square ? 0 : 24); i++) {
       const a = (i / 24) * Math.PI * 2;
       const bush = sph(0.62, new THREE.MeshStandardMaterial({ color: i % 2 ? '#16a34a' : '#22c55e', roughness: 0.85 }), 16);
       bush.scale.set(1.2, 0.8, 1);
@@ -440,6 +442,13 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       scene.add(bush);
     }
 
+    const sq = square ? buildCitySquare(square, scene, animators, quality === 'low') : null;
+    if (sq) {
+      sq.colliders.forEach((c) => colliders.push(c));
+      const pm = plaza.material as THREE.MeshStandardMaterial;
+      pm.map = sq.lawn;
+      pm.needsUpdate = true;
+    }
     if (manhattan) {
       const park = buildCentralPark(scene, animators, quality === 'low');
       park.colliders.forEach((c) => colliders.push(c));

@@ -179,7 +179,18 @@ const NY_THEME = (base: CityTheme): CityTheme => ({
 });
 
 /** visual 3D da cidade: o do país-base, com pequenas variações para cada cidade parecer diferente */
+/** Praça central de cada cidade, inspirada na cidade real (Nova York e Cidade do México têm bairro próprio). */
+const CITY_SQUARE: Record<string, string> = {
+  'capital-valor': 'paris', fiordelux: 'london', 'neo-zefiro': 'tokyo', xangal: 'shanghai', 'porto-prata': 'buenosaires',
+  nilopolis: 'cairo', 'porto-solar': 'saopaulo', andelino: 'santiago', ferroburgo: 'frankfurt', torontal: 'toronto',
+  'baia-azul': 'sydney', mombaia: 'mumbai', ferrovale: 'joburg', lagosul: 'lagos', suvana: 'suva', ventoria: 'wellington',
+};
+
 export function cityTheme(city: AtlasCity): CityTheme {
+  return { ...cityThemeBase(city), square: CITY_SQUARE[city.id] };
+}
+
+function cityThemeBase(city: AtlasCity): CityTheme {
   const base = COUNTRY_MAP[NATIONS[city.country].theme].theme;
   if (city.id === 'nova-silicio') return { ...NY_THEME(base), exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange };
   if (city.id === 'cidade-solmaya') return { ...MEXICO_THEME(base), exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange };

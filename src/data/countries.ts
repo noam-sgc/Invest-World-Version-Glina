@@ -25,6 +25,7 @@ export interface CityTheme {
   style: ArchStyle; // arquitetura dos prédios
   exchange: string; // nome da bolsa local
   ticker: string; // letreiro de cotações da bolsa
+  square?: string; // praça central inspirada na cidade real (ver world/plazas.ts)
 }
 
 export interface Country {
