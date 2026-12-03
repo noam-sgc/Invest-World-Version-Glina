@@ -8,6 +8,7 @@ import { FuturisticCity, Logo } from '../components/TitleArt';
 import SavesModal from '../components/SavesModal';
 import { useSaves } from '../store/saves';
 import LinaVideo from '../components/LinaVideo';
+import { LumeSVG } from '../components/Characters';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
@@ -43,6 +44,10 @@ export default function TitleScreen() {
           <div className="hero-lina">
             <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
           </div>
+          {/* no celular o Lume fica ao lado da Lina (o Lume flutuante some nessa largura) */}
+          <button className="hero-lume-m" onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
+            <LumeSVG size={96} talking={false} />
+          </button>
         </div>
         <nav className="title-menu" aria-label="Menu principal">
           {(started || slotCount > 0) && (
