@@ -91,22 +91,36 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
   const C = 100;
   return (
     <Modal title="🗺️ Mapa da cidade" onClose={onClose} wide>
-      <svg viewBox="0 0 200 200" className="map-svg" role="img" aria-label="Mapa">
-        <circle cx={C} cy={C} r={95} fill="#86efac" />
-        <circle cx={C} cy={C} r={18 * S * 0.62} fill="none" stroke="#64748b" strokeWidth={4 * S * 0.62} />
-        <circle cx={C} cy={C} r={10 * S * 0.62} fill="#e7d7b8" />
+      <svg viewBox="0 0 200 200" className="map-svg map-click" role="group" aria-label="Mapa clicável da cidade">
+        <defs>
+          <radialGradient id="mapg" cx="50%" cy="50%" r="50%"><stop offset="0%" stopColor="#bbf7d0" /><stop offset="100%" stopColor="#4ade80" /></radialGradient>
+        </defs>
+        <circle cx={C} cy={C} r={97} fill="url(#mapg)" />
+        <circle cx={C} cy={C} r={16 * S * 0.62} fill="none" stroke="#94a3b8" strokeWidth={4 * S * 0.62} />
+        <circle cx={C} cy={C} r={10 * S * 0.62} fill="#efe4cc" />
         <circle cx={C} cy={C} r={3 * S * 0.62} fill="#38bdf8" />
+        {RING_ORDER.map((id) => {
+          const [x, z] = doorPosition(id);
+          const px = C + x * S * 0.62 * 1.15;
+          const pz = C + z * S * 0.62 * 1.15;
+          return <line key={id} x1={C + (px - C) * 0.42} y1={C + (pz - C) * 0.42} x2={px} y2={pz} stroke="#e7d7b8" strokeWidth={5} strokeLinecap="round" />;
+        })}
         {RING_ORDER.map((id) => {
           const [x, z] = doorPosition(id);
           const env = ENV_MAP[id];
           const px = C + x * S * 0.62 * 1.15;
           const pz = C + z * S * 0.62 * 1.15;
           const ok = unlocked(id);
+          const name = env.name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+—.*$/, '').trim();
+          const dy = pz > C + 40 ? 24 : -19;
+          const w = Math.min(96, name.length * 3.3 + 8);
           return (
-            <g key={id} style={{ cursor: ok ? 'pointer' : 'not-allowed' }} onClick={() => ok && onGo(id)}>
-              <circle cx={px} cy={pz} r={11} fill={ok ? env.color : '#94a3b8'} stroke="#fff" strokeWidth={2} />
-              <text x={px} y={pz + 4} textAnchor="middle" fontSize={11}>{ok ? env.icon : '🔒'}</text>
-              <text x={px} y={pz + 21} textAnchor="middle" fontSize={6.5} fontWeight={800} fill="#0f172a">{env.name}</text>
+            <g key={id} className="map-spot" style={{ cursor: 'pointer' }} onClick={() => onGo(id)} role="button" tabIndex={0} aria-label={`Ir até ${name}`} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onGo(id); }}>
+              <circle cx={px} cy={pz} r={13} fill={env.color} stroke="#fff" strokeWidth={2.5} />
+              <text x={px} y={pz + 4.5} textAnchor="middle" fontSize={13}>{env.icon}</text>
+              {!ok && <text x={px + 10} y={pz - 7} textAnchor="middle" fontSize={8}>🔒</text>}
+              <rect x={px - w / 2} y={pz + dy - 7} width={w} height={10} rx={5} fill="#ffffff" stroke={env.color} strokeWidth={1} />
+              <text x={px} y={pz + dy} textAnchor="middle" fontSize={5.6} fontWeight={800} fill="#0f172a">{name}</text>
             </g>
           );
         })}
@@ -114,7 +128,7 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
           <circle key={p.id} cx={C + p.x * S * 0.62 * 1.15} cy={C + p.z * S * 0.62 * 1.15} r={3} fill="#a855f7" stroke="#fff" />
         ))}
       </svg>
-      <p className="small muted mt">Toque em um prédio para caminhar até ele. 🔒 = liberado em níveis mais altos (na jornada curta, tudo fica liberado).</p>
+      <p className="small muted mt">👆 Toque em um lugar do mapa para caminhar até ele. 🔒 = para entrar, complete os passos anteriores.</p>
       <div className="env-cards">
         {RING_ORDER.map((id) => {
           const env = ENV_MAP[id];
@@ -124,8 +138,8 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
               <div className="env-card-title">{env.name}</div>
               <div className="env-card-sub">{env.subtitle}</div>
               <div className="env-card-art" style={ENV_ART[id] ? { backgroundImage: `url(${ENV_ART[id]!.card})` } : undefined}>{!ENV_ART[id] && env.icon}</div>
-              <button className="btn yellow sm" disabled={!ok} onClick={() => onGo(id)}>
-                {ok ? 'Ir' : `🔒 Nv ${env.unlockLevel}`}
+              <button className="btn yellow sm" onClick={() => onGo(id)}>
+                {ok ? 'Ir' : '🔒 Ir até lá'}
               </button>
             </div>
           );

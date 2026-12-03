@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { yellowArch } from './colonial';
 import { cylM, facade, glass, holoSign, makeBuilding, mat, metal, neon, rbox, sph } from './builders';
 
 /**
  * Estilos de arquitetura por país. Cada cidade troca materiais (pedra, concreto, vidro, madeira),
  * ganha detalhes próprios nos telhados e na entrada e um portal diferente para a Cidade do Dinheiro.
  */
-export type ArchStyle = 'tropical' | 'neon' | 'classico' | 'industrial' | 'praia' | 'zen';
+export type ArchStyle = 'tropical' | 'neon' | 'classico' | 'industrial' | 'praia' | 'zen' | 'colonial';
 
 interface Palette {
   facade: string[] | null; // null = mantém as cores originais
@@ -19,6 +20,7 @@ const PALETTES: Record<ArchStyle, Palette> = {
   industrial: { facade: ['#cbd5e1', '#a8a29e', '#b45309', '#94a3b8'], glass: ['#94a3b8', '#64748b', '#7dd3fc'] },
   praia: { facade: ['#ffffff', '#fefce8', '#f0fdfa'], glass: ['#5eead4', '#67e8f9', '#99f6e4'] },
   zen: { facade: ['#f5f5f4', '#e7e5e4', '#44403c'], glass: ['#e2e8f0', '#fda4af', '#c7d2fe'] },
+  colonial: { facade: ['#f6c445', '#f08a24', '#2f6fd6', '#d6402f', '#e8578f', '#1fa39a'], glass: ['#1f3550', '#28466b'] },
 };
 
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -76,6 +78,21 @@ export function styleBuilding(group: THREE.Group, id: string, style: ArchStyle, 
   const roof = !ROOF_SKIP.has(id);
 
   switch (style) {
+    case 'colonial': {
+      // telhado de telhas de barro, cornija branca e vasos de flores na entrada
+      if (roof) {
+        add(rbox(sz.x * 1.04, 0.3, sz.z * 1.04, facade('#fbf3e4'), 0.06), c.x, top, c.z);
+        const tile = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.75, 1.6, 4), mat('#b5452a', { roughness: 0.9 }));
+        tile.rotation.y = Math.PI / 4;
+        tile.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
+        add(tile, c.x, top + 0.95, c.z);
+      }
+      for (const x of [-2.4, 2.4]) {
+        add(cylM(0.35, 0.28, 0.6, mat('#c2410c'), 12), x, 0.3, 1.2);
+        add(sph(0.42, mat(x < 0 ? '#e11d48' : '#facc15', { roughness: 0.9 }), 10), x, 0.85, 1.2);
+      }
+      break;
+    }
     case 'tropical': {
       // telhado verde com painéis solares e pérgola de madeira na entrada
       if (roof) {
@@ -230,6 +247,14 @@ export function makeGate(style: ArchStyle, color: string): { group: THREE.Group;
   let signY = 8.6;
   let signBg = '#dc2626';
   switch (style) {
+    case 'colonial': {
+      const arch = yellowArch();
+      arch.scale.setScalar(0.8);
+      add(arch);
+      signY = 6.6;
+      signBg = '#c2410c';
+      break;
+    }
     case 'neon': {
       // portal circular de luz
       for (const x of [-4.2, 4.2]) add(rbox(1.2, 7, 1.2, mat('#1e1b4b', { metalness: 0.6, roughness: 0.3 }), 0.3), x, 3.5, 0);
@@ -355,6 +380,9 @@ export function decorateSkyline(tower: THREE.Group, style: ArchStyle, rnd: () =>
       add(ring, top + 1.5);
       break;
     }
+    case 'colonial':
+      add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.9, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#e7a83b')), top);
+      break;
     case 'tropical':
       add(sph(r * 0.8, mat('#22c55e', { roughness: 0.9 }), 12), top + 0.1);
       break;

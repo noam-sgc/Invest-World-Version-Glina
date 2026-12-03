@@ -142,9 +142,28 @@ export const currentNation = (s: { country: CountryId; city?: string }): Nation 
 export const homeNationOf = (s: { country: CountryId; homeNation?: string; homeCountry?: CountryId }): Nation =>
   NATIONS[s.homeNation ?? ''] ?? (s.homeCountry ? nationOfCity(hubCity(s.homeCountry)) : NATIONS['Brasil']);
 
+/** Cidade do México: cidade colonial colorida, céu azul, ruas de pedra, palmeiras e montanhas. */
+const MEXICO_THEME = (base: CityTheme): CityTheme => ({
+  ...base,
+  skyTop: '#1d6fe0',
+  skyBottom: '#cfe6ff',
+  fog: '#d9e9f7',
+  ground: '#c9b48c',
+  sun: '#fff4dc',
+  sunIntensity: 2.4,
+  exposure: 1.05,
+  night: false,
+  trees: 'palm',
+  plaza: '#d9c3a0',
+  style: 'colonial',
+  towerCount: 0,
+  towerHeight: 0.4,
+});
+
 /** visual 3D da cidade: o do país-base, com pequenas variações para cada cidade parecer diferente */
 export function cityTheme(city: AtlasCity): CityTheme {
   const base = COUNTRY_MAP[NATIONS[city.country].theme].theme;
+  if (city.id === 'cidade-solmaya') return { ...MEXICO_THEME(base), exchange: WORLD_EXCHANGES[city.exch]?.name ?? base.exchange };
   if (city.hub) return base;
   const h = hashStr(city.id);
   const rot = h % base.towerTints.length;

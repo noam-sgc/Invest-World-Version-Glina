@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CITIZENS, type Citizen } from '../data/citizens';
+import type { Look } from '../art/look';
 import { animateCharacter, makeCharacter, makeLabel, type CharacterRig } from './builders';
 
 /**
@@ -29,7 +30,7 @@ interface Npc {
 
 const SPEED = 2.4;
 
-export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1) {
+export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookFor?: (i: number) => Look) {
   const adj: number[][] = g.nodes.map(() => []);
   g.edges.forEach(([a, b]) => {
     adj[a].push(b);
@@ -59,7 +60,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1) {
   };
 
   const npcs: Npc[] = CITIZENS.map((c, i) => {
-    const rig = makeCharacter(c.avatar, 3.0);
+    const rig = makeCharacter(lookFor ? { ...c.avatar, look: lookFor(i) } : c.avatar, 3.0);
     const start = g.stops[(i * 7) % g.stops.length];
     const pos = g.nodes[start].clone();
     rig.group.position.set(pos.x, 0, pos.y);

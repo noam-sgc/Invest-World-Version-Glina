@@ -31,11 +31,13 @@ export default function MissionLume({ onGo, resetKey }: { onGo: () => void; rese
   const [hidden, setHidden] = useState(false);
   useEffect(() => setHidden(false), [resetKey, j.step]);
   const first = j.step === 0;
-  const linaSays = first ? 'Oi! Eu sou a Lina e vou junto com o Lume. Se tiver dúvida, pergunte!' : LINA_TIPS[step.id] ?? 'Vamos com calma, um passo de cada vez!';
+  // logo depois do desafio relâmpago, na hora de começar o jogo
+  const afterTest = step.id === 'cota';
+  const linaSays = afterTest ? 'Vamos começar?' : first ? 'Oi! Eu sou a Lina e vou junto com o Lume. Se tiver dúvida, pergunte!' : LINA_TIPS[step.id] ?? 'Vamos com calma, um passo de cada vez!';
   useEffect(() => {
     if (useGame.getState().settings.lumeSpeaks === false) return;
     let cancel = () => {};
-    const t = setTimeout(() => { cancel = whenSpeechDone(() => { speak(linaSays, true, 'hint', { character: 'lina' }); }, 12000); }, 3500);
+    const t = setTimeout(() => { cancel = whenSpeechDone(() => { speak(linaSays, true, 'hint', { character: 'lina' }); if (afterTest) speak('Vamos juntos!', true, 'main', { character: 'lume' }); }, 12000); }, 3500);
     return () => { clearTimeout(t); cancel(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [j.step]);
@@ -60,7 +62,7 @@ export default function MissionLume({ onGo, resetKey }: { onGo: () => void; rese
             <>Último passo! Vamos fazer o <b>desafio final</b> para ver o quanto você aprendeu?</>
           ) : (
             <>
-              <b>Próximo: {step.title}.</b> {step.place ? <>Vou te levar até <b>{where}</b>.</> : <>É rapidinho: vamos fazer aqui mesmo.</>}
+              {afterTest && <><b>Vamos juntos!</b> </>}<b>Próximo: {step.title}.</b> {step.place ? <>Vou te levar até <b>{where}</b>.</> : <>É rapidinho: vamos fazer aqui mesmo.</>}
             </>
           )}
         </div>

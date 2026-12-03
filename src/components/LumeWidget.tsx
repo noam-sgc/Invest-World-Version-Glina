@@ -17,7 +17,7 @@ import type { AppId, EnvId } from '../types';
 import { useNet } from '../net/multiplayer';
 import { questStep } from '../journey/quest';
 import { INTERIORS } from '../interiors/data';
-import LinaImg from './LinaImg';
+import LinaVideo from './LinaVideo';
 
 export const memory: LumeMemory = {};
 
@@ -224,12 +224,12 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
         <>
         {LEAN && variant !== 'title' && (
           <button className="lina-fab" onClick={() => useUI.getState().setLume(true, null)} aria-label="Lina, sua guia (abre o chat)">
-            <LinaImg src="/lina/lina2.png" />
+            <LinaVideo clip="inteira" alt="Lina" />
           </button>
         )}
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''} ${LEAN && variant !== 'title' ? 'with-lina' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
           <div className="bob">
-            <LumeSVG size={108} talking={!!hint && !LEAN} />
+            <LumeSVG size={118} talking={!!hint && !LEAN} />
           </div>
           {hint && !LEAN && <div className="speech bubble">{hint}</div>}
         </button>

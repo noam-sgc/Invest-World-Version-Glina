@@ -23,9 +23,9 @@ export interface Look {
   shoesColor: string;
   glasses: 'nenhum' | 'redondo' | 'quadrado' | 'gatinho';
   glassesColor: string;
-  hat: 'nenhum' | 'bone' | 'gorro' | 'tiara' | 'fone';
+  hat: 'nenhum' | 'bone' | 'gorro' | 'tiara' | 'fone' | 'sombrero' | 'flor';
   hatColor: string;
-  acc: 'nenhum' | 'mochila' | 'colar' | 'relogio' | 'brincos';
+  acc: 'nenhum' | 'mochila' | 'colar' | 'relogio' | 'brincos' | 'sarape' | 'bordado';
   pose: 'relaxado' | 'joinha' | 'cruzados' | 'aceno';
 }
 
@@ -64,7 +64,7 @@ export const LOOK_PARTS: { group: string; items: Opt<keyof Look>[] }[] = [
           { v: 'careca', label: 'Careca' },
         ],
       },
-      { key: 'hat', label: 'Na cabeça', options: [{ v: 'nenhum', label: 'Nada' }, { v: 'bone', label: 'Boné' }, { v: 'gorro', label: 'Gorro' }, { v: 'tiara', label: 'Tiara' }, { v: 'fone', label: 'Fone' }] },
+      { key: 'hat', label: 'Na cabeça', options: [{ v: 'nenhum', label: 'Nada' }, { v: 'bone', label: 'Boné' }, { v: 'gorro', label: 'Gorro' }, { v: 'tiara', label: 'Tiara' }, { v: 'fone', label: 'Fone' }, { v: 'sombrero', label: 'Sombrero' }, { v: 'flor', label: 'Flores' }] },
       { key: 'glasses', label: 'Óculos', options: [{ v: 'nenhum', label: 'Sem óculos' }, { v: 'redondo', label: 'Redondo' }, { v: 'quadrado', label: 'Quadrado' }, { v: 'gatinho', label: 'Gatinho' }] },
     ] as Opt<keyof Look>[],
   },
@@ -74,7 +74,7 @@ export const LOOK_PARTS: { group: string; items: Opt<keyof Look>[] }[] = [
       { key: 'top', label: 'Parte de cima', options: [{ v: 'camisa', label: 'Camisa' }, { v: 'camiseta', label: 'Camiseta' }, { v: 'polo', label: 'Polo' }, { v: 'moletom', label: 'Moletom' }, { v: 'jaqueta', label: 'Jaqueta' }, { v: 'regata', label: 'Regata' }, { v: 'vestido', label: 'Vestido' }] },
       { key: 'bottom', label: 'Parte de baixo', options: [{ v: 'calca', label: 'Calça' }, { v: 'jeans', label: 'Jeans' }, { v: 'legging', label: 'Legging' }, { v: 'shorts', label: 'Bermuda' }, { v: 'saia', label: 'Saia' }] },
       { key: 'shoes', label: 'Calçado', options: [{ v: 'tenis', label: 'Tênis' }, { v: 'sapato', label: 'Sapato' }, { v: 'bota', label: 'Bota' }, { v: 'sandalia', label: 'Sandália' }] },
-      { key: 'acc', label: 'Acessório', options: [{ v: 'nenhum', label: 'Nada' }, { v: 'mochila', label: 'Mochila' }, { v: 'colar', label: 'Colar' }, { v: 'relogio', label: 'Relógio' }, { v: 'brincos', label: 'Brincos' }] },
+      { key: 'acc', label: 'Acessório', options: [{ v: 'nenhum', label: 'Nada' }, { v: 'mochila', label: 'Mochila' }, { v: 'colar', label: 'Colar' }, { v: 'relogio', label: 'Relógio' }, { v: 'brincos', label: 'Brincos' }, { v: 'sarape', label: 'Sarape' }, { v: 'bordado', label: 'Bordado' }] },
       { key: 'pose', label: 'Pose', options: [{ v: 'relaxado', label: 'Relaxado' }, { v: 'joinha', label: 'Joinha' }, { v: 'cruzados', label: 'Braços cruzados' }, { v: 'aceno', label: 'Acenando' }] },
     ] as Opt<keyof Look>[],
   },
@@ -184,6 +184,51 @@ export function randomLook(seed: number): Look {
     acc: r() < 0.4 ? pick(['mochila', 'colar', 'relogio', 'brincos'] as const) : 'nenhum',
     pose: opt('pose'),
   };
+}
+
+/** Moradores com cara de mexicanos: pele morena, cabelo escuro e roupas típicas bem coloridas. */
+export function mexicanLook(seed: number): Look {
+  const base = randomLook(seed);
+  const r = rng(seed + 101);
+  const pick = <T,>(a: readonly T[]): T => a[Math.floor(r() * a.length) % a.length];
+  const vivid = ['#dc2626', '#ec4899', '#f97316', '#facc15', '#16a34a', '#2563eb', '#7c3aed', '#14b8a6', '#f8fafc'];
+  const woman = r() < 0.5;
+  const look: Look = {
+    ...base,
+    skin: pick(['#d49a6a', '#b97a4c', '#9a6440', '#c58a5a', '#a86d45', '#7a4a2c']),
+    hairColor: pick(['#120c08', '#120c08', '#2b1a10', '#2b1a10', '#4a2c18']),
+    eyeColor: pick(['#3b2314', '#6b4423', '#111827']),
+    glasses: r() < 0.12 ? 'redondo' : 'nenhum',
+    pose: pick(['relaxado', 'aceno', 'joinha', 'relaxado'] as const),
+  };
+  if (woman) {
+    look.hair = pick(['trancas', 'trancas', 'lisolongo', 'coque', 'rabo'] as const);
+    look.face = pick(['oval', 'redondo'] as const);
+    look.top = r() < 0.7 ? 'vestido' : 'camisa';
+    look.topColor = look.top === 'vestido' ? pick(['#f8fafc', '#dc2626', '#ec4899', '#7c3aed', '#facc15', '#14b8a6']) : '#f8fafc';
+    look.top2 = pick(vivid);
+    look.bottom = 'saia';
+    look.bottomColor = pick(['#dc2626', '#16a34a', '#2563eb', '#ec4899', '#7c3aed']);
+    look.shoes = pick(['sandalia', 'sapato'] as const);
+    look.shoesColor = pick(['#78350f', '#dc2626', '#0f172a']);
+    look.hat = r() < 0.65 ? 'flor' : 'nenhum';
+    look.hatColor = pick(['#facc15', '#f97316', '#ec4899', '#7c3aed']);
+    look.acc = r() < 0.75 ? 'bordado' : 'brincos';
+  } else {
+    look.hair = pick(['lisocurto', 'ondulado', 'cacheadocurto', 'raspado'] as const);
+    look.face = pick(['quadrado', 'redondo', 'oval'] as const);
+    look.top = pick(['camisa', 'camisa', 'camiseta', 'polo'] as const);
+    look.topColor = pick(['#f8fafc', '#f8fafc', '#dc2626', '#2563eb', '#16a34a', '#facc15']);
+    look.top2 = pick(vivid);
+    look.bottom = pick(['calca', 'jeans'] as const);
+    look.bottomColor = pick(['#0f172a', '#334155', '#c2a878', '#78350f', '#1e2a5a']);
+    look.shoes = pick(['bota', 'sapato'] as const);
+    look.shoesColor = pick(['#78350f', '#0f172a', '#a16207']);
+    look.hat = r() < 0.6 ? 'sombrero' : 'nenhum';
+    look.hatColor = pick(['#e8c27a', '#d9a441', '#0f172a', '#f5e6c4', '#7c2d12']);
+    look.acc = r() < 0.55 ? 'sarape' : 'nenhum';
+  }
+  return look;
 }
 
 // ---------------- desenho ----------------
@@ -331,6 +376,17 @@ export function lookSvg(L: Look): string {
     body.push(`<path d="M136 284 L136 ${torsoBottom} M164 284 L164 ${torsoBottom}" stroke="${mix(T, -0.35)}" stroke-width="3"/>`);
   }
   if (L.acc === 'colar') body.push(`<path d="M126 284 C134 320 166 320 174 284" stroke="#facc15" stroke-width="4" fill="none"/><circle cx="150" cy="318" r="8" fill="#facc15"/>`);
+  if (L.acc === 'sarape') {
+    const st = ['#dc2626', '#facc15', '#16a34a', '#2563eb', '#ec4899', '#f97316'];
+    st.forEach((c, i) => body.push(`<path d="M${82 + i * 9} 286 L${190 + i * 9} ${torsoBottom - 4}" stroke="${c}" stroke-width="10"/>`));
+    body.push(`<path d="M190 ${torsoBottom - 2} l0 22 M200 ${torsoBottom - 2} l0 22 M210 ${torsoBottom - 2} l0 22 M220 ${torsoBottom - 2} l0 22 M230 ${torsoBottom - 2} l0 22" stroke="#facc15" stroke-width="3"/>`);
+  }
+  if (L.acc === 'bordado') {
+    const fl = (x: number, y: number, c: string) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse rx="7" ry="12" cy="-10" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#facc15"/></g>`;
+    body.push(`<path d="M110 300 C130 330 170 330 190 300" stroke="#f8fafc" stroke-width="16" fill="none" opacity=".9"/>`);
+    body.push(fl(118, 330, '#dc2626'), fl(150, 346, '#2563eb'), fl(182, 330, '#ec4899'));
+    if (dress) body.push(`<path d="M60 ${torsoBottom - 22} L240 ${torsoBottom - 22}" stroke="#f8fafc" stroke-width="12"/>`, fl(90, torsoBottom - 22, '#16a34a'), fl(150, torsoBottom - 22, '#dc2626'), fl(210, torsoBottom - 22, '#7c3aed'));
+  }
   if (L.acc === 'mochila') body.push(`<path d="M100 290 L108 470 M200 290 L192 470" stroke="${mix(L.top2, -0.25)}" stroke-width="12" stroke-linecap="round"/>`);
 
   // ---------- braços ----------
@@ -424,6 +480,15 @@ export function lookSvg(L: Look): string {
   if (L.hat === 'bone') front.push(`<path d="M68 150 C66 80 234 80 232 150 Z" fill="${g(L.hatColor, 'h')}"/><path d="M60 148 C110 136 190 136 262 150 C250 166 120 164 60 160 Z" fill="${mix(L.hatColor, -0.25)}"/><circle cx="150" cy="86" r="7" fill="${mix(L.hatColor, -0.3)}"/>`);
   if (L.hat === 'gorro') front.push(`<path d="M64 156 C58 60 242 60 236 156 Z" fill="${g(L.hatColor, 'h')}"/><rect x="60" y="140" width="180" height="28" rx="12" fill="${mix(L.hatColor, -0.2)}"/><circle cx="150" cy="58" r="18" fill="${mix(L.hatColor, 0.4)}"/>`);
   if (L.hat === 'tiara') front.push(`<path d="M74 150 C80 92 220 92 226 150" stroke="${L.hatColor}" stroke-width="12" fill="none" stroke-linecap="round"/>`);
+  if (L.hat === 'sombrero') {
+    const hc = L.hatColor;
+    front.push(`<path d="M96 132 C92 40 208 40 204 132 Z" fill="${g(hc, 'h')}"/><path d="M98 112 C130 104 170 104 202 112 L203 126 C170 118 130 118 97 126 Z" fill="#dc2626"/><path d="M100 118 l10 -6 l10 6 l10 -6 l10 6 l10 -6 l10 6 l10 -6 l10 6 l10 -6 l10 6" stroke="#facc15" stroke-width="3" fill="none"/>`);
+    front.push(`<ellipse cx="150" cy="134" rx="128" ry="26" fill="${mix(hc, -0.12)}"/><ellipse cx="150" cy="130" rx="118" ry="19" fill="${g(hc, 'h')}"/><ellipse cx="150" cy="134" rx="126" ry="24" fill="none" stroke="#dc2626" stroke-width="4"/>`);
+  }
+  if (L.hat === 'flor') {
+    const fl = (x: number, y: number, r: number, c: string) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="${r * 0.55}" ry="${r}" cy="${-r * 0.8}" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="${r * 0.5}" fill="#facc15"/></g>`;
+    front.push(fl(84, 112, 15, '#dc2626'), fl(108, 90, 12, L.hatColor), fl(70, 140, 11, '#ec4899'));
+  }
   if (L.hat === 'fone') front.push(`<rect x="52" y="160" width="28" height="50" rx="12" fill="${g(L.hatColor, 'h')}"/><rect x="220" y="160" width="28" height="50" rx="12" fill="${g(L.hatColor, 'h')}"/>`);
   // óculos
   if (L.glasses !== 'nenhum') {

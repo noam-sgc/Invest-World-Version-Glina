@@ -1425,3 +1425,18 @@ html[data-device="phone"] .film-duo .lina-video{height:30vh}
   .ilv-lina{height:88%;left:0}
   .ilv-lume{bottom:16%}
 }
+
+/* mapa clicável da cidade */
+.map-svg.map-click{display:block;width:min(100%,62vh);margin:0 auto;height:auto}
+.map-spot{transition:transform .15s ease;transform-box:fill-box;transform-origin:center}
+.map-spot:hover,.map-spot:focus-visible{transform:scale(1.08);outline:none}
+.map-spot:hover circle{filter:drop-shadow(0 0 4px rgba(250,204,21,.9))}
+
+/* Lina do vídeo (fundo verde) no canto da cidade, um pouco maior, e o Lume acompanhando */
+.lina-fab{width:auto;height:156px;right:118px}
+.lina-fab .lina-video{height:100%}
+.lume-fab{width:118px;height:118px}
+@media (max-width:640px){.lina-fab{height:116px;right:92px}.lume-fab{width:90px;height:90px}.lume-fab .bob svg{width:90px;height:90px}}
+html[data-device="phone"] .lina-fab{height:96px;right:60px;bottom:calc(92px + var(--safe-b))}
+html[data-device="phone"] .lume-fab{width:62px;height:62px}
+html[data-device="phone"] .lume-fab .bob svg{width:62px;height:62px}
