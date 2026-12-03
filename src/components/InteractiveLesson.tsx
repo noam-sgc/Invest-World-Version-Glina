@@ -1,0 +1,283 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LumeSVG } from './Characters';
+import { SpeechControls, speak, stopSpeaking, whenSpeechDone } from './Common';
+import LessonArt, { artFor, type ArtKey } from './LessonArt';
+import { askLumeAbout } from './LumeWidget';
+import { LENSES, moduleOfLesson, type LensKey } from '../data/course';
+import { TOPIC_MAP, type Topic } from '../data/library';
+import { LESSON_MAP } from '../data/lessons';
+import { useGame } from '../store/game';
+import { toast } from '../store/ui';
+
+type Who = 'lina' | 'lume';
+type Kind = 'intro' | 'talk' | 'reveal' | 'quiz' | 'lenses';
+interface Step { kind: Kind; who: Who; text: string; label: string; topic: number; art: ArtKey; items?: string[] }
+
+const sentences = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9"“(])/).map((s) => s.trim()).filter(Boolean);
+const plain = (s: string) => s.replace(/\p{Extended_Pictographic}|️|‍/gu, '').replace(/[⬆⬇➡↔]/g, '').trim();
+
+/** Monta o roteiro da aula: a Lina e o Lume se revezam, com etapas para tocar e perguntas no meio. */
+function buildSteps(topics: Topic[], lessonId?: string): Step[] {
+  const out: Step[] = [];
+  topics.forEach((t, ti) => {
+    const art = artFor(t.id);
+    const n = topics.length > 1 ? `Parte ${ti + 1} de ${topics.length}: ` : '';
+    out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: '🎬 Novo assunto', topic: ti, art, text: `${n}${t.title}. ${ti === 0 ? 'Bora aprender juntos?' : 'Vamos lá!'}` });
+    const ss = sentences(t.explanation);
+    const half = Math.ceil(ss.length / 2);
+    const a = ss.slice(0, half).join(' '), b = ss.slice(half).join(' ');
+    out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art, text: a });
+    if (b) out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art, text: b });
+    if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: '👆 Toque em cada etapa', topic: ti, art, items: t.illustration, text: 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.' });
+    out.push({ kind: 'talk', who: 'lume', label: '💡 Pense assim', topic: ti, art, text: t.analogy });
+    out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art, text: t.situation });
+    out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art, text: t.question.q });
+  });
+  const m = lessonId ? moduleOfLesson(lessonId) : undefined;
+  if (m) out.push({ kind: 'lenses', who: 'lume', label: '🧭 Os 6 conteúdos do módulo', topic: topics.length - 1, art: 'lenses', text: `Para fechar: toque nos seis cartões e veja como cotas, registro, blockchain, tokenização, carteira e offshore aparecem em ${m.title.toLowerCase()}.` });
+  return out;
+}
+
+function Cast({ who, talking }: { who: Who; talking: boolean }) {
+  return (
+    <div className="il-cast" aria-hidden="true">
+      <div className={`il-who lina ${who === 'lina' ? 'on' : ''} ${who === 'lina' && talking ? 'talking' : ''}`}>
+        <img src="/lina/lina2.png" alt="" draggable={false} />
+        <span>Lina</span>
+      </div>
+      <div className={`il-who lume ${who === 'lume' ? 'on' : ''} ${who === 'lume' && talking ? 'talking' : ''}`}>
+        <LumeSVG size={110} talking={who === 'lume' && talking} />
+        <span>Lume</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Aula interativa narrada pela Lina e pelo Lume: ilustração animada do assunto, falas em balões
+ * (cada um com a sua voz), cartões para tocar, perguntas no meio da aula e resumo no fim.
+ */
+export default function InteractiveLesson({ lessonId, topicIds, onClose }: { lessonId?: string; topicIds?: string[]; onClose: () => void }) {
+  const lesson = lessonId ? LESSON_MAP[lessonId] : undefined;
+  const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean), [lessonId, topicIds?.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => buildSteps(topics, lessonId), [topics, lessonId]);
+  const module = lessonId ? moduleOfLesson(lessonId) : undefined;
+  const narration = useGame((s) => s.settings.narration !== false);
+
+  const [i, setI] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [done, setDone] = useState(false);
+  const [revealed, setRevealed] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<Record<number, number>>({}); // tópico -> opção escolhida
+  const [lensOpen, setLensOpen] = useState<LensKey[]>([]);
+  const [talking, setTalking] = useState(false);
+  const step = steps[Math.min(i, steps.length - 1)];
+  const topic = topics[step?.topic ?? 0];
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; stopSpeaking(); }, []);
+
+  const say = (text: string, who: Who) => {
+    if (!narration) return;
+    setTalking(true);
+    speak(text, true, 'main', { character: who });
+  };
+
+  // ao entrar em cada passo: quem fala lê o balão
+  useEffect(() => {
+    if (done || !step) return;
+    setRevealed([]);
+    setLensOpen([]);
+    if (step.kind === 'intro' || step.kind === 'talk' || step.kind === 'reveal' || step.kind === 'lenses') say(step.text, step.who);
+    if (step.kind === 'quiz' && answers[step.topic] === undefined) say(`${step.text}`, step.who);
+    useGame.getState().markTopic(topic.id);
+    return () => stopSpeaking();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, done]);
+
+  // a fala acabou: tira a animação de "falando"
+  useEffect(() => {
+    if (!talking) return;
+    return whenSpeechDone(() => { if (alive.current) setTalking(false); }, 60000);
+  }, [talking, i]);
+
+  const next = () => {
+    stopSpeaking();
+    if (i < steps.length - 1) setI(i + 1);
+    else finish();
+  };
+  const prev = () => { stopSpeaking(); if (i > 0) setI(i - 1); };
+
+  // anda sozinha nas falas (como um filme); para nas etapas de tocar e nas perguntas
+  useEffect(() => {
+    if (done || !playing || !step || (step.kind !== 'intro' && step.kind !== 'talk')) return;
+    const minMs = Math.max(2500, Math.min(16000, step.text.length * (narration ? 30 : 65)));
+    let cancel = () => {};
+    const t = setTimeout(() => { cancel = narration ? whenSpeechDone(next, 45000) : (next(), () => {}); }, minMs);
+    return () => { clearTimeout(t); cancel(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, playing, done, narration]);
+
+  const correct = topics.filter((t, k) => answers[k] === t.question.answer).length;
+  const finish = () => {
+    stopSpeaking();
+    setDone(true);
+    if (lesson) {
+      useGame.getState().completeLesson(lesson.id, { correct, total: topics.length });
+      toast({ icon: '🎓', title: `Aula ${lesson.number || ''} concluída!`.replace('  ', ' '), body: `Perguntas: ${correct}/${topics.length} · +${60 + correct * 10} XP`, kind: 'success' });
+    }
+    const all = correct === topics.length;
+    setTimeout(() => say(all ? 'Parabéns! Você acertou tudo. Mandou muito bem!' : `Aula concluída! Você acertou ${correct} de ${topics.length}. Vamos rever o que faltou?`, 'lina'), 300);
+  };
+
+  if (!topics.length) return <div className="notice warn">Aula sem conteúdo.</div>;
+
+  const header = (
+    <div className="il-head">
+      <div className="grow" style={{ minWidth: 0 }}>
+        <div className="tiny bold" style={{ color: 'var(--yellow)' }}>
+          {lesson ? `${lesson.course ? `CURSO ${lesson.course.toUpperCase()} · ` : ''}${lesson.number ? `AULA ${lesson.number}` : 'AULA'}` : 'AULA INTERATIVA'} · COM A LINA E O LUME
+        </div>
+        <h3 style={{ margin: 0 }}>{lesson?.title ?? topics[0].title}</h3>
+      </div>
+      <SpeechControls compact />
+      <button className="btn sm ghost" onClick={() => { stopSpeaking(); onClose(); }} aria-label="Fechar a aula">✕</button>
+    </div>
+  );
+
+  if (done) {
+    const all = correct === topics.length;
+    return (
+      <div className="il-root">
+        {header}
+        <div className="il-done">
+          <Cast who="lina" talking={talking} />
+          <h2>{all ? '🎉 Aula concluída com nota máxima!' : '🎓 Aula concluída!'}</h2>
+          <div className="il-score">{topics.map((t, k) => <span key={k} className={answers[k] === t.question.answer ? 'ok' : 'bad'}>{answers[k] === t.question.answer ? '✓' : '✗'}</span>)}</div>
+          <p>Você acertou <b>{correct}</b> de <b>{topics.length}</b>.</p>
+          <div className="il-recap">
+            {topics.map((t, k) => (
+              <div key={t.id} className={`il-recap-item ${answers[k] === t.question.answer ? 'ok' : 'bad'}`}>
+                <LessonArt k={artFor(t.id)} caption={false} />
+                <div>
+                  <b>{t.icon} {t.title}</b>
+                  <div className="small">{sentences(t.explanation)[0]}</div>
+                  {answers[k] !== t.question.answer && <div className="tiny" style={{ marginTop: 4 }}>✗ Resposta certa: <b>{t.question.options[t.question.answer]}</b>. {t.question.explanation}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+          {lesson && <div className="small muted">Agora pratique na cidade: {lesson.activities.slice(0, 3).join(' · ')}</div>}
+          <div className="row wrap" style={{ justifyContent: 'center' }}>
+            <button className="btn ghost" onClick={() => { setAnswers({}); setDone(false); setI(0); setPlaying(true); }}>↻ Ver a aula de novo</button>
+            <button className="btn yellow" onClick={() => { stopSpeaking(); onClose(); }}>{lesson ? 'Praticar no ambiente' : 'Voltar'}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const quizAnswer = answers[step.topic];
+  const answered = step.kind === 'quiz' && quizAnswer !== undefined;
+  const canNext = step.kind === 'quiz' ? answered : step.kind === 'reveal' ? revealed.length >= (step.items?.length ?? 0) : true;
+
+  return (
+    <div className="il-root">
+      {header}
+      <div className="il-progress" aria-label={`Passo ${i + 1} de ${steps.length}`}>
+        {topics.map((t, k) => {
+          const first = steps.findIndex((s) => s.topic === k);
+          return (
+            <button key={t.id} className={`il-chip ${k === step.topic ? 'on' : k < step.topic ? 'past' : ''}`} onClick={() => { stopSpeaking(); setI(first); }} title={t.title}>
+              <span>{t.icon}</span><small>{t.title}</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="progress" aria-hidden="true"><div style={{ width: `${((i + 1) / steps.length) * 100}%` }} /></div>
+
+      <div className="il-stage" key={i}>
+        <div className="il-left">
+          <div className="il-label">{step.label}</div>
+          <LessonArt k={step.art} />
+          <div className="il-topic"><span>{topic.icon}</span> {step.kind === 'lenses' ? module?.title : topic.title}</div>
+        </div>
+        <div className="il-right">
+          <Cast who={step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who} talking={talking} />
+          <div className={`il-bubble ${step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who}`} role="status" aria-live="polite">
+            <b>{(step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who) === 'lina' ? 'Lina' : 'Lume'}</b>
+            {step.kind === 'quiz' && answered
+              ? quizAnswer === topic.question.answer
+                ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
+                : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
+              : <span>{step.text}</span>}
+          </div>
+
+          {step.kind === 'reveal' && (
+            <div className="il-cards">
+              {step.items!.map((it, k) => {
+                const open = revealed.includes(k);
+                return (
+                  <button key={k} className={`il-card ${open ? 'open' : ''}`} disabled={open} style={{ animationDelay: `${k * 0.08}s` }}
+                    onClick={() => {
+                      const r = [...revealed, k];
+                      setRevealed(r);
+                      say(plain(it), k % 2 ? 'lina' : 'lume');
+                      if (r.length >= step.items!.length && playing) setTimeout(() => { if (alive.current) whenSpeechDone(next, 8000); }, 900);
+                    }}>
+                    <span className="il-card-n">{k + 1}</span>
+                    {open ? <span className="il-card-txt">{it}</span> : <span className="il-card-q">?</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {step.kind === 'quiz' && (
+            <div className="il-quiz">
+              {topic.question.options.map((o, k) => (
+                <button key={k}
+                  className={`quiz-opt ${answered ? (k === topic.question.answer ? 'right' : k === quizAnswer ? 'wrong' : '') : ''}`}
+                  disabled={answered}
+                  onClick={() => {
+                    setAnswers((a) => ({ ...a, [step.topic]: k }));
+                    const ok = k === topic.question.answer;
+                    say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
+                  }}>
+                  {String.fromCharCode(65 + k)}) {o}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {step.kind === 'lenses' && module && (
+            <div className="il-lenses">
+              {LENSES.map((l, k) => {
+                const open = lensOpen.includes(l.key);
+                return (
+                  <button key={l.key} className={`il-lens ${open ? 'open' : ''}`} style={{ ['--c' as string]: l.color }}
+                    onClick={() => { if (!open) setLensOpen([...lensOpen, l.key]); say(`${l.label}. ${module.lenses[l.key]}`, k % 2 ? 'lina' : 'lume'); }}>
+                    <span className="il-lens-ico">{l.icon}</span>
+                    <b>{l.label}</b>
+                    {open && <span className="small">{module.lenses[l.key]}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="il-controls">
+        <button className="btn ghost" disabled={i === 0} onClick={prev} aria-label="Voltar um passo">⏮ Voltar</button>
+        <button className="btn yellow" onClick={() => { if (playing) stopSpeaking(); setPlaying(!playing); }} aria-label={playing ? 'Pausar a aula' : 'Continuar a aula'}>{playing ? '⏸ Pausar' : '▶ Continuar'}</button>
+        <button className={`btn ${canNext ? 'green' : 'ghost'}`} disabled={!canNext} onClick={next} aria-label="Avançar">
+          {i < steps.length - 1 ? (step.kind === 'quiz' ? 'Continuar ▶' : 'Avançar ⏭') : 'Concluir aula ✓'}
+        </button>
+        <button className="btn ghost" onClick={() => say(step.kind === 'quiz' && answered ? topic.question.explanation : step.text, step.who)} aria-label="Ouvir de novo">🔊 Ouvir de novo</button>
+        <div className="spacer" />
+        <button className="btn ghost" onClick={() => { stopSpeaking(); setPlaying(false); askLumeAbout(topic.id); }}>💬 Perguntar ao Lume</button>
+      </div>
+      {!canNext && <div className="tiny muted" style={{ textAlign: 'center' }}>{step.kind === 'quiz' ? 'Escolha uma resposta para continuar.' : 'Toque em todos os cartões para continuar.'}</div>}
+    </div>
+  );
+}
