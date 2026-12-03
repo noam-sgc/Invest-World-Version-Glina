@@ -39,10 +39,13 @@ function buildSteps(topics: Topic[], lessonId?: string, conversa = false): Step[
     const lumeSays = (txt: string) => { if (!conversa || !lumeFirst) return txt; lumeFirst = false; return `É isso aí, Lina! ${txt}`; };
     const n0 = topics.length > 1 ? `Parte ${ti + 1} de ${topics.length}: ` : '';
     const art = art0;
+    // abertura de cada assunto falando com quem assiste
+    const tl = t.title.toLowerCase();
+    const OPEN = [`Chegou a hora de aprender sobre ${tl}!`, `Agora vamos falar sobre ${tl}. Presta atenção, que é importante!`, `Pessoal, chegou a hora de entender ${tl}.`];
     if (conversa) {
-      const intro = ti === 0 ? `Olá, Lume! Vamos conversar com o pessoal sobre ${t.title.toLowerCase()}?` : `Agora, Lume, vamos conversar com o pessoal sobre ${t.title.toLowerCase()}.`;
+      const intro = ti === 0 ? `Olá, pessoal! Nesta aula, eu e o Lume vamos falar sobre ${tl}. Vamos começar, Lume?` : `${OPEN[(ti - 1) % OPEN.length]} Né, Lume?`;
       out.push({ kind: 'intro', who: 'lina', label: `🎬 ${n0 || 'Novo assunto'}`.replace(/: $/, ''), topic: ti, art, text: intro });
-    } else out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: '🎬 Novo assunto', topic: ti, art, text: `${n0}${t.title}. ${ti === 0 ? 'Bora aprender juntos?' : 'Vamos lá!'}` });
+    } else out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: `🎬 ${n0 || 'Novo assunto'}`.replace(/: $/, ''), topic: ti, art, text: ti === 0 ? `Olá, pessoal! Nesta aula vamos falar sobre ${tl}. Bora aprender juntos?` : OPEN[(ti - 1) % OPEN.length] });
     const ss = sentences(t.explanation);
     const half = Math.ceil(ss.length / 2);
     const a = ss.slice(0, half).join(' '), b = ss.slice(half).join(' ');

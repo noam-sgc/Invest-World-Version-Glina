@@ -1440,3 +1440,30 @@ html[data-device="phone"] .film-duo .lina-video{height:30vh}
 html[data-device="phone"] .lina-fab{height:96px;right:60px;bottom:calc(92px + var(--safe-b))}
 html[data-device="phone"] .lume-fab{width:62px;height:62px}
 html[data-device="phone"] .lume-fab .bob svg{width:62px;height:62px}
+
+/* videoaula v3: legenda sempre abaixo do vídeo (nada é cortado) e cena reorganizada */
+.il-video{width:min(100%,calc(50vh * 16 / 9));margin:0 auto}
+.il-video .ilv-sub{display:none}
+.ilv-sub-out{display:block;width:min(100%,calc(50vh * 16 / 9));margin:0 auto;box-sizing:border-box;min-height:4.4em;padding:10px 16px;border-radius:14px;background:#fff;color:#1e293b;font-size:clamp(15px,1.25vw,19px);line-height:1.45;font-weight:600;text-align:center}
+.ilv-sub-out b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.ilv-sub-out.lina{background:#ffe4ef}.ilv-sub-out.lina b{color:#be185d}
+.ilv-sub-out.lume{background:#e0f2fe}.ilv-sub-out.lume b{color:#1d4ed8}
+.ilv-lina{height:84%;left:1%}
+.ilv-board{left:39%;width:40%;top:7%;height:56%}
+.ilv-chip{top:67%;left:39%;width:40%;max-width:none;transform:none;text-align:center;box-sizing:border-box}
+.ilv-lume{right:2%;bottom:6%;width:16%}
+@media (max-width:760px){
+  .il-video,.ilv-sub-out{width:100%}
+  .ilv-lina{height:86%;left:-2%}
+  .ilv-board{left:40%;width:57%;top:6%;height:56%}
+  .ilv-chip{top:auto;bottom:3%;left:auto;right:3%;width:auto;max-width:62%}
+  .ilv-lume{right:3%;bottom:16%;width:17%}
+}
+/* leitura da Biblioteca: Lina e Lume um pouco maiores */
+body:has(.lib-reading) .lina-fab{height:200px;right:146px}
+body:has(.lib-reading) .lume-fab{width:146px;height:146px}
+body:has(.lib-reading) .lume-fab .bob svg{width:146px;height:146px}
+@media (max-width:640px){body:has(.lib-reading) .lina-fab{height:130px;right:96px}body:has(.lib-reading) .lume-fab,body:has(.lib-reading) .lume-fab .bob svg{width:94px;height:94px}}
+html[data-device="phone"] body:has(.lib-reading) .lina-fab{height:112px;right:70px}
+html[data-device="phone"] body:has(.lib-reading) .lume-fab,html[data-device="phone"] body:has(.lib-reading) .lume-fab .bob svg{width:72px;height:72px}
+@media (max-width:760px){.ilv-chip{max-width:none;left:47%;right:2%;font-size:10px}}

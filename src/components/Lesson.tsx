@@ -4,7 +4,6 @@ import { type Question, type Topic } from '../data/library';
 import { useGame } from '../store/game';
 import InteractiveLesson from './InteractiveLesson';
 import LessonArt, { artFor } from './LessonArt';
-import LinaImg from './LinaImg';
 
 /** Conteúdo completo de um tópico: explicação, analogia, ilustração, situação e pergunta. */
 export function TopicCard({ topic, onAnswered }: { topic: Topic; onAnswered?: (correct: boolean) => void }) {
@@ -25,7 +24,6 @@ export function TopicCard({ topic, onAnswered }: { topic: Topic; onAnswered?: (c
   return (
     <div className="col" style={{ gap: 10 }}>
       <button className="il-start" onClick={() => { stopSpeaking(); setLive(true); }}>
-        <LinaImg src="/lina/lina2.png" alt="" />
         <span className="grow"><b>▶ Assistir à aula interativa</b><small>A Lina e o Lume explicam este assunto, com cartões para tocar e uma pergunta no meio.</small></span>
       </button>
       <div className="card-light col">

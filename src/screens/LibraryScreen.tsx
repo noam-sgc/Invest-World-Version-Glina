@@ -47,7 +47,7 @@ export default function LibraryScreen() {
   const module = MODULES.find((m) => m.id === mod);
 
   return (
-    <div className="page">
+    <div className={`page lib-page ${topic ? 'lib-reading' : ''}`}>
       <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={leave} aria-label="Voltar">
           ←
