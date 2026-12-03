@@ -535,14 +535,14 @@ export default function WorldScreen() {
         </div>
       )}
 
-      {!near && spot && !spotOpen && (
-        <div className="enter-card" style={{ ['--c' as string]: spot.kind === 'npc' ? '#22c55e' : '#f59e0b' }}>
+      {!near && spot && spot.kind !== 'npc' && !spotOpen && (
+        <div className="enter-card" style={{ ['--c' as string]: '#f59e0b' }}>
           <div className="enter-art">
-            <span>{spot.kind === 'npc' ? '💬' : spot.id.startsWith('my:') ? '⭐' : (STOREFRONT_MAP[spot.id]?.icon ?? '🏢')}</span>
+            <span>{spot.id.startsWith('my:') ? '⭐' : (STOREFRONT_MAP[spot.id]?.icon ?? '🏢')}</span>
           </div>
           <div className="enter-info">
-            <div className="enter-title">{spot.kind === 'npc' ? '💬 Conversar' : spot.name}</div>
-            <div className="tiny">{spot.kind === 'npc' ? '' : spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
+            <div className="enter-title">{spot.name}</div>
+            <div className="tiny">{spot.id.startsWith('my:') ? 'Sua empresa!' : `${STOREFRONT_MAP[spot.id]?.sector ?? 'Empresa'} · veja quem são os donos e acionistas`}</div>
           </div>
           {spot.kind === 'shop' && !spot.id.startsWith('lot:') && (
             <button className="btn light sm" onClick={() => setSpotOpen(spot)}>
@@ -550,7 +550,7 @@ export default function WorldScreen() {
             </button>
           )}
           <button className="btn yellow" onClick={() => (spot.kind === 'shop' && !spot.id.startsWith('lot:') ? ui.enterStore(spot.id) : setSpotOpen(spot))}>
-            <kbd>Espaço</kbd> {spot.kind === 'npc' ? 'Conversar' : spot.id.startsWith('lot:') ? '🏗️ Ver terreno' : '🚪 Entrar'}
+            <kbd>Espaço</kbd> {spot.id.startsWith('lot:') ? '🏗️ Ver terreno' : '🚪 Entrar'}
           </button>
         </div>
       )}
