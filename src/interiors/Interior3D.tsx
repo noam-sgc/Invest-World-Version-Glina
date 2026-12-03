@@ -8,7 +8,7 @@ import type { CharacterRig } from '../world/builders';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from '../world/moveFlags';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
-import { landmarkOf } from '../data/landmarks';
+import { currentCityName, landmarkOf } from '../data/landmarks';
 import { landmarkArtTexture } from './landmarkArt';
 import { CHARACTERS } from '../art/characters';
 import { randomLook } from '../art/look';
@@ -130,7 +130,7 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
     }
     case 'screen': {
       // "Desenho do ponto turístico": quadro com o desenho do ponto turístico (quando já existe desenho)
-      const art = s.id === 'foto' && s.panel?.startsWith('game:foto-') ? landmarkArtTexture(landmarkOf(s.panel.slice(10))) : null;
+      const art = s.id === 'foto' && s.panel?.startsWith('game:foto-') ? landmarkArtTexture(landmarkOf(s.panel.slice(10)), currentCityName()) : null;
       if (art) {
         add(rbox(6.6, 3.9, 0.3, mat('#5b3a12', { roughness: 0.6 }), 0.12), 0, 2.6, 0);
         add(new THREE.Mesh(new THREE.PlaneGeometry(6.3, 3.55), new THREE.MeshBasicMaterial({ map: art, toneMapped: false })), 0, 2.6, 0.17);

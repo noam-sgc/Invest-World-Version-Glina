@@ -218,10 +218,10 @@ export function buildManhattan(scene: THREE.Scene, animators: ((t: number, dt: n
   // táxis amarelos (e alguns carros) rodando nas avenidas
   const cars: { g: THREE.Group; r: number; a: number; sp: number }[] = [];
   const lanes = [
-    { r: 15, dir: 1, n: 7 },
-    { r: 17, dir: -1, n: 7 },
-    { r: 49.6, dir: 1, n: lean ? 8 : 12 },
-    { r: 52.4, dir: -1, n: lean ? 8 : 12 },
+    { r: 15, dir: 1, n: 3 },
+    { r: 17, dir: -1, n: 3 },
+    { r: 49.6, dir: 1, n: lean ? 6 : 8 },
+    { r: 52.4, dir: -1, n: lean ? 6 : 8 },
   ];
   const others = ['#f8fafc', '#0f172a', '#dc2626', '#94a3b8'];
   lanes.forEach((ln) => {

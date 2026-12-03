@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Landmark } from '../data/landmarks';
+import { bigPhoto, lookupCached } from '../data/wikiPhoto';
 
 /**
  * Desenho do ponto turístico para o quadro "Desenho do ponto turístico" dentro dos prédios.
@@ -47,8 +48,17 @@ function rect(c: Ctx, x: number, y: number, w: number, h: number, fill: string) 
   c.fillRect(x, y, w, h);
 }
 function windows(c: Ctx, x: number, y: number, w: number, h: number, col = 'rgba(255,255,255,.4)', gx = 12, gy = 16) {
-  c.fillStyle = col;
-  for (let wy = y + 8; wy < y + h - 8; wy += gy) for (let wx = x + 5; wx < x + w - 8; wx += gx) c.fillRect(wx, wy, gx / 2, gy / 2);
+  // janelas com pequenas variações (umas acesas, outras apagadas) para não parecer carimbo
+  let k = Math.floor(x * 7 + y * 13);
+  for (let wy = y + 8; wy < y + h - 8; wy += gy) for (let wx = x + 5; wx < x + w - 8; wx += gx) {
+    k = (k * 1103515245 + 12345) & 0x7fffffff;
+    const v = (k % 100) / 100;
+    c.globalAlpha = 0.55 + v * 0.45;
+    c.fillStyle = col;
+    c.fillRect(wx, wy, gx / 2, gy / 2);
+    if (v > 0.8) { c.fillStyle = 'rgba(255,240,180,.35)'; c.fillRect(wx, wy, gx / 2, gy / 2); }
+  }
+  c.globalAlpha = 1;
 }
 
 function sky(c: Ctx, top: string, bottom: string) {
@@ -59,13 +69,28 @@ function sky(c: Ctx, top: string, bottom: string) {
   c.fillRect(0, 0, W, H);
 }
 function cloud(c: Ctx, x: number, y: number, s: number) {
-  c.fillStyle = 'rgba(255,255,255,.92)';
-  for (const [dx, dy, r] of [[0, 0, 28], [30, -12, 34], [64, 0, 26], [30, 8, 30]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
+  const parts = [[0, 0, 28], [30, -12, 34], [64, 0, 26], [30, 8, 30], [-22, 8, 18], [86, 8, 16]];
+  // sombra da base
+  c.fillStyle = 'rgba(148,163,184,.35)';
+  for (const [dx, dy, r] of parts) { c.beginPath(); c.arc(x + dx * s, y + (dy + 6) * s, r * s, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,.96)';
+  for (const [dx, dy, r] of parts) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,1)';
+  c.beginPath(); c.arc(x + 24 * s, y - 20 * s, 16 * s, 0, Math.PI * 2); c.fill();
 }
 function tree(c: Ctx, x: number, y: number, s: number, leaf = '#4c9a2a', dark = '#2e6b30') {
-  rect(c, x - 5 * s, y - 34 * s, 10 * s, 36 * s, '#6b4423');
-  for (const [dx, dy, rr, col] of [[0, -62, 34, leaf], [-24, -44, 26, dark], [24, -46, 26, leaf], [0, -36, 24, dark]] as const) circle(c, x + dx * s, y + dy * s, rr * s, col);
-  circle(c, x - 10 * s, y - 72 * s, 12 * s, 'rgba(255,255,255,.18)');
+  // sombra no chão
+  c.fillStyle = 'rgba(0,0,0,.18)';
+  c.beginPath(); c.ellipse(x + 8 * s, y + 2 * s, 34 * s, 8 * s, 0, 0, Math.PI * 2); c.fill();
+  const tg = c.createLinearGradient(x - 6 * s, 0, x + 6 * s, 0);
+  tg.addColorStop(0, '#7a5230'); tg.addColorStop(1, '#4a2f17');
+  c.fillStyle = tg;
+  c.beginPath(); c.moveTo(x - 7 * s, y + 2 * s); c.lineTo(x - 4 * s, y - 40 * s); c.lineTo(x + 4 * s, y - 40 * s); c.lineTo(x + 7 * s, y + 2 * s); c.fill();
+  const blobs = [[0, -64, 34], [-26, -46, 26], [26, -48, 27], [0, -38, 24], [-14, -80, 20], [16, -78, 20], [-34, -60, 16], [34, -62, 16]];
+  for (const [dx, dy, rr] of blobs) circle(c, x + dx * s, y + dy * s, rr * s, dark);
+  for (const [dx, dy, rr] of blobs) circle(c, x + (dx - 4) * s, y + (dy - 5) * s, rr * 0.82 * s, leaf);
+  c.fillStyle = 'rgba(255,255,255,.2)';
+  for (const [dx, dy, rr] of blobs.slice(0, 5)) { c.beginPath(); c.arc(x + (dx - 10) * s, y + (dy - 12) * s, rr * 0.35 * s, 0, Math.PI * 2); c.fill(); }
 }
 function palm(c: Ctx, x: number, y: number, s: number) {
   c.strokeStyle = '#8b5a2b'; c.lineWidth = 9 * s; c.lineCap = 'round';
@@ -83,35 +108,89 @@ function person(c: Ctx, x: number, y: number, col: string, s = 1) {
 type Mood = 'day' | 'warm' | 'sunset' | 'night' | 'desert';
 function backdrop(c: Ctx, r: Rnd, mood: Mood, opts: { skyline?: boolean; horizon?: number; ground?: string; groundB?: string } = {}) {
   const hz = opts.horizon ?? 380;
-  const skies: Record<Mood, [string, string]> = { day: ['#6fbcf2', '#dff1fd'], warm: ['#7cc4f5', '#fdf2d8'], sunset: ['#f9a8d4', '#fde68a'], night: ['#0b1238', '#3b2a6b'], desert: ['#8fd0f7', '#fbe7c0'] };
+  const skies: Record<Mood, [string, string]> = { day: ['#4fa8ea', '#e3f3fd'], warm: ['#5fb3ef', '#fdf0d2'], sunset: ['#f472b6', '#fde68a'], night: ['#070d2e', '#3b2a6b'], desert: ['#6cc0f2', '#fbe2b0'] };
   sky(c, ...skies[mood]);
-  if (mood === 'night') { for (let i = 0; i < 90; i++) circle(c, r() * W, r() * hz * 0.8, r() * 1.6 + 0.4, 'rgba(255,255,255,.8)'); circle(c, 860, 90, 34, '#fef9c3'); circle(c, 874, 82, 30, '#16204f'); }
-  else if (mood === 'sunset') circle(c, 820, hz - 70, 60, 'rgba(255,247,200,.9)');
-  else circle(c, 880, 90, 40, mood === 'desert' ? '#fff3b0' : 'rgba(255,248,200,.95)');
-  if (mood !== 'night') for (let i = 0; i < 3; i++) cloud(c, 60 + r() * 820, 50 + r() * 90, 0.6 + r() * 0.5);
+  const sx = mood === 'sunset' ? 820 : 880, sy = mood === 'sunset' ? hz - 70 : 90;
+  if (mood === 'night') {
+    for (let i = 0; i < 140; i++) circle(c, r() * W, r() * hz * 0.85, r() * 1.6 + 0.4, `rgba(255,255,255,${0.4 + r() * 0.6})`);
+    const mg = c.createRadialGradient(860, 90, 20, 860, 90, 120); mg.addColorStop(0, 'rgba(254,249,195,.35)'); mg.addColorStop(1, 'rgba(254,249,195,0)');
+    c.fillStyle = mg; c.fillRect(700, 0, 324, 240);
+    circle(c, 860, 90, 34, '#fef9c3'); circle(c, 874, 82, 30, '#0d1540');
+  } else {
+    // brilho do sol
+    const sg = c.createRadialGradient(sx, sy, 10, sx, sy, mood === 'sunset' ? 320 : 230);
+    sg.addColorStop(0, 'rgba(255,250,215,.6)'); sg.addColorStop(1, 'rgba(255,250,215,0)');
+    c.fillStyle = sg; c.fillRect(0, 0, W, H);
+    circle(c, sx, sy, mood === 'sunset' ? 58 : 38, mood === 'sunset' ? 'rgba(255,247,200,.95)' : '#fffbe6');
+    for (let i = 0; i < 3; i++) cloud(c, 60 + r() * 760, 50 + r() * 90, 0.6 + r() * 0.5);
+    // nuvens finas ao longe
+    c.fillStyle = 'rgba(255,255,255,.35)';
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(r() * W, hz - 120 - r() * 80, 120 + r() * 80, 6, 0, 0, Math.PI * 2); c.fill(); }
+  }
+  // montanhas suaves no horizonte (perspectiva aérea)
+  if (mood !== 'night') {
+    c.fillStyle = mood === 'desert' ? 'rgba(214,180,130,.45)' : 'rgba(120,150,190,.28)';
+    c.beginPath(); c.moveTo(0, hz);
+    for (let x = 0; x <= W; x += 64) c.lineTo(x, hz - 40 - Math.abs(Math.sin(x * 0.006 + r())) * 50);
+    c.lineTo(W, hz); c.fill();
+  }
   if (opts.skyline) {
     let x = -10, i = 0;
     while (x < W) {
       const w = 40 + r() * 50, h = 60 + r() * 110;
-      rect(c, x, hz - h, w - 4, h, mood === 'night' ? '#1e2a5a' : ['#a9b6c6', '#bcc6d2', '#97a6b9'][i % 3]);
-      windows(c, x, hz - h, w - 4, h, mood === 'night' ? 'rgba(253,230,138,.55)' : 'rgba(255,255,255,.35)');
+      const col = mood === 'night' ? '#1e2a5a' : ['#a9b6c6', '#bcc6d2', '#97a6b9'][i % 3];
+      rect(c, x, hz - h, w - 4, h, col);
+      rect(c, x, hz - h, (w - 4) * 0.35, h, mood === 'night' ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.18)');
+      if (r() < 0.3) rect(c, x + w / 2 - 3, hz - h - 14, 3, 14, col);
+      windows(c, x, hz - h, w - 4, h, mood === 'night' ? 'rgba(253,230,138,.6)' : 'rgba(255,255,255,.35)');
       x += w; i++;
     }
   }
+  // neblina no horizonte
+  const hg = c.createLinearGradient(0, hz - 170, 0, hz);
+  hg.addColorStop(0, 'rgba(255,255,255,0)');
+  hg.addColorStop(1, mood === 'night' ? 'rgba(99,102,241,.18)' : mood === 'sunset' ? 'rgba(254,215,170,.35)' : 'rgba(255,255,255,.22)');
+  c.fillStyle = hg; c.fillRect(0, hz - 170, W, 170);
   const g = c.createLinearGradient(0, hz, 0, H);
-  g.addColorStop(0, opts.ground ?? (mood === 'desert' ? '#e9c98a' : mood === 'night' ? '#334155' : '#6cb84f'));
+  const g0 = opts.ground ?? (mood === 'desert' ? '#e9c98a' : mood === 'night' ? '#334155' : '#6cb84f');
+  g.addColorStop(0, g0);
   g.addColorStop(1, opts.groundB ?? (mood === 'desert' ? '#c99a52' : mood === 'night' ? '#1e293b' : '#3f8f2f'));
   c.fillStyle = g;
   c.fillRect(0, hz, W, H - hz);
+  // textura do chão: tufos de grama, ondinhas de areia ou juntas do piso
+  if (g0 === '#6cb84f') {
+    c.strokeStyle = 'rgba(30,90,30,.35)'; c.lineWidth = 1.5;
+    for (let i = 0; i < 260; i++) { const gx = r() * W, gy = hz + 6 + r() * (H - hz); c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx - 2, gy - 6); c.moveTo(gx, gy); c.lineTo(gx + 3, gy - 7); c.stroke(); }
+    for (let i = 0; i < 40; i++) circle(c, r() * W, hz + 20 + r() * (H - hz), 2.2, ['#fde047', '#f9fafb', '#f472b6'][i % 3]);
+  } else if (mood === 'desert') {
+    c.strokeStyle = 'rgba(160,110,50,.25)'; c.lineWidth = 2;
+    for (let i = 0; i < 30; i++) { const gy = hz + 10 + r() * (H - hz), gx = r() * W; c.beginPath(); c.moveTo(gx, gy); c.quadraticCurveTo(gx + 40, gy - 6, gx + 90, gy); c.stroke(); }
+  } else {
+    c.strokeStyle = 'rgba(0,0,0,.07)'; c.lineWidth = 1;
+    for (let y = hz + 14; y < H; y += 18) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  }
 }
 function water(c: Ctx, y: number, h: number, col = '#2f86c9') {
   const g = c.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, shade(col, 0.25));
-  g.addColorStop(1, col);
+  g.addColorStop(0, shade(col, 0.35));
+  g.addColorStop(0.4, col);
+  g.addColorStop(1, shade(col, -0.25));
   c.fillStyle = g;
   c.fillRect(0, y, W, h);
-  c.fillStyle = 'rgba(255,255,255,.35)';
-  for (let k = 0; k < 26; k++) c.fillRect((k * 97) % W, y + 8 + ((k * 37) % Math.max(10, h - 16)), 34, 3);
+  // reflexo do céu e ondinhas
+  c.fillStyle = 'rgba(255,255,255,.18)';
+  c.fillRect(0, y, W, 4);
+  for (let k = 0; k < 60; k++) {
+    const wy = y + 6 + ((k * 37) % Math.max(10, h - 10));
+    const wx = (k * 97 + wy * 3) % W;
+    const len = 14 + ((k * 13) % 30) * (0.5 + (wy - y) / h);
+    c.fillStyle = `rgba(255,255,255,${0.18 + ((k * 7) % 10) / 40})`;
+    c.fillRect(wx, wy, len, 2);
+  }
+  // reflexo do sol
+  const sg = c.createLinearGradient(820, y, 940, y);
+  sg.addColorStop(0, 'rgba(255,250,215,0)'); sg.addColorStop(0.5, 'rgba(255,250,215,.35)'); sg.addColorStop(1, 'rgba(255,250,215,0)');
+  c.fillStyle = sg; c.fillRect(820, y, 120, h);
 }
 function boat(c: Ctx, x: number, y: number, s: number, col = '#b45309', sail?: string) {
   poly(c, [x, y, x + 70 * s, y, x + 56 * s, y + 16 * s, x + 12 * s, y + 16 * s], col);
@@ -763,51 +842,111 @@ const PAINTERS: Record<Landmark['kind'], Painter> = {
 };
 
 /** Desenha o quadro completo (desenho + textura de tela + legenda + moldura) num canvas novo. */
-export function paintLandmark(lm: Landmark): HTMLCanvasElement | null {
+export function paintLandmark(lm: Landmark, photo?: HTMLImageElement, target?: HTMLCanvasElement): HTMLCanvasElement | null {
   const paint = PAINTERS[lm.kind];
-  if (!paint) return null;
-  const cv = document.createElement('canvas');
-  cv.width = W;
-  cv.height = H;
+  if (!paint && !photo) return null;
+  const S = 2; // desenha em dobro de resolução para ficar nítido de perto
+  const cv = target ?? document.createElement('canvas');
+  cv.width = W * S;
+  cv.height = H * S;
   const c = cv.getContext('2d')!;
+  c.setTransform(S, 0, 0, S, 0, 0);
+  c.lineJoin = 'round';
   const r = rng(lm.name);
   c.save();
-  paint(c, lm, r);
+  if (photo) {
+    // foto real do monumento, recortada para preencher o quadro sem distorcer
+    const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+    const pw = photo.naturalWidth * k, ph = photo.naturalHeight * k;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(photo, (W - pw) / 2, (H - ph) / 2.6, pw, ph);
+  } else paint!(c, lm, r);
   c.restore();
-  // efeito "pintado": textura leve de tela
-  c.globalAlpha = 0.06;
-  for (let i = 0; i < 1800; i++) { c.fillStyle = i % 2 ? '#000' : '#fff'; c.fillRect(r() * W, r() * H, 2, 2); }
+  // luz quente vinda do sol (canto superior direito) e vinheta suave
+  const lg = c.createRadialGradient(W * 0.85, H * 0.1, 40, W * 0.85, H * 0.1, W * 0.9);
+  lg.addColorStop(0, 'rgba(255,236,190,.16)'); lg.addColorStop(1, 'rgba(255,236,190,0)');
+  c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  const vg = c.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, W * 0.62);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(40,20,0,.28)');
+  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+  // efeito "pintado": pinceladas leves e textura de tela (só no desenho)
+  c.globalAlpha = photo ? 0 : 0.05;
+  for (let i = 0; i < 900; i++) {
+    c.strokeStyle = i % 2 ? '#000' : '#fff'; c.lineWidth = 1 + r() * 2;
+    const x = r() * W, y = r() * H, a = r() * Math.PI;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); c.stroke();
+  }
   c.globalAlpha = 1;
-  // legenda
+  // legenda numa plaquinha
   const name = lm.name.replace(/\s*\(.*\)/, '');
   let size = 40;
   c.font = `bold ${size}px Georgia, serif`;
   while (c.measureText(name).width > W - 160 && size > 22) { size -= 2; c.font = `bold ${size}px Georgia, serif`; }
   const tw = c.measureText(name).width;
-  c.fillStyle = 'rgba(255,251,235,.94)';
-  c.beginPath(); c.roundRect(W / 2 - tw / 2 - 30, H - 78, tw + 60, 58, 14); c.fill();
+  c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 10; c.shadowOffsetY = 3;
+  const pg = c.createLinearGradient(0, H - 80, 0, H - 20);
+  pg.addColorStop(0, '#fffbeb'); pg.addColorStop(1, '#fde9b8');
+  c.fillStyle = pg;
+  c.beginPath(); c.roundRect(W / 2 - tw / 2 - 32, H - 80, tw + 64, 60, 14); c.fill();
+  c.shadowColor = 'transparent';
   c.strokeStyle = '#b45309'; c.lineWidth = 3; c.stroke();
+  c.strokeStyle = 'rgba(180,83,9,.4)'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(W / 2 - tw / 2 - 25, H - 73, tw + 50, 46, 10); c.stroke();
   c.fillStyle = '#7c2d12';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(name, W / 2, H - 48);
-  // moldura dourada
-  c.lineWidth = 22;
-  c.strokeStyle = '#b8860b';
-  c.strokeRect(11, 11, W - 22, H - 22);
-  c.lineWidth = 6;
-  c.strokeStyle = '#fde68a';
+  c.fillText(name, W / 2, H - 49);
+  // moldura dourada com relevo
+  const fg = c.createLinearGradient(0, 0, W, H);
+  fg.addColorStop(0, '#f5d27a'); fg.addColorStop(0.3, '#b8860b'); fg.addColorStop(0.55, '#f8e08e'); fg.addColorStop(0.8, '#a0700a'); fg.addColorStop(1, '#e8c060');
+  c.lineWidth = 24;
+  c.strokeStyle = fg;
+  c.strokeRect(12, 12, W - 24, H - 24);
+  c.lineWidth = 2;
+  c.strokeStyle = 'rgba(80,50,0,.6)';
   c.strokeRect(24, 24, W - 48, H - 48);
+  c.strokeStyle = 'rgba(255,255,255,.5)';
+  c.strokeRect(2, 2, W - 4, H - 4);
+  c.lineWidth = 4;
+  c.strokeStyle = '#fde68a';
+  c.strokeRect(28, 28, W - 56, H - 56);
+  for (const [x, y] of [[12, 12], [W - 12, 12], [12, H - 12], [W - 12, H - 12]]) { circle(c, x, y, 14, '#d4a52a'); circle(c, x - 3, y - 3, 6, '#fff3c4'); }
   return cv;
 }
 
-/** Textura do quadro para o 3D, ou null se não houver ponto turístico. */
-export function landmarkArtTexture(lm: Landmark | undefined): THREE.CanvasTexture | null {
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((ok, fail) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im);
+    im.onerror = fail;
+    im.src = url;
+  });
+}
+/** Foto real do monumento (Wikipédia) em alta resolução; null se estiver sem internet ou sem foto. */
+async function landmarkPhoto(lm: Landmark, city: string): Promise<HTMLImageElement | null> {
+  const info = await lookupCached(lm.name, city);
+  if (!info.img) return null;
+  for (const url of [bigPhoto(info.img), info.img]) {
+    try { return await loadImage(url); } catch { /* tenta a miniatura original */ }
+  }
+  return null;
+}
+
+/**
+ * Textura do quadro para o 3D. Mostra o desenho na hora e, assim que a foto real do
+ * monumento chega da Wikipédia, troca pela foto (com a mesma moldura e plaquinha).
+ */
+export function landmarkArtTexture(lm: Landmark | undefined, city = ''): THREE.CanvasTexture | null {
   if (!lm) return null;
   const cv = paintLandmark(lm);
   if (!cv) return null;
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  landmarkPhoto(lm, city).then((im) => {
+    if (!im) return;
+    try { paintLandmark(lm, im, cv); t.needsUpdate = true; } catch { /* mantém o desenho */ }
+  });
   return t;
 }
