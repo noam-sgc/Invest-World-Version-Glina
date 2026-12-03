@@ -16,6 +16,8 @@ import CityTutorial from '../components/CityTutorial';
 import { currentTarget } from '../journey/target';
 import { activitiesHere } from '../data/countryActivities';
 import MissionLume from '../journey/MissionLume';
+import ArrivalTalk from '../components/ArrivalTalk';
+import { ARRIVALS } from '../data/arrivals';
 import { LotCard } from '../components/LotCard';
 import { envUnlocked, lockText } from '../data/progression';
 import ErrorBoundary from '../components/ErrorBoundary';
@@ -150,6 +152,8 @@ function MapModal({ onClose, onGo, unlocked }: { onClose: () => void; onGo: (id:
 }
 
 const NO_DLG: string[] = [];
+/** portas onde a Lina e o Lume já conversaram nesta sessão (não repete ao sair do prédio) */
+const ARRIVED = new Set<string>();
 export default function WorldScreen() {
   const profile = useGame((s) => s.profile);
   const xp = useGame((s) => s.xp);
@@ -221,7 +225,7 @@ export default function WorldScreen() {
   };
   // Glina: sem caixinha do Lume — o jogo já traça a rota e leva o personagem até a porta certa
   const leanDest = (): PlaceId | null => { const st = questStep(useGame.getState().journey.step); return (st.id === 'portal' ? 'portal2' : st.id === 'wall' ? null : (st.place as PlaceId | null)) ?? null; };
-  const autoRoute = () => { const d = leanDest(); if (d) { input.current.walkTo = d; input.current.enter = true; } };
+  const autoRoute = () => { const d = leanDest(); if (d) { input.current.walkTo = d; input.current.enter = false; } };
   const guide = () => {
     if (beacon) {
       input.current.walkTo = beacon;
@@ -256,7 +260,11 @@ export default function WorldScreen() {
       const g = useGame.getState();
       const st = questStep(g.journey.step);
       const dest = st.id === 'portal' ? 'portal2' : st.id === 'wall' ? null : st.place;
-      if (g.mode === 'compacta' && dest) { input.current.walkTo = dest; input.current.enter = true; }
+      // o personagem não anda sozinho: o farol amarelo e as setas mostram o próximo prédio (em silêncio)
+      if (g.mode === 'compacta' && dest && dest !== 'portal2') {
+        const nm = PLACE_MAP[dest]?.name;
+        if (nm) useUI.getState().toast({ icon: '🧭', title: `Próximo: ${nm}`, body: 'Ande pelas ruas e siga o farol amarelo até a porta.', kind: 'info' });
+      }
     }
     wasIn.current = !!ui.building;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -296,14 +304,8 @@ export default function WorldScreen() {
   useEffect(() => {
     if (!streetIdle) return;
     if (state.journey.step === 0) { useGame.getState().setJourney({ step: 1, started: true, startedAtMs: Date.now() }); return; } // Glina: o teste inicial fica nos Games
-    const k = 'p' + state.journey.step;
-    if (routedFor.current === k) return;
-    // tenta de novo a cada 1,5 s até o personagem realmente começar a andar (o mundo 3D pode ainda estar carregando)
-    const t = setInterval(() => {
-      if (input.current.walking) { routedFor.current = k; clearInterval(t); return; }
-      if (!input.current.walkTo) autoRoute();
-    }, 1500);
-    return () => clearInterval(t);
+    // o personagem anda livre pelas ruas; o farol amarelo indica o prédio da vez (do 1 ao 6)
+    routedFor.current = 'p' + state.journey.step;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [streetIdle, state.journey.step]);
   useEffect(() => {
@@ -327,6 +329,16 @@ export default function WorldScreen() {
     if (questActive && state.journey.step === 1 && !dlgSeen.includes('aftertest') && (!cityLm || dlgSeen.includes(cityKey)) && tutorialDone && !quizOpen && !ui.building && !ui.phoneOpen && !scene) setScene('aftertest');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questActive, state.journey.step, tutorialDone, quizOpen, ui.building, ui.phoneOpen, dlgSeenRaw]);
+  // Cidade do México: na porta de cada edifício, a Lina e o Lume conversam com o avatar (uma vez por prédio)
+  const [arrival, setArrival] = useState<string | null>(null);
+  useEffect(() => {
+    if (!near || arrival || ui.building) return;
+    const talk = ARRIVALS[place.id]?.[near];
+    if (!talk || ARRIVED.has(place.id + near)) return;
+    ARRIVED.add(place.id + near);
+    setArrival(near);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [near, place.id]);
   useEffect(() => {
     if (near === 'portal2' && !part2) { if (!blockedShown.current && !scene) { blockedShown.current = true; setScene('blocked'); } }
     else if (near !== 'portal2') blockedShown.current = false;
@@ -686,6 +698,7 @@ export default function WorldScreen() {
         />
       )}
       {!LEAN && questActive && !ui.building && !ui.phoneOpen && <LinaDock step={state.journey.step} />}
+      {arrival && ARRIVALS[place.id]?.[arrival] && !ui.building && <ArrivalTalk key={arrival} lines={ARRIVALS[place.id][arrival]} onDone={() => setArrival(null)} />}
       <CityGreeting cityName={place.name} active={tutorialDone && !ui.building && !ui.phoneOpen && !quizOpen} />
       {partsOpen && <PartsModal onClose={() => setPartsOpen(false)} />}
       {questOpen && (

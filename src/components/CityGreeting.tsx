@@ -8,6 +8,9 @@ import LinaVideo from './LinaVideo';
  * Ao entrar numa cidade: a Lina e o Lume aparecem grandes, com balões de fala (e voz),
  * e somem sozinhos depois. Toque neles para fechar antes.
  */
+/** cidades já saudadas nesta sessão (ao sair de um prédio a saudação não se repete) */
+const GREETED = new Set<string>();
+
 export default function CityGreeting({ cityName, active }: { cityName: string; active: boolean }) {
   const [phase, setPhase] = useState<'lina' | 'lume' | 'end' | 'gone'>('gone');
   const linaText = `Bem-vindo a ${cityName}! Vamos visitar os pontos turísticos.`;
@@ -15,12 +18,11 @@ export default function CityGreeting({ cityName, active }: { cityName: string; a
 
   // recomeça a cada cidade nova
   useEffect(() => { setPhase('gone'); }, [cityName]);
-  const [shownFor, setShownFor] = useState<string | null>(null);
   useEffect(() => {
-    if (!active || shownFor === cityName) return;
-    setShownFor(cityName);
+    if (!active || GREETED.has(cityName)) return;
+    GREETED.add(cityName);
     setPhase('lina');
-  }, [active, cityName, shownFor]);
+  }, [active, cityName]);
 
   // com voz: a Lina fala inteira, depois o Lume (fila de fala); os balões seguem quem está falando
   const sp = useSpeech();

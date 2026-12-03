@@ -15,6 +15,7 @@ import { InflationActivity, PortfolioCompare } from '../buildings/Activities';
 import { TypesComparison, CotaGrid, CotaLegend } from '../phone/apps/BusinessApps';
 import { localSymbol, money, normalize, pct, shuffle } from '../utils';
 import LumeWidget from '../components/LumeWidget';
+import { CotaScene3D, FxScene3D, GrowthCompare3D, InflationSim3D, InterestScene3D, PortfolioBuilder3D, TypesCompare3D } from '../components/SimScenes';
 
 type Tab = 'nacional' | 'internacional' | 'celular' | 'videos' | 'glossario' | 'simuladores' | 'comparadores' | 'quizzes' | 'progresso';
 
@@ -108,7 +109,10 @@ export default function LibraryScreen() {
             <Simulators />
           ) : tab === 'comparadores' ? (
             <>
-              <h3>Ação × cota tokenizada × token</h3>
+              <h3>⚖️ Ação × cota tokenizada × token</h3>
+              <TypesCompare3D />
+              <GrowthCompare3D />
+              <h3>Tabela detalhada</h3>
               <TypesComparison />
               <h3>Carteiras</h3>
               <PortfolioCompare />
@@ -173,9 +177,9 @@ function Simulators() {
         ))}
       </div>
       {sim === 'juros' && <InterestSim />}
-      {sim === 'inflacao' && <InflationActivity />}
+      {sim === 'inflacao' && <><InflationSim3D /><InflationActivity /></>}
       {sim === 'cambio' && <FxSim />}
-      {sim === 'carteira' && <PortfolioCompare />}
+      {sim === 'carteira' && <><PortfolioBuilder3D /><PortfolioCompare /></>}
       {sim === 'cotas' && <CotaSim />}
     </>
   );
@@ -200,7 +204,9 @@ function InterestSim() {
     return { s, c, ap };
   }, [P, rate, years, monthly]);
   return (
-    <div className="card-light col">
+    <div className="card-light col s3-card">
+      <h3 style={{ margin: 0 }}>❄️ A bola de neve dos juros</h3>
+      <InterestScene3D ap={data.ap} s={data.s} c={data.c} />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))' }}>
         <label className="field">Valor inicial<NumberInput value={P} onChange={setP} /></label>
         <label className="field">Aporte mensal<NumberInput value={monthly} onChange={setMonthly} /></label>
@@ -225,7 +231,9 @@ function FxSim() {
   const usd = brl / ask;
   const back = usd * bid;
   return (
-    <div className="card-light col">
+    <div className="card-light col s3-card">
+      <h3 style={{ margin: 0 }}>💱 Ida e volta no câmbio</h3>
+      <FxScene3D brl={brl} usd={usd} back={back} rate={rate} />
       <div className="grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
         <label className="field">Valor em {localSymbol()}<NumberInput value={brl} onChange={setBrl} /></label>
         <label className="field">Cotação do dólar<NumberInput value={rate} onChange={setRate} step={0.05} /></label>
@@ -250,7 +258,9 @@ function CotaSim() {
   const maxMine = total - owner;
   const m = Math.min(mine, maxMine);
   return (
-    <div className="card-light col">
+    <div className="card-light col s3-card">
+      <h3 style={{ margin: 0 }}>🏢 A empresa feita de cotas</h3>
+      <CotaScene3D total={total} owner={owner} mine={m} />
       <div className="notice info small">Exemplo do jogo: Mundo Tech tem 100 cotas a {localSymbol()} 10. A dona mantém 60 e oferece 40. Você compra 10 → 10%.</div>
       <label className="field">Total de cotas: {total}<input type="range" min={10} max={500} step={10} value={total} onChange={(e) => { setTotal(+e.target.value); setOwner(Math.min(owner, +e.target.value)); }} /></label>
       <label className="field">Cotas do dono: {owner}<input type="range" min={1} max={total} value={owner} onChange={(e) => setOwner(+e.target.value)} /></label>
