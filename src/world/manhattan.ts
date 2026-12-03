@@ -193,10 +193,10 @@ export function buildManhattan(scene: THREE.Scene, animators: ((t: number, dt: n
       if (collide) colliders.push({ pos: new THREE.Vector2(x, z), rot: mid + Math.PI, minX: -w / 2, maxX: w / 2, minZ: -depth / 2 - 0.4, maxZ: depth / 2 + 1.2 });
     }
   };
-  ring(42.5, 7, 12, 34, true, true);
-  ring(59.5, 8, 18, 52, true, true);
-  ring(76, 10, 28, 70, false, false);
-  if (!lean) ring(96, 12, 35, 90, false, false);
+  ring(42.5, 7, 7, 18, true, true);
+  ring(59.5, 8, 11, 28, true, true);
+  ring(76, 10, 16, 40, false, false);
+  if (!lean) ring(96, 12, 22, 55, false, false);
 
   // árvores nas calçadas da avenida
   const crown = new THREE.SphereGeometry(1, 10, 8);
