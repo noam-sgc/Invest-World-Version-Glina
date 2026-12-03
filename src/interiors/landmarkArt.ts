@@ -937,14 +937,17 @@ async function landmarkPhoto(lm: Landmark, city: string): Promise<HTMLImageEleme
  * Textura do quadro para o 3D. Mostra o desenho na hora e, assim que a foto real do
  * monumento chega da Wikipédia, troca pela foto (com a mesma moldura e plaquinha).
  */
-export function landmarkArtTexture(lm: Landmark | undefined, city = ''): THREE.CanvasTexture | null {
+/** Foto real no quadro: desligada até a aprovação (por enquanto só o desenho). */
+export const USE_REAL_PHOTO = false;
+
+export function landmarkArtTexture(lm: Landmark | undefined, city = '', photo = USE_REAL_PHOTO): THREE.CanvasTexture | null {
   if (!lm) return null;
   const cv = paintLandmark(lm);
   if (!cv) return null;
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
-  landmarkPhoto(lm, city).then((im) => {
+  if (photo) landmarkPhoto(lm, city).then((im) => {
     if (!im) return;
     try { paintLandmark(lm, im, cv); t.needsUpdate = true; } catch { /* mantém o desenho */ }
   });
