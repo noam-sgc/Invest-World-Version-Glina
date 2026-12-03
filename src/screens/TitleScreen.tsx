@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { LumeSVG } from '../components/Characters';
 import { Modal } from '../components/Common';
 import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
@@ -38,9 +37,6 @@ export default function TitleScreen() {
           <Logo />
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
           <div className="glina-ribbon">Invest World · Versão Glina</div>
-          <button className="lume-right bob hero-click" onClick={() => useUI.getState().setLume(true, null)} title="Conversar com o Lume" aria-label="Conversar com o Lume">
-            <LumeSVG size={130} />
-          </button>
         </div>
         <div className="title-hero">
           <div className="hero-lina">
@@ -75,17 +71,16 @@ export default function TitleScreen() {
       {about && (
         <Modal title="Sobre o Invest World" onClose={() => setAbout(false)}>
           <p>
-            O <b>Invest World</b> é uma plataforma gamificada de educação financeira. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
+            O <b>Invest World</b> é uma plataforma gamificada de educação financeira internacional. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
             celular virtual para administrar sua vida financeira — com dinheiro <b>fictício</b>.
           </p>
           <p>
-            🎓 <b>O jogo ensina você sobre investimentos nacionais e internacionais:</b> no curso <b>Investimento Nacional</b> você aprende poupança, renda fixa, ações,
-            fundos, cotas e registro aqui dentro do país; no curso <b>Investimento Internacional</b> você aprende câmbio, ações e fundos de fora, RSDRs/RSDRs, offshore,
-            tokenização e como investir no exterior com segurança — e pratica tudo viajando pelas cidades do Planeta Lume.
+            🌍 <b>O jogo ensina você sobre investimento internacional:</b> câmbio, ações e fundos de fora, BDRs, offshore, tokenização e como investir no exterior
+            com segurança — e você pratica tudo viajando pelas cidades do Planeta Lume, cada uma com a sua moeda e a sua Bolsa.
           </p>
           <p>
-            Você vai aprender sobre orçamento, renda fixa, Bolsa de Valores, fundos, empreendedorismo, <b>cotas tokenizadas</b>, blockchain, câmbio e investimentos
-            internacionais. O Lume é seu guia e responde dúvidas com uma IA que roda no seu próprio aparelho.
+            Você vai aprender sobre orçamento, câmbio, Bolsas de outros países, fundos internacionais, <b>cotas tokenizadas</b>, blockchain, impostos sobre
+            investimentos no exterior e como montar uma carteira global. A Lina e o Lume são seus guias e o Lume responde dúvidas com uma IA que roda no seu próprio aparelho.
           </p>
           <p className="small muted">
             Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações fictícias; nunca prometer rentabilidade

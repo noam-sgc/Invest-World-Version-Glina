@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
 import { useSaves } from '../store/saves';
-import DuoDialog from '../components/DuoDialog';
+import { speak, stopSpeaking } from '../components/Common';
 import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
 import { LumeSVG } from '../components/Characters';
@@ -27,18 +27,24 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
   { key: 'final', icon: '🎓', title: 'Teste final', sub: 'Veja o quanto você aprendeu', color: '#9333ea' },
 ];
 
-const HUB_DLG = [
-  { who: 'lina' as const, text: 'Aqui no Novo Invest Games você escolhe como quer aprender.' },
-  { who: 'lume' as const, text: 'E de forma divertida! Vamos testar nossos conhecimentos para começar.' },
-];
+const LINA_SAYS = 'Aqui no Invest World Games você escolhe como quer aprender.';
+const LUME_SAYS = 'E é divertido!';
 
 /** Novo Invest Games: seis jogos clicáveis, com a Lina e o Lume dando as boas-vindas. */
 export default function GamesHub() {
-  const [intro, setIntro] = useState(() => !(useGame.getState().dlgSeen ?? []).includes('games-hub'));
+  // quem está falando agora nos balões: a Lina, depois o Lume
+  const [talk, setTalk] = useState<'lina' | 'lume' | null>('lina');
   const [playing, setPlaying] = useState<Key | null>(null);
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
-  useEffect(() => { if (!intro) useGame.getState().markDlg('games-hub'); }, [intro]);
+  useEffect(() => {
+    if (playing) { stopSpeaking(); return; }
+    if (useGame.getState().settings.lumeSpeaks === false) return;
+    const t1 = setTimeout(() => { setTalk('lina'); speak(LINA_SAYS, true, 'main', { character: 'lina' }); }, 300);
+    const t2 = setTimeout(() => { setTalk('lume'); speak(LUME_SAYS, true, 'main', { character: 'lume' }); }, 300 + 4200);
+    const t3 = setTimeout(() => setTalk(null), 300 + 6500);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); stopSpeaking(); };
+  }, [playing]);
   const back = () => { setPlaying(null); setRes(null); };
   // Cidades do Dinheiro: vai direto para o mapa, sem janela intermediária
   const startCity = () => {
@@ -65,7 +71,10 @@ export default function GamesHub() {
         {!playing && !testDone && <div className="notice dark" style={{ maxWidth: 560, margin: '12px auto 0' }}>🧪 Comece pelo <b>Teste inicial</b>: ele é obrigatório e libera todos os jogos.</div>}
         {!playing && (
           <div className="games-stage">
-          <div className="games-char lina" aria-hidden="true"><img src="/lina/lina2.png" alt="" draggable={false} /></div>
+          <div className={`games-char lina ${talk === 'lina' ? 'talking' : ''}`}>
+            <div className="games-say lina-say" role="status">{LINA_SAYS}</div>
+            <img src="/lina/lina2.png" alt="Lina" draggable={false} />
+          </div>
           <div className="container games-grid" aria-label="Jogos">
             {TILES.map((t) => (
               <button key={t.key} className={`game-tile ${t.key !== 'teste' && !testDone ? 'locked' : ''}`} style={{ ['--tile' as string]: t.color }} onClick={() => open(t.key)} disabled={t.key !== 'teste' && !testDone}>
@@ -75,7 +84,10 @@ export default function GamesHub() {
               </button>
             ))}
           </div>
-          <div className="games-char lume" aria-hidden="true"><LumeSVG size={230} talking /></div>
+          <div className={`games-char lume ${talk === 'lume' ? 'talking' : ''}`}>
+            <div className="games-say lume-say" role="status">{LUME_SAYS}</div>
+            <LumeSVG size={300} talking={talk === 'lume'} />
+          </div>
           </div>
         )}
         <Suspense fallback={<div className="escape-loading">Carregando…</div>}>
@@ -97,7 +109,6 @@ export default function GamesHub() {
           </div>
         )}
       </div>
-      {intro && <DuoDialog lines={HUB_DLG} title="Novo Invest Games" doneLabel="Bora!" onDone={() => setIntro(false)} />}
     </div>
   );
 }

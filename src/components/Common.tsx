@@ -263,7 +263,7 @@ export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'mai
   if (cv.on === false) return;
   const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : (st.voiceGender as string) === 'M' ? 'M' : 'F');
   const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
-  const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Alice, Lume = Will
+  const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Clara, Lume = Will
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }

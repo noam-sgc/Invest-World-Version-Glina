@@ -202,7 +202,7 @@ export default function App() {
         {screen === 'library' && <LibraryScreen />}
         {screen === 'journey' && <JourneyScreen />}
         {screen === 'report' && <ReportScreen />}
-        {screen !== 'title' && screen !== 'world' && screen !== 'library' && <LumeWidget />}
+        {screen !== 'title' && screen !== 'world' && screen !== 'library' && screen !== 'games' && <LumeWidget />}
       </Suspense>
       </ErrorBoundary>
       {settingsOpen && <SettingsPanel />}

@@ -16,10 +16,12 @@ const NPC_VOICES = {
 };
 const MAX_CHARS = 1000;
 
-// Vozes dos personagens: Lina = "Ana Alice", Lume = "Will". Pode fixar o ID em ELEVEN_VOICE_LINA / ELEVEN_VOICE_LUME.
+// Vozes dos personagens escolhidas na ElevenLabs: Lina = "Ana Clara", Lume = "Will".
+// Pode fixar o ID em ELEVEN_VOICE_LINA / ELEVEN_VOICE_LUME (Vercel → Environment Variables).
 const CHAR_VOICE = {
-  lina: { env: 'ELEVEN_VOICE_LINA', name: 'Ana Alice' },
-  lume: { env: 'ELEVEN_VOICE_LUME', name: 'Will', fixed: 'bIHbv24MWmeRgasZH58o' },
+  lina: { env: 'ELEVEN_VOICE_LINA', name: 'Ana Clara' },
+  // Will: usa a voz "Will" da conta (nome exato) ou a voz pronta Will da ElevenLabs; nunca outra com nome parecido
+  lume: { env: 'ELEVEN_VOICE_LUME', name: 'Will', fixed: 'bIHbv24MWmeRgasZH58o', exact: true },
 };
 const resolved = {};
 async function resolveChar(char, key) {
@@ -29,11 +31,17 @@ async function resolveChar(char, key) {
   if (resolved[char]) return resolved[char];
   const H = { 'xi-api-key': key };
   const want = c.name.toLowerCase();
-  const pick = (list) => (list || []).find((v) => String(v.name || '').toLowerCase().startsWith(want));
+  const norm = (v) => String(v.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  // prefere o nome exato ("Ana Clara"), depois o que começa com ele, depois o que contém
+  const pick = (list) => {
+    const l = list || [];
+    return l.find((v) => norm(v) === want) || (c.exact ? undefined : l.find((v) => norm(v).startsWith(want)) || l.find((v) => norm(v).includes(want)));
+  };
   try { // 1) vozes da conta (inclui as adicionadas da biblioteca)
     const r = await fetch(`https://api.elevenlabs.io/v2/voices?search=${encodeURIComponent(c.name)}&page_size=50`, { headers: H });
     if (r.ok) { const v = pick((await r.json()).voices); if (v) return (resolved[char] = v.voice_id); }
   } catch { /* segue */ }
+  if (c.exact) return c.fixed;
   try { // 2) biblioteca pública de vozes
     const r = await fetch(`https://api.elevenlabs.io/v1/shared-voices?search=${encodeURIComponent(c.name)}&language=pt&page_size=30`, { headers: H });
     if (r.ok) {
