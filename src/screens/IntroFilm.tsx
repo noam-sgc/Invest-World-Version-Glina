@@ -160,14 +160,16 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => setStarted(true)}>
         <div className="film-bg" />
         <Stars />
-        <div className="film-duo" aria-hidden="true">
-          <LumeSVG size={200} talking={false} />
-          <LinaVideo clip="inteira" talking />
-        </div>
-        <div className="film-text" style={{ bottom: '22vh' }}>
-          <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
-          <p style={{ animationDelay: '0.4s' }}>Versão Glina</p>
-          <p style={{ animationDelay: '0.6s' }}>Clique para começar</p>
+        <div className="film-start">
+          <div className="film-duo" aria-hidden="true">
+            <LumeSVG size={200} talking={false} />
+            <LinaVideo clip="inteira" talking />
+          </div>
+          <div className="film-start-text">
+            <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
+            <p style={{ animationDelay: '0.4s' }}>Versão Glina</p>
+            <p style={{ animationDelay: '0.6s' }}>Clique para começar</p>
+          </div>
         </div>
         <div className="film-bar film-bar-top" aria-hidden="true" />
         <div className="film-bar film-bar-bottom" aria-hidden="true" />
