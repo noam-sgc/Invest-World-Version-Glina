@@ -1356,3 +1356,17 @@ html[data-device="phone"] .city-greet{bottom:calc(84px + var(--safe-b));left:6px
 .journey-lina img{height:96px;width:auto}
 .tab-lina .lina-face img{width:96px;height:auto}
 .lina-face.duo-av{width:auto;height:auto}.lina-face.duo-av img{height:44px;width:auto}
+
+/* Lina em vídeo com fundo transparente */
+.lina-video{position:relative;display:inline-block;line-height:0;vertical-align:bottom}
+.lina-video canvas{display:block;width:auto;height:100%;max-width:100%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
+.lina-video video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.hero-lina .lina-video{height:min(520px,60vh)}
+html[data-device="phone"] .hero-lina .lina-video{height:260px}
+.games-char .lina-video{height:min(64vh,540px)}
+@media (max-width:760px){.games-char .lina-video{height:34vh}}
+.cg-lina .lina-video{height:min(320px,42vh)}
+html[data-device="phone"] .cg-lina .lina-video{height:200px}
+.il-who.lina .lina-video{height:170px}
+.il-done .il-who.lina .lina-video{height:150px}
+@media (max-width:760px){.il-who.lina .lina-video{height:112px}}

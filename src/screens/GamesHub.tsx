@@ -6,7 +6,7 @@ import { speak, stopSpeaking, useSpeech } from '../components/Common';
 import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
 import { LumeSVG } from '../components/Characters';
-import LinaImg from '../components/LinaImg';
+import LinaVideo from '../components/LinaVideo';
 
 const TesteFinal = lazy(() => import('../games/TesteFinal'));
 const Tabuleiro = lazy(() => import('../games/Tabuleiro'));
@@ -79,7 +79,7 @@ export default function GamesHub() {
           <div className="games-stage">
           <div className={`games-char lina ${talk === 'lina' ? 'talking' : ''}`}>
             <div className="games-say lina-say" role="status">{LINA_SAYS}</div>
-            <LinaImg src="/lina/lina2.png" />
+            <LinaVideo clip="inteira" />
           </div>
           <div className="container games-grid" aria-label="Jogos">
             {TILES.map((t) => (

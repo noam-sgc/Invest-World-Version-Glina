@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { LumeSVG } from './Characters';
 import { speak, stopSpeaking, useSpeech, whenSpeechDone } from './Common';
 import { useGame } from '../store/game';
-import LinaImg from './LinaImg';
+import LinaVideo from './LinaVideo';
 
 /**
  * Ao entrar numa cidade: a Lina e o Lume aparecem grandes, com balões de fala (e voz),
@@ -50,7 +50,7 @@ export default function CityGreeting({ cityName, active }: { cityName: string; a
     <div className="city-greet" onClick={close} role="status" aria-live="polite">
       <div className={`cg-char cg-lina ${phase === 'lina' ? 'talking' : ''}`}>
         <div className="cg-say lina">{linaText}</div>
-        <LinaImg src="/lina/poster.png" />
+        <LinaVideo clip="inteira" />
       </div>
       <div className={`cg-char cg-lume ${phase === 'lume' ? 'talking' : ''}`}>
         {phase !== 'lina' && <div className="cg-say lume">{lumeText}</div>}

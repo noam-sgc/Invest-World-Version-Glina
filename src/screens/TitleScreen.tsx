@@ -7,7 +7,7 @@ import { useNet } from '../net/multiplayer';
 import { FuturisticCity, Logo } from '../components/TitleArt';
 import SavesModal from '../components/SavesModal';
 import { useSaves } from '../store/saves';
-import LinaImg from '../components/LinaImg';
+import LinaVideo from '../components/LinaVideo';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
@@ -41,7 +41,7 @@ export default function TitleScreen() {
         </div>
         <div className="title-hero">
           <div className="hero-lina">
-            <LinaImg src="/lina/poster.png" alt="Lina, sua guia" />
+            <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
           </div>
         </div>
         <nav className="title-menu" aria-label="Menu principal">

@@ -8,7 +8,7 @@ import { TOPIC_MAP, type Topic } from '../data/library';
 import { LESSON_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
 import { toast } from '../store/ui';
-import LinaImg from './LinaImg';
+import LinaVideo from './LinaVideo';
 
 type Who = 'lina' | 'lume';
 type Kind = 'intro' | 'talk' | 'reveal' | 'quiz' | 'lenses';
@@ -43,7 +43,7 @@ function Cast({ who, talking }: { who: Who; talking: boolean }) {
   return (
     <div className="il-cast" aria-hidden="true">
       <div className={`il-who lina ${who === 'lina' ? 'on' : ''} ${who === 'lina' && talking ? 'talking' : ''}`}>
-        <LinaImg src="/lina/lina2.png" alt="" />
+        <LinaVideo clip="aula" alt="Lina" />
         <span>Lina</span>
       </div>
       <div className={`il-who lume ${who === 'lume' ? 'on' : ''} ${who === 'lume' && talking ? 'talking' : ''}`}>
