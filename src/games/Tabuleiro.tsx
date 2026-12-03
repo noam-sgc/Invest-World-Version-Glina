@@ -148,7 +148,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   }, [screen, code]);
 
   const shell = (children: React.ReactNode, showPanel = false) => (
-    <div className="tab-root">
+    <div className={`tab-root ${screen === 'jogo' ? 'tab-wide' : ''}`}>
       <div className="tab-head"><button className="btn sm ghost tab-exit" onClick={onExit}>🚪 Sair do jogo</button><b>{T.titulo}</b><small>{T.aviso}</small></div>
       {showPanel && <Panel cash={cash} hold={hold} history={history} />}
       {children}
@@ -255,9 +255,14 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const portfolioDelta = outcome ? T.ativos.reduce((acc, a) => { const h = hold[a.id]; if (!h || h.val <= 0.5) return acc; const pc = outcome.ef[a.id]; return acc + h.val - h.val / (1 + pc / 100); }, 0) : 0;
 
   return shell(
-    <div className="col" style={{ gap: 8 }}>
-      <RoundTrack icons={roundIcons} cur={step === 'sim' ? r + 1 : r} labels={roundLabels} />
-      <TabBoard3D tiles={tiles} burst={burst} hint={U.tabuleiroDica} pos={step === 'teach' || step === 'quiz' ? r : Math.min(r + 1, 11)} />
+    <div className="tab-game">
+      {/* lado esquerdo: o tabuleiro (fica parado enquanto você rola as perguntas) */}
+      <aside className="tab-side">
+        <RoundTrack icons={roundIcons} cur={step === 'sim' ? r + 1 : r} labels={roundLabels} />
+        <TabBoard3D tiles={tiles} burst={burst} hint={U.tabuleiroDica} pos={step === 'teach' || step === 'quiz' ? r : Math.min(r + 1, 11)} />
+        {(step === 'market' || step === 'sim') && <Panel cash={cash} hold={hold} history={history} />}
+      </aside>
+      {/* lado direito: lição, pergunta, mercado e resultado */}
       <div className="panel col tab-card" style={{ gap: 8 }}>
         <div className="tab-card-head">
           <span className="tab-pill" style={{ background: concept ? '#2563eb' : '#f97316' }}>{concept ? '📘 Lição' : '🃏 Cartão de cenário'}</span>
@@ -313,11 +318,10 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
               </div>
             ))}
             <div className="tab-pl">Sua carteira nesta rodada: <b style={{ color: portfolioDelta < 0 ? '#fca5a5' : '#93c5fd' }}>{portfolioDelta < 0 ? '−' : '+'} {brl(Math.abs(portfolioDelta))}</b></div>
-            <button className="btn yellow big" onClick={nextRound}>{r + 1 >= TOTAL ? U.irParaTeste : U.proximaRodada}</button>
+            <button className="btn yellow big" onClick={nextRound}>{r + 1 >= TOTAL ? '🏁 Concluir o tabuleiro' : U.proximaRodada}</button>
           </div>)}
         </>)}
       </div>
-    </div>,
-    step === 'market' || step === 'sim'
+    </div>
   );
 }

@@ -1626,3 +1626,12 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 .todo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:0;color:var(--yellow);font:inherit;font-weight:800;cursor:pointer;text-align:left}
 .todo-card.closed{width:auto;padding-bottom:8px}
 .tab-head{position:relative}.tab-exit{position:absolute;left:0;top:0}@media (max-width:640px){.tab-exit{position:static;align-self:flex-start}}
+/* Tabuleiro: tabuleiro de um lado, perguntas do outro */
+.tab-root.tab-wide{max-width:1240px}
+.tab-game{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.tab-side{position:sticky;top:8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tab-side .tab-board{height:min(460px,calc(100vh - 230px));min-height:300px}
+.tab-side .tab-panel{position:static}
+.tab-game .tab-card{min-width:0;max-height:none}
+.tab-game .tab-assets{grid-template-columns:1fr}
+@media (max-width:900px){.tab-game{grid-template-columns:1fr}.tab-side{position:static}.tab-side .tab-board{height:270px;min-height:0}}
