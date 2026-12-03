@@ -28,8 +28,16 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
   { key: 'final', icon: '🎓', title: 'Teste final', sub: 'Veja o quanto você aprendeu', color: '#9333ea' },
 ];
 
-const LINA_SAYS = 'Aqui no Invest World Games você escolhe como quer aprender.';
-const LUME_SAYS = 'E é divertido!';
+/** Falas do game center: a 1ª é a boas-vindas; ao voltar de um jogo, Lina e Lume trocam de frase. */
+const HUB_LINES: [string, string][] = [
+  ['Aqui no Invest World Games você escolhe como quer aprender.', 'E é divertido!'],
+  ['Que tal ter novas experiências? Escolhe outro jogo!', 'Explore mais o nosso game center!'],
+  ['Mandou bem! Agora experimenta um jogo diferente.', 'Cada jogo ensina uma coisa nova!'],
+  ['Ainda tem muita coisa para descobrir por aqui.', 'Bora explorar mais um jogo?'],
+  ['Aprender brincando é muito melhor, né?', 'Escolhe o próximo desafio!'],
+  ['Que tal testar o que você aprendeu em outro jogo?', 'Eu aposto que você vai gostar!'],
+];
+let hubVisit = 0;
 
 /** Novo Invest Games: seis jogos clicáveis, com a Lina e o Lume dando as boas-vindas. */
 export default function GamesHub() {
@@ -40,14 +48,22 @@ export default function GamesHub() {
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
   const voiceOn = useGame((g) => g.settings.lumeSpeaks !== false);
+  const [lineIdx, setLineIdx] = useState(() => (hubVisit === 0 ? 0 : 1 + ((hubVisit - 1) % (HUB_LINES.length - 1))));
+  const [LINA_SAYS, LUME_SAYS] = HUB_LINES[lineIdx];
   useEffect(() => {
     if (playing) { stopSpeaking(); return; }
+    // cada volta ao game center usa a próxima frase (a boas-vindas só na primeira vez)
+    const idx = hubVisit === 0 ? 0 : 1 + ((hubVisit - 1) % (HUB_LINES.length - 1));
+    hubVisit += 1;
+    setLineIdx(idx);
+    setQuietTalk('lina');
+    const [linaLine, lumeLine] = HUB_LINES[idx];
     if (!voiceOn) { // sem voz: os balões se revezam pelo tempo de leitura
       const t1 = setTimeout(() => setQuietTalk('lume'), 3500);
       const t2 = setTimeout(() => setQuietTalk(null), 6000);
       return () => { clearTimeout(t1); clearTimeout(t2); };
     }
-    const t = setTimeout(() => { speak(LINA_SAYS, true, 'main', { character: 'lina' }); speak(LUME_SAYS, true, 'main', { character: 'lume' }); }, 300);
+    const t = setTimeout(() => { speak(linaLine, true, 'main', { character: 'lina' }); speak(lumeLine, true, 'main', { character: 'lume' }); }, 300);
     return () => { clearTimeout(t); stopSpeaking(); };
   }, [playing, voiceOn]);
   const talk = voiceOn ? (sp.speaking && (sp.who === 'lina' || sp.who === 'lume') ? sp.who : null) : quietTalk;
