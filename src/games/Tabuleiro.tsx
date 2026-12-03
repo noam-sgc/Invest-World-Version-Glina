@@ -16,7 +16,6 @@ const brl = (n: number) => `R$ ${Math.round(n).toLocaleString('pt-BR')}`;
 const pct = (n: number) => { const r = Math.round(n * 10) / 10; return `${r > 0 ? "+" : ""}${(r === 0 ? 0 : r).toFixed(1).replace(".", ",")}%`; };
 const TOTAL = T.rodadas.length;
 const BLUE = '#2563eb', RED = '#dc2626';
-const tone = (v: number) => (v < 0 ? RED : BLUE);
 
 function Quiz({ q, onDone, extraOnWrong }: { q: Q; onDone: (r: { ok: boolean; first: boolean; tent: number }) => void; extraOnWrong?: React.ReactNode }) {
   const order = useMemo(() => shuffle(q.opts.map((_, i) => i)), [q]);
@@ -79,11 +78,8 @@ function Panel({ cash, hold, history }: { cash: number; hold: Record<string, Hol
 
 let fichaN = 0;
 export default function Tabuleiro({ onExit }: { onExit: () => void }) {
-  const [screen, setScreen] = useState<'modo' | 'menu' | 'pre' | 'jogo' | 'pos' | 'explica' | 'final'>('modo');
+  const [screen, setScreen] = useState<'modo' | 'menu' | 'jogo' | 'explica' | 'final'>('modo');
   const [mode, setMode] = useState<Mode>('adulto');
-  const [pre, setPre] = useState<boolean[]>([]);
-  const [post, setPost] = useState<boolean[]>([]);
-  const [tIdx, setTIdx] = useState(0);
   const [r, setR] = useState(0);
   const [step, setStep] = useState<'teach' | 'quiz' | 'market' | 'sim'>('teach');
   const [cash, setCash] = useState(0);
@@ -106,7 +102,6 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const [code, setCode] = useState('');
   const lm = <K extends keyof typeof T.lina>(k: K) => T.lina[k][mode];
 
-  const tests = useMemo(() => T.conceitos.map((c) => c.teste), []);
   const round = T.rodadas[Math.min(r, TOTAL - 1)];
   const concept = 'conceito' in round && round.conceito ? T.conceitos.find((c) => c.id === round.conceito)! : null;
   const card = 'cartao' in round && round.cartao ? (T.cartoes as Record<string, typeof T.cartoes.cen1>)[round.cartao] : null;
@@ -144,7 +139,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
     setMetrics((m) => ({ ...m, [key]: { tent: res.tent, ok1: res.first, ms: Date.now() - roundT0.current } }));
     const rw = T.recompensas; setCash((c) => c + (res.first ? rw.primeira : res.ok ? rw.segunda : rw.erro)); setBurst((b) => b + 1); setStep('market');
   };
-  const nextRound = () => { setOutcome(null); if (r + 1 >= TOTAL) { setTIdx(0); setScreen('pos'); } else { setR(r + 1); setStep('teach'); roundT0.current = Date.now(); } };
+  const nextRound = () => { setOutcome(null); if (r + 1 >= TOTAL) { setText(''); setChecked(false); setScreen('explica'); } else { setR(r + 1); setStep('teach'); roundT0.current = Date.now(); } };
   const reward = (m?: Metric) => (m ? (m.ok1 ? T.recompensas.primeira : m.tent > 1 ? T.recompensas.segunda : T.recompensas.erro) : 0);
 
   useEffect(() => {
@@ -154,7 +149,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
 
   const shell = (children: React.ReactNode, showPanel = false) => (
     <div className="tab-root">
-      <div className="tab-head"><b>{T.titulo}</b><small>{T.aviso}</small></div>
+      <div className="tab-head"><button className="btn sm ghost tab-exit" onClick={onExit}>🚪 Sair do jogo</button><b>{T.titulo}</b><small>{T.aviso}</small></div>
       {showPanel && <Panel cash={cash} hold={hold} history={history} />}
       {children}
     </div>
@@ -176,29 +171,11 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   if (screen === 'menu') return shell(
     <div className="panel col" style={{ gap: 8 }}>
       <h3 style={{ margin: 0 }}>{U.menuTitulo}</h3>
-      <button className="btn yellow" onClick={() => { setPre([]); setTIdx(0); setScreen('pre'); }}>🎲 {U.menuJogar}</button>
+      <button className="btn yellow" onClick={startGame}>🎲 {U.menuJogar}</button>
       <small className="muted">O glossário, os cartões de cenário e o perfil de investidor ficam na Biblioteca Financeira.</small>
       <button className="btn ghost" onClick={onExit}>{U.menuSair}</button>
     </div>
   );
-
-  if (screen === 'pre' || screen === 'pos') {
-    const isPre = screen === 'pre'; const arr = isPre ? pre : post; const setArr = isPre ? setPre : setPost;
-    if (tIdx >= tests.length) return shell(
-      <div className="panel col" style={{ gap: 8 }}>
-        <h3 style={{ margin: 0 }}>{isPre ? U.preTitulo : U.posTitulo}: {arr.filter(Boolean).length}/{tests.length}</h3>
-        {isPre ? <button className="btn yellow" onClick={startGame}>{U.comecar}</button> : <button className="btn yellow" onClick={() => { setText(''); setChecked(false); setScreen('explica'); }}>{U.proxima}</button>}
-      </div>
-    );
-    const base = tests[tIdx];
-    return shell(
-      <div className="panel col" style={{ gap: 8 }}>
-        <h3 style={{ margin: 0 }}>{isPre ? U.preTitulo : U.posTitulo}</h3>
-        <small className="muted">{tIdx === 0 ? (isPre ? U.preIntro : U.posIntro) : ''} {fill(U.pergunta, { n: tIdx + 1, total: tests.length })}</small>
-        <TestQ key={`${screen}${tIdx}`} q={base} onPick={(ok) => { setArr((a) => { const n = [...a]; n[tIdx] = ok; return n; }); setTIdx(tIdx + 1); }} />
-      </div>
-    );
-  }
 
   if (screen === 'explica') {
     const present = T.explicaChecklist.map((c) => c.kw.some((k) => text.toLowerCase().includes(k)));
@@ -221,23 +198,23 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
 
   if (screen === 'final') {
     const ms = Date.now() - t0.current; const mm = Math.floor(ms / 60000), ss = Math.floor((ms % 60000) / 1000);
-    const preN = pre.filter(Boolean).length, posN = post.filter(Boolean).length;
-    const weak = T.conceitos.filter((_, i) => !post[i]);
+    // para revisar: lições que não saíram de primeira no jogo
+    const weak = T.conceitos.filter((c) => !metrics[c.id]?.ok1);
     const hs = Object.values(hold).filter((h) => h.cost > 0.5); const cVar = hs.length ? (hs.reduce((a, h) => a + h.val, 0) / hs.reduce((a, h) => a + h.cost, 0) - 1) * 100 : 0;
     const ms1 = Object.values(metrics);
     const medals: Medal[] = [
       { icon: '🧠', name: 'Sabichão', desc: 'Acertou de primeira 8 ou mais lições', got: ms1.filter((m) => m.ok1).length >= 8 },
       { icon: '🧺', name: 'Diversificador', desc: 'Teve 3 ou mais ativos ao mesmo tempo', got: maxAssets >= 3 },
       { icon: '🧊', name: 'Sangue frio', desc: 'Nenhum ativo caiu mais de 5%', got: hs.length > 0 && worst > -5 },
-      { icon: '📈', name: 'Evolução', desc: 'Acertou mais no teste final do que no inicial', got: posN > preN },
+      { icon: '🏁', name: 'Até o fim', desc: 'Completou as 10 rodadas do tabuleiro', got: Object.keys(metrics).length >= TOTAL },
       { icon: '💎', name: 'Patrimônio', desc: 'Terminou com mais de R$ 8.000', got: (history[history.length - 1] ?? 0) > 8000 },
     ];
-    const ficha = JSON.stringify({ codigo: code, modo: mode, tempo: fill(U.tempoMin, { m: mm, s: ss }), antes: pre, depois: post, dificuldade: diff, ajuste: adj }, null, 2);
+    const ficha = JSON.stringify({ codigo: code, modo: mode, tempo: fill(U.tempoMin, { m: mm, s: ss }), acertosDePrimeira: ms1.filter((m) => m.ok1).length, rodadas: ms1.length, dificuldade: diff, ajuste: adj }, null, 2);
     return shell(
       <div className="panel col" style={{ gap: 8 }}>
         {linaSay('final')}
         <h3 style={{ margin: 0 }}>{U.finalTitulo}</h3>
-        <div>{U.finalAntes}: <b>{preN}/{tests.length}</b> · {U.finalDepois}: <b>{posN}/{tests.length}</b> · {U.finalGanho}: <b style={{ color: tone(posN - preN) }}>{posN - preN > 0 ? '+' : ''}{posN - preN}</b></div>
+        <div>Acertos de primeira: <b>{ms1.filter((m) => m.ok1).length}/{ms1.length}</b></div>
         <h4 style={{ margin: '6px 0 0' }}>🏅 Medalhas</h4>
         <Medals list={medals} />
         <h4 style={{ margin: '6px 0 0' }}>{U.metricas}</h4>
@@ -264,7 +241,6 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
   const teachText = concept
     ? <>
         <h3 style={{ margin: 0 }}>{concept.icone} {concept.nome}</h3>
-        {pre[T.conceitos.indexOf(concept)] === false && <div className="notice dark small"><b>{U.reforcoPre}</b> {concept.simples[mode]}</div>}
         <p>{concept.explica[mode]}</p>
         <div className="notice dark small" style={{ textAlign: 'left' }}><b>{U.analogia}:</b> {concept.analogia[mode]}</div>
         <div className="notice dark small" style={{ textAlign: 'left' }}><b>{U.exemplo}:</b> {concept.exemplo[mode]}</div>
@@ -344,9 +320,4 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
     </div>,
     step === 'market' || step === 'sim'
   );
-}
-
-function TestQ({ q, onPick }: { q: Q; onPick: (ok: boolean) => void }) {
-  const order = useMemo(() => shuffle(q.opts.map((_, i) => i)), [q]);
-  return <div className="col" style={{ gap: 8 }}><h3 style={{ margin: 0 }}>{q.q}</h3>{order.map((i) => <button key={i} className="btn light" onClick={() => onPick(i === q.ans)}>{q.opts[i]}</button>)}</div>;
 }

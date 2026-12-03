@@ -73,7 +73,13 @@ export function PreTestScreen() {
   return (
     <div className="page">
       <div className="page-head" role="banner">
-        <h1>Antes de começar…</h1>
+        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Sair">
+          ←
+        </button>
+        <h1 className="grow">Antes de começar…</h1>
+        <button className="btn sm ghost" onClick={() => useUI.getState().home()}>
+          🚪 Sair
+        </button>
       </div>
       <div className="page-body" role="main" id="conteudo" tabIndex={-1}>
         <div className="container" style={{ maxWidth: 640 }}>

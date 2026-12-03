@@ -196,6 +196,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const firstPerson = useUI((s) => s.firstPerson);
   const [near, setNear] = useState<string | null>(null);
   const [open, setOpen] = useState<Station | null>(null);
+  // lista "O que fazer aqui": recolhida nos prédios com muitas estações (ex.: bolsa), para não tapar o salão
+  const [todoOpen, setTodoOpen] = useState(true);
+  useEffect(() => setTodoOpen(interior.stations.length <= 5), [place, interior.stations.length]);
   const [questOpen, setQuestOpen] = useState(false);
   const [talkOpen, setTalkOpen] = useState(false);
   const dlgSeenRaw = useGame((g) => g.dlgSeen);
@@ -358,15 +361,17 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         )
       )}
 
-      <nav className="todo-card" aria-label="O que fazer aqui">
-        <div className="bold" style={{ color: 'var(--yellow)' }}>📋 O que fazer aqui</div>
-        {interior.stations.map((s) => (
+      <nav className={`todo-card ${todoOpen ? '' : 'closed'}`} aria-label="O que fazer aqui">
+        <button className="todo-head bold" onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} title={todoOpen ? 'Recolher a lista' : 'Abrir a lista'}>
+          📋 O que fazer aqui <span aria-hidden="true">{todoOpen ? '▾' : '▸'}</span>
+        </button>
+        {todoOpen && interior.stations.map((s) => (
           <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''}`} onClick={(e) => { input.current.walkTo = s.id; e.currentTarget.blur(); }} title="Ir até lá">
             <span>{used.includes(s.id) ? '✅' : questHere === s.id ? '⭐' : s.icon}</span>
             <span className="grow">{s.verb}</span>
           </button>
         ))}
-        <div className="tiny muted">Toque em um item para ir até ele.</div>
+        {todoOpen && <div className="tiny muted">Toque em um item para ir até ele.</div>}
       </nav>
 
       {nearStation && !paused && (

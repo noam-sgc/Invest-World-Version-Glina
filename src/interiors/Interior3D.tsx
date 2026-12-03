@@ -8,6 +8,8 @@ import type { CharacterRig } from '../world/builders';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from '../world/moveFlags';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
+import { landmarkOf } from '../data/landmarks';
+import { landmarkArtTexture } from './landmarkArt';
 import { CHARACTERS } from '../art/characters';
 import { randomLook } from '../art/look';
 
@@ -127,6 +129,15 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
       break;
     }
     case 'screen': {
+      // "Foto do ponto turístico": quadro com o desenho do ponto turístico (quando já existe desenho)
+      const art = s.id === 'foto' && s.panel?.startsWith('game:foto-') ? landmarkArtTexture(landmarkOf(s.panel.slice(10)), 'Central Park') : null;
+      if (art) {
+        add(rbox(6.6, 3.9, 0.3, mat('#5b3a12', { roughness: 0.6 }), 0.12), 0, 2.6, 0);
+        add(new THREE.Mesh(new THREE.PlaneGeometry(6.3, 3.55), new THREE.MeshBasicMaterial({ map: art, toneMapped: false })), 0, 2.6, 0.17);
+        const lamp = add(rbox(2.2, 0.12, 0.3, mat('#1f2937', { metalness: 0.6 }), 0.04), 0, 4.75, 0.35);
+        lamp.add(new THREE.PointLight('#fff1c1', 4, 6));
+        break;
+      }
       add(rbox(6.6, 3.8, 0.3, mat('#0f172a', { metalness: 0.5, roughness: 0.3 }), 0.25), 0, 2.6, 0);
       const tex = signTexture(s.icon + ' ' + s.label, '#0b1a4a', '#7dd3fc', 1024, 512);
       add(new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.4), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })), 0, 2.6, 0.17);
@@ -383,7 +394,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       ring.position.set(ix, 0.04, iz);
       scene.add(ring);
       const label = makeLabel(`${s.icon} ${s.label}`, { bg: '#ffffff', border: s.color ?? interior.accent, size: 0.62 });
-      label.position.set(x, s.model === 'door' ? 2.6 : s.model === 'screen' || s.model === 'blocks' ? 5.2 : 4.2, z);
+      label.position.set(x, s.model === 'door' ? 2.6 : s.model === 'screen' || s.model === 'blocks' ? 5.2 : s.model === 'kiosk' || s.model === 'desk' ? 3.0 : 4.2, z);
       scene.add(label);
       // farol do próximo passo
       const beacon = new THREE.Group();
