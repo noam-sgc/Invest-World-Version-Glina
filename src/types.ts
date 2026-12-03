@@ -1,6 +1,7 @@
 // Tipos centrais do Invest World. Todos os valores são fictícios.
 
-export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY' | 'CAD' | 'MXN' | 'CLP' | 'ARS' | 'CNY' | 'INR' | 'ZAR' | 'NGN' | 'EGP' | 'AUD' | 'NZD' | 'FJD';
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY' | 'CAD' | 'MXN' | 'CLP' | 'ARS' | 'CNY' | 'INR' | 'ZAR' | 'NGN' | 'EGP' | 'AUD' | 'NZD' | 'FJD' | 'BRX';
+/** BRX = o Real do Brasil comprado como moeda estrangeira (quando você está fora do Brasil). 'BRL' fica reservado para o saldo comum. */
 
 export type HairStyle = 'curto' | 'cacheado' | 'longo' | 'trancas' | 'raspado' | 'coque';
 export type Accessory = 'nenhum' | 'oculos' | 'bone' | 'fone' | 'coroa' | 'laco';

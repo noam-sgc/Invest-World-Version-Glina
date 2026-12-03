@@ -99,7 +99,7 @@ export const pct = (v: number, d = 1) => `${v >= 0 ? '+' : ''}${num(v * 100, d)}
  */
 export const CURRENCY_SYMBOL: Record<string, string> = {
   BRL: 'R$', USD: 'US$', EUR: '€', GBP: '£', JPY: '¥', CAD: 'C$', MXN: 'MX$', CLP: 'CLP$', ARS: 'AR$',
-  CNY: 'CN¥', INR: '₹', ZAR: 'R', NGN: '₦', EGP: 'E£', AUD: 'A$', NZD: 'NZ$', FJD: 'FJ$',
+  CNY: 'CN¥', INR: '₹', ZAR: 'R', NGN: '₦', EGP: 'E£', AUD: 'A$', NZD: 'NZ$', FJD: 'FJ$', BRX: 'R$',
 };
 export const CURRENCY_CODE: Record<string, string> = CURRENCY_SYMBOL;
 export const CURRENCY_NAME: Record<string, string> = {
@@ -120,10 +120,11 @@ export const CURRENCY_NAME: Record<string, string> = {
   AUD: 'Dólar australiano (A$) · Austrália',
   NZD: 'Dólar neozelandês (NZ$) · Nova Zelândia',
   FJD: 'Dólar fijiano (FJ$) · Fiji',
+  BRX: 'Real (R$) · Brasil',
 };
 export const CURRENCY_FLAG: Record<string, string> = {
   BRL: '🇧🇷', USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CAD: '🇨🇦', MXN: '🇲🇽', CLP: '🇨🇱', ARS: '🇦🇷',
-  CNY: '🇨🇳', INR: '🇮🇳', ZAR: '🇿🇦', NGN: '🇳🇬', EGP: '🇪🇬', AUD: '🇦🇺', NZD: '🇳🇿', FJD: '🇫🇯',
+  CNY: '🇨🇳', INR: '🇮🇳', ZAR: '🇿🇦', NGN: '🇳🇬', EGP: '🇪🇬', AUD: '🇦🇺', NZD: '🇳🇿', FJD: '🇫🇯', BRX: '🇧🇷',
 };
 const NO_CENTS = new Set(['JPY', 'CLP', 'NGN', 'ARS']);
 

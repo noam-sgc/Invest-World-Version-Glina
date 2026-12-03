@@ -444,7 +444,9 @@ export function CambioApp() {
   const tie = localTie() as Currency | null;
   const rate = localRate(); // R$ por 1 unidade local
   // moedas que dá para comprar aqui: todas menos a própria moeda local
-  const list = (Object.keys(s.market.fx) as Currency[]).filter((c) => c !== tie);
+  // o Real (BRX) só aparece fora do Brasil; quem é do Brasil compra o Real no cartão "moeda de casa"
+  const homeBR = homeNationOf(s).name === 'Brasil';
+  const list = (Object.keys(s.market.fx) as Currency[]).filter((c) => c !== tie && !(c === 'BRX' && (nation.name === 'Brasil' || homeBR)));
   const [curSel, setCur] = useState<Currency>('USD');
   const cur = list.includes(curSel) ? curSel : list[0];
   const [dir, setDir] = useState<'comprar' | 'vender'>('comprar');

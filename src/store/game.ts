@@ -280,7 +280,7 @@ const initialMarket = (): MarketState => {
     let v = BASE_FX[c];
     const h: number[] = [];
     for (let i = 0; i < 20; i++) {
-      v = v * (1 + 0.006 * randn());
+      if (c !== 'BRX') v = v * (1 + 0.006 * randn()); // o Real é a base: vale sempre R$ 1
       h.push(v);
     }
     fx[c] = v;
@@ -1535,6 +1535,7 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   const fx = { ...m.fx };
   const fxHistory = { ...m.fxHistory };
   (Object.keys(fx) as Currency[]).forEach((c) => {
+    if (c === 'BRX') { fx[c] = 1; fxHistory[c] = pushHistory(m.fxHistory[c] ?? [], 1, 60); return; }
     const meanRevert = (BASE_FX[c] - fx[c]) / BASE_FX[c] * 0.02;
     fx[c] = fx[c] * (1 + 0.006 * randn() + meanRevert);
     fxHistory[c] = pushHistory(m.fxHistory[c], fx[c], 60);
