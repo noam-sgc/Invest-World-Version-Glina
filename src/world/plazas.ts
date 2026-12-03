@@ -561,8 +561,9 @@ const DEFS: Record<string, Def> = {
 export function buildCitySquare(id: string, scene: THREE.Scene, animators: Anim[], lean: boolean): { lawn: THREE.Texture; colliders: Collider[] } | null {
   const def = DEFS[id];
   if (!def) return null;
-  let s = id.length * 97 + 13;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  // mulberry32: bem espalhado desde o primeiro número
+  let s = [...id].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0, 1779033703);
+  const rnd = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const ctx: Ctx = { scene, colliders: [], anim: [], rnd, lean };
   const lawn = groundTex(def.ground, rnd);
   def.build(ctx);
