@@ -18,7 +18,7 @@ interface BaseDef {
   /** retângulo do rosto (normalizado) — pixels escuros ali são olhos/boca, não cabelo */
   face: [number, number, number, number];
   /** folha de quadros da caminhada (vídeo recortado), usada no 3D enquanto o personagem anda */
-  walk?: { url: string; cols: number; rows: number; fps: number };
+  walk?: { url: string; cols: number; rows: number; fps: number; aspect: number };
 }
 
 export const BASES: Record<CharacterPreset, BaseDef> = {
@@ -27,7 +27,9 @@ export const BASES: Record<CharacterPreset, BaseDef> = {
   cacheado: { url: '/art/char-cacheado.webp', label: 'Cacheado', face: [0.14, 0.74, 0.1, 0.27] },
   cruzado: { url: '/art/char-cruzado.webp', label: 'Braços cruzados', face: [0.22, 0.63, 0.1, 0.27] },
   /** recortado do vídeo de fundo verde da pessoa caminhando (anda de verdade no mundo 3D) */
-  andando: { url: '/art/char-andando.webp', label: 'Caminhando', face: [0.3, 0.68, 0.07, 0.2], walk: { url: '/art/char-andando-walk.webp', cols: 4, rows: 4, fps: 8 } },
+  andando: { url: '/art/char-andando.webp', label: 'Caminhando', face: [0.3, 0.68, 0.07, 0.2], walk: { url: '/art/char-andando-walk.webp', cols: 4, rows: 4, fps: 8, aspect: 0.533 } },
+  /** a Lina caminhando (recorte do vídeo de fundo branco) */
+  lina: { url: '/art/char-lina.webp', label: 'Lina', face: [0.3, 0.8, 0.05, 0.25], walk: { url: '/art/char-lina-walk.webp', cols: 4, rows: 4, fps: 8, aspect: 0.588 } },
 };
 
 /** '' = cor original da ilustração. */
@@ -67,6 +69,7 @@ export const CHARACTERS: CharacterDef[] = [
   mk('cg', 'Cacheado Grande', 'cacheada'),
   mk('cc', 'Cacheado', 'cacheado'),
   mk('andando', 'Caminhando (animado)', 'andando'),
+  mk('lina', 'Lina (caminhando)', 'lina'),
   mk('cg-ruivo', 'Cacheado Grande Ruivo', 'cacheada', { skin: '#f6d2b8', hair: '#b5651d', shirt: '#93c5fd', glasses: '#111827' }),
   mk('cc-esporte', 'Cacheado Esporte', 'cacheado', { skin: '#8d5a36', hair: '#1a120d', shirt: '#ef4444', pants: '#334155', shoes: '#0f172a' }),
   mk('cg-noite', 'Cacheado Grande Noite', 'cacheada', { skin: '#5f3a22', hair: '#1a120d', shirt: '#7c3aed', pants: '#0f172a', glasses: '#facc15' }),

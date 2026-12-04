@@ -53,7 +53,7 @@ export interface PhotoAvatar {
   accessory: 'nenhum' | 'oculos' | 'sol' | 'bone' | 'coroa' | 'fone' | 'festa' | 'laco';
 }
 
-export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado' | 'cruzado' | 'andando';
+export type CharacterPreset = 'cacheada' | 'trancas' | 'cacheado' | 'cruzado' | 'andando' | 'lina';
 
 export interface Profile {
   name: string;

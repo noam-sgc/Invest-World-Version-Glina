@@ -1041,7 +1041,7 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
       tex.repeat.set(1 / wdef.cols, 1 / wdef.rows);
       tex.offset.set(0, 1 - 1 / wdef.rows);
       const am = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.6, metalness: 0, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.38, side: THREE.DoubleSide });
-      const anim = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 1).translate(0, 0.5, 0), am);
+      const anim = new THREE.Mesh(new THREE.PlaneGeometry(wdef.aspect, 1).translate(0, 0.5, 0), am);
       anim.scale.setScalar(height);
       anim.visible = false;
       anim.castShadow = true;

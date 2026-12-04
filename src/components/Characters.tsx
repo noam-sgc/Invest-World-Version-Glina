@@ -224,7 +224,7 @@ function WalkSprite({ walk, height }: { walk: NonNullable<(typeof BASES)[keyof t
     const id = setInterval(() => setF((x) => (x + 1) % (walk.cols * walk.rows)), 1000 / (walk.fps * 1.6));
     return () => clearInterval(id);
   }, [walk]);
-  const w = Math.round(height * 0.533);
+  const w = Math.round(height * walk.aspect);
   return (
     <div
       role="img"
