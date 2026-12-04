@@ -183,6 +183,143 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       put(g, rbox(2.4, 0.4, 0.4, neon('#fde68a', 0.7), 0.05), 0, 0.5, -0.4);
       break;
     }
+    case 'buckingham': {
+      // Palácio de Buckingham: fachada leste longa em pedra de Portland, 3 andares, alas laterais avançadas,
+      // pórtico central com colunas e frontão, varanda real com tecido vermelho, balaustrada com urnas,
+      // estandarte real no mastro, grades pretas e douradas e guardas reais com o chapéu de pele (bearskin).
+      const stone = mat('#ece4d2', { roughness: 0.75 });
+      const stone2 = mat('#d8ceb8', { roughness: 0.85 });
+      const white = mat('#faf7f0', { roughness: 0.6 });
+      const gold = mat('#d4a017', { metalness: 0.7, roughness: 0.3 });
+      const black = mat('#111827', { roughness: 0.5 });
+      const W = 19;
+      const FZ = -1.4; // frente do corpo principal
+      // térreo rusticado + andares nobres
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(W, 2.4, 6.4), stone2), 0, 1.2, FZ - 3.2);
+      for (let i = 0; i < 9; i++) put(g, new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.05, 0.04), mat('#bfb39a')), 0, 0.3 + i * 0.26, FZ + 0.01);
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(W, 4.6, 6.4), stone), 0, 4.7, FZ - 3.2);
+      // alas laterais (avançadas) e pavilhões
+      for (const sx of [-1, 1]) {
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(3, 2.4, 7.2), stone2), sx * (W / 2 - 1.5), 1.2, FZ - 2.8);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(3, 4.9, 7.2), stone), sx * (W / 2 - 1.5), 4.85, FZ - 2.8);
+        for (const px of [-1.1, 1.1]) put(g, cylM(0.17, 0.19, 4.4, white, 12), sx * (W / 2 - 1.5) + px, 4.6, FZ + 0.85);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.4, 7.4), white), sx * (W / 2 - 1.5), 7.4, FZ - 2.8);
+      }
+      // cornija e balaustrada com urnas
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.38, 6.8), white), 0, 7.15, FZ - 3.2);
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(W, 0.55, 0.22), white), 0, 7.62, FZ + 0.0);
+      for (let x = -W / 2 + 0.6; x <= W / 2 - 0.5; x += 1.6) put(g, sph(0.2, white, 10), x, 8.05, FZ);
+      // janelas: 3 fileiras (instanciadas), com molduras claras
+      const win = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.95, 0.06), mat('#1e293b', { roughness: 0.2, metalness: 0.3 }), 200);
+      const frm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.68, 1.15, 0.05), white, 200);
+      const pedi = new THREE.InstancedMesh(new THREE.ConeGeometry(0.46, 0.28, 3), white, 100);
+      const m4 = new THREE.Matrix4();
+      const qp = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0));
+      let nw = 0;
+      let np = 0;
+      const addWin = (x: number, y: number, z: number, cap = false) => {
+        m4.makeTranslation(x, y, z + 0.06); win.setMatrixAt(nw, m4);
+        m4.makeTranslation(x, y, z + 0.03); frm.setMatrixAt(nw, m4); nw++;
+        if (cap) { m4.compose(new THREE.Vector3(x, y + 0.72, z + 0.06), qp, new THREE.Vector3(1, 1, 0.3)); pedi.setMatrixAt(np++, m4); }
+      };
+      for (let x = -W / 2 + 3.4; x <= W / 2 - 3.3; x += 0.9) {
+        if (Math.abs(x) < 3.1) continue; // pórtico central
+        addWin(x, 1.25, FZ, false);
+        addWin(x, 3.75, FZ, true);
+        addWin(x, 5.9, FZ, false);
+      }
+      for (const sx of [-1, 1]) for (const ox of [-0.55, 0.55]) {
+        addWin(sx * (W / 2 - 1.5) + ox, 1.25, FZ + 0.8, false);
+        addWin(sx * (W / 2 - 1.5) + ox, 3.75, FZ + 0.8, true);
+        addWin(sx * (W / 2 - 1.5) + ox, 5.9, FZ + 0.8, false);
+      }
+      for (let x = -1.92; x <= 2; x += 0.96) { addWin(x, 3.75, FZ - 0.5, true); addWin(x, 5.9, FZ - 0.5, false); }
+      win.count = nw; frm.count = nw; pedi.count = np;
+      g.add(frm, win, pedi);
+      // pórtico central: base, colunas coríntias, entablamento e frontão triangular
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(6, 2.4, 1.6), stone2), 0, 1.2, FZ + 0.4);
+      for (let i = 0; i < 6; i++) {
+        const x = -2.4 + i * 0.96;
+        put(g, cylM(0.22, 0.25, 4.3, white, 14), x, 4.6, FZ + 0.85);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.6), white), x, 6.85, FZ + 0.85);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), white), x, 2.5, FZ + 0.85);
+      }
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.55, 1.9), white), 0, 7.2, FZ + 0.4);
+      const tri = new THREE.Shape(); tri.moveTo(-3.2, 0); tri.lineTo(3.2, 0); tri.lineTo(0, 1.3); tri.closePath();
+      const pg = new THREE.ExtrudeGeometry(tri, { depth: 1.7, bevelEnabled: false }); pg.translate(0, 0, -0.85);
+      put(g, new THREE.Mesh(pg, white), 0, 7.47, FZ + 0.4);
+      const tym = new THREE.Shape(); tym.moveTo(-2.5, 0.15); tym.lineTo(2.5, 0.15); tym.lineTo(0, 1.0); tym.closePath();
+      put(g, new THREE.Mesh(new THREE.ShapeGeometry(tym), stone2), 0, 7.47, FZ + 1.27);
+      put(g, sph(0.28, gold, 12), 0, 8.0, FZ + 1.3); // brasão dourado
+      // varanda real (a da família real acenando), com tecido vermelho e dourado
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 1.1), white), 0, 2.55, FZ + 1.5);
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.06), mat('#b91c1c', { roughness: 0.8 })), 0, 2.9, FZ + 2.03);
+      put(g, new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.07, 0.07), gold), 0, 3.17, FZ + 2.05);
+      // portas em arco no térreo
+      for (const x of [-1.9, 0, 1.9]) {
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.1), black), x, 0.9, FZ + 1.22);
+        const arch = cylM(0.55, 0.55, 0.1, black, 16, false, 0, Math.PI); arch.rotation.set(Math.PI / 2, 0, -Math.PI / 2); put(g, arch, x, 1.8, FZ + 1.22);
+      }
+      door(g, FZ + 1.3, 1.4, 2.2);
+      // mastro com o estandarte real (quartos vermelho, dourado e azul) tremulando
+      put(g, cylM(0.06, 0.09, 4.2, metal('#e5e7eb'), 8), 0, 10.2, FZ - 3);
+      const fc = document.createElement('canvas'); fc.width = 128; fc.height = 64;
+      const fx = fc.getContext('2d')!;
+      fx.fillStyle = '#c8102e'; fx.fillRect(0, 0, 64, 32); fx.fillRect(64, 32, 64, 32);
+      fx.fillStyle = '#f4c430'; fx.fillRect(64, 0, 64, 32);
+      fx.fillStyle = '#1d4ed8'; fx.fillRect(0, 32, 64, 32);
+      fx.fillStyle = '#facc15'; for (let k = 0; k < 3; k++) fx.fillRect(14, 6 + k * 8, 34, 4);
+      fx.fillStyle = '#facc15'; for (let k = 0; k < 3; k++) fx.fillRect(78, 38 + k * 8, 34, 4);
+      fx.fillStyle = '#dc2626'; fx.fillRect(88, 8, 14, 16);
+      fx.fillStyle = '#facc15'; fx.fillRect(22, 40, 18, 16);
+      const ft = new THREE.CanvasTexture(fc); ft.colorSpace = THREE.SRGBColorSpace;
+      const flag = new THREE.Mesh(new THREE.PlaneGeometry(2, 1, 8, 1), new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide, roughness: 0.8 }));
+      flag.geometry.translate(1, 0, 0);
+      put(g, flag, 0.06, 11.7, FZ - 3);
+      const fp = flag.geometry.attributes.position as THREE.BufferAttribute;
+      const fx0 = Float32Array.from(fp.array as Float32Array);
+      animators.push((t) => {
+        for (let i = 0; i < fp.count; i++) { const x = fx0[i * 3]; fp.setZ(i, Math.sin(t * 3 + x * 2.2) * 0.12 * x); }
+        fp.needsUpdate = true;
+      });
+      // grades pretas com pontas douradas e portões, deixando a entrada livre
+      const bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.06, 1.7, 0.06), black, 160);
+      const tips = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.2, 6), gold, 160);
+      let nb = 0;
+      const RZ = 1.6;
+      for (let x = -W / 2; x <= W / 2; x += 0.3) {
+        if (Math.abs(x) < 1.8) continue;
+        m4.makeTranslation(x, 0.85, RZ); bars.setMatrixAt(nb, m4);
+        m4.makeTranslation(x, 1.8, RZ); tips.setMatrixAt(nb, m4); nb++;
+      }
+      bars.count = nb; tips.count = nb;
+      g.add(bars, tips);
+      for (const sx of [-1, 1]) {
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(W / 2 - 1.8, 0.08, 0.08), black), sx * (W / 4 + 0.9), 1.5, RZ);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(W / 2 - 1.8, 0.08, 0.08), black), sx * (W / 4 + 0.9), 0.3, RZ);
+        // pilares do portão com coroa dourada
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.4, 0.6), stone), sx * 1.8, 1.2, RZ);
+        put(g, sph(0.25, gold, 10), sx * 1.8, 2.6, RZ);
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.4, 0.6), stone), sx * (W / 2), 1.2, RZ);
+        // guarita e guarda real (casaco vermelho, calça preta, chapéu de pele preto)
+        const gx = sx * 3.6;
+        const gz = RZ - 0.9;
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(1, 2.3, 0.9), mat('#1e293b')), gx, 1.15, gz - 0.2);
+        put(g, cone(0.78, 0.5, mat('#1e293b'), 4), gx, 2.55, gz - 0.2).rotation.y = Math.PI / 4;
+        put(g, new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.9, 0.05), mat('#f8fafc')), gx, 1.05, gz + 0.26);
+        const guard = new THREE.Group();
+        put(guard, cylM(0.13, 0.13, 0.75, black, 8), -0.1, 0.38, 0);
+        put(guard, cylM(0.13, 0.13, 0.75, black, 8), 0.1, 0.38, 0);
+        put(guard, cylM(0.25, 0.28, 0.75, mat('#dc2626'), 12), 0, 1.12, 0);
+        put(guard, new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.4), mat('#f8fafc')), 0, 0.82, 0);
+        put(guard, sph(0.17, mat('#f1c27d'), 12), 0, 1.66, 0);
+        put(guard, cylM(0.2, 0.22, 0.62, black, 12), 0, 2.05, 0);
+        put(guard, sph(0.2, black, 12), 0, 2.36, 0);
+        put(guard, cylM(0.025, 0.025, 1.0, metal(), 6), 0.3, 1.35, 0.05);
+        put(g, guard, gx, 0, gz + 0.55);
+      }
+      break;
+    }
     case 'hall': {
       put(g, rbox(9, 5, 6.4, C, 0.2), 0, 2.5, -3.6);
       put(g, cone(5, 1.6, mat('#a8a29e'), 3), 0, 5.8, -0.6).rotation.set(0, 0, 0);

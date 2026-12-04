@@ -370,9 +370,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         )
       )}
 
-      <nav className={`todo-card ${todoOpen ? '' : 'closed'}`} aria-label="O que fazer aqui">
+      <nav className={`todo-card ${todoOpen ? '' : 'closed'}`} aria-label="O que fazer aqui?">
         <button className="todo-head bold" onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} title={todoOpen ? 'Recolher a lista' : 'Abrir a lista'}>
-          📋 O que fazer aqui <span aria-hidden="true">{todoOpen ? '▾' : '▸'}</span>
+          📋 O que fazer aqui? <span aria-hidden="true">{todoOpen ? '▾' : '▸'}</span>
         </button>
         {todoOpen && interior.stations.map((s) => (
           <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''} ${highlight === s.id ? 'todo-next' : ''}`} aria-current={highlight === s.id ? 'step' : undefined} onClick={(e) => { input.current.walkTo = s.id; setChosen(s.id); e.currentTarget.blur(); }} title="Ir até lá">

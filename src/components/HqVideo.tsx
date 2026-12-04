@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LumeSVG } from './Characters';
-import LinaImg from './LinaImg';
+import LinaVideo from './LinaVideo';
 import { speak, stopSpeaking, whenSpeechDone } from './Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -84,7 +84,7 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
               {sc.caption && <div className="hq-caption">{sc.caption}</div>}
               {sc.sfx && <div className="hq-sfx" aria-hidden="true">{sc.sfx}</div>}
               <div className="hq-char">
-                {sc.who === 'lina' ? <LinaImg talking={cur && playing} /> : <LumeSVG size={92} talking={cur && playing} mood={sc.sfx ? 'wow' : 'happy'} />}
+                {sc.who === 'lina' ? <LinaVideo clip="busto" talking={cur && playing} /> : <LumeSVG size={92} talking={cur && playing} mood={sc.sfx ? 'wow' : 'happy'} />}
               </div>
               <div className="hq-balloon"><b>{sc.who === 'lina' ? 'Lina' : 'Lume'}</b>{sc.text}</div>
             </div>

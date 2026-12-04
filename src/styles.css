@@ -1699,3 +1699,6 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 .avatar-stage.photo-stage:active { cursor: grabbing; }
 .avatar-stage.photo-stage img { pointer-events: none; -webkit-user-drag: none; }
 .photo-stage-tip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; background: rgba(15,23,42,0.72); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+/* HQ: Lina em vídeo (recorte do fundo verde), mesma altura da imagem antiga */
+.hq-char .lina-video{height:100%}
+.hq-char .lina-video canvas{height:100%;width:auto;max-width:none}
