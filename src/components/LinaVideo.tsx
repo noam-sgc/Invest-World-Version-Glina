@@ -15,6 +15,8 @@ export const LINA_CLIPS = {
   busto: { src: '/lina/lina-busto.mp4', w: 340, h: 400, fallback: '/lina/lina2.png' },
   /** corpo inteiro, falando (telas iniciais) */
   inteira: { src: '/lina/lina-inteira.mp4', w: 300, h: 636, fallback: '/lina/poster.png' },
+  /** corpo inteiro, caminhando — recorte do vídeo de fundo branco */
+  caminhando: { src: '/lina/lina-caminhando.mp4', w: 376, h: 640, fallback: '/lina/poster.png' },
 } as const;
 export type LinaClip = keyof typeof LINA_CLIPS;
 
