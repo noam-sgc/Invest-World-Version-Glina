@@ -58,26 +58,21 @@ const mk = (id: string, label: string, base: CharacterPreset, c: Partial<Record<
   },
 });
 
-/** Personagens prontos: as três ilustrações originais e variações no mesmo estilo. */
+/** Personagens prontos: as ilustrações originais e variações no mesmo estilo (as de tranças e de braços cruzados foram retiradas). */
 export const CHARACTERS: CharacterDef[] = [
   mk('cg', 'Cacheado Grande', 'cacheada'),
-  mk('tr', 'Tranças', 'trancas'),
   mk('cc', 'Cacheado', 'cacheado'),
   mk('cg-ruivo', 'Cacheado Grande Ruivo', 'cacheada', { skin: '#f6d2b8', hair: '#b5651d', shirt: '#93c5fd', glasses: '#111827' }),
-  mk('tr-loiras', 'Tranças Loiras', 'trancas', { skin: '#e9b48f', hair: '#d9a441', shirt: '#16a34a', glasses: '#ec4899' }),
   mk('cc-esporte', 'Cacheado Esporte', 'cacheado', { skin: '#8d5a36', hair: '#1a120d', shirt: '#ef4444', pants: '#334155', shoes: '#0f172a' }),
   mk('cg-noite', 'Cacheado Grande Noite', 'cacheada', { skin: '#5f3a22', hair: '#1a120d', shirt: '#7c3aed', pants: '#0f172a', glasses: '#facc15' }),
-  mk('tr-sol', 'Tranças Sol', 'trancas', { skin: '#8d5a36', hair: '#1a120d', shirt: '#facc15', pants: '#1d4ed8', shoes: '#ef4444' }),
   mk('cc-claro', 'Cacheado Castanho-claro', 'cacheado', { skin: '#f6d2b8', hair: '#7a4a24', shirt: '#14b8a6', pants: '#c2a878', shoes: '#a16207' }),
   mk('cg-rosa', 'Cacheado Grande Rosa', 'cacheada', { hair: '#db2777', shirt: '#1f2937', pants: '#9ca3af', shoes: '#ec4899', glasses: '#ec4899' }),
-  mk('tr-azul', 'Tranças Azuis', 'trancas', { skin: '#d49a6a', hair: '#2563eb', shirt: '#ffffff', pants: '#0f172a', glasses: '#111827' }),
   mk('cc-grafite', 'Cacheado Grafite', 'cacheado', { skin: '#b97a4c', hair: '#3b2314', shirt: '#1f2937', pants: '#9ca3af', shoes: '#facc15' }),
-  mk('cz', 'Braços Cruzados', 'cruzado'),
-  mk('cz-sol', 'Braços Cruzados Sol', 'cruzado', { skin: '#e9b48f', hair: '#7a4a24', shirt: '#facc15', pants: '#334155', shoes: '#ef4444' }),
-  mk('cz-verde', 'Braços Cruzados Verde', 'cruzado', { skin: '#f6d2b8', hair: '#1a120d', shirt: '#16a34a', pants: '#0f172a', shoes: '#ffffff' }),
 ];
 
 export const DEFAULT_CHARACTER = CHARACTERS[0].avatar;
+/** estilos de cabelo que aparecem para escolher (as ilustrações de tranças e de braços cruzados foram retiradas) */
+export const PICKABLE_BASES = (Object.keys(BASES) as CharacterPreset[]).filter((p) => p !== 'trancas' && p !== 'cruzado');
 
 export const regionColor = (a: AvatarConfig, r: Region): string =>
   ({ skin: a.skin, hair: a.hairColor, shirt: a.shirt, pants: a.pants, shoes: a.shoes, glasses: a.glassesColor ?? '' })[r] ?? '';

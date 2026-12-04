@@ -223,6 +223,8 @@ export function repairState<T extends Partial<GameState>>(p: T): T {
   (p as Partial<GameState>).track = 'internacional'; // Versão Glina: só investimento internacional
   if (!Array.isArray(p.guideDone)) (p as Partial<GameState>).guideDone = [];
   // avatares montados peça por peça foram retirados: quem usava volta ao personagem padrão
+  // os personagens de tranças e de braços cruzados foram retirados: quem usava volta ao personagem padrão (mantendo a foto, se tiver)
+  if (p.profile?.avatar?.preset === 'trancas' || p.profile?.avatar?.preset === 'cruzado') p.profile = { ...p.profile, avatar: { ...DEFAULT_AVATAR, ...(p.profile.avatar.photo ? { photo: p.profile.avatar.photo } : {}) } };
   if (p.profile?.avatar?.look) p.profile = { ...p.profile, avatar: { ...DEFAULT_AVATAR, ...(p.profile.avatar.photo ? { photo: p.profile.avatar.photo } : {}) } };
   if (!p.homeCountry && p.country) p.homeCountry = p.country as CountryId;
   if (!p.homeNation && p.homeCountry) p.homeNation = nationOfCity(hubCity(p.homeCountry as CountryId)).name;

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { CharacterArt } from '../components/Characters';
-import { BASES, CHARACTERS, PALETTES, regionColor, useCharacterImage, type CharacterDef, type Region } from '../art/characters';
+import { BASES, CHARACTERS, PALETTES, PICKABLE_BASES, regionColor, useCharacterImage, type CharacterDef, type Region } from '../art/characters';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
-import type { AvatarConfig, CharacterPreset, PhotoAvatar } from '../types';
+import type { AvatarConfig, PhotoAvatar } from '../types';
 import { DEFAULT_PHOTO_STYLE, PHOTO_ACCESSORIES, PHOTO_FILTERS, processUpload } from '../art/photoAvatar';
 
 const REGION_FIELD: Record<Region, keyof AvatarConfig> = { skin: 'skin', hair: 'hairColor', shirt: 'shirt', pants: 'pants', shoes: 'shoes', glasses: 'glassesColor' };
@@ -65,7 +65,7 @@ export default function AvatarScreen() {
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
   const back = useUI((s) => s.back);
-  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset ? { ...profile.avatar, photo: undefined } : { ...CHARACTERS[0].avatar });
+  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset && profile.avatar.preset !== 'trancas' && profile.avatar.preset !== 'cruzado' ? { ...profile.avatar, photo: undefined } : { ...CHARACTERS[0].avatar });
   const [photo, setPhoto] = useState<PhotoAvatar | undefined>(profile.avatar.photo);
   const [name, setName] = useState(profile.name === 'Jogador(a)' ? '' : profile.name);
   const [tab, setTab] = useState<'personagens' | 'pele' | 'cabelo' | 'roupa' | 'misturar'>('personagens');
@@ -222,8 +222,8 @@ export default function AvatarScreen() {
               <>
                 <div className="bold small">Estilo do cabelo</div>
                 <div className="row wrap">
-                  {(Object.keys(BASES) as CharacterPreset[]).map((p) => (
-                    <button key={p} className={`btn sm ${a.preset === p ? 'yellow' : 'light'}`} onClick={() => setA((x) => ({ ...x, preset: p, hairStyle: p === 'trancas' ? 'trancas' : 'cacheado' }))}>
+                  {PICKABLE_BASES.map((p) => (
+                    <button key={p} className={`btn sm ${a.preset === p ? 'yellow' : 'light'}`} onClick={() => setA((x) => ({ ...x, preset: p, hairStyle: 'cacheado' }))}>
                       {BASES[p].label}
                     </button>
                   ))}
