@@ -148,6 +148,14 @@ usa a voz do Google do idioma com o tom ajustado.|uses the language's Google voi
 Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas). Então|This browser has no Microsoft voices (neither Edge's natural ones nor the backups). So|Este navegador no tiene voces de Microsoft (ni las naturales de Edge ni las de reserva). Así que
 usa a voz do aparelho.|uses the device voice.|usa la voz del dispositivo.
 As vozes do jogo vêm do próprio navegador, de graça: por padrão as vozes da Microsoft (Lume = Antonio, Lina = Francisca), ou as do Google se você escolher. Os moradores também usam vozes da Microsoft, cada um sempre com a mesma voz.|The game's voices come from the browser itself, for free: by default Microsoft voices (Lume = Antonio, Lina = Francisca), or Google's if you choose. Residents also use Microsoft voices, each always with the same voice.|Las voces del juego vienen del propio navegador, gratis: por defecto las voces de Microsoft (Lume = Antonio, Lina = Francisca), o las de Google si eliges. Los vecinos también usan voces de Microsoft, cada uno siempre con la misma voz.
+Nossa! Estou tão animado para lhe ensinar tudo que sei!|Wow! I'm so excited to teach you everything I know!|¡Guau! ¡Estoy tan emocionado de enseñarte todo lo que sé!
+Eh, bem... Estou muito feliz com seu aprendizado!|Well, um... I'm really happy with your learning!|Eh, bueno... ¡Estoy muy feliz con tu aprendizaje!
+Vem conosco aprender finanças!|Come learn about money with us!|¡Ven a aprender finanzas con nosotros!
+Oba, você voltou! Bora continuar a aventura?|Yay, you're back! Shall we keep the adventure going?|¡Bien, volviste! ¿Seguimos con la aventura?
+Uau! Cada visita sua deixa o planeta mais brilhante!|Wow! Every visit of yours makes the planet brighter!|¡Guau! ¡Cada visita tuya hace el planeta más brillante!
+Hmm... que tal descobrir uma coisa nova hoje?|Hmm... how about discovering something new today?|Mmm... ¿qué tal descubrir algo nuevo hoy?
+Ei! Tô com saudade de aprender com você!|Hey! I missed learning with you!|¡Oye! ¡Extrañaba aprender contigo!
+Que orgulho! Você está ficando craque em finanças!|So proud! You're becoming a money pro!|¡Qué orgullo! ¡Te estás volviendo un experto en finanzas!
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial

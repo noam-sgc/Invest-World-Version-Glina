@@ -1835,3 +1835,28 @@ html[data-device="phone"] .say-lina::after{left:auto;right:-8px;bottom:8px;trans
 .hq-phone-screen .btn{white-space:normal;line-height:1.15;font-size:13px;padding:8px 8px}
 .hq-video:not(.hq-static) .hq-panel.hq-phonelink .hq-phone-mock{width:120px}
 .ms-backup{font-size:10px;opacity:.85;margin-left:2px}
+/* falas animadas da Lina e do Lume na página inicial (aparecem de vez em quando, ao voltar) */
+.hero-lina { position: relative; }
+.hero-lume-wrap { position: relative; }
+.cheer-bubble { position: absolute; z-index: 4; width: max-content; max-width: 260px; background: #fff; color: #0f172a; border: 3px solid #0f172a; border-radius: 18px; padding: 8px 14px; font-family: var(--font-title); font-weight: 800; font-size: 16px; line-height: 1.25; text-align: center; box-shadow: 4px 4px 0 #0f172a; animation: cheerPop .45s cubic-bezier(.2,1.6,.4,1) both, cheerFloat 2.4s ease-in-out .45s infinite; pointer-events: none; }
+.cheer-bubble::after { content: ''; position: absolute; top: 100%; border: 10px solid transparent; border-top-color: #0f172a; }
+.lina-cheer { left: 55%; top: 4%; }
+.lina-cheer::after { left: 26px; }
+.lume-cheer { right: 30%; bottom: 100%; margin-bottom: 8px; }
+.lume-cheer::after { right: 22px; }
+.hero-lume-wrap.cheering .hero-lume-m { animation: cheerHop .55s ease-in-out infinite; }
+@keyframes cheerPop { 0% { opacity: 0; transform: scale(.3) rotate(-6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes cheerFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes cheerHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-12px) rotate(-6deg); } 60% { transform: translateY(0) rotate(5deg); } }
+html[data-device="phone"] .cheer-bubble { max-width: 190px; font-size: 13px; padding: 6px 10px; }
+html[data-device="phone"] .lina-cheer { left: 40%; top: -6%; }
+@media (prefers-reduced-motion: reduce) { .cheer-bubble, .hero-lume-wrap.cheering .hero-lume-m { animation: none; } }
+/* abertura: enquanto a Lina e o Lume falam juntos, as três linhas acendem uma depois da outra */
+.film-saying p { opacity: 1; animation: filmline 1.1s ease-out both, filmSay 1.1s ease-in-out 1.2s both; }
+.film-saying p:nth-child(1) { animation-delay: .2s, 1.2s !important; }
+.film-saying p:nth-child(2) { animation-delay: .4s, 2.1s !important; }
+.film-saying p:nth-child(3) { animation-delay: .6s, 3s !important; }
+@keyframes filmSay { 0% { transform: scale(1); } 40% { transform: scale(1.12); text-shadow: 0 0 18px #fde047, 0 0 4px #fff; } 100% { transform: scale(1); } }
+/* falas animadas da página inicial no celular: balão do Lume à direita, sem cobrir o rosto da Lina */
+html[data-device="phone"] .lume-cheer { right: auto; left: 0; max-width: 165px; }
+html[data-device="phone"] .lume-cheer::after { right: auto; left: 22px; }

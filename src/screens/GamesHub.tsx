@@ -1,3 +1,4 @@
+import { CHEERS } from '../data/cheers';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
 import { useGame } from '../store/game';
@@ -45,6 +46,8 @@ const HUB_LINES: { who: 'lina' | 'lume'; text: string }[] = [
   { who: 'lina', text: 'Que tal colocar em prática o que você aprendeu?' },
   { who: 'lume', text: 'Tenho certeza de que você vai gostar.' },
 ];
+// falas animadas (as mesmas da página inicial), intercaladas com as do hub e em ordem diferente
+[2, 1, 0, 5, 4, 3].forEach((c, k) => HUB_LINES.splice(k * 2, 0, CHEERS[c]));
 let hubVisit = 0;
 let hubStamp = 0;
 /** próxima visita ao hub (ignora chamadas repetidas no mesmo instante, como o modo estrito do React) */

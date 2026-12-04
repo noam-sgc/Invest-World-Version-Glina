@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { cheerOnEnter, type Cheer } from '../data/cheers';
+import { speak, useSpeech } from '../components/Common';
 import { Modal } from '../components/Common';
 import { LangSwitch } from '../components/LangSwitch';
 import { useGame } from '../store/game';
@@ -21,6 +23,19 @@ export default function TitleScreen() {
   const slotCount = useSaves((s) => s.slots.length);
   const escola = useLearn((s) => s.escola);
   const [hi, setHi] = useState(false);
+  // falas animadas de vez em quando, ao voltar para a página inicial
+  const [cheer, setCheer] = useState<Cheer | null>(null);
+  const sp = useSpeech();
+  const voiceOn = useGame((g) => g.settings.lumeSpeaks !== false);
+  useEffect(() => {
+    const c = cheerOnEnter('title'); // a primeira entrada (logo depois da abertura) fica sem fala
+    if (!c) return;
+    const t0 = setTimeout(() => { setCheer(c); if (voiceOn) speak(c.text, true, 'main', { character: c.who, cheer: true }); }, 700);
+    const t1 = setTimeout(() => setCheer(null), 700 + Math.max(4500, c.text.length * 85));
+    return () => { clearTimeout(t0); clearTimeout(t1); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const lumeTalking = !!cheer && cheer.who === 'lume' && (!voiceOn || (sp.speaking && sp.who === 'lume'));
 
   return (
     <div className="screen title-bg">
@@ -46,6 +61,7 @@ export default function TitleScreen() {
         <div className="title-hero">
           <div className="hero-lina">
             <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
+            {cheer?.who === 'lina' && !hi && <div className="cheer-bubble lina-cheer" role="status" aria-live="polite" key={cheer.text}>{cheer.text}</div>}
             {hi && (
               <div className="school-bubble" role="status" aria-live="polite">
                 {escola
@@ -55,9 +71,10 @@ export default function TitleScreen() {
             )}
           </div>
           {/* o Lume fica ao lado da Lina */}
-          <div className="hero-lume-wrap">
+          <div className={`hero-lume-wrap ${lumeTalking ? 'cheering' : ''}`}>
+            {cheer?.who === 'lume' && <div className="cheer-bubble lume-cheer" role="status" aria-live="polite" key={cheer.text}>{cheer.text}</div>}
             <button className="hero-lume-m" onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
-              <LumeSVG size={96} talking={false} />
+              <LumeSVG size={96} talking={lumeTalking} mood={cheer?.who === 'lume' ? 'wow' : 'happy'} />
             </button>
           </div>
         </div>

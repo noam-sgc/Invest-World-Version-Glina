@@ -369,7 +369,7 @@ function flushQueue() {
 
 /** voz de um personagem nas configurações; engine 'microsoft' usa as vozes naturais da Microsoft (ms: voz escolhida por idioma+gênero, ex.: ptF) */
 export type CharVoiceSettings = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft' | 'google'; ms?: Record<string, string>; gg?: Record<string, string> };
-export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
+export interface VoiceOpts { /** fala animada da página inicial (pode falar mesmo na tela inicial) */ cheer?: boolean; /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
   speakNow(text, enabled, kind, who, false);
 }
@@ -384,7 +384,7 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   }
   if (!fromQueue) speechQueue.length = 0;
   // na tela inicial (Continuar, Avatar, Novo Mundo) não há voz do Lume nem da Lina; só o teste de voz das Configurações e a abertura
-  { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen && u.introDone) return; } // a abertura (antes da tela inicial) tem voz
+  { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen && u.introDone && !who?.cheer) return; } // a abertura (antes da tela inicial) tem voz
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
   if (st.voiceVolume <= 0) return;
   haltAudio();
