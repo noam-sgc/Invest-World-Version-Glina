@@ -157,6 +157,8 @@ export function panelContent(panel: string, close: () => void): ReactNode | null
 }
 
 const NO_DLG: string[] = [];
+/** pontos já usados em cada prédio (a seta vermelha vai para o próximo, mesmo saindo e voltando) */
+const USED_BY = new Map<string, string[]>();
 export default function InteriorScreen({ place }: { place: PlaceId }) {
   const store = useUI((u) => u.store);
   const baseInterior = INTERIORS[place];
@@ -210,7 +212,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     if (bdlg && !dlgSeen.includes(`b-${def.env}`)) useGame.getState().markDlg(`b-${def.env}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def.env]);
-  const [used, setUsed] = useState<string[]>([]);
+  const usedKey = `${place}/${store?.id ?? ''}`;
+  const [used, setUsedRaw] = useState<string[]>(() => USED_BY.get(usedKey) ?? []);
+  const setUsed = (f: (u: string[]) => string[]) => setUsedRaw((u) => { const n = f(u); USED_BY.set(usedKey, n); return n; });
   const input = useRef<InteriorInput>({ joy: { x: 0, y: 0 }, walkTo: null });
   const [isTouch] = useState(() => typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
   const cartCount = useCart((s) => s.items.filter((i) => i.place === place).reduce((a, i) => a + i.qty, 0));
@@ -224,7 +228,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const tgt = store ? null : currentTarget(gs, (env) => gs.mode === 'compacta' || gs.journey.done || envUnlocked(env, tgtLevel, gs.visited));
   const tgtHere = !!tgt && tgt.place === place;
   const exitNext = !store && ((!!tgt && !tgtHere) || (!tgt && questActive));
-  const highlight = store ? null : tgtHere ? tgt!.station : exitNext ? 'saida' : null;
+  // seta vermelha: a tarefa pedida aqui; senão o próximo ponto ainda não visitado, na ordem da lista; no fim, a saída
+  const nextUnused = interior.stations.find((s) => s.panel !== 'exit' && !used.includes(s.id))?.id ?? interior.stations.find((s) => s.panel === 'exit')?.id ?? null;
+  const highlight = tgtHere ? tgt!.station : exitNext ? 'saida' : nextUnused;
   const tgtKey = tgt ? `${tgt.place}/${tgt.station}` : questActive ? `q${journey.step}` : '';
   const nearStation = interior.stations.find((s) => s.id === near) ?? null;
 
@@ -235,6 +241,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
 
   const interact = (s: Station) => {
     if (s.panel === 'exit') return exit();
+    setUsed((u) => (u.includes(s.id) ? u : [...u, s.id])); // a seta vermelha passa para o próximo ponto
     if (questHere === s.id) {
       setQuestOpen(true);
       return;
@@ -257,7 +264,6 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     }
     if (s.panel.startsWith('lib:')) return useUI.getState().openLibrary(null, s.panel.slice(4));
     setOpen(s);
-    setUsed((u) => (u.includes(s.id) ? u : [...u, s.id]));
   };
 
   // o Lume pediu para andar até um ponto
@@ -273,9 +279,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     const stLabel = (id: string | null | undefined) => interior.stations.find((x) => x.id === id)?.label;
     useUI.getState().setHint(
       tgt && tgtHere && tgt.station
-        ? `${questHere ? step.title + '. ' : ''}Siga a seta amarela até 📍 ${stLabel(tgt.station)} (ou toque no botão abaixo que eu te levo) e aperte Espaço.`
+        ? `${questHere ? step.title + '. ' : ''}Siga a seta vermelha até 📍 ${stLabel(tgt.station)} (ou toque no botão abaixo que eu te levo) e aperte Espaço.`
         : exitNext
-          ? `✅ Por aqui está tudo certo! Siga a seta amarela até a 🚪 Saída para encontrar o próximo pedido${tgt ? `: ${tgt.title} (${PLACE_MAP[tgt.place]?.name})` : ''}.`
+          ? `✅ Por aqui está tudo certo! Siga a seta vermelha até a 🚪 Saída para encontrar o próximo pedido${tgt ? `: ${tgt.title} (${PLACE_MAP[tgt.place]?.name})` : ''}.`
           : `${interior.intro} Onde você quer ir? Toque em um lugar que eu te levo até lá.`,
     );
     const first = tgtHere && tgt?.station ? interior.stations.find((x) => x.id === tgt.station) : exitNext ? interior.stations.find((x) => x.panel === 'exit') : null;
@@ -355,7 +361,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="tiny bold" style={{ color: 'var(--yellow)' }}>🎯 PRÓXIMO PEDIDO</div>
               <div className="bold">{tgt.title}</div>
-              <div className="small">{tgtHere ? `Siga a seta amarela até 📍 ${interior.stations.find((x) => x.id === tgt.station)?.label ?? 'o ponto indicado'}.` : `Terminou aqui? Siga a seta amarela até a 🚪 Saída: o pedido está em ${PLACE_MAP[tgt.place]?.name}.`}</div>
+              <div className="small">{tgtHere ? `Siga a seta vermelha até 📍 ${interior.stations.find((x) => x.id === tgt.station)?.label ?? 'o ponto indicado'}.` : `Terminou aqui? Siga a seta vermelha até a 🚪 Saída: o pedido está em ${PLACE_MAP[tgt.place]?.name}.`}</div>
             </div>
           </div>
         )
@@ -423,7 +429,7 @@ export function QuestBanner({ here, onDoNow, exitNext = false }: { here: boolean
         </div>
         <div className="bold">{step.title}</div>
         <div className="small">
-          {exitNext ? '✅ Feito aqui! Siga a seta amarela até a 🚪 Saída para ir ao próximo pedido.' : here && stationLabel ? `Siga a seta amarela até 📍 ${stationLabel} e aperte Espaço.` : step.instruction}
+          {exitNext ? '✅ Feito aqui! Siga a seta vermelha até a 🚪 Saída para ir ao próximo pedido.' : here && stationLabel ? `Siga a seta vermelha até 📍 ${stationLabel} e aperte Espaço.` : step.instruction}
         </div>
         <div className="quest-progress">
           {QUEST.map((_, k) => (

@@ -397,12 +397,17 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       label.position.set(x, s.model === 'door' ? 2.6 : s.model === 'screen' || s.model === 'blocks' ? 5.2 : s.model === 'kiosk' || s.model === 'desk' ? 3.0 : 4.2, z);
       scene.add(label);
       // farol do próximo passo
+      // seta VERMELHA grande apontando para baixo: "comece por aqui" (vai para o próximo ponto a cada passo feito)
       const beacon = new THREE.Group();
-      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 16), neon('#fde047', 2.5));
+      const red = new THREE.MeshBasicMaterial({ color: '#dc2626' });
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.3, 4), red);
       arrow.rotation.x = Math.PI;
       arrow.position.y = 1.2;
       beacon.add(arrow);
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.1, 0.42), red);
+      shaft.position.y = 2.35;
+      beacon.add(shaft);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
       pillar.position.y = -1;
       beacon.add(pillar);
       beacon.position.set(ix, 2.6, iz);
@@ -507,6 +512,20 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     let raf = 0;
     let lastNear: string | null = null;
     const pl = rig.group.position;
+    // seta vermelha no chão, ao lado do avatar, que gira apontando para o próximo ponto enquanto você anda
+    const floorArrow = (() => {
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0.9); sh.lineTo(0.55, 0.2); sh.lineTo(0.2, 0.2); sh.lineTo(0.2, -0.7); sh.lineTo(-0.2, -0.7); sh.lineTo(-0.2, 0.2); sh.lineTo(-0.55, 0.2); sh.closePath();
+      const g = new THREE.ShapeGeometry(sh);
+      g.rotateX(-Math.PI / 2); // deitada no chão, apontando para -z
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.9, depthWrite: false }));
+      m.renderOrder = 5;
+      m.visible = false;
+      const holder = new THREE.Group();
+      holder.add(m);
+      scene.add(holder);
+      return { holder, m };
+    })();
     camera.position.set(pl.x, camOffset.y, pl.z + camOffset.z);
     // jogadores remotos que estão neste mesmo lugar
     const remotes = new Map<string, { rig: CharacterRig; avatarKey: string }>();
@@ -617,8 +636,20 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         }
         sp.beacon.visible = sp.id === p.highlight;
         if (sp.beacon.visible) {
-          sp.beacon.position.y = 2.6 + Math.sin(t * 3) * 0.25;
+          sp.beacon.position.y = 2.6 + Math.sin(t * 4) * 0.35;
           sp.beacon.rotation.y = t;
+        }
+      }
+      {
+        const tg = spots.find((sp) => sp.id === p.highlight);
+        const dist = tg ? Math.hypot(tg.x - pl.x, tg.z - pl.z) : 0;
+        floorArrow.m.visible = !!tg && dist > 2.4;
+        if (tg && floorArrow.m.visible) {
+          const dx = tg.x - pl.x, dz = tg.z - pl.z;
+          const yaw = Math.atan2(-dx, -dz); // a seta deitada aponta para -z
+          const off = 1.5 + Math.sin(t * 5) * 0.15;
+          floorArrow.holder.position.set(pl.x + (dx / dist) * off, 0.06, pl.z + (dz / dist) * off);
+          floorArrow.holder.rotation.y = yaw;
         }
       }
       spots.forEach((sp) => sp.ring.scale.setScalar(sp.id === near ? 1.25 : 1));
