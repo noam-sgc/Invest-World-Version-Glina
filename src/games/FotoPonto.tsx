@@ -33,9 +33,11 @@ export default function FotoPonto({ place, nome, tema, lm, cidade = '' }: { plac
     const real = photo?.img ? bigPhoto(photo.img, 960) : undefined;
     const topic = tema.replace(/^Aprender:\s*/, '');
     // a conversa da porta (lá fora) não se repete aqui dentro: aqui é a foto real, a história e o tema do prédio
-    const fact = (photo?.text ?? '').split(/(?<=[.!?])\s+/).filter((x) => x.length > 30 && x.length < 260).slice(0, 2).join(' ');
+    // resumo: só a primeira frase da curiosidade, curta
+    const first = (photo?.text ?? '').split(/(?<=[.!?])\s+/).find((x) => x.length > 30) ?? '';
+    const fact = first.length > 150 ? `${first.slice(0, first.lastIndexOf(' ', 147))}…` : first;
     const out: HqScene[] = [
-      { who: 'lina', art: real ?? drawn, caption: `📷 ${clean}${cidade ? ` · ${cidade}` : ''}`, text: real ? `Olha a foto de verdade do ${clean}! É assim que ele é na vida real.` : `Este é o ${clean}, um dos lugares mais famosos de ${cidade || 'cidade'}!` },
+      { who: 'lina', art: real ?? drawn, caption: `📷 ${clean}${cidade ? ` · ${cidade}` : ''}`, text: real ? `Olha a foto do ${clean}! É assim que ele é na vida real.` : `Este é o ${clean}, um dos lugares mais famosos de ${cidade || 'cidade'}!` },
     ];
     if (lm?.desc) out.push({ who: 'lume', art: real ?? drawn, caption: 'Sobre o lugar', text: lm.desc });
     if (fact) out.push({ who: 'lina', art: drawn, caption: 'Curiosidade', sfx: 'UAU!', text: fact });
