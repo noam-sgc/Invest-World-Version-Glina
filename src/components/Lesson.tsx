@@ -5,6 +5,7 @@ import { useGame } from '../store/game';
 import InteractiveLesson from './InteractiveLesson';
 import type { HqScene } from './HqVideo';
 import HqComic from './HqComic';
+import { appInText } from './HqPhoneLink';
 import LessonArt, { artFor } from './LessonArt';
 import { useLearn } from '../store/learn';
 import { altFor, conceptOf } from '../data/adapt';
@@ -25,7 +26,8 @@ function topicScenes(t: Topic): HqScene[] {
   out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '💡', caption: '💡 Analogia', text: t.analogy });
   t.illustration.forEach((x, i) => out.push({ who: out.length % 2 ? 'lume' : 'lina', art: firstEmoji(x) ?? t.icon, caption: i === 0 ? '🎨 Ilustração' : undefined, text: x.replace(firstEmoji(x) ?? '', '').trim() || x }));
   out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '🧩', caption: '🧩 Situação prática', text: t.situation });
-  return out;
+  // quando uma fala cita o celular, o quadrinho ao lado é um link que abre o app
+  return out.flatMap((sc) => { const a = appInText(sc.text); return a ? [sc, { who: sc.who, text: '', phoneLink: a }] : [sc]; });
 }
 
 /** Modo Escola: um exemplo do dia a dia de adolescentes para o mesmo assunto */

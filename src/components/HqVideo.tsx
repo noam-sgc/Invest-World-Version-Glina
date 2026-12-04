@@ -7,6 +7,8 @@ import { useUI } from '../store/ui';
 import { TOPIC_MAP } from '../data/library';
 import { PHONE_PRACTICE } from '../data/phonePractice';
 import PhonePracticeCard from './PhonePracticeCard';
+import HqPhoneLink from './HqPhoneLink';
+import type { AppId } from '../types';
 
 /** Um quadrinho do vídeo em HQ: quem fala, o que diz e a arte do fundo. */
 export interface HqScene {
@@ -20,6 +22,8 @@ export interface HqScene {
   sfx?: string;
   /** cor do fundo do quadrinho */
   bg?: string;
+  /** quadrinho-link: um celular com o botão que abre este app */
+  phoneLink?: { app: AppId | null; appName: string };
 }
 
 const PER_PAGE = 3;
@@ -35,7 +39,7 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
   // no fim de toda HQ, o Lume indica a Biblioteca para aprender mais
   const pp = phone ? PHONE_PRACTICE[phone] : undefined;
   // antes da Biblioteca: a Lina leva para a prática no celular, com o passo a passo
-  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Se quiser: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }] : base;
+  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Se quiser: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }, { who: 'lina', text: `Toque no celular aqui ao lado para abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}.`, phoneLink: { app: pp.app, appName: pp.appName } }] : base;
   const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Se quiser: Biblioteca', text: 'E se quiser saber mais, na Biblioteca dá para ler tudo com calma, com exemplos e quiz. Os botões estão aqui embaixo.' }] : withPhone;
   const phoneAt = pp ? base.length : -1;
   const voice = useGame((g) => g.settings.lumeSpeaks !== false);
@@ -84,6 +88,7 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
           const idx = page * PER_PAGE + i;
           if (idx > k) return <div key={idx} className={`hq-panel hq-p${i} hq-wait`} aria-hidden="true" />;
           const cur = idx === k;
+          if (sc.phoneLink) return <HqPhoneLink key={idx} app={sc.phoneLink.app} appName={sc.phoneLink.appName} />;
           return (
             <div key={idx} className={`hq-panel hq-p${i} ${cur ? 'hq-cur' : ''} hq-${sc.who}`} style={{ ['--hq-bg' as string]: sc.bg ?? BGS[idx % BGS.length] }} onClick={() => go(idx)}>
               {sc.art && (isImg(sc.art) ? <img className="hq-art-img" src={sc.art} alt="" /> : <span className="hq-art" aria-hidden="true">{sc.art}</span>)}

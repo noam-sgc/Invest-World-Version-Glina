@@ -131,5 +131,18 @@ Aplicação realizada!|Investment made!|¡Inversión realizada!
 Compare taxa, prazo e risco; juros altos pedem atenção.|Compare rate, term and risk; high interest calls for attention.|Compara tasa, plazo y riesgo; los intereses altos piden atención.
 🏦 O que é renda fixa|🏦 What fixed income is|🏦 Qué es la renta fija
 você empresta|you lend|tú prestas
+📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
+Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
+Bolsa Mundial|World Exchange|Bolsa Mundial
+Cotas Mundiais|World Shares|Cuotas Mundiales
+Mercado de Cotas|Shares Market|Mercado de Cuotas
+Câmbio|Exchange|Cambio
+Tesouro|Treasury|Tesoro
+Minha Carteira|My Portfolio|Mi Cartera
+Banco|Bank|Banco
+Bolsa|Exchange|Bolsa
+Empresa|Company|Empresa
+Guia do Lume|Lume's Guide|Guía de Lume
+Celular|Phone|Celular
 Investimento nacional: o que existe no seu país|Domestic investing: what exists in your country|Inversión nacional: lo que existe en tu país
 `;
