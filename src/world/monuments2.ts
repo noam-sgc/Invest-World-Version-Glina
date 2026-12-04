@@ -609,3 +609,202 @@ export function casaRosada(): Monument {
   ['#74acdf', '#ffffff', '#74acdf'].forEach((c, k) => add(g, box(1.4, 0.25, 0.02, M(c)), 0.75, 10.8 - k * 0.25, -4));
   return { g, doorZ: -1.3 };
 }
+
+// ================================================================= Nova York, Paris e Cidade do México (os outros monumentos)
+const shapeArch = (w: number, h: number) => { const p = new THREE.Path(); p.moveTo(-w / 2, 0); p.lineTo(w / 2, 0); p.lineTo(w / 2, h - w / 2); p.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); p.lineTo(-w / 2, 0); return p; };
+
+// ------------------------------------------------ Nova York: Empire State Building (art déco com recuos e mastro)
+export function empireState(): Monument {
+  const g = new THREE.Group();
+  const Z = -5;
+  const lime = (rx: number, ry: number) => texMat(windowsTex('#d8d2c4', '#3b4252', 6, 10, '#fde68a'), rx, ry, { roughness: 0.75 });
+  add(g, box(10, 4, 7, lime(3, 2)), 0, 2, Z);
+  add(g, box(8, 3, 5.6, lime(3, 2)), 0, 5.5, Z);
+  add(g, box(5.4, 13, 4, lime(2, 8)), 0, 13.5, Z);
+  for (const x of [-2.75, 2.75]) add(g, box(0.4, 13, 4.2, M('#c9c1b0')), x, 13.5, Z); // pilastras verticais
+  const steps: [number, number, number][] = [[4.4, 1.4, 3.3], [3.4, 1.2, 2.6], [2.4, 1.0, 1.9], [1.6, 0.9, 1.4]];
+  let y = 20;
+  for (const [w, h, d] of steps) { add(g, box(w, h, d, M('#d8d2c4')), 0, y + h / 2, Z); y += h; }
+  add(g, cyl(0.55, 0.7, 2.4, M('#cbd5e1', { metalness: 0.6 }), 12), 0, y + 1.2, Z);
+  add(g, cyl(0.06, 0.25, 4.5, M('#e2e8f0', { metalness: 0.7 }), 8), 0, y + 4.6, Z);
+  add(g, new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M('#ef4444', { emissive: '#ef4444', emissiveIntensity: 2 })), 0, y + 6.9, Z);
+  add(g, box(4, 0.3, 1.6, M('#d4a017', { metalness: 0.6 })), 0, 3.2, Z + 3.6);
+  return { g, doorZ: -1.4 };
+}
+
+// ------------------------------------------------ Nova York: Ponte do Brooklyn (torres góticas e cabos de suspensão)
+export function brooklynBridge(): Monument {
+  const g = new THREE.Group();
+  const Z = -4;
+  const stone = M('#a8977b', { roughness: 0.9 });
+  const cable = M('#57534e', { metalness: 0.4 });
+  add(g, box(20, 0.12, 9, M('#3b82f6', { roughness: 0.2 })), 0, 0.06, Z); // rio
+  add(g, box(20, 0.6, 3, M('#78716c')), 0, 4.2, Z);
+  for (const s of [-1, 1]) add(g, box(20, 0.5, 0.12, M('#44403c')), 0, 4.8, Z + s * 1.45);
+  for (const x of [-5.5, 5.5]) {
+    const sh = new THREE.Shape(); sh.moveTo(-1.6, 0); sh.lineTo(1.6, 0); sh.lineTo(1.6, 11); sh.lineTo(-1.6, 11); sh.closePath();
+    const p1 = new THREE.Path(); p1.moveTo(-0.95, 4.9); p1.lineTo(-0.15, 4.9); p1.lineTo(-0.15, 8.6); p1.absarc(-0.55, 8.6, 0.4, 0, Math.PI, false); p1.lineTo(-0.95, 4.9); sh.holes.push(p1);
+    const p2 = new THREE.Path(); p2.moveTo(0.15, 4.9); p2.lineTo(0.95, 4.9); p2.lineTo(0.95, 8.6); p2.absarc(0.55, 8.6, 0.4, 0, Math.PI, false); p2.lineTo(0.15, 4.9); sh.holes.push(p2);
+    const tg = new THREE.ExtrudeGeometry(sh, { depth: 3.6, bevelEnabled: false }); tg.translate(0, 0, -1.8); tg.rotateY(Math.PI / 2);
+    add(g, new THREE.Mesh(tg, stone), x, 0, Z);
+    add(g, box(3.8, 0.5, 3.8, stone), x, 11.2, Z);
+    // cabos principais em catenária e pendurais
+    for (const s of [-1, 1]) {
+      const zz = Z + s * 1.4;
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 20; i++) { const t = i / 20; const xx = -5.5 + t * 11; pts.push(new THREE.Vector3(xx, 5.3 + 5.6 * Math.pow((xx / 5.5), 2), zz)); }
+      for (let i = 0; i < 20; i++) beam(g, pts[i], pts[i + 1], 0.12, cable);
+      for (let i = 1; i < 20; i++) beam(g, pts[i], pts[i].clone().setY(4.6), 0.03, cable);
+      for (const dir of [-1, 1]) beam(g, new THREE.Vector3(dir * 5.5, 10.9, zz), new THREE.Vector3(dir * 10, 4.6, zz), 0.12, cable);
+      // cabos diagonais (estais) que dão o desenho de teia
+      for (let k = 1; k <= 4; k++) for (const dir of [-1, 1]) beam(g, new THREE.Vector3(x, 10.5, zz), new THREE.Vector3(x + dir * k * 1.2, 4.6, zz), 0.03, cable);
+    }
+  }
+  return { g, doorZ: -1.5 };
+}
+
+// ------------------------------------------------ Paris: Museu do Louvre (pirâmide de vidro e o palácio)
+export function louvre(): Monument {
+  const g = new THREE.Group();
+  const stone = texMat(windowsTex('#e7dcc3', '#4b5563', 8, 3, '#4b5563'), 3, 1, { roughness: 0.8 });
+  add(g, box(14, 5, 3, stone), 0, 2.5, -9);
+  for (const x of [-7.5, 7.5]) add(g, box(3, 5, 8, stone), x, 2.5, -6);
+  for (const x of [-7.5, 0, 7.5]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.2, 1.6, 4, 1), M('#475569')); r.rotation.y = Math.PI / 4; add(g, r, x, 5.8, x === 0 ? -9 : -6); }
+  // pirâmide de vidro com a malha de metal
+  const lat = latticeTexture('#94a3b8'); lat.repeat.set(6, 6);
+  const glassM = new THREE.MeshStandardMaterial({ color: '#bae6fd', metalness: 0.6, roughness: 0.1, transparent: true, opacity: 0.55 });
+  const pyr = (s: number, x: number, z: number) => {
+    const h = s * 0.64;
+    const a = new THREE.Mesh(new THREE.ConeGeometry(s / Math.SQRT2, h, 4), glassM); a.rotation.y = Math.PI / 4; add(g, a, x, h / 2, z);
+    const b = new THREE.Mesh(new THREE.ConeGeometry(s / Math.SQRT2 + 0.01, h + 0.01, 4, 1, true), new THREE.MeshStandardMaterial({ map: lat, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, color: '#64748b' })); b.rotation.y = Math.PI / 4; add(g, b, x, h / 2, z);
+  };
+  pyr(6, 0, -4.2);
+  for (const x of [-4.6, 4.6]) pyr(1.6, x, -3);
+  add(g, box(11, 0.1, 6, M('#cbd5e1', { metalness: 0.4, roughness: 0.1 })), 0, 0.05, -4); // espelho d'água
+  return { g, doorZ: -1.1 };
+}
+
+// ------------------------------------------------ Paris: Arco do Triunfo
+export function arcTriomphe(): Monument {
+  const g = new THREE.Group();
+  const st = M('#e5dcc6', { roughness: 0.8 });
+  const sh = new THREE.Shape(); sh.moveTo(-4.4, 0); sh.lineTo(4.4, 0); sh.lineTo(4.4, 9); sh.lineTo(-4.4, 9); sh.closePath();
+  sh.holes.push(shapeArch(3.2, 6.4));
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 4.4, bevelEnabled: false, curveSegments: 16 }); geo.translate(0, 0, -4.4);
+  add(g, new THREE.Mesh(geo, st), 0, 0, -2.6);
+  // arcos laterais (atravessam de lado)
+  const side = new THREE.Shape(); side.moveTo(-2.2, 0); side.lineTo(2.2, 0); side.lineTo(2.2, 5.6); side.lineTo(-2.2, 5.6); side.closePath(); side.holes.push(shapeArch(1.6, 3.8));
+  for (const x of [-4.41, 4.41]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(side), M('#d8ceb5')); m.rotation.y = Math.PI / 2; add(g, m, x, 0, -4.8); }
+  // frisos, cornija, ático e relevos
+  add(g, box(9.2, 0.5, 4.8, M('#d8ceb5')), 0, 7.2, -4.8);
+  add(g, box(9.4, 0.4, 5, st), 0, 9.2, -4.8);
+  add(g, box(9, 1.4, 4.6, st), 0, 10.1, -4.8);
+  for (const x of [-3.2, 3.2]) add(g, box(1.8, 2.4, 0.15, M('#c9bea3')), x, 3.6, -2.5);
+  add(g, box(4, 0.08, 0.3, M('#f97316', { emissive: '#f97316', emissiveIntensity: 1.5 })), 0, 0.1, -4.8); // chama do soldado desconhecido
+  return { g, doorZ: -2.4 };
+}
+
+// ------------------------------------------------ Paris: Catedral de Notre-Dame
+export function notreDame(): Monument {
+  const g = new THREE.Group();
+  const st = M('#d6cfbf', { roughness: 0.85 });
+  const st2 = M('#c3baa5', { roughness: 0.9 });
+  const dark = M('#3f3a33');
+  // fachada oeste: duas torres quadradas, galeria e rosácea
+  add(g, box(9, 7, 2.4, st), 0, 3.5, -3.4);
+  for (const x of [-3.1, 3.1]) {
+    add(g, box(2.8, 5, 2.4, st), x, 9.5, -3.4);
+    for (const o of [-0.6, 0.6]) add(g, box(0.45, 2.8, 0.06, dark), x + o, 9.8, -2.18);
+    for (let i = 0; i < 4; i++) add(g, box(0.25, 0.35, 0.25, st2), x - 1.2 + i * 0.8, 12.15, -2.3);
+  }
+  for (let i = 0; i < 11; i++) add(g, box(0.18, 1, 0.1, st2), -3.6 + i * 0.72, 6.5, -2.15);
+  const rose = new THREE.Mesh(new THREE.CircleGeometry(1.3, 24), M('#7c3aed', { emissive: '#4c1d95', emissiveIntensity: 0.5 })); add(g, rose, 0, 4.9, -2.17);
+  add(g, new THREE.Mesh(new THREE.RingGeometry(1.25, 1.45, 24), st2), 0, 4.9, -2.16);
+  // três portais góticos
+  for (const x of [-2.8, 0, 2.8]) {
+    const p = new THREE.Shape(); p.moveTo(-0.75, 0); p.lineTo(0.75, 0); p.lineTo(0.75, 1.7); p.quadraticCurveTo(0.7, 2.7, 0, 3); p.quadraticCurveTo(-0.7, 2.7, -0.75, 1.7); p.closePath();
+    add(g, new THREE.Mesh(new THREE.ShapeGeometry(p), dark), x, 0, -2.17);
+  }
+  // nave, telhado de chumbo, contrafortes e a flecha
+  add(g, box(5, 6, 9, st), 0, 3, -8.8);
+  const roof = new THREE.Shape(); roof.moveTo(-2.7, 0); roof.lineTo(2.7, 0); roof.lineTo(0, 2.4); roof.closePath();
+  const rg = new THREE.ExtrudeGeometry(roof, { depth: 9, bevelEnabled: false }); rg.translate(0, 0, -9);
+  add(g, new THREE.Mesh(rg, M('#64748b', { metalness: 0.4 })), 0, 6, -4.3);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) beam(g, new THREE.Vector3(s * 4.2, 0, -5.8 - i * 2), new THREE.Vector3(s * 2.5, 5.2, -5.8 - i * 2), 0.35, st2);
+  add(g, cone(0.5, 5, M('#475569', { metalness: 0.5 }), 8), 0, 10.8, -8.4);
+  return { g, doorZ: -1.9 };
+}
+
+// ------------------------------------------------ Paris: Basílica de Sacré-Cœur (branca, no alto de Montmartre)
+export function sacreCoeur(): Monument {
+  const g = new THREE.Group();
+  const w = M('#f8f6ef', { roughness: 0.55 });
+  // colina com escadaria
+  const hill = new THREE.Mesh(new THREE.CylinderGeometry(7, 8.5, 2, 32), M('#65a30d', { roughness: 1 })); add(g, hill, 0, 1, -6);
+  for (let i = 0; i < 5; i++) add(g, box(3.4, 0.4, 0.6, M('#e7e5e4')), 0, 0.2 + i * 0.4, -0.6 - i * 0.55);
+  const B = 2;
+  add(g, box(7, 4.5, 5, w), 0, B + 2.25, -6.4);
+  // pórtico com 3 arcos
+  add(g, box(5, 3.2, 1.2, w), 0, B + 1.6, -3.4);
+  for (const x of [-1.5, 0, 1.5]) add(g, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shapeArch(1, 2.2).getPoints())), M('#57534e')), x, B, -2.79);
+  // cúpula central alongada (estilo romano-bizantino) com tambor e lanterna
+  add(g, cyl(1.8, 1.8, 2.2, w, 24), 0, B + 5.6, -6.4);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1.9, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), w); dome.scale.y = 1.6; add(g, dome, 0, B + 6.7, -6.4);
+  add(g, cyl(0.35, 0.4, 1.2, w, 12), 0, B + 10.3, -6.4);
+  add(g, cone(0.3, 0.8, w, 12), 0, B + 11.3, -6.4);
+  // cúpulas menores e o campanário atrás
+  for (const [x, z] of [[-2.6, -4.4], [2.6, -4.4]] as [number, number][]) {
+    add(g, cyl(0.7, 0.7, 1.2, w, 16), x, B + 5.1, z);
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), w); d.scale.y = 1.5; add(g, d, x, B + 5.7, z);
+  }
+  add(g, box(1.8, 8, 1.8, w), 0, B + 4, -9.6);
+  const bt = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), w); bt.scale.y = 1.6; add(g, bt, 0, B + 8, -9.6);
+  return { g, doorZ: -0.4 };
+}
+
+// ------------------------------------------------ Cidade do México: Castelo de Chapultepec (no alto do morro)
+export function chapultepec(): Monument {
+  const g = new THREE.Group();
+  const hill = new THREE.Mesh(new THREE.SphereGeometry(8, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), M('#4d7c0f', { roughness: 1 })); hill.scale.set(1, 0.45, 0.8); add(g, hill, 0, 0, -6.5);
+  for (let i = 0; i < 8; i++) add(g, new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 6), M(i % 2 ? '#166534' : '#15803d')), -6 + i * 1.7, 1.3 + Math.sin(i) * 0.3, -2.8 - (i % 3) * 0.6);
+  const cream = texMat(windowsTex('#efe6d2', '#5b6b7a', 8, 2, '#fde68a'), 2, 1, { roughness: 0.7 });
+  const Y = 3.4;
+  add(g, box(11, 3.6, 4.5, cream), 0, Y + 1.8, -7);
+  // terraço com balaustrada e arcos
+  add(g, box(11.4, 0.25, 2, M('#e7e5e4')), 0, Y + 3.7, -4.5);
+  for (let i = 0; i < 12; i++) add(g, box(0.12, 0.5, 0.12, M('#f8fafc')), -5.4 + i * 0.98, Y + 4.1, -3.6);
+  for (let i = 0; i < 7; i++) add(g, cyl(0.15, 0.15, 3.4, M('#f8fafc'), 8), -4.8 + i * 1.6, Y + 1.7, -4.4);
+  // torre do Caballero Alto
+  add(g, cyl(1, 1.1, 4, cream, 16), 3.6, Y + 5.5, -7.5);
+  add(g, cyl(1.2, 1.2, 0.3, M('#e7e5e4'), 16), 3.6, Y + 7.6, -7.5);
+  for (let k = 0; k < 10; k += 2) { const a = (k / 10) * Math.PI * 2; add(g, box(0.35, 0.4, 0.35, M('#e7e5e4')), 3.6 + Math.sin(a) * 1.05, Y + 7.95, -7.5 + Math.cos(a) * 1.05); }
+  // bandeira do México
+  add(g, cyl(0.05, 0.05, 3.2, M('#e5e7eb'), 6), -3, Y + 5.4, -7.5);
+  ['#006847', '#ffffff', '#ce1126'].forEach((c, k) => add(g, box(0.4, 0.9, 0.02, M(c)), -2.75 + k * 0.4, Y + 6.5, -7.5));
+  // escadaria / rampa de subida
+  for (let i = 0; i < 8; i++) add(g, box(2.2, 0.42, 0.5, M('#d6d3d1')), 0, 0.21 + i * 0.42, -0.4 - i * 0.45);
+  return { g, doorZ: -0.2 };
+}
+
+// ------------------------------------------------ Cidade do México: Palácio de Belas Artes (mármore branco e cúpula laranja)
+export function bellasArtes(): Monument {
+  const g = new THREE.Group();
+  const marble = texMat(windowsTex('#f5f2ea', '#64748b', 7, 2, '#94a3b8'), 2, 1, { roughness: 0.45 });
+  const orange = M('#f59e0b', { metalness: 0.35, roughness: 0.4 });
+  const gold = M('#d4a017', { metalness: 0.7 });
+  add(g, box(12, 5, 7, marble), 0, 2.5, -6);
+  for (let i = 0; i < 3; i++) add(g, box(13 - i * 0.4, 0.3, 1.6, M('#e7e5e4')), 0, 0.15 + i * 0.3, -1.9 - i * 0.2);
+  // fachada central com arcos e colunas
+  add(g, box(5.6, 6.2, 1.4, M('#f5f2ea', { roughness: 0.45 })), 0, 3.1, -2.4);
+  for (const x of [-1.6, 0, 1.6]) add(g, new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shapeArch(1.1, 2.8).getPoints())), M('#475569')), x, 0.9, -1.69);
+  for (const x of [-2.5, -0.8, 0.8, 2.5]) add(g, cyl(0.17, 0.19, 3.2, M('#f8fafc'), 10), x, 2.5, -1.55);
+  // cúpula principal laranja e dourada em gomos, com a lanterna
+  add(g, cyl(2.2, 2.3, 1.4, M('#f5f2ea'), 24), 0, 5.7, -6);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), orange); dome.scale.y = 1.15; add(g, dome, 0, 6.4, -6);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const rib = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.06, 4, 16, Math.PI / 2), gold); rib.rotation.set(0, a, Math.PI / 2); rib.scale.set(1.15, 1, 1); add(g, rib, 0, 6.4, -6); }
+  add(g, cyl(0.45, 0.55, 0.8, gold, 12), 0, 9.4, -6);
+  add(g, new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 8), gold), 0, 10.1, -6);
+  // cúpulas laterais menores
+  for (const x of [-4.6, 4.6]) { const d = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), orange); add(g, d, x, 5, -4.8); add(g, cyl(0.15, 0.2, 0.6, gold, 8), x, 6.3, -4.8); }
+  return { g, doorZ: -1.65 };
+}
