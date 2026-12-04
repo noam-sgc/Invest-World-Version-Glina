@@ -126,11 +126,22 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
     });
   }, [finish]);
 
-  // tela "Clique para começar": a Lina se apresenta (se o navegador ainda não liberou o som, ela fala no primeiro toque)
+  // tela "Clique para começar": a Lina e o Lume dividem a fala, só com voz (sem balão):
+  // a Lina diz "Invest World!" e o Lume completa "Versão Glina!"
+  const [talker, setTalker] = useState<'lina' | 'lume' | null>(null);
   useEffect(() => {
     if (started || !lumeSpeaks) return;
-    const t = setTimeout(() => speak('Invest World Games, versão Glina! Clique para começar.', true, 'main', { character: 'lina' }), 600);
-    return () => clearTimeout(t);
+    let cancel = () => {};
+    const t = setTimeout(() => {
+      setTalker('lina');
+      speak('Invest World!', true, 'main', { character: 'lina' });
+      cancel = whenSpeechDone(() => {
+        setTalker('lume');
+        speak('Versão Glina!', true, 'main', { character: 'lume' });
+        cancel = whenSpeechDone(() => setTalker(null), 6000);
+      }, 6000);
+    }, 600);
+    return () => { clearTimeout(t); cancel(); };
   }, [started, lumeSpeaks]);
 
   // o filme anda sozinho
@@ -169,8 +180,8 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
         <Stars />
         <div className="film-start">
           <div className="film-duo" aria-hidden="true">
-            <LumeSVG size={200} talking={false} />
-            <LinaVideo clip="inteira" talking />
+            <LumeSVG size={200} talking={talker === 'lume'} />
+            <LinaVideo clip="inteira" talking={talker !== 'lume'} />
           </div>
           <div className="film-start-text">
             <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>

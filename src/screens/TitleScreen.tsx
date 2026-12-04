@@ -43,11 +43,9 @@ export default function TitleScreen() {
           <div className="title-ribbon">Aprenda • Explore • Invista</div>
           <div className="glina-ribbon">Invest World · Versão Glina</div>
         </div>
-        <div className="title-hero" aria-label="Lina: Invest World! Lume: Versão Glina!">
+        <div className="title-hero">
           <div className="hero-lina">
             <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
-            {/* Lina e Lume dividem a fala: a Lina diz "Invest World" e o Lume completa "Versão Glina" */}
-            {!hi && <div className="title-say say-lina" aria-hidden="true"><b>Lina</b>Invest World!</div>}
             {hi && (
               <div className="school-bubble" role="status" aria-live="polite">
                 {escola
@@ -56,9 +54,8 @@ export default function TitleScreen() {
               </div>
             )}
           </div>
-          {/* o Lume fica ao lado da Lina e completa a fala */}
+          {/* o Lume fica ao lado da Lina */}
           <div className="hero-lume-wrap">
-            <div className="title-say say-lume" aria-hidden="true"><b>Lume</b>Versão Glina!</div>
             <button className="hero-lume-m" onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
               <LumeSVG size={96} talking={false} />
             </button>
