@@ -7,6 +7,7 @@ import { BASE_FX, FX_SPREAD } from '../data/assets';
 import { GLOSSARY, MODULES, TOPIC_MAP } from '../data/library';
 import { DesafioBasico, ScenarioCards, TokenLimits } from '../components/Desafio';
 import InvestorProfile from '../components/InvestorProfile';
+import DiversifySim from '../components/DiversifySim';
 import PhoneGuideLibrary from '../components/PhoneGuideLibrary';
 import { COURSE, COURSES, COURSE_MAP } from '../data/course';
 import { LESSONS, LESSON_MAP, lessonRange } from '../data/lessons';
@@ -109,7 +110,7 @@ export default function LibraryScreen() {
           ) : tab === 'cenarios' ? (
             <ScenarioCards />
           ) : tab === 'perfil' ? (
-            <InvestorProfile />
+            <InvestorProfile onSim={() => setTab('simuladores')} />
           ) : tab === 'simuladores' ? (
             <Simulators />
           ) : tab === 'comparadores' ? (
@@ -171,16 +172,17 @@ function Glossary({ onTopic }: { onTopic: (t: string) => void }) {
 }
 
 function Simulators() {
-  const [sim, setSim] = useState<'juros' | 'inflacao' | 'cambio' | 'carteira' | 'cotas'>('juros');
+  const [sim, setSim] = useState<'diversificar' | 'juros' | 'inflacao' | 'cambio' | 'carteira' | 'cotas'>('diversificar');
   return (
     <>
       <div className="tabs" role="tablist" aria-label="Seções">
-        {(['juros', 'inflacao', 'cambio', 'carteira', 'cotas'] as const).map((t) => (
+        {(['diversificar', 'juros', 'inflacao', 'cambio', 'carteira', 'cotas'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={sim === t} className={`tab ${sim === t ? 'active' : ''}`} onClick={() => { setSim(t); useGame.getState().markSimulator(t); }}>
-            {{ juros: '❄️ Juros', inflacao: '📈 Inflação', cambio: '💱 Câmbio', carteira: '🧺 Carteira', cotas: '🪙 Cotas' }[t]}
+            {{ diversificar: '🌎 Real × Dólar', juros: '❄️ Juros', inflacao: '📈 Inflação', cambio: '💱 Câmbio', carteira: '🧺 Carteira', cotas: '🪙 Cotas' }[t]}
           </button>
         ))}
       </div>
+      {sim === 'diversificar' && <DiversifySim />}
       {sim === 'juros' && <InterestSim />}
       {sim === 'inflacao' && <><InflationSim3D /><InflationActivity /></>}
       {sim === 'cambio' && <FxSim />}

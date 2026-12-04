@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Reforco, TrilhaAdaptada } from '../components/Reforco';
 import { LEAN } from '../edition';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine, LineChart } from '../components/Charts';
@@ -102,11 +103,11 @@ export default function JourneyScreen() {
               }}
             />
           )}
-          {step === 2 && <StepCota onNext={next} />}
-          {step === 3 && <StepToken onNext={next} />}
-          {step === 4 && <StepWallet onNext={next} />}
-          {step === 5 && <StepRisk onNext={next} />}
-          {step === 6 && <StepInternational onNext={next} />}
+          {step === 2 && <><TrilhaAdaptada /><Reforco concepts={['cota', 'acao']} /><StepCota onNext={next} /></>}
+          {step === 3 && <><Reforco concepts={['tokenizacao', 'registro']} /><StepToken onNext={next} /></>}
+          {step === 4 && <><Reforco concepts={['carteira']} /><StepWallet onNext={next} /></>}
+          {step === 5 && <><Reforco concepts={['risco', 'golpes']} /><StepRisk onNext={next} /></>}
+          {step === 6 && <><Reforco concepts={['diversificacao', 'cambio', 'internacional']} /><StepInternational onNext={next} /></>}
           {step === 7 && <StepCompare onNext={next} />}
           {step === 8 && <StepExplain onNext={next} />}
           {step === 9 && (

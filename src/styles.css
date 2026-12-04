@@ -1709,3 +1709,21 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 @media (max-width: 640px){.hud-kbd{display:none}}
 .phone-practice{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#ecfeff,#e0e7ff);border:2px solid #22d3ee;color:#0f172a}
 .phone-practice ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}
+
+/* ---------- aprendizagem adaptativa e Modo Escola ---------- */
+.chip.orange { background: #ffedd5; color: #9a3412; }
+.adapt-box { display: flex; flex-direction: column; gap: 6px; background: #fef9c3; border: 2px solid #facc15; border-radius: 12px; padding: 10px 12px; color: #422006; }
+.adapt-box p { margin: 0; }
+.adapt-box .btn { align-self: flex-start; }
+.reforco { border-left: 6px solid #f97316 !important; }
+.tm-btn.tm-school { background: linear-gradient(135deg, #f472b6, #db2777); }
+.tm-btn.tm-school.on { background: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 0 0 3px #facc15, 0 6px 0 rgba(0,0,0,.25); }
+.school-bubble { position: absolute; left: 62%; bottom: 30%; width: 300px; background: #fff; color: #0f172a; border: 3px solid #0f172a; border-radius: 16px; padding: 8px 12px; font-weight: 700; font-size: 14px; box-shadow: 4px 4px 0 #0f172a; z-index: 3; }
+.div-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.div-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.div-table th, .div-table td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+.div-table th:first-child, .div-table td:first-child { text-align: left; }
+.div-table tr.me td { background: #fef9c3; font-weight: 800; }
+.div-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.div-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.hero-lina { position: relative; }

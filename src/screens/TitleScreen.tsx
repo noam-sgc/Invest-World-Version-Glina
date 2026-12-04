@@ -9,6 +9,7 @@ import SavesModal from '../components/SavesModal';
 import { useSaves } from '../store/saves';
 import LinaVideo from '../components/LinaVideo';
 import { LumeSVG } from '../components/Characters';
+import { useLearn } from '../store/learn';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
@@ -18,6 +19,8 @@ export default function TitleScreen() {
   const [about, setAbout] = useState(false);
   const [saves, setSaves] = useState(false);
   const slotCount = useSaves((s) => s.slots.length);
+  const escola = useLearn((s) => s.escola);
+  const [hi, setHi] = useState(false);
 
   return (
     <div className="screen title-bg">
@@ -43,6 +46,13 @@ export default function TitleScreen() {
         <div className="title-hero">
           <div className="hero-lina">
             <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
+            {hi && (
+              <div className="school-bubble" role="status" aria-live="polite">
+                {escola
+                  ? 'E aí! Modo Escola ligado: agora eu explico com exemplos do seu dia a dia, como mesada, celular, games e lanche.'
+                  : 'Modo Escola desligado: voltei a explicar para todas as idades.'}
+              </div>
+            )}
           </div>
           {/* no celular o Lume fica ao lado da Lina (o Lume flutuante some nessa largura) */}
           <button className="hero-lume-m" onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
@@ -64,6 +74,11 @@ export default function TitleScreen() {
           </button>
           <button className="tm-btn tm-orange" onClick={() => go('avatar')}>
             <span className="tm-ico">👤</span> Personalizar avatar
+          </button>
+          <button className={`tm-btn tm-school ${escola ? 'on' : ''}`} aria-pressed={escola} onClick={() => { useLearn.getState().setEscola(!escola); setHi(true); setTimeout(() => setHi(false), 6000); }}
+            title="Versão da Lina para adolescentes de escolas: linguagem e exemplos da idade deles">
+            <span className="tm-ico">🎒</span> Modo Escola
+            <span className="tm-sub">{escola ? 'ligado · adolescentes' : 'para adolescentes'}</span>
           </button>
           <button className="tm-btn tm-teal" onClick={() => go('friends')}>
             <span className="tm-ico">👥</span> Chamar amigos
@@ -87,6 +102,10 @@ export default function TitleScreen() {
           <p>
             Você vai aprender sobre orçamento, câmbio, Bolsas de outros países, fundos internacionais, <b>cotas tokenizadas</b>, blockchain, impostos sobre
             investimentos no exterior e como montar uma carteira global. A Lina e o Lume são seus guias e o Lume responde dúvidas com uma IA que roda no seu próprio aparelho.
+          </p>
+          <p>
+            🎒 <b>Modo Escola:</b> no botão da tela inicial, a Lina passa a explicar com a linguagem e os exemplos de adolescentes (mesada, celular, games, lanche).
+            E quando alguém erra uma pergunta, ela explica de outro jeito e a trilha ganha reforços nos assuntos que ficaram difíceis.
           </p>
           <p className="small muted">
             Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações simuladas; nunca prometer rentabilidade

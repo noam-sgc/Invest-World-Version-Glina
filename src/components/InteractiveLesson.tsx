@@ -9,6 +9,8 @@ import { LESSON_MAP } from '../data/lessons';
 import { useGame } from '../store/game';
 import { toast } from '../store/ui';
 import LinaVideo from './LinaVideo';
+import { useLearn } from '../store/learn';
+import { altFor, conceptOf } from '../data/adapt';
 
 type Who = 'lina' | 'lume';
 type Kind = 'intro' | 'talk' | 'reveal' | 'quiz' | 'lenses';
@@ -28,7 +30,7 @@ const RELATED: Partial<Record<ArtKey, ArtKey[]>> = {
 };
 const artAt = (base: ArtKey, n: number) => { const l = RELATED[base] ?? [base, 'analysis', 'wallet']; return l[n % l.length]; };
 
-function buildSteps(topics: Topic[], _lessonId?: string, conversa = false): Step[] {
+function buildSteps(topics: Topic[], _lessonId?: string, conversa = false, escola = false): Step[] {
   const out: Step[] = [];
   topics.forEach((t, ti) => {
     const base = artFor(t.id);
@@ -60,6 +62,9 @@ function buildSteps(topics: Topic[], _lessonId?: string, conversa = false): Step
     if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: '👆 Toque em cada etapa', topic: ti, art: nextArt(), items: t.illustration, text: conversa ? 'Pessoal, agora é com vocês: toquem em cada cartão para ver como funciona, passo a passo.' : 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.' });
     out.push({ kind: 'talk', who: 'lume', label: '💡 Pense assim', topic: ti, art: nextArt(), text: conversa ? lumeSays(`Pense assim: ${t.analogy}`) : t.analogy });
     out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art: nextArt(), text: conversa ? `Olha um exemplo, Lume: ${t.situation}` : t.situation });
+    // Modo Escola: a Lina dá um exemplo do dia a dia de adolescentes
+    const teen = escola ? altFor(conceptOf(t.id, t.title), true) : null;
+    if (teen) out.push({ kind: 'talk', who: 'lina', label: '🎒 No seu dia a dia', topic: ti, art: nextArt(), text: teen });
     out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art: conversa ? 'analysis' : art, text: t.question.q });
   });
   return out;
@@ -109,7 +114,8 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
   const videoMode = !!lessonId && VIDEO_LESSONS.has(lessonId);
   const lesson = lessonId ? LESSON_MAP[lessonId] : undefined;
   const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean), [lessonId, topicIds?.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
-  const steps = useMemo(() => buildSteps(topics, lessonId, !!lessonId && VIDEO_LESSONS.has(lessonId)), [topics, lessonId]);
+  const escola = useLearn((s) => s.escola);
+  const steps = useMemo(() => buildSteps(topics, lessonId, !!lessonId && VIDEO_LESSONS.has(lessonId), escola), [topics, lessonId, escola]);
   const module = lessonId ? moduleOfLesson(lessonId) : undefined;
   const narration = useGame((s) => s.settings.narration !== false);
 
@@ -118,6 +124,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
   const [done, setDone] = useState(false);
   const [revealed, setRevealed] = useState<number[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({}); // tópico -> opção escolhida
+  const [altOn, setAltOn] = useState<Record<number, boolean>>({}); // tópico -> explicação de outro jeito aberta
   const [lensOpen, setLensOpen] = useState<LensKey[]>([]);
   const [talking, setTalking] = useState(false);
   const step = steps[Math.min(i, steps.length - 1)];
@@ -233,6 +240,19 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
       ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
       : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
     : <Typewriter text={step.text} />;
+  // errou? a Lina explica de outro jeito (no Modo Escola, com exemplo da idade) e dá para tentar de novo
+  const altText = topic ? altFor(conceptOf(topic.id, topic.title), escola) : null;
+  const retry = step.kind === 'quiz' && answered && quizAnswer !== topic.question.answer ? (
+    altOn[step.topic] ? (
+      <div className="adapt-box" role="status">
+        <b>🔁 Lina: vou explicar de outro jeito{escola ? ' (Modo Escola)' : ''}</b>
+        <p>{altText ?? topic.analogy}</p>
+        <button className="btn sm yellow" onClick={() => { stopSpeaking(); setAnswers((a) => { const c = { ...a }; delete c[step.topic]; return c; }); setAltOn((o) => ({ ...o, [step.topic]: false })); }}>↻ Tentar de novo</button>
+      </div>
+    ) : (
+      <button className="btn sm yellow" style={{ alignSelf: 'flex-start' }} onClick={() => { setAltOn((o) => ({ ...o, [step.topic]: true })); say(altText ?? topic.analogy, 'lina'); }}>🔁 Explicar de outro jeito</button>
+    )
+  ) : null;
   const canNext = step.kind === 'quiz' ? answered : step.kind === 'reveal' ? revealed.length >= (step.items?.length ?? 0) : true;
 
   return (
@@ -294,6 +314,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
                   onClick={() => {
                     setAnswers((a) => ({ ...a, [step.topic]: k }));
                     const ok = k === topic.question.answer;
+                    useLearn.getState().note(conceptOf(topic.id, topic.title), ok);
                     say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
                   }}>
                   {String.fromCharCode(65 + k)}) {o}
@@ -301,6 +322,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
               ))}
             </div>
           )}
+          {retry}
 
           {step.kind === 'lenses' && module && (
             <div className="il-lenses">
@@ -366,6 +388,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
                   onClick={() => {
                     setAnswers((a) => ({ ...a, [step.topic]: k }));
                     const ok = k === topic.question.answer;
+                    useLearn.getState().note(conceptOf(topic.id, topic.title), ok);
                     say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
                   }}>
                   {String.fromCharCode(65 + k)}) {o}
@@ -373,6 +396,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
               ))}
             </div>
           )}
+          {retry}
 
           {step.kind === 'lenses' && module && (
             <div className="il-lenses">

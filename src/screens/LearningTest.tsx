@@ -8,6 +8,8 @@ import { bankProgress, CONCEPT_LABEL, CORE, drawTest, type QuizItem } from '../l
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import type { TestResult } from '../types';
+import { Reforco } from '../components/Reforco';
+import { ALT } from '../data/adapt';
 
 /** Teste de aprendizagem (mesmas perguntas no início e no fim, para medir a evolução). */
 export function LearningTest({ kind, onDone }: { kind: 'pre' | 'post'; onDone: (r: TestResult) => void }) {
@@ -224,6 +226,7 @@ export function ReportView() {
           Biblioteca Financeira e refaça os quizzes!
         </div>
       )}
+      <Reforco concepts={Object.keys(ALT)} />
       {Object.keys(s.journey.explanations).length > 0 && (
         <div className="card-light">
           <h3 className="mb">Suas explicações com suas palavras</h3>

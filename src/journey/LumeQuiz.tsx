@@ -5,6 +5,8 @@ import { KEY_QUESTION } from '../data/hackathon';
 import { useGame } from '../store/game';
 import { usePauseClock } from '../store/ui';
 import type { TestResult } from '../types';
+import { useLearn } from '../store/learn';
+import { altFor, altKey } from '../data/adapt';
 
 /**
  * Teste dentro do jogo: o Lume aparece num balão por cima da cidade (que continua visível)
@@ -55,6 +57,8 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
   const [sel, setSel] = useState<number | null>(null);
   const [result, setResult] = useState<TestResult | null>(null);
   const [keyDone, setKeyDone] = useState(false);
+  const [altK, setAltK] = useState<number | null>(null);
+  const escola = useLearn((s) => s.escola);
   const [test] = useState<QuizItem[]>(() => drawTest(useGame.getState().seenQuestions ?? [], useGame.getState().learned ?? []));
   const q = test[i];
   const reveal = sel !== null; // feedback imediato em todos os testes: acertou ou errou, o Lume explica
@@ -68,6 +72,8 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
     else {
       const items = test.map((t, k) => ({ id: t.id, concept: t.concept, ok: a[k] === t.answer }));
       useGame.getState().markQuestions(test.map((t) => t.id));
+      // registra erros e acertos por conceito: a trilha e as explicações se adaptam a eles
+      items.forEach((x) => useLearn.getState().note(altKey(x.concept), x.ok));
       setResult({ answers: a, correct: items.filter((x) => x.ok).length, total: test.length, day, items });
     }
   };
@@ -100,6 +106,9 @@ function QuizRun({ kind, onDone, onLater }: { kind: 'pre' | 'post'; onDone: (r: 
                     <b>✗ {t.q}</b>
                     <br />
                     Você marcou: {t.options[answers[k]]}. <b>Certo: {t.options[t.answer]}.</b> {t.explanation}
+                    {altFor(altKey(t.concept), escola) && (altK === k
+                      ? <div className="adapt-box" style={{ marginTop: 6 }}><b>🔁 Lina, de outro jeito:</b><p>{altFor(altKey(t.concept), escola)}</p></div>
+                      : <><br /><button className="btn xs yellow" style={{ marginTop: 4 }} onClick={() => setAltK(k)}>🔁 Explicar de outro jeito</button></>)}
                   </div>
                 ),
               )}
