@@ -1,5 +1,6 @@
 import type { AvatarConfig } from '../types';
-import { useCharacterImage } from '../art/characters';
+import { useEffect, useState } from 'react';
+import { BASES, useCharacterImage } from '../art/characters';
 
 /** Avatar do jogador desenhado em SVG (retrato ou corpo inteiro). */
 export function AvatarSVG({ a, size = 200, full = true, wave = false }: { a: AvatarConfig; size?: number; full?: boolean; wave?: boolean }) {
@@ -216,8 +217,29 @@ export function Portrait({ a, size = 46 }: { a: AvatarConfig; size?: number }) {
 }
 
 /** Corpo inteiro: ilustração do personagem ou avatar desenhado. */
+/** Personagem com caminhada em vídeo: anima a folha de quadros (prévia do editor). */
+function WalkSprite({ walk, height }: { walk: NonNullable<(typeof BASES)[keyof typeof BASES]['walk']>; height: number }) {
+  const [f, setF] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setF((x) => (x + 1) % (walk.cols * walk.rows)), 1000 / (walk.fps * 1.6));
+    return () => clearInterval(id);
+  }, [walk]);
+  const w = Math.round(height * 0.533);
+  return (
+    <div
+      role="img"
+      aria-label="Seu personagem caminhando"
+      style={{ height, width: w, backgroundImage: `url(${walk.url})`, backgroundSize: `${walk.cols * 100}% ${walk.rows * 100}%`, backgroundPosition: `${((f % walk.cols) / (walk.cols - 1)) * 100}% ${(Math.floor(f / walk.cols) / (walk.rows - 1)) * 100}%`, position: 'relative', zIndex: 1, filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.35))' }}
+    />
+  );
+}
+
+const plainColors = (a: AvatarConfig) => [a.skin, a.hairColor, a.shirt, a.pants, a.shoes, a.glassesColor ?? ''].every((c) => !/^#[0-9a-f]{6}$/i.test(c || ''));
+
 export function CharacterArt({ a, height = 300, className }: { a: AvatarConfig; height?: number; className?: string }) {
   const url = useCharacterImage(a);
+  const walk = !a.photo && !a.look && a.preset ? BASES[a.preset]?.walk : undefined;
+  if (walk && plainColors(a)) return <WalkSprite walk={walk} height={height} />;
   if ((a.preset || a.look) && url)
     return <img src={url} alt="Seu personagem" className={className} style={{ height, width: 'auto', display: 'block', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.35))' }} />;
   return <AvatarSVG a={a} size={height / 1.65} />;

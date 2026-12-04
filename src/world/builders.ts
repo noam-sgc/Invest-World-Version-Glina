@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { AvatarConfig } from '../types';
-import { DEFAULT_CHARACTER, renderCharacter } from '../art/characters';
+import { BASES, DEFAULT_CHARACTER, renderCharacter } from '../art/characters';
 import { translate } from '../i18n';
 
 // ------------------------------------------------------------------
@@ -912,6 +912,8 @@ export function makeFlyingCar(color: string) {
 export interface CharacterRig extends AvatarRig {
   sprite: THREE.Object3D | null;
   facing: number; // 1 = olhando para a direita da tela, -1 = esquerda
+  /** personagem com caminhada em vídeo: troca o boneco parado pela animação enquanto anda */
+  walk?: { body: THREE.Object3D | null; anim: THREE.Mesh; tex: THREE.Texture; cols: number; rows: number; fps: number } | null;
 }
 
 /** Direção (yaw) da câmera atual, para o personagem 3D ficar de frente para ela. */
@@ -1024,6 +1026,29 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
     holder.visible = false;
     inner.add(holder);
     rig.sprite = holder;
+    rig.walk = null;
+    const wdef = !preset.photo && !preset.look && preset.preset ? BASES[preset.preset]?.walk : undefined;
+    const plainColors = (['skin', 'hairColor', 'shirt', 'pants', 'shoes', 'glassesColor'] as const).every((k) => !/^#[0-9a-f]{6}$/i.test(String(preset[k] ?? '')));
+    if (wdef && plainColors) {
+      // caminhada de verdade: folha de quadros recortada do vídeo, num plano de frente para a câmera
+      const tex = new THREE.TextureLoader().load(wdef.url, (t) => {
+        const fw = t.image.width / wdef.cols;
+        const fh = t.image.height / wdef.rows;
+        anim.geometry.dispose();
+        anim.geometry = new THREE.PlaneGeometry(fw / fh, 1).translate(0, 0.5, 0);
+      });
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.repeat.set(1 / wdef.cols, 1 / wdef.rows);
+      tex.offset.set(0, 1 - 1 / wdef.rows);
+      const am = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.6, metalness: 0, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.38, side: THREE.DoubleSide });
+      const anim = new THREE.Mesh(new THREE.PlaneGeometry(0.53, 1).translate(0, 0.5, 0), am);
+      anim.scale.setScalar(height);
+      anim.visible = false;
+      anim.castShadow = true;
+      anim.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
+      holder.add(anim);
+      rig.walk = { body: null, anim, tex, cols: wdef.cols, rows: wdef.rows, fps: wdef.fps };
+    }
     renderCharacter(preset).then((art) => {
       const tex = new THREE.CanvasTexture(art);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -1035,6 +1060,7 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
       mesh.receiveShadow = false;
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
       holder.add(mesh);
+      if (rig.walk) rig.walk.body = mesh;
       holder.visible = true;
     });
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22 }));
@@ -1063,6 +1089,21 @@ export function animateCharacter(rig: CharacterRig, t: number, moving: boolean, 
     const bob = moving ? Math.abs(Math.sin(t * 9)) * 0.12 : Math.sin(t * 2) * 0.02;
     h.position.y = bob;
     h.rotation.z = moving ? Math.sin(t * 9) * 0.05 : 0;
+    const w = rig.walk;
+    if (w) {
+      // andando: mostra a caminhada do vídeo (quadro a quadro); parado: o boneco 3D
+      w.anim.visible = moving;
+      if (w.body) w.body.visible = !moving;
+      if (moving) {
+        const f = Math.floor(t * w.fps * 1.6) % (w.cols * w.rows);
+        w.tex.offset.set((f % w.cols) / w.cols, 1 - (Math.floor(f / w.cols) + 1) / w.rows);
+        h.position.y = 0;
+        h.rotation.z = 0;
+        // sempre de frente para a câmera; o vídeo anda para a direita, então espelha ao ir para a esquerda
+        w.anim.rotation.y = cameraYaw - rig.group.rotation.y - h.rotation.y;
+        w.anim.scale.x = Math.abs(w.anim.scale.y) * (rig.facing === 1 ? 1 : -1);
+      }
+    }
     return;
   }
   const m = (rig as unknown as { model: () => AvatarRig | null }).model();
