@@ -170,7 +170,7 @@ export function CitizenCard({ id }: { id: string }) {
   const s = useGame();
   const c = CITIZEN_MAP[id];
   const [line, setLine] = useState(0);
-  // o morador fala a própria fala com a voz dele (ElevenLabs): cada morador tem sempre a mesma voz
+  // o morador fala a própria fala com a voz dele (Microsoft): cada morador tem sempre a mesma voz
   useEffect(() => {
     if (!c || useGame.getState().settings.lumeSpeaks === false) return;
     let h = 0;

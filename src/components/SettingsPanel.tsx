@@ -1,6 +1,6 @@
 import { LEAN } from '../edition';
-import { useEffect, useState } from 'react';
-import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, GOOGLE_VOICES, checkEleven, resolveGgVoice, resolveMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
+import { useState } from 'react';
+import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, GOOGLE_VOICES, resolveGgVoice, resolveMsVoice, speak, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
 import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -56,7 +56,7 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
   const cv = ((raw as Record<string, unknown>)[key] ?? {}) as CharVoice;
   const upd = (patch: CharVoice) => setSettings({ [key]: { ...cv, ...patch } } as never);
   const gender = cv.gender ?? defGender;
-  const engine = cv.engine ?? 'microsoft'; // padrão: vozes da Microsoft
+  const engine = cv.engine === 'google' ? 'google' : 'microsoft'; // padrão: sempre Microsoft (ElevenLabs saiu)
   useMsVoices((s) => s.n); // atualiza quando as vozes do navegador ficam prontas
   const l3 = (['pt', 'en', 'es'].includes(raw.lang ?? 'pt') ? raw.lang ?? 'pt' : 'pt') as 'pt' | 'en' | 'es';
   const msKey = `${l3}${gender}`;
@@ -78,7 +78,6 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
       </div>
       <div className="small bold">Quem faz a voz</div>
       <div className="row" role="radiogroup" aria-label={`Serviço de voz de ${name}`} style={{ gap: 8 }}>
-        <button role="radio" aria-checked={engine === 'eleven'} className={`btn xs grow ${engine === 'eleven' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'eleven' })}>🎙️ ElevenLabs</button>
         <button role="radio" aria-checked={engine === 'microsoft'} className={`btn xs grow ${engine === 'microsoft' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'microsoft' })}>🪟 Microsoft (natural)</button>
         <button role="radio" aria-checked={engine === 'google'} className={`btn xs grow ${engine === 'google' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'google' })}>🔎 Google (grátis)</button>
       </div>
@@ -114,7 +113,7 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
             <div className="notice info tiny">As vozes naturais aparecem só no Microsoft Edge. Neste aparelho, {name} usa a voz reserva mostrada no botão: no Windows (Chrome e Firefox) a Maria ou o Daniel, no Mac e no iPhone a Luciana ou o Felipe, e no Android a voz do aparelho.</div>
           )}
           {!msOpts.some((o) => resolveMsVoice(o)) && (
-            <div className="notice warn tiny">Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então {name} continua com a voz da ElevenLabs.</div>
+            <div className="notice warn tiny">Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas). Então {name} usa a voz do aparelho.</div>
           )}
         </div>
       )}
@@ -129,20 +128,6 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
   );
 }
 
-/** Estado da ElevenLabs neste site, com botão para testar. */
-function ElevenStatus() {
-  const e = useEleven();
-  useEffect(() => { void checkEleven(); }, []);
-  const icon = { unknown: '…', checking: '⏳', ok: '✅', nokey: '❌', error: '⚠️' }[e.status];
-  return (
-    <div className={`notice ${e.status === 'ok' ? 'ok' : e.status === 'checking' || e.status === 'unknown' ? 'info' : 'warn'} small`} role="status">
-      <div className="row" style={{ gap: 8 }}>
-        <span className="grow">{icon} <b>ElevenLabs</b>: {e.status === 'ok' ? 'ativa' : e.status === 'checking' ? 'verificando…' : e.status === 'unknown' ? 'verificando…' : 'indisponível'}{e.detail && e.status !== 'ok' ? ` — ${e.detail}` : ''}</span>
-        <button className="btn xs" onClick={() => void checkEleven()}>↻ Testar</button>
-      </div>
-    </div>
-  );
-}
 
 /** Configurações da voz do Lume: volume, idioma, voz feminina ou masculina e velocidade. */
 export function VoiceSettings() {
@@ -156,7 +141,6 @@ export function VoiceSettings() {
 
   return (
     <div className="col" style={{ gap: 12 }}>
-      <ElevenStatus />
       <CharacterVoice who="lina" name="Lina" emoji="👧" defGender="F" sample="Eu sou a Lina: vamos aprender e entender como investir pelo mundo!" />
       <CharacterVoice who="lume" name="Lume" emoji="🌍" defGender="M" sample="Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?" />
       <label className="field">
@@ -207,7 +191,7 @@ export function VoiceSettings() {
         </button>
       </div>
       {speechError && <div className="notice warn small" role="alert">🔇 {speechError}</div>}
-      <div className="tiny muted">Todas as vozes do jogo vêm da ElevenLabs: o Lume, a narração, a abertura e os moradores. O Lume tem uma voz feminina e uma masculina em cada idioma; cada morador usa sempre a mesma voz.</div>
+      <div className="tiny muted">As vozes do jogo vêm do próprio navegador, de graça: por padrão as vozes da Microsoft (Lume = Antonio, Lina = Francisca), ou as do Google se você escolher. Os moradores também usam vozes da Microsoft, cada um sempre com a mesma voz.</div>
     </div>
   );
 }

@@ -178,11 +178,9 @@ if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
 }
-// ---------------------------------------------------------------- voz: ElevenLabs (via /api/tts) com a voz do aparelho como reserva
+// ---------------------------------------------------------------- voz: vozes do navegador (Microsoft por padrão, Google se escolhido)
 let speakToken = 0;
 let audioEl: HTMLAudioElement | null = null;
-let elevenOffUntil = 0; // se a função/chave não estiver disponível, usa a voz do aparelho por um tempo
-const audioCache = new Map<string, string>();
 
 const cleanText = (text: string) =>
   text
@@ -203,23 +201,6 @@ function chunkText(t: string, max = 600): string[] {
   return out.flatMap((c) => (c.length > max + 200 ? c.match(new RegExp(`.{1,${max}}(\\s|$)`, 'g')) ?? [c] : [c]));
 }
 
-async function fetchVoice(chunk: string, lang: string, gender: string, npc?: number, char?: string): Promise<string> {
-  const key = `${lang}|${gender}|${npc ?? ''}|${char ?? ''}|${chunk}`;
-  const hit = audioCache.get(key);
-  if (hit) return hit;
-  const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: chunk, lang, gender, ...(char ? { char } : npc !== undefined ? { npc } : {}) }) });
-  if (!r.ok) {
-    let why = '';
-    try { const j = await r.json(); why = j.detail ? ` (${j.detail})` : ''; } catch { /* sem corpo */ }
-    throw new Error(`ElevenLabs respondeu ${r.status}${why}`);
-  }
-  const blob = await r.blob();
-  if (!blob.type.includes('audio')) throw new Error('tts type');
-  const url = URL.createObjectURL(blob);
-  audioCache.set(key, url);
-  if (audioCache.size > 60) { const first = audioCache.keys().next().value as string; URL.revokeObjectURL(audioCache.get(first)!); audioCache.delete(first); }
-  return url;
-}
 
 // ---------------------------------------------------------------- vozes naturais da Microsoft (Edge)
 /** As duas vozes mais naturais da Microsoft para cada idioma e gênero (vozes "Online (Natural)" do Microsoft Edge). */
@@ -348,7 +329,7 @@ function msSpeak(text: string, voice: SpeechSynthesisVoice, rate: number, vol: n
   next(0);
 }
 
-/** Reserva: voz do aparelho (Web Speech) quando a ElevenLabs não responde. */
+/** Reserva final: qualquer voz do aparelho no idioma (Web Speech). */
 function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean, rate: number, vol: number, token: number) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) { useSpeech.setState({ speaking: false, paused: false }); return; }
   try {
@@ -419,79 +400,24 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as CharVoiceSettings;
   if (cv.on === false) return;
   const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : 'M'); // padrão: Lina feminina, Lume masculino (Antonio)
-  const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
-  const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Clara, Lume = Will
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   useSpeech.setState({ who: who?.npc !== undefined ? 'npc' : ch });
-  // voz natural da Microsoft escolhida nas configurações (se o navegador não tiver essa voz, segue com a ElevenLabs)
-  if (who?.npc === undefined && (cv.engine ?? 'microsoft') === 'microsoft') { // padrão: vozes da Microsoft
-    const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
-    const opts = MS_VOICES[l3][gender];
-    const pick = opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
-    const r = resolveMsVoice(pick);
-    // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
-    if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : 1.1) : 1); return; }
-  }
-  // vozes gratuitas do Google escolhidas nas configurações
+  // todas as vozes vêm do navegador: Microsoft (padrão) ou Google (se escolhido nas configurações); sem ElevenLabs
+  const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
   if (who?.npc === undefined && cv.engine === 'google') {
-    const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
     const opts = GOOGLE_VOICES[l3][gender];
     const pick = opts.find((o) => o.id === cv.gg?.[`${l3}${gender}`]) ?? opts[0];
     const r = resolveGgVoice(pick);
     if (r) { msSpeak(clean, r.voice, rate, vol, token, r.pitch); return; }
   }
-  if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
-
-  const chunks = chunkText(clean);
-  useSpeech.setState({ speaking: true, paused: false, who: who?.npc !== undefined ? 'npc' : ch });
-  let first = true;
-  const playChunk = async (i: number): Promise<void> => {
-    if (token !== speakToken) return;
-    if (i >= chunks.length) { useSpeech.setState({ speaking: false, paused: false }); return; }
-    let url: string;
-    try {
-      url = await fetchVoice(chunks[i], apiLang, gender, npc, voiceChar);
-      if (i + 1 < chunks.length) void fetchVoice(chunks[i + 1], apiLang, gender, npc, voiceChar).catch(() => undefined); // já deixa o próximo pronto
-    } catch (e) {
-      if (token !== speakToken) return;
-      // a ElevenLabs falhou: usa a voz do aparelho para o jogo nunca ficar mudo e mostra o motivo nas configurações
-      if (first) elevenOffUntil = Date.now() + 60 * 1000;
-      const why = (e as Error)?.message ?? 'sem resposta';
-      useSpeech.setState({ error: `ElevenLabs indisponível (${why}). Usando a voz do aparelho. Confira a chave ELEVENLABS_API_KEY e o plano da ElevenLabs.` });
-      deviceSpeak(chunks.slice(i).join(' '), lang, gender, ch === 'lina', rate, vol, token);
-      return;
-    }
-    if (token !== speakToken) return;
-    first = false;
-    useSpeech.setState({ error: null });
-    const a = new Audio(url);
-    audioEl = a;
-    a.volume = vol;
-    a.playbackRate = rate;
-    a.onended = () => { if (token === speakToken) void playChunk(i + 1); };
-    a.onerror = () => { if (token === speakToken) deviceSpeak(chunks.slice(i).join(' '), apiLang, gender, ch === 'lina', rate, vol, token); };
-    try {
-      await a.play();
-    } catch (e) {
-      if (token !== speakToken) return;
-      useSpeech.setState({ speaking: false, paused: false });
-      if ((e as DOMException)?.name === 'NotAllowedError') pending = { text: clean, kind };
-    }
-  };
-  void playChunk(0);
-}
-/** Estado da ElevenLabs neste site (consulta /api/tts por GET: nunca revela a chave). */
-export const useEleven = create<{ status: 'unknown' | 'checking' | 'ok' | 'nokey' | 'error'; detail: string }>(() => ({ status: 'unknown', detail: '' }));
-export async function checkEleven() {
-  useEleven.setState({ status: 'checking', detail: '' });
-  try {
-    const r = await fetch('/api/tts', { cache: 'no-store' });
-    const j = await r.json();
-    if (!j.hasKey) useEleven.setState({ status: 'nokey', detail: 'A chave ELEVENLABS_API_KEY não existe neste site. Adicione-a na Vercel e faça um novo deploy.' });
-    else if (j.ok) { elevenOffUntil = 0; useSpeech.setState({ error: null }); useEleven.setState({ status: 'ok', detail: 'ElevenLabs ativa.' }); }
-    else useEleven.setState({ status: 'error', detail: `A ElevenLabs respondeu ${j.elevenStatus ?? ''} ${j.detail ?? ''}`.trim() + (j.elevenStatus === 401 ? ' (chave inválida ou sem permissão de Text to Speech)' : j.elevenStatus === 402 ? ' (plano sem acesso a essa voz)' : j.elevenStatus === 429 ? ' (limite de caracteres atingido)' : '') });
-  } catch { useEleven.setState({ status: 'error', detail: 'Não foi possível consultar /api/tts (site sem a função de voz).' }); }
+  const opts = MS_VOICES[l3][gender];
+  // moradores: cada número usa uma das duas vozes do gênero (sempre a mesma)
+  const pick = who?.npc !== undefined ? opts[who.npc % opts.length] : opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
+  const r = resolveMsVoice(pick);
+  // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
+  if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : 1.1) : 1); return; }
+  deviceSpeak(clean, lang, gender, ch === 'lina', rate, vol, token);
 }
 /** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
 export function whenSpeechDone(cb: () => void, maxMs = 30000): () => void {

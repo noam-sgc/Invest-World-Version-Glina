@@ -145,6 +145,9 @@ continua com a voz da ElevenLabs.|keeps the ElevenLabs voice.|sigue con la voz d
 → tom ajustado|→ adjusted pitch|→ tono ajustado
 Vozes gratuitas do Google: aparecem no Chrome (computador) e no Android. Quando o aparelho não tem a voz desse gênero,|Free Google voices: they show up in Chrome (computer) and on Android. When the device doesn't have a voice of this gender,|Voces gratuitas de Google: aparecen en Chrome (computadora) y en Android. Cuando el dispositivo no tiene la voz de ese género,
 usa a voz do Google do idioma com o tom ajustado.|uses the language's Google voice with an adjusted pitch.|usa la voz de Google del idioma con el tono ajustado.
+Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas). Então|This browser has no Microsoft voices (neither Edge's natural ones nor the backups). So|Este navegador no tiene voces de Microsoft (ni las naturales de Edge ni las de reserva). Así que
+usa a voz do aparelho.|uses the device voice.|usa la voz del dispositivo.
+As vozes do jogo vêm do próprio navegador, de graça: por padrão as vozes da Microsoft (Lume = Antonio, Lina = Francisca), ou as do Google se você escolher. Os moradores também usam vozes da Microsoft, cada um sempre com a mesma voz.|The game's voices come from the browser itself, for free: by default Microsoft voices (Lume = Antonio, Lina = Francisca), or Google's if you choose. Residents also use Microsoft voices, each always with the same voice.|Las voces del juego vienen del propio navegador, gratis: por defecto las voces de Microsoft (Lume = Antonio, Lina = Francisca), o las de Google si eliges. Los vecinos también usan voces de Microsoft, cada uno siempre con la misma voz.
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial
