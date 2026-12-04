@@ -1812,3 +1812,18 @@ html[data-device="tablet"] .hero-lume-m svg{width:100px;height:100px}
 @media (prefers-reduced-motion:reduce){.title-say{animation:none}}
 html[data-device="phone"] .say-lina{right:auto;left:-105%;top:18%}
 html[data-device="phone"] .say-lina::after{left:auto;right:-8px;bottom:8px;transform:rotate(-45deg)}
+/* quadrinho largo com o desenho da aula (ilustração) no gibi da Biblioteca */
+.hq-static .hq-panel.hq-artpanel{grid-column:1/-1;display:block;padding:34px 10px 10px;min-height:0}
+.hq-artpanel .lesson-art,.hq-artpanel svg{max-width:100%;height:auto}
+/* tela inicial no computador (e tablet deitado): ícones em grade 2×3 para todos aparecerem sem cortar, mesmo em telas baixas */
+@media (min-width: 801px) {
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .title-grid { overflow-y: auto; }
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; align-self: center; }
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .tm-btn { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: clamp(78px, 13vh, 112px); padding: 8px 10px; font-size: clamp(15px, 1.4vw, 19px); line-height: 1.1; }
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .tm-btn .tm-ico { width: auto; font-size: clamp(26px, 3.6vh, 34px); line-height: 1; }
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .tm-btn .tm-sub { margin: 0; font-size: 11px; }
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .tm-btn.tm-teal,
+  html:not([data-device="phone"]):not([data-orientation="portrait"]) .tm-btn.tm-green { grid-column: 1 / -1; flex-direction: row; min-height: clamp(54px, 9vh, 70px); gap: 10px; }
+}
+.hq-static .hq-artpanel .lesson-art{max-width:460px;margin:0 auto}
+.hq-static .hq-artpanel figcaption{color:#1e3a8a;font-weight:700;text-align:center;margin-top:6px}

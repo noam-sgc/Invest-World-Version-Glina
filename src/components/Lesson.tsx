@@ -5,6 +5,7 @@ import { useGame } from '../store/game';
 import InteractiveLesson from './InteractiveLesson';
 import type { HqScene } from './HqVideo';
 import HqComic from './HqComic';
+import LessonArt, { artFor } from './LessonArt';
 import { useLearn } from '../store/learn';
 import { altFor, conceptOf } from '../data/adapt';
 
@@ -51,7 +52,7 @@ export function TopicCard({ topic, onAnswered, quiet }: { topic: Topic; onAnswer
   // toda leitura da Biblioteca é uma história em quadrinhos estática da Lina e do Lume (sem vídeo e sem áudio; o texto é o mesmo)
   return (
       <div className="col" style={{ gap: 10 }}>
-        <HqComic key={topic.id} title={topic.title} scenes={topicScenes(topic)} />
+        <HqComic key={topic.id} title={topic.title} scenes={topicScenes(topic)} art={<LessonArt k={artFor(topic.id)} />} />
         <EscolaExample topic={topic} card />
         <QuestionCard q={topic.question} onAnswered={onAnswered} narration={narration} hint={`${topic.id} ${topic.title}`} />
       </div>
