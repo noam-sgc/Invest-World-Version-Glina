@@ -1,5 +1,5 @@
 import type { AvatarConfig } from '../types';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { BASES, useCharacterImage } from '../art/characters';
 
 /** Avatar do jogador desenhado em SVG (retrato ou corpo inteiro). */
@@ -134,21 +134,23 @@ function Head({ a }: { a: AvatarConfig }) {
 
 /** Mascote Lume: um globinho simpático com antena de lâmpada. */
 export function LumeSVG({ size = 120, talking = false, mood = 'happy' }: { size?: number; talking?: boolean; mood?: 'happy' | 'wow' | 'think' }) {
+  // ids únicos por Lume: com ids repetidos, um Lume escondido (display:none) "roubava" o gradiente e o outro ficava transparente
+  const uid = useId().replace(/:/g, '');
   return (
     <svg width={size} height={size} viewBox="0 0 120 130" aria-label="Lume">
       <defs>
-        <radialGradient id="lumeOcean" cx="35%" cy="30%" r="75%">
+        <radialGradient id={`lumeOcean${uid}`} cx="35%" cy="30%" r="75%">
           <stop offset="0%" stopColor="#93c5fd" />
           <stop offset="60%" stopColor="#3b82f6" />
           <stop offset="100%" stopColor="#1d4ed8" />
         </radialGradient>
-        <radialGradient id="lumeBulb" cx="40%" cy="35%" r="70%">
+        <radialGradient id={`lumeBulb${uid}`} cx="40%" cy="35%" r="70%">
           <stop offset="0%" stopColor="#fffbeb" />
           <stop offset="100%" stopColor="#fbbf24" />
         </radialGradient>
       </defs>
       <line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="60" cy="10" r="9" fill="url(#lumeBulb)" stroke="#b45309" strokeWidth="1.5" />
+      <circle cx="60" cy="10" r="9" fill={`url(#lumeBulb${uid})`} stroke="#b45309" strokeWidth="1.5" />
       <g stroke="#fde047" strokeWidth="2.5" strokeLinecap="round">
         <line x1="44" y1="6" x2="40" y2="2" />
         <line x1="76" y1="6" x2="80" y2="2" />
@@ -159,7 +161,7 @@ export function LumeSVG({ size = 120, talking = false, mood = 'happy' }: { size?
       <ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)" />
       <ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8" />
       <ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8" />
-      <circle cx="60" cy="72" r="48" fill="url(#lumeOcean)" stroke="#1e3a8a" strokeWidth="3" />
+      <circle cx="60" cy="72" r="48" fill={`url(#lumeOcean${uid})`} stroke="#1e3a8a" strokeWidth="3" />
       {/* continentes */}
       <path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80" />
       <path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80" />
