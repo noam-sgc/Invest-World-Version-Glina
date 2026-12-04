@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CITIZENS, type Citizen } from '../data/citizens';
+import { CITIZENS, setCitizenAvatar, type Citizen } from '../data/citizens';
 import type { Look } from '../art/look';
 import { animateCharacter, makeCharacter, makeLabel, type CharacterRig } from './builders';
 
@@ -59,8 +59,24 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookF
     return path;
   };
 
+  // nenhum morador repetido: se o visual sorteado já existe (mesmo cabelo, roupa, cores e pele), sorteia outro
+  const seen = new Set<string>();
+  const uniqueLook = (i: number): Look | undefined => {
+    if (!lookFor) return undefined;
+    let l = lookFor(i);
+    for (let k = 1; k < 40; k++) {
+      const sig = [l.hair, l.hairColor, l.top, l.topColor, l.bottom, l.bottomColor, l.skin, l.hat].join('|');
+      const sig2 = [l.top, l.topColor, l.hair].join('|');
+      if (!seen.has(sig) && !seen.has(sig2)) { seen.add(sig); seen.add(sig2); break; }
+      l = lookFor(i + k * 1000);
+    }
+    return l;
+  };
   const npcs: Npc[] = CITIZENS.map((c, i) => {
-    const rig = makeCharacter(lookFor ? { ...c.avatar, look: lookFor(i) } : c.avatar, 3.0);
+    const look = uniqueLook(i);
+    const av = look ? { ...c.avatar, preset: undefined, look } : c.avatar;
+    setCitizenAvatar(c.id, av);
+    const rig = makeCharacter(av, 3.0);
     const start = g.stops[(i * 7) % g.stops.length];
     const pos = g.nodes[start].clone();
     rig.group.position.set(pos.x, 0, pos.y);

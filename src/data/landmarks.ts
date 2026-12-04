@@ -46,6 +46,8 @@ export function landmarkOf(place: string): Landmark | undefined {
   return i >= 0 && currentCity ? CITY_LANDMARKS[currentCity]?.[i] : undefined;
 }
 /** Nome da cidade atual (para desambiguar a busca da foto). */
+/** Id da cidade atual (para variar moradores e atendentes de cidade para cidade). */
+export const currentCityId = () => currentCity ?? '';
 export const currentCityName = () => (currentCity ? CITY_MAP[currentCity]?.name ?? '' : '');
 export const slotNumber = (place: string) => NUM[SLOT_PLACES.indexOf(place as PlaceId) >= 0 ? SLOT_PLACES.indexOf(place as PlaceId) : place === EXCHANGE_PLACE ? 5 : 0];
 

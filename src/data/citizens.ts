@@ -30,6 +30,11 @@ const av = (i: number) =>
     ? CHARACTERS[(i / 5) % CHARACTERS.length].avatar
     : { ...CHARACTERS[0].avatar, look: i % 3 === 0 ? LOOK_PRESETS[i % LOOK_PRESETS.length].look : randomLook(i * 17 + 3) };
 
+/** Visual de cada morador na cidade atual (cada cidade tem os seus, sem repetir); os retratos usam o mesmo. */
+const CITY_LOOK = new Map<string, AvatarConfig>();
+export const setCitizenAvatar = (id: string, a: AvatarConfig) => CITY_LOOK.set(id, a);
+export const citizenAvatar = (c: Citizen): AvatarConfig => CITY_LOOK.get(c.id) ?? c.avatar;
+
 export const CITIZENS: Citizen[] = [
   {
     id: 'ana',

@@ -12,7 +12,7 @@ import { RING_ORDER, currentStreet, doorFacing, doorPosition, layoutKey, setStre
 import { buildStreet } from './street';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
-import { landmarkOf } from '../data/landmarks';
+import { currentCityId, landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
 import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
@@ -21,7 +21,7 @@ import { buildColonial, cobbleTexture, yellowArch } from './colonial';
 import { buildManhattan } from './manhattan';
 import { buildCentralPark } from './centralpark';
 import { buildCitySquare } from './plazas';
-import { eastAsianLook, germanLook, mexicanLook } from '../art/look';
+import { eastAsianLook, germanLook, mexicanLook, randomLook } from '../art/look';
 
 const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7, manhattan: 2 };
 
@@ -598,7 +598,10 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         });
       }
     }
-    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, colonial ? (i) => mexicanLook(i * 13 + 5) : theme.people === 'eastasian' ? (i) => eastAsianLook(i * 17 + 3) : theme.people === 'german' ? (i) => germanLook(i * 19 + 7) : undefined);
+    // moradores: visual próprio de cada cidade (semente pela cidade) e nunca repetido
+    const cs = [...(currentCityId() || theme.style)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 100000;
+    const lookGen = colonial ? mexicanLook : theme.people === 'eastasian' ? eastAsianLook : theme.people === 'german' ? germanLook : randomLook;
+    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, (k) => lookGen(cs * 977 + k * 37 + 11));
     clickables.push(...citizens.objects);
 
     // jogador

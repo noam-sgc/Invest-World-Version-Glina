@@ -2,7 +2,7 @@ import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
 import { speak, stopSpeaking } from './Common';
 import { ASSET_MAP } from '../data/assets';
-import { CITIZENS, CITIZEN_MAP, PROFILE_LABEL, type Citizen } from '../data/citizens';
+import { CITIZENS, CITIZEN_MAP, PROFILE_LABEL, citizenAvatar, type Citizen } from '../data/citizens';
 import { STOREFRONT_MAP } from '../data/storefronts';
 import { priceBRL, useGame, type GameState } from '../store/game';
 import { useUI } from '../store/ui';
@@ -85,14 +85,14 @@ export function CompanyCard({ id, onClose }: { id: string; onClose?: () => void 
           <div className="bold small">👥 Moradores ligados a esta empresa</div>
           {owners.map((o) => (
             <div key={o.id} className="row small" style={{ alignItems: 'center' }}>
-              <Portrait a={o.avatar} size={30} /> <b>{o.name}</b> · dona(o)
+              <Portrait a={citizenAvatar(o)} size={30} /> <b>{o.name}</b> · dona(o)
             </div>
           ))}
           {holders
             .filter((h) => !owners.includes(h))
             .map((h) => (
               <div key={h.id} className="row small" style={{ alignItems: 'center' }}>
-                <Portrait a={h.avatar} size={30} /> <b>{h.name}</b> · acionista
+                <Portrait a={citizenAvatar(h)} size={30} /> <b>{h.name}</b> · acionista
               </div>
             ))}
         </div>
@@ -194,7 +194,7 @@ export function CitizenCard({ id }: { id: string }) {
   return (
     <div className="col" style={{ gap: 10 }}>
       <div className="row" style={{ alignItems: 'center' }}>
-        <Portrait a={c.avatar} size={64} />
+        <Portrait a={citizenAvatar(c)} size={64} />
         <div className="grow">
           {!LEAN && <div className="bold" style={{ fontSize: 18 }}>{c.name}</div>}
           {!LEAN && <div className="tiny muted">{c.job}</div>}

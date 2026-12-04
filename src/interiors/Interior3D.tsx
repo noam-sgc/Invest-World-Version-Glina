@@ -8,7 +8,7 @@ import type { CharacterRig } from '../world/builders';
 import { isRunning, moveFlags, RUN_MULT, stepJump } from '../world/moveFlags';
 import { animateCharacter, cylM, facade, glass, makeCharacter, setCharacterCameraYaw, makeLabel, mat, metal, neon, rbox, signTexture, sph } from '../world/builders';
 import type { Interior, Station } from './data';
-import { currentCityName, landmarkOf } from '../data/landmarks';
+import { currentCityId, currentCityName, landmarkOf } from '../data/landmarks';
 import { landmarkArtTexture } from './landmarkArt';
 import { CHARACTERS } from '../art/characters';
 import { randomLook } from '../art/look';
@@ -417,7 +417,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       // atendente
       if (s.staff) {
         // atendente: cada um com um visual diferente, usando a cor do lugar como uniforme
-        const seed = spots.length * 31 + s.id.length * 7 + interior.accent.charCodeAt(2);
+        const seed = spots.length * 31 + s.id.length * 7 + interior.accent.charCodeAt(2) + [...(currentCityId() + interior.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 99991, 0) * 13;
         const look = randomLook(seed);
         const npc = makeCharacter({ ...CHARACTERS[0].avatar, look: { ...look, topColor: /^#[0-9a-f]{6}$/i.test(interior.accent) ? interior.accent : look.topColor, top: look.top === 'regata' ? 'polo' : look.top } }, 2.9);
         const zz = Math.abs(x) > 8.5 && z > -4 ? z : z - 1.4;
