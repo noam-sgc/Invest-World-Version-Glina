@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Invest World em Gibi</title>
+<meta name="description" content="Gibi de apresentação do Invest World – Versão Glina para o hackathon: a Lina e o Lume contam o projeto." />
+<link rel="icon" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #111827;
+    --paper: #fffaf0;
+    --yellow: #fbbf24;
+    --blue: #1d4ed8;
+    --sky: #38bdf8;
+    --pink: #f472b6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --bg: #0b1a4a;
+    --bg2: #1e3a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(circle at 20% 10%, #2546a8 0, transparent 45%), radial-gradient(circle at 80% 90%, #6d28d9 0, transparent 40%), var(--bg);
+    color: var(--ink);
+    font-family: 'Comic Neue', 'Comic Sans MS', system-ui, sans-serif;
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* ---------- livro ---------- */
+  .stage { perspective: 2400px; width: min(92vw, calc((100dvh - 136px) * 0.72)); aspect-ratio: 0.72; position: relative; }
+  .page {
+    position: absolute; inset: 0;
+    background: var(--paper);
+    border-radius: 6px 14px 14px 6px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 10px 0 18px -10px rgba(0,0,0,.35);
+    transform-origin: left center;
+    transition: transform .9s cubic-bezier(.45,.05,.25,1), box-shadow .9s;
+    backface-visibility: hidden;
+    overflow: hidden;
+    padding: 3.2% 3.4% 6.5%;
+    display: flex; flex-direction: column; gap: 2.2%;
+    font-size: clamp(9px, calc(min(92vw, (100dvh - 136px) * 0.72) / 42), 17px);
+  }
+  .page::before { /* pontinhos de retícula de gibi */
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: radial-gradient(rgba(29,78,216,.10) 1.2px, transparent 1.3px); background-size: 9px 9px;
+  }
+  .page.turned { transform: rotateY(-178deg); }
+  .page.under { box-shadow: none; } /* só a página de cima faz sombra */
+  .page.hidden-left { visibility: hidden; }
+  .pnum {
+    position: absolute; bottom: 1.8%; font-family: 'Bangers', cursive; font-size: 1.35em; letter-spacing: 1px;
+    background: var(--yellow); border: 3px solid var(--ink); border-radius: 50%; width: 2.3em; height: 2.3em;
+    display: grid; place-items: center; right: 3%; box-shadow: 2px 2px 0 var(--ink);
+  }
+  .pfoot { position: absolute; bottom: 2.6%; left: 4%; font-size: .78em; font-weight: 700; color: #475569; }
+  /* ---------- quadros ---------- */
+  .row { display: flex; gap: 2.2%; min-height: 0; }
+  .grow { flex: 1; }
+  .panel {
+    position: relative; border: 3.5px solid var(--ink); border-radius: 4px; overflow: hidden;
+    background: #dbeafe; box-shadow: 4px 4px 0 var(--ink); min-height: 0; flex: 1;
+  }
+  .panel > img.shot { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panel.text { background: #fff; padding: 4% 5%; display: flex; flex-direction: column; justify-content: center; }
+  .panel.yellow { background: #fef3c7; }
+  .panel.blue { background: linear-gradient(160deg, #1e40af, #0b1a4a); color: #fff; }
+  .panel.pink { background: #fce7f3; }
+  .panel.green { background: #dcfce7; }
+  .caption {
+    position: absolute; left: 0; top: 0; max-width: 78%; background: var(--yellow); border: 0 solid var(--ink);
+    border-right-width: 3px; border-bottom-width: 3px; padding: .35em .6em; font-weight: 700; font-size: .95em; line-height: 1.2; z-index: 2;
+  }
+  .caption.bottom { top: auto; bottom: 0; left: auto; right: 0; border-right-width: 0; border-bottom-width: 0; border-left-width: 3px; border-top-width: 3px; }
+  .balloon {
+    position: absolute; background: #fff; border: 3px solid var(--ink); border-radius: 1.2em; padding: .5em .75em;
+    font-weight: 700; font-size: 1em; line-height: 1.22; z-index: 3; max-width: 62%;
+    box-shadow: 2px 2px 0 rgba(0,0,0,.25);
+  }
+  .balloon::after { /* rabinho */
+    content: ''; position: absolute; width: 1em; height: 1em; background: #fff; border: 3px solid var(--ink); border-top: 0; border-left: 0;
+    transform: rotate(45deg); bottom: -.62em; left: 22%;
+  }
+  .balloon.tail-right::after { left: auto; right: 22%; }
+  .balloon.tail-up::after { bottom: auto; top: -.62em; transform: rotate(-135deg); }
+  .balloon.lina { background: #ffe4ef; } .balloon.lina::after { background: #ffe4ef; }
+  .balloon.lume { background: #e0f2fe; } .balloon.lume::after { background: #e0f2fe; }
+  .who { font-family: 'Bangers', cursive; letter-spacing: 1px; font-weight: 400; display: block; font-size: .95em; color: var(--blue); }
+  .lina .who { color: #db2777; }
+  .char { position: absolute; bottom: 0; z-index: 2; filter: drop-shadow(3px 3px 0 rgba(17,24,39,.55)); }
+  .char.lina-img { height: 92%; }
+  .char.lume-img { width: 34%; }
+  h1, h2, h3 { font-family: 'Bangers', cursive; font-weight: 400; letter-spacing: 1.5px; margin: 0; line-height: 1; }
+  h2 { font-size: 2.15em; color: var(--blue); text-shadow: 2px 2px 0 var(--yellow); }
+  .title-strip { display: flex; align-items: center; gap: 3%; }
+  .title-strip .chap { font-family: 'Bangers', cursive; background: var(--red); color: #fff; border: 3px solid var(--ink); padding: .1em .55em; font-size: 1.15em; letter-spacing: 1px; transform: rotate(-3deg); box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  p { margin: .25em 0; line-height: 1.3; }
+  ul { margin: .3em 0; padding-left: 1.2em; line-height: 1.3; }
+  li { margin: .18em 0; }
+  .pow {
+    position: absolute; font-family: 'Bangers', cursive; color: #fff; background: var(--red); border: 3px solid var(--ink);
+    padding: .25em .55em; font-size: 1.4em; letter-spacing: 1px; transform: rotate(-8deg); z-index: 4;
+    clip-path: polygon(0 18%, 12% 0, 30% 14%, 50% 0, 66% 15%, 86% 0, 100% 22%, 92% 50%, 100% 80%, 84% 100%, 64% 86%, 46% 100%, 28% 86%, 10% 100%, 0 78%, 8% 50%);
+    padding: .7em 1em;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .4em; }
+  .chip { background: #fff; border: 2.5px solid var(--ink); border-radius: 999px; padding: .15em .65em; font-weight: 700; font-size: .92em; box-shadow: 2px 2px 0 var(--ink); }
+  .concept { display: flex; gap: .6em; align-items: flex-start; background: #fff; border: 3px solid var(--ink); border-radius: 10px; padding: .45em .6em; box-shadow: 3px 3px 0 var(--ink); }
+  .concept b.ic { font-size: 1.7em; line-height: 1; }
+  .concept h3 { font-size: 1.25em; color: var(--blue); }
+  .concept p { font-size: .92em; margin: .1em 0 0; }
+  .concepts .concept { flex: 1; align-items: center; font-size: 1.12em; }
+  .concepts .concept b.ic { font-size: 2.2em; }
+  /* ---------- capa ---------- */
+  .cover { padding: 0; background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 48%, #fbbf24 100%); color: #fff; border: 5px solid var(--ink); }
+  .cover::before { opacity: .9; background-image: radial-gradient(rgba(255,255,255,.12) 1.5px, transparent 1.6px); }
+  .cover .rays { position: absolute; inset: -30%; background: repeating-conic-gradient(from 0deg at 50% 62%, rgba(255,255,255,.10) 0 8deg, transparent 8deg 16deg); }
+  .cover .top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; padding: 3.5% 4% 0; }
+  .cover .badge { font-family: 'Bangers', cursive; background: var(--red); border: 3px solid var(--ink); padding: .2em .6em; font-size: 1.2em; letter-spacing: 1px; transform: rotate(-4deg); box-shadow: 3px 3px 0 var(--ink); }
+  .cover .issue { text-align: center; background: #fff; color: var(--ink); border: 3px solid var(--ink); padding: .25em .5em; font-weight: 700; font-size: .85em; line-height: 1.1; box-shadow: 3px 3px 0 var(--ink); }
+  .cover .issue b { font-family: 'Bangers', cursive; font-size: 1.8em; display: block; font-weight: 400; }
+  .cover .logo { position: relative; text-align: center; margin-top: 3%; }
+  .cover .logo h1 { font-size: 5.2em; color: var(--yellow); -webkit-text-stroke: 2.5px var(--ink); text-shadow: 5px 5px 0 var(--ink); transform: rotate(-3deg); }
+  .cover .logo .sub { display: inline-block; margin-top: .3em; font-family: 'Bangers', cursive; font-size: 1.9em; background: #fff; color: var(--blue); border: 3px solid var(--ink); padding: .05em .6em; transform: rotate(2deg); box-shadow: 3px 3px 0 var(--ink); letter-spacing: 1.5px; }
+  .cover .tag { position: relative; text-align: center; font-weight: 700; font-size: 1.15em; margin: 3% 8% 0; text-shadow: 1px 1px 0 var(--ink); }
+  .cover .heroes { position: absolute; left: 0; right: 0; bottom: 13%; height: 46%; }
+  .cover .heroes .lina-img { left: 14%; height: 100%; }
+  .cover .heroes .lume-img { right: 8%; width: 36%; bottom: 4%; }
+  .cover .city { position: absolute; left: 0; right: 0; bottom: 0; height: 21%; background: var(--ink); clip-path: polygon(0 40%, 6% 40%, 6% 15%, 12% 15%, 12% 45%, 18% 45%, 18% 0, 24% 0, 24% 30%, 31% 30%, 31% 20%, 37% 20%, 37% 50%, 45% 50%, 45% 8%, 52% 8%, 52% 38%, 60% 38%, 60% 22%, 67% 22%, 67% 46%, 74% 46%, 74% 4%, 80% 4%, 80% 34%, 88% 34%, 88% 18%, 94% 18%, 94% 42%, 100% 42%, 100% 100%, 0 100%); }
+  .cover .bottom { position: absolute; left: 0; right: 0; bottom: 2.5%; text-align: center; z-index: 3; font-weight: 700; font-size: .95em; color: var(--yellow); }
+  .cover .desafio { position: absolute; z-index: 4; right: 3%; top: 31%; width: 25%; background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center; text-align: center; font-weight: 700; font-size: .8em; padding: 6%; transform: rotate(10deg); box-shadow: 3px 3px 0 var(--ink); line-height: 1.15; }
+  .cover .desafio b { font-family: 'Bangers', cursive; font-weight: 400; color: var(--red); font-size: 1.5em; display: block; letter-spacing: 1px; }
+  /* ---------- contracapa ---------- */
+  .back { background: linear-gradient(180deg, #0b1a4a, #1e40af); color: #fff; border: 5px solid var(--ink); justify-content: center; align-items: center; text-align: center; }
+  .back h2 { color: var(--yellow); text-shadow: 3px 3px 0 var(--ink); font-size: 3em; }
+  .back .url { display: inline-block; margin-top: .6em; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: .4em .8em; font-weight: 700; font-size: 1.05em; box-shadow: 3px 3px 0 #000; text-decoration: none; word-break: break-all; }
+  .back .btn-play { display: inline-block; margin-top: .9em; font-family: 'Bangers', cursive; font-size: 1.6em; letter-spacing: 1px; background: var(--green); color: #fff; border: 3px solid var(--ink); padding: .2em .9em; border-radius: 10px; text-decoration: none; box-shadow: 3px 3px 0 #000; }
+  /* ---------- controles ---------- */
+  .bar { display: flex; align-items: center; gap: 12px; margin-top: 14px; color: #fff; font-weight: 700; }
+  .bar button {
+    font-family: 'Bangers', cursive; font-size: 20px; letter-spacing: 1px; background: var(--yellow); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 12px; padding: 6px 16px; cursor: pointer; box-shadow: 3px 3px 0 #000;
+  }
+  .bar button:disabled { opacity: .4; cursor: default; }
+  .bar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .counter { min-width: 120px; text-align: center; font-size: 16px; }
+  .dots { display: flex; gap: 5px; justify-content: center; margin-top: 8px; flex-wrap: wrap; max-width: 92vw; }
+  .dots button { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; background: transparent; padding: 0; cursor: pointer; }
+  .dots button.on { background: var(--yellow); border-color: var(--yellow); }
+  .hint { color: #c7d2fe; font-size: 12px; margin-top: 6px; }
+  @media (max-width: 520px) { .bar button { font-size: 16px; padding: 5px 10px; } .hint { display: none; } .counter { min-width: 80px; font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .page { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" id="book" aria-roledescription="gibi" aria-label="Gibi de apresentação do Invest World">
+
+  <!-- CAPA -->
+  <section class="page cover" aria-label="Capa">
+    <div class="rays"></div>
+    <div class="top">
+      <div class="badge">HACKATHON 2026</div>
+      <div class="issue"><b>#1</b>Edição de<br />apresentação</div>
+    </div>
+    <div class="logo">
+      <h1>INVEST WORLD</h1>
+      <div class="sub">Versão Glina</div>
+    </div>
+    <p class="tag">Uma aventura pelo Planeta Lume para aprender a investir pelo mundo, sem medo e sem gastar nada.</p>
+    <div class="heroes">
+      <img class="char lina-img" src="/lina/lina2.png" alt="Lina" />
+      <div class="char lume-img" aria-label="Lume"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="display:block" viewBox="0 0 120 130" aria-label="Lume"><defs><radialGradient id="lumeOcean_r_0_" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#93c5fd"></stop><stop offset="60%" stop-color="#3b82f6"></stop><stop offset="100%" stop-color="#1d4ed8"></stop></radialGradient><radialGradient id="lumeBulb_r_0_" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbeb"></stop><stop offset="100%" stop-color="#fbbf24"></stop></radialGradient></defs><line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"></line><circle cx="60" cy="10" r="9" fill="url(#lumeBulb_r_0_)" stroke="#b45309" stroke-width="1.5"></circle><g stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><line x1="44" y1="6" x2="40" y2="2"></line><line x1="76" y1="6" x2="80" y2="2"></line><line x1="60" y1="-4" x2="60" y2="-1"></line></g><ellipse cx="14" cy="80" rx="9" ry="14" fill="#2563eb" transform="rotate(25 14 80)"></ellipse><ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)"></ellipse><ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><circle cx="60" cy="72" r="48" fill="url(#lumeOcean_r_0_)" stroke="#1e3a8a" stroke-width="3"></circle><path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80"></path><path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80"></path><path d="M82 92 Q96 88 98 100 Q90 112 80 106 Q76 98 82 92 Z" fill="#4ade80"></path><path d="M22 88 Q28 84 32 92 Q28 98 22 94 Z" fill="#4ade80"></path><ellipse cx="46" cy="72" rx="10" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="72" rx="10" ry="12" fill="#fff"></ellipse><circle cx="48" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="76" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="50" cy="71" r="2" fill="#fff"></circle><circle cx="78" cy="71" r="2" fill="#fff"></circle><ellipse cx="36" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><ellipse cx="84" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><path d="M48 90 Q60 102 72 90" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg></div>
+    </div>
+    <div class="desafio"><div><b>Desafio 01</b>Meu primeiro investimento internacional</div></div>
+    <div class="city"></div>
+    <div class="bottom">com a Lina e o Lume · toque para virar a página ▶</div>
+  </section>
+
+  <!-- 1. O problema -->
+  <section class="page" aria-label="Página 1">
+    <div class="title-strip"><span class="chap">CAPÍTULO 1</span><h2>O problema</h2></div>
+    <div class="row" style="flex: 1.1">
+      <div class="panel pink">
+        <span class="caption">Numa tarde qualquer, a Lina recebe uma mensagem…</span>
+        <div class="balloon lina" style="left: 4%; top: 22%; max-width: 52%"><span class="who">Lina</span>“Invista em token internacional e ganhe 30% por mês!” Isso é verdade?? Nem sei o que é cota, token ou câmbio…</div>
+        <img class="char lina-img" src="/lina/lina2.png" alt="" style="right: 6%; height: 96%" />
+        <div class="pow" style="left: 8%; bottom: 8%">GOLPE?!</div>
+      </div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel text yellow">
+        <h3 style="font-size: 1.5em; color: var(--red)">Muita gente quer investir fora do país…</h3>
+        <ul>
+          <li>mas as palavras assustam: <b>cota, tokenização, registro, blockchain, câmbio</b>;</li>
+          <li>as promessas de lucro fácil viram <b>golpe</b>;</li>
+          <li>e quase ninguém explica o <b>risco</b> antes de a pessoa colocar dinheiro de verdade.</li>
+        </ul>
+      </div>
+      <div class="panel text" style="flex: .8">
+        <div class="balloon lume tail-up" style="position: relative; max-width: 100%; margin-top: .6em"><span class="who">Lume</span>Calma, Lina! E se desse para <b>treinar num mundo de mentira</b> antes de arriscar o dinheiro de verdade?</div>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">1</span>
+  </section>
+
+  <!-- 2. A solução -->
+  <section class="page" aria-label="Página 2">
+    <div class="title-strip"><span class="chap">CAPÍTULO 2</span><h2>A ideia</h2></div>
+    <div class="row" style="flex: 1.25">
+      <div class="panel">
+        <img class="shot" src="img/planeta.jpg" alt="Planeta Lume: o globo 3D com as cidades" />
+        <span class="caption">Bem-vindo ao <b>Planeta Lume</b>: o mapa-múndi é o próprio Lume, um globo 3D que você gira para viajar.</span>
+      </div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel">
+        <img class="shot" src="img/saopaulo.jpg" alt="Cidade de São Paulo em 3D no jogo" />
+        <span class="caption bottom">Cidades em 3D para andar, entrar nos prédios e conversar.</span>
+      </div>
+      <div class="panel text blue" style="flex: .85">
+        <h3 style="font-size: 1.45em; color: var(--yellow)">Invest World é…</h3>
+        <ul>
+          <li>um <b>jogo educativo gratuito</b>, direto no navegador;</li>
+          <li>com <b>dinheiro fictício</b> (nada é investimento real);</li>
+          <li>para aprender <b>investimento internacional</b> brincando.</li>
+        </ul>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">2</span>
+  </section>
+
+  <!-- 3. Os guias -->
+  <section class="page" aria-label="Página 3">
+    <div class="title-strip"><span class="chap">CAPÍTULO 3</span><h2>Seus guias</h2></div>
+    <div class="row" style="flex: 1.3">
+      <div class="panel pink" style="flex: 1">
+        <img class="char lina-img" src="/lina/lina2.png" alt="Lina" style="left: 8%; height: 90%" />
+        <div class="balloon lina tail-right" style="right: 4%; top: 8%; max-width: 54%"><span class="who">Lina</span>Eu sou a Lina! Aprendo junto com você e faço as perguntas que todo mundo tem vergonha de fazer.</div>
+      </div>
+      <div class="panel" style="flex: 1; background: #e0f2fe">
+        <div class="char lume-img" style="right: 8%; width: 58%; bottom: 4%"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="display:block" viewBox="0 0 120 130" aria-label="Lume"><defs><radialGradient id="lumeOcean_r_0_" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#93c5fd"></stop><stop offset="60%" stop-color="#3b82f6"></stop><stop offset="100%" stop-color="#1d4ed8"></stop></radialGradient><radialGradient id="lumeBulb_r_0_" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbeb"></stop><stop offset="100%" stop-color="#fbbf24"></stop></radialGradient></defs><line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"></line><circle cx="60" cy="10" r="9" fill="url(#lumeBulb_r_0_)" stroke="#b45309" stroke-width="1.5"></circle><g stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><line x1="44" y1="6" x2="40" y2="2"></line><line x1="76" y1="6" x2="80" y2="2"></line><line x1="60" y1="-4" x2="60" y2="-1"></line></g><ellipse cx="14" cy="80" rx="9" ry="14" fill="#2563eb" transform="rotate(25 14 80)"></ellipse><ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)"></ellipse><ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><circle cx="60" cy="72" r="48" fill="url(#lumeOcean_r_0_)" stroke="#1e3a8a" stroke-width="3"></circle><path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80"></path><path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80"></path><path d="M82 92 Q96 88 98 100 Q90 112 80 106 Q76 98 82 92 Z" fill="#4ade80"></path><path d="M22 88 Q28 84 32 92 Q28 98 22 94 Z" fill="#4ade80"></path><ellipse cx="46" cy="72" rx="10" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="72" rx="10" ry="12" fill="#fff"></ellipse><circle cx="48" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="76" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="50" cy="71" r="2" fill="#fff"></circle><circle cx="78" cy="71" r="2" fill="#fff"></circle><ellipse cx="36" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><ellipse cx="84" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><path d="M48 90 Q60 102 72 90" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg></div>
+        <div class="balloon lume" style="left: 4%; top: 8%; max-width: 60%"><span class="who">Lume</span>E eu sou o Lume, o planeta-guia! Explico cada passo, tiro dúvidas e mostro o caminho.</div>
+      </div>
+    </div>
+    <div class="row" style="flex: .8">
+      <div class="panel text yellow">
+        <h3 style="font-size: 1.35em; color: var(--blue)">Eles falam de verdade</h3>
+        <p>Vozes naturais da Microsoft (ou do Google, se a pessoa quiser), em <b>português, inglês e espanhol</b>.</p>
+        <p>O Lume tem uma <b>IA que roda no próprio navegador</b>: responde dúvidas, faz contas de juros e câmbio e leva você até o lugar certo.</p>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">3</span>
+  </section>
+
+  <!-- 4. Explorar -->
+  <section class="page" aria-label="Página 4">
+    <div class="title-strip"><span class="chap">CAPÍTULO 4</span><h2>Explorar o mundo</h2></div>
+    <div class="row" style="flex: 1">
+      <div class="panel"><img class="shot" src="img/novayork.jpg" alt="Nova York no jogo" /><span class="caption">Nova York: Central Park e arranha-céus.</span></div>
+      <div class="panel"><img class="shot" src="img/mexico.jpg" alt="Cidade do México no jogo" /><span class="caption">Cidade do México: casas coloridas e festa na praça.</span></div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel"><img class="shot" src="img/paris.jpg" alt="Paris no jogo" /><span class="caption">Paris: praça, monumentos e a catedral.</span></div>
+      <div class="panel"><img class="shot" src="img/noite.jpg" alt="Cidade à noite" /><span class="caption">A cada 2 minutos vira noite… e depois amanhece!</span></div>
+    </div>
+    <div class="row" style="flex: .42">
+      <div class="panel text green">
+        <p><b>Cada cidade tem sua moeda, sua bolsa e seus pontos turísticos.</b> Viajar já ensina câmbio: para comprar uma ação lá fora, primeiro você troca de moeda.</p>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">4</span>
+  </section>
+
+  <!-- 5. Aprender -->
+  <section class="page" aria-label="Página 5">
+    <div class="title-strip"><span class="chap">CAPÍTULO 5</span><h2>Aprender</h2></div>
+    <div class="row" style="flex: 1.15">
+      <div class="panel">
+        <img class="shot" src="img/banco.jpg" alt="Dentro do Banco e Tesouro" />
+        <span class="caption">Dentro dos prédios: balcões, telões, totens e lousas com mini-aulas.</span>
+      </div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel">
+        <img class="shot" src="img/biblioteca.jpg" alt="Biblioteca Financeira" />
+        <span class="caption bottom">A Biblioteca Financeira.</span>
+      </div>
+      <div class="panel text">
+        <h3 style="font-size: 1.3em; color: var(--blue)">Do jeito que a gente entende</h3>
+        <ul>
+          <li><b>Gibis</b> e mini-aulas narradas pela Lina e pelo Lume;</li>
+          <li>analogias com o <b>limite</b> de cada uma;</li>
+          <li>glossário, simuladores e quizzes;</li>
+          <li>se errar, o jogo <b>explica de outro jeito</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">5</span>
+  </section>
+
+  <!-- 6. Praticar -->
+  <section class="page" aria-label="Página 6">
+    <div class="title-strip"><span class="chap">CAPÍTULO 6</span><h2>Praticar</h2></div>
+    <div class="row" style="flex: 1">
+      <div class="panel"><img class="shot" src="img/celular-bolsa.jpg" alt="Celular virtual com a bolsa de valores" style="object-position: 86% 40%" /><span class="caption">O celular virtual: bolsa, banco, Tesouro e câmbio.</span></div>
+      <div class="panel"><img class="shot" src="img/celular-cotas.jpg" alt="Mercado de cotas tokenizadas" style="object-position: 86% 40%" /><span class="caption">Mercado de cotas tokenizadas.</span></div>
+    </div>
+    <div class="row" style="flex: .95">
+      <div class="panel text blue">
+        <h3 style="font-size: 1.35em; color: var(--yellow)">Mão na massa (com dinheiro de mentira)</h3>
+        <ul>
+          <li>Abra sua empresa, divida em <b>cotas</b> e <b>tokenize</b>;</li>
+          <li>cada operação vai para um <b>registro em blockchain educativo</b> (SHA-256 de verdade) que “quebra” se alguém tentar adulterar;</li>
+          <li>notícias mudam preços, câmbio e juros: o <b>risco</b> aparece na prática.</li>
+        </ul>
+      </div>
+      <div class="panel pink" style="flex: .55">
+        <div class="balloon lina" style="left: 6%; top: 6%; max-width: 88%"><span class="who">Lina</span>Perdi dinheiro no jogo… mas agora sei por quê!</div>
+        <img class="char lina-img" src="/lina/lina2.png" alt="" style="right: 10%; height: 62%" />
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">6</span>
+  </section>
+
+  <!-- 7. Os 5 conceitos -->
+  <section class="page concepts" aria-label="Página 7">
+    <div class="title-strip"><span class="chap">CAPÍTULO 7</span><h2>As 5 frases do desafio</h2></div>
+    <p style="font-weight: 700">No final, a pessoa consegue explicar com as próprias palavras:</p>
+    <div class="concept"><b class="ic">🍕</b><div><h3>Cota</h3><p>Uma parte de um investimento ou empresa: mais cotas, mais participação nos ganhos <b>e nas perdas</b>.</p></div></div>
+    <div class="concept"><b class="ic">🪙</b><div><h3>Tokenização</h3><p>Registrar um direito como token digital. Muda o jeito de registrar e transferir, <b>mas não garante lucro</b>.</p></div></div>
+    <div class="concept"><b class="ic">👛</b><div><h3>Carteira</h3><p>Mostra tudo o que eu tenho e em que moeda, para não depender de um ativo só.</p></div></div>
+    <div class="concept"><b class="ic">📜</b><div><h3>Registro</h3><p>Mostra quem é dono e as movimentações, mas <b>não diz se o investimento é bom</b>.</p></div></div>
+    <div class="concept"><b class="ic">⚠️</b><div><h3>Risco</h3><p>O resultado pode ser diferente do esperado: o preço cai, o câmbio muda, posso precisar vender na hora errada.</p></div></div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">7</span>
+  </section>
+
+  <!-- 8. Jogar e medir -->
+  <section class="page" aria-label="Página 8">
+    <div class="title-strip"><span class="chap">CAPÍTULO 8</span><h2>Jogar e medir</h2></div>
+    <div class="row" style="flex: 1.2">
+      <div class="panel">
+        <img class="shot" src="img/games.jpg" alt="Invest Games" />
+        <span class="caption">Invest Games: Labirinto das Cotas, Pac-Man dos Impostos, Monstro do Câmbio e Escape Room de Wall Street.</span>
+      </div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel text yellow">
+        <h3 style="font-size: 1.35em; color: var(--blue)">Aprendeu mesmo?</h3>
+        <ul>
+          <li><b>Teste inicial</b> e <b>teste final</b> com um banco de 230 questões;</li>
+          <li>um <b>relatório de aprendizagem</b> mostra o que melhorou em cada conceito;</li>
+          <li>a trilha se adapta aos erros.</li>
+        </ul>
+      </div>
+      <div class="panel" style="flex: .75; background: #e0f2fe">
+        <div class="balloon lume" style="left: 5%; top: 6%; max-width: 90%"><span class="who">Lume</span>Medalha de <b>Investidor Global</b> para quem terminar!</div>
+        <div class="char lume-img" style="right: 14%; width: 56%; bottom: 3%"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="display:block" viewBox="0 0 120 130" aria-label="Lume"><defs><radialGradient id="lumeOcean_r_0_" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#93c5fd"></stop><stop offset="60%" stop-color="#3b82f6"></stop><stop offset="100%" stop-color="#1d4ed8"></stop></radialGradient><radialGradient id="lumeBulb_r_0_" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbeb"></stop><stop offset="100%" stop-color="#fbbf24"></stop></radialGradient></defs><line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"></line><circle cx="60" cy="10" r="9" fill="url(#lumeBulb_r_0_)" stroke="#b45309" stroke-width="1.5"></circle><g stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><line x1="44" y1="6" x2="40" y2="2"></line><line x1="76" y1="6" x2="80" y2="2"></line><line x1="60" y1="-4" x2="60" y2="-1"></line></g><ellipse cx="14" cy="80" rx="9" ry="14" fill="#2563eb" transform="rotate(25 14 80)"></ellipse><ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)"></ellipse><ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><circle cx="60" cy="72" r="48" fill="url(#lumeOcean_r_0_)" stroke="#1e3a8a" stroke-width="3"></circle><path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80"></path><path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80"></path><path d="M82 92 Q96 88 98 100 Q90 112 80 106 Q76 98 82 92 Z" fill="#4ade80"></path><path d="M22 88 Q28 84 32 92 Q28 98 22 94 Z" fill="#4ade80"></path><ellipse cx="46" cy="72" rx="10" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="72" rx="10" ry="12" fill="#fff"></ellipse><circle cx="48" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="76" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="50" cy="71" r="2" fill="#fff"></circle><circle cx="78" cy="71" r="2" fill="#fff"></circle><ellipse cx="36" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><ellipse cx="84" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><path d="M48 90 Q60 102 72 90" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg></div>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">8</span>
+  </section>
+
+  <!-- 9. Para todo mundo -->
+  <section class="page" aria-label="Página 9">
+    <div class="title-strip"><span class="chap">CAPÍTULO 9</span><h2>Para todo mundo</h2></div>
+    <div class="row" style="flex: 1">
+      <div class="panel text green">
+        <h3 style="font-size: 1.4em; color: var(--blue)">Feito para incluir</h3>
+        <div class="chips" style="margin-top: .4em">
+          <span class="chip">🆓 Gratuito</span><span class="chip">🌐 No navegador</span><span class="chip">💻 Computador</span><span class="chip">📱 Celular</span><span class="chip">📲 Tablet</span>
+          <span class="chip">🇧🇷 Português</span><span class="chip">🇺🇸 English</span><span class="chip">🇪🇸 Español</span><span class="chip">🏫 Modo Escola</span><span class="chip">🔊 Narração</span><span class="chip">👥 Multiplayer</span>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="flex: 1.1">
+      <div class="panel">
+        <img class="shot" src="img/titulo.jpg" alt="Tela inicial do Invest World" />
+        <span class="caption">Tela inicial: escolha seu avatar e comece.</span>
+      </div>
+    </div>
+    <div class="row" style="flex: .62">
+      <div class="panel text blue">
+        <p><b style="color: var(--yellow)">Responsável desde o começo:</b> todo valor, empresa e notícia é fictício, e o jogo <b>nunca recomenda investimentos</b>. O objetivo é entender os riscos antes de investir.</p>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">9</span>
+  </section>
+
+  <!-- 10. Por dentro -->
+  <section class="page" aria-label="Página 10">
+    <div class="title-strip"><span class="chap">CAPÍTULO 10</span><h2>Por dentro do jogo</h2></div>
+    <div class="row" style="flex: 1">
+      <div class="panel text">
+        <h3 style="font-size: 1.3em; color: var(--blue)">Tecnologia</h3>
+        <ul>
+          <li><b>React + TypeScript</b> e <b>Three.js</b> para as cidades em 3D;</li>
+          <li><b>IA local do Lume</b> (busca BM25, calculadoras e memória de contexto), sem servidor;</li>
+          <li><b>Blockchain educativo</b> com hashes SHA-256 reais;</li>
+          <li><b>Multiplayer P2P</b> (WebRTC) com salas e chat;</li>
+          <li>vozes do próprio navegador e salvamento automático.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row" style="flex: 1">
+      <div class="panel text yellow">
+        <h3 style="font-size: 1.3em; color: var(--blue)">Em números</h3>
+        <div class="chips" style="margin-top: .35em">
+          <span class="chip">🌍 dezenas de cidades</span><span class="chip">📚 30 aulas</span><span class="chip">📖 39 conteúdos</span><span class="chip">❓ 230 questões</span><span class="chip">📰 177 notícias</span><span class="chip">📱 apps no celular</span><span class="chip">🎮 jogos</span>
+        </div>
+      </div>
+      <div class="panel pink" style="flex: .7">
+        <div class="balloon lina" style="left: 6%; top: 6%; max-width: 88%"><span class="who">Lina</span>E tudo funciona até num celular simples!</div>
+        <img class="char lina-img" src="/lina/lina2.png" alt="" style="right: 10%; height: 60%" />
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">10</span>
+  </section>
+
+  <!-- 11. Final -->
+  <section class="page" aria-label="Página 11">
+    <div class="title-strip"><span class="chap">FIM… OU COMEÇO?</span><h2>Vem com a gente!</h2></div>
+    <div class="row" style="flex: 1.4">
+      <div class="panel" style="background: linear-gradient(180deg, #bae6fd, #fef3c7)">
+        <img class="char lina-img" src="/lina/lina2.png" alt="Lina" style="left: 8%; height: 88%" />
+        <div class="char lume-img" style="right: 6%; width: 40%; bottom: 6%"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="display:block" viewBox="0 0 120 130" aria-label="Lume"><defs><radialGradient id="lumeOcean_r_0_" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#93c5fd"></stop><stop offset="60%" stop-color="#3b82f6"></stop><stop offset="100%" stop-color="#1d4ed8"></stop></radialGradient><radialGradient id="lumeBulb_r_0_" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbeb"></stop><stop offset="100%" stop-color="#fbbf24"></stop></radialGradient></defs><line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"></line><circle cx="60" cy="10" r="9" fill="url(#lumeBulb_r_0_)" stroke="#b45309" stroke-width="1.5"></circle><g stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><line x1="44" y1="6" x2="40" y2="2"></line><line x1="76" y1="6" x2="80" y2="2"></line><line x1="60" y1="-4" x2="60" y2="-1"></line></g><ellipse cx="14" cy="80" rx="9" ry="14" fill="#2563eb" transform="rotate(25 14 80)"></ellipse><ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)"></ellipse><ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><circle cx="60" cy="72" r="48" fill="url(#lumeOcean_r_0_)" stroke="#1e3a8a" stroke-width="3"></circle><path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80"></path><path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80"></path><path d="M82 92 Q96 88 98 100 Q90 112 80 106 Q76 98 82 92 Z" fill="#4ade80"></path><path d="M22 88 Q28 84 32 92 Q28 98 22 94 Z" fill="#4ade80"></path><ellipse cx="46" cy="72" rx="10" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="72" rx="10" ry="12" fill="#fff"></ellipse><circle cx="48" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="76" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="50" cy="71" r="2" fill="#fff"></circle><circle cx="78" cy="71" r="2" fill="#fff"></circle><ellipse cx="36" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><ellipse cx="84" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><path d="M48 90 Q60 102 72 90" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg></div>
+        <div class="balloon lina" style="left: 30%; top: 5%; max-width: 40%"><span class="who">Lina</span>Agora eu sei perguntar antes de investir!</div>
+        <div class="balloon lume tail-right" style="right: 4%; top: 34%; max-width: 44%"><span class="who">Lume</span>Esse é o nosso objetivo: gente que <b>entende o risco</b> antes de colocar dinheiro.</div>
+      </div>
+    </div>
+    <div class="row" style="flex: .7">
+      <div class="panel text blue" style="text-align: center; align-items: center">
+        <h3 style="font-size: 1.6em; color: var(--yellow)">Jogue agora, de graça</h3>
+        <p style="font-weight: 700">investworld-version-glina.vercel.app</p>
+      </div>
+    </div>
+    <span class="pfoot">Invest World · Versão Glina</span><span class="pnum">11</span>
+  </section>
+
+  <!-- CONTRACAPA -->
+  <section class="page back" aria-label="Contracapa">
+    <div style="position: relative; z-index: 1; padding: 0 8%">
+      <div style="width: 38%; margin: 0 auto 4%"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="display:block" viewBox="0 0 120 130" aria-label="Lume"><defs><radialGradient id="lumeOcean_r_0_" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#93c5fd"></stop><stop offset="60%" stop-color="#3b82f6"></stop><stop offset="100%" stop-color="#1d4ed8"></stop></radialGradient><radialGradient id="lumeBulb_r_0_" cx="40%" cy="35%" r="70%"><stop offset="0%" stop-color="#fffbeb"></stop><stop offset="100%" stop-color="#fbbf24"></stop></radialGradient></defs><line x1="60" y1="26" x2="60" y2="12" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"></line><circle cx="60" cy="10" r="9" fill="url(#lumeBulb_r_0_)" stroke="#b45309" stroke-width="1.5"></circle><g stroke="#fde047" stroke-width="2.5" stroke-linecap="round"><line x1="44" y1="6" x2="40" y2="2"></line><line x1="76" y1="6" x2="80" y2="2"></line><line x1="60" y1="-4" x2="60" y2="-1"></line></g><ellipse cx="14" cy="80" rx="9" ry="14" fill="#2563eb" transform="rotate(25 14 80)"></ellipse><ellipse cx="106" cy="76" rx="9" ry="14" fill="#2563eb" transform="rotate(-35 106 76)"></ellipse><ellipse cx="44" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><ellipse cx="76" cy="122" rx="12" ry="6" fill="#1d4ed8"></ellipse><circle cx="60" cy="72" r="48" fill="url(#lumeOcean_r_0_)" stroke="#1e3a8a" stroke-width="3"></circle><path d="M26 52 Q36 40 50 46 Q56 56 46 62 Q38 70 30 64 Q22 60 26 52 Z" fill="#4ade80"></path><path d="M72 34 Q88 32 96 44 Q94 54 84 52 Q76 48 72 34 Z" fill="#4ade80"></path><path d="M82 92 Q96 88 98 100 Q90 112 80 106 Q76 98 82 92 Z" fill="#4ade80"></path><path d="M22 88 Q28 84 32 92 Q28 98 22 94 Z" fill="#4ade80"></path><ellipse cx="46" cy="72" rx="10" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="72" rx="10" ry="12" fill="#fff"></ellipse><circle cx="48" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="76" cy="74" r="5.5" fill="#0f172a"></circle><circle cx="50" cy="71" r="2" fill="#fff"></circle><circle cx="78" cy="71" r="2" fill="#fff"></circle><ellipse cx="36" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><ellipse cx="84" cy="88" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"></ellipse><path d="M48 90 Q60 102 72 90" stroke="#0f172a" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg></div>
+      <h2>Obrigado!</h2>
+      <p style="font-weight: 700; font-size: 1.1em; margin-top: .6em">Invest World · Versão Glina<br />Hackathon 2026 · Desafio 01: Meu primeiro investimento internacional</p>
+      <a class="url" href="/">investworld-version-glina.vercel.app</a><br />
+      <a class="btn-play" href="/">▶ Jogar agora</a>
+      <p style="font-size: .85em; margin-top: 1.4em; color: #c7d2fe">Simulação educativa. Todos os valores, empresas, cotações e notícias são fictícios. Não é recomendação de investimento.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bar" aria-label="Virar páginas">
+  <button id="prev" aria-label="Página anterior">◀ Voltar</button>
+  <span class="counter" id="counter" aria-live="polite">Capa</span>
+  <button id="next" aria-label="Próxima página">Virar ▶</button>
+</nav>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div class="hint">Setas do teclado, toque nas bordas ou arraste para virar as páginas</div>
+
+<script>
+  (function () {
+    var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+    var cur = 0;
+    var N = pages.length;
+    var counter = document.getElementById('counter');
+    var dots = document.getElementById('dots');
+    pages.forEach(function (_, i) {
+      var b = document.createElement('button');
+      b.addEventListener('click', function () { go(i); });
+      dots.appendChild(b);
+    });
+    function label(i) { return i === 0 ? 'Capa' : i === N - 1 ? 'Contracapa' : 'Página ' + i + ' de ' + (N - 2); }
+    function render() {
+      pages.forEach(function (p, i) {
+        p.classList.toggle('turned', i < cur);
+        p.style.zIndex = i < cur ? String(i) : String(N - i + N);
+        p.setAttribute('aria-hidden', i === cur ? 'false' : 'true');
+        // páginas já viradas há tempo somem (menos trabalho para o navegador)
+        p.classList.toggle('hidden-left', i < cur - 1);
+        p.classList.toggle('under', i > cur);
+      });
+      counter.textContent = label(cur);
+      document.getElementById('prev').disabled = cur === 0;
+      document.getElementById('next').disabled = cur === N - 1;
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === cur); });
+      try { history.replaceState(null, '', '#' + cur); } catch (e) {}
+    }
+    function go(i) { cur = Math.max(0, Math.min(N - 1, i)); render(); }
+    document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+    document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(N - 1);
+    });
+    var book = document.getElementById('book');
+    var sx = null, sy = null;
+    book.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
+    book.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null;
+      if (e.target.closest && e.target.closest('a')) return;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(cur + (dx < 0 ? 1 : -1)); return; }
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        var r = book.getBoundingClientRect();
+        go(cur + (e.clientX - r.left < r.width * 0.3 ? -1 : 1));
+      }
+    });
+    var start = parseInt((location.hash || '#0').slice(1), 10);
+    go(isNaN(start) ? 0 : start);
+  })();
+</script>
+</body>
+</html>
