@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
-import { MultiLine } from './Charts';
+import { useEffect, useMemo, useState } from 'react';
+import * as THREE from 'three';
 import LinaVideo from './LinaVideo';
+import Stage3D, { coinStack, grow, label3, m3 } from './Sim3D';
 import { useLearn } from '../store/learn';
 
 /**
@@ -21,18 +22,82 @@ const PRESETS = [
 ];
 const brl = (v: number) => `R$ ${Math.round(v).toLocaleString('pt-BR')}`;
 
-/** evolução ano a ano (aportes mensais, rebalanceando para manter a divisão escolhida) */
-function path(start: number, monthly: number, pctUsd: number, real: number, dolar: number): number[] {
+/** evolução ano a ano: a parte em real e a parte em dólar crescem cada uma no seu ritmo (aportes divididos na mesma proporção) */
+function parts(start: number, monthly: number, pctUsd: number, real: number, dolar: number): { r: number[]; d: number[] } {
   const w = pctUsd / 100;
-  const r = (1 - w) * real + w * dolar; // retorno anual da carteira na divisão escolhida
-  const m = Math.pow(1 + r, 1 / 12) - 1;
-  const out = [start];
-  let v = start;
+  const mr = Math.pow(1 + real, 1 / 12) - 1;
+  const md = Math.pow(1 + dolar, 1 / 12) - 1;
+  let vr = start * (1 - w), vd = start * w;
+  const r = [vr], d = [vd];
   for (let y = 1; y <= YEARS; y++) {
-    for (let k = 0; k < 12; k++) v = v * (1 + m) + monthly;
-    out.push(v);
+    for (let k = 0; k < 12; k++) { vr = vr * (1 + mr) + monthly * (1 - w); vd = vd * (1 + md) + monthly * w; }
+    r.push(vr); d.push(vd);
   }
-  return out;
+  return { r, d };
+}
+function path(start: number, monthly: number, pctUsd: number, real: number, dolar: number): number[] {
+  const { r, d } = parts(start, monthly, pctUsd, real, dolar);
+  return r.map((v, i) => v + d[i]);
+}
+
+/** Cena 3D: uma fileira de pilhas de moedas por cenário, ano a ano (verde = parte em real, azul = parte em dólar) */
+function DiversifyScene3D({ data, year, drawn }: { data: { r: number[]; d: number[] }[]; year: number; drawn: number | null }) {
+  const max = Math.max(...data.map((x) => x.r[YEARS] + x.d[YEARS]), ...data.flatMap((x) => x.r.map((v, i) => v + x.d[i])), 1);
+  return (
+    <Stage3D
+      label={`Pilhas de moedas dos três cenários até o ano ${year}: verde é a parte em real e azul a parte em dólar`}
+      deps={[data.map((x) => `${Math.round(x.r[YEARS])}-${Math.round(x.d[YEARS])}`).join(), year, drawn]}
+      camera={[0, 8.5, 13]}
+      target={[0.6, 1.2, 0]}
+      height={340}
+      build={({ group, onFrame }) => {
+        const H = 3.4;
+        const items: { o: THREE.Object3D; d: number }[] = [];
+        let marker: THREE.Object3D | null = null;
+        let markerY = 0;
+        SCEN.forEach((sc, ri) => {
+          const z = -2.6 + ri * 2.6;
+          const lane = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.06, 1.7), m3(drawn === null || drawn === ri ? sc.color : '#cbd5e1', 0, 0.8));
+          lane.position.set(0.8, 0.03, z);
+          lane.receiveShadow = true;
+          group.add(lane);
+          for (let y = 0; y <= year; y++) {
+            const x = -5 + y;
+            const hr = (data[ri].r[y] / max) * H, hd = (data[ri].d[y] / max) * H;
+            const col = new THREE.Group();
+            const cr = coinStack(hr, '#22c55e', 0.3, 'R');
+            col.add(cr);
+            if (hd > 0.01) { const cd = coinStack(hd, '#3b82f6', 0.3, '$'); cd.position.y = Math.max(0.1, hr); col.add(cd); }
+            col.position.set(x, 0.06, z);
+            group.add(col);
+            items.push({ o: col, d: y === year ? 0.05 : 0 });
+          }
+          const name = label3(sc.label.replace(/^\S+\s/, ''), { bg: sc.color, color: '#fff', size: 0.5 });
+          name.position.set(-7.4, 0.5, z);
+          group.add(name);
+          const v = data[ri].r[year] + data[ri].d[year];
+          const tag = label3(brl(v), { bg: '#ffffff', size: 0.5 });
+          tag.position.set(6.6, 0.5, z);
+          group.add(tag);
+          if (drawn === ri) {
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 20), m3('#facc15', 0.3, 0.4));
+            cone.rotation.x = Math.PI;
+            cone.position.set(-5 + year, (v / max) * H + 0.9, z);
+            group.add(cone);
+            marker = cone;
+            markerY = cone.position.y;
+          }
+        });
+        const yl = label3(`ano ${year}`, { bg: '#0f172a', color: '#facc15', size: 0.42 });
+        yl.position.set(-5 + year, 0.3, 4.2);
+        group.add(yl);
+        onFrame((t) => {
+          items.forEach(({ o, d }) => (d ? grow(o, t, d, 0.5) : undefined));
+          if (marker) { marker.position.y = markerY + Math.sin(t * 4) * 0.25; marker.rotation.y = t * 2; }
+        });
+      }}
+    />
+  );
 }
 
 export default function DiversifySim() {
@@ -40,6 +105,17 @@ export default function DiversifySim() {
   const [start, setStart] = useState(escola ? 500 : 1000);
   const [monthly, setMonthly] = useState(escola ? 30 : 100);
   const [pct, setPct] = useState(50);
+  const [year, setYear] = useState(YEARS);
+  const [play, setPlay] = useState(false);
+  const [drawn, setDrawn] = useState<number | null>(null);
+  // ▶ passar os 10 anos: o tempo anda um ano a cada 0,7 s
+  useEffect(() => {
+    if (!play) return;
+    if (year >= YEARS) { setPlay(false); return; }
+    const t = setTimeout(() => setYear((y) => y + 1), 700);
+    return () => clearTimeout(t);
+  }, [play, year]);
+  const sceneData = useMemo(() => SCEN.map((s) => parts(start, monthly, pct, s.real, s.dolar)), [start, monthly, pct]);
 
   const mine = useMemo(() => SCEN.map((s) => path(start, monthly, pct, s.real, s.dolar)), [start, monthly, pct]);
   const rows = useMemo(() => {
@@ -83,7 +159,7 @@ export default function DiversifySim() {
 
       <div className="div-opts" role="group" aria-label="Como guardar">
         {PRESETS.map((p) => (
-          <button key={p.pct} className={`btn sm ${pct === p.pct ? 'yellow' : 'light'}`} aria-pressed={pct === p.pct} onClick={() => setPct(p.pct)}>{p.label}</button>
+          <button key={p.pct} className={`btn sm ${pct === p.pct ? 'yellow' : 'light'}`} aria-pressed={pct === p.pct} onClick={() => { setPct(p.pct); setDrawn(null); }}>{p.label}</button>
         ))}
       </div>
       <label className="col small" style={{ gap: 2 }}>
@@ -91,14 +167,22 @@ export default function DiversifySim() {
         <input type="range" min={0} max={100} step={10} value={pct} onChange={(e) => setPct(+e.target.value)} aria-label="Porcentagem em dólar" />
       </label>
 
-      <div>
-        <div className="small bold">Sua escolha ano a ano, nos 3 cenários</div>
-        <div style={{ maxWidth: 520, margin: '0 auto' }}>
-          <MultiLine series={SCEN.map((s, k) => ({ data: mine[k], color: s.color, label: s.label }))} height={150} format={brl} />
-          <div className="row small muted" style={{ justifyContent: 'space-between' }}><span>hoje</span><span>5 anos</span><span>10 anos</span></div>
+      <div className="col" style={{ gap: 6 }}>
+        <div className="small bold">Sua escolha em 3D: cada fileira é um futuro possível · 🟢 parte em real · 🔵 parte em dólar</div>
+        <DiversifyScene3D data={sceneData} year={year} drawn={drawn} />
+        <div className="row wrap" style={{ gap: 8, justifyContent: 'center' }}>
+          <button className="btn sm green" onClick={() => { setDrawn(null); setYear(0); setPlay(true); }}>▶ Passar os 10 anos</button>
+          <label className="small row" style={{ gap: 6 }}>Ano <input type="range" min={0} max={YEARS} value={year} onChange={(e) => { setPlay(false); setYear(+e.target.value); }} aria-label="Ano" /> <b>{year}</b></label>
+          <button className="btn sm yellow" onClick={() => { setPlay(false); setYear(YEARS); setDrawn(Math.floor(Math.random() * SCEN.length)); }}>🎲 Sortear o futuro</button>
         </div>
-        <div className="div-legend">
-          {SCEN.map((s, k) => <span key={s.id}><i style={{ background: s.color }} />{s.label}: <b>{brl(mine[k][YEARS])}</b></span>)}
+        {drawn !== null && (
+          <div className="adapt-box" role="status" aria-live="polite">
+            <b>🎲 Saiu: {SCEN[drawn].label}!</b>
+            <p>Com a sua divisão você terminou com <b>{brl(mine[drawn][YEARS])}</b>. Tudo em real daria {brl(rows.find((r) => r.pct === 0)!.end[drawn])} e tudo em dólar {brl(rows.find((r) => r.pct === 100)!.end[drawn])}. Ninguém escolhe o futuro: por isso vale pensar no pior cenário antes de decidir.</p>
+          </div>
+        )}
+        <div className="div-legend" style={{ justifyContent: 'center' }}>
+          {SCEN.map((s, k) => <span key={s.id}><i style={{ background: s.color }} />{s.label}: <b>{brl(mine[k][year])}</b></span>)}
         </div>
       </div>
 
