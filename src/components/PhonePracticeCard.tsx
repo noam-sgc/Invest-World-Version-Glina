@@ -9,7 +9,7 @@ export default function PhonePracticeCard({ id, onOpen, compact = false }: { id:
   const open = (app = p.app) => { stopSpeaking(); onOpen?.(); useUI.getState().openPhone(app); };
   return (
     <div className="phone-practice">
-      <b>📱 {compact ? 'Opcional: ' : ''}Pratique no celular: {p.title}</b>
+      <b>📱 {compact ? 'Se quiser, pratique' : 'Pratique'} no celular: {p.title}</b>
       {!compact && <div className="small">{p.intro}</div>}
       <ol className="small">{p.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       <div className="row wrap" style={{ gap: 6 }}>

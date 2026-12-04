@@ -149,7 +149,7 @@ export const ARRIVALS: Record<string, Record<string, TalkLine[]>> = {
     empresarial: D('Vocês estão no Museu de Fiji, que guarda canoas e objetos antigos do Pacífico! Os navegadores daqui atravessavam o oceano guiados pelas estrelas.', 'É isso aí, Lina! Toda grande viagem começa com um primeiro passo, e com um bom guia.'),
     digital: D('Chegamos aos Jardins Thurston, com palmeiras e plantas nativas! Cada árvore é catalogada, para ninguém se perder.', 'Verdade, Lina! Registrar bem é o segredo para cuidar do que é nosso.'),
     conectada: D('Este é o Parque Colo-i-Suva, uma floresta tropical com cachoeiras e piscinas naturais! Antes de pular na água, a gente vê se é seguro.', 'É isso aí, Lina! Com o dinheiro também: primeiro conhecer os riscos, depois mergulhar.'),
-    global: D('Bem-vindos ao Mercado de Suva, cheio de frutas tropicais e peixes frescos! Fiji vende para outros países e compra deles também.', 'Olha quanta fruta, Lina! O mundo é conectado pelo comércio, e pelos investimentos também.'),
+    global: D('Bem-vindos ao Mercado de Suva, cheio de frutas tropicais e peixes frescos! Fiji vende para outros países e compra deles também.', 'Que mercado animado, Lina! O mundo é conectado pelo comércio, e pelos investimentos também.'),
     biblioteca: D('Chegamos ao Albert Park, onde pousou o primeiro avião que atravessou o Pacífico! Foi preciso muito estudo para essa viagem dar certo.', 'Verdade, Lina! Estudar e saber explicar é o que faz a gente chegar longe.'),
     financeiro: D('Chegamos à SPSE, a Bolsa do Pacífico Sul, aqui em Suva! É aqui que as ações das empresas de Fiji são compradas e vendidas.', 'É o coração do dinheiro de Fiji, Lina! Na bolsa, paciência e informação valem ouro.'),
   },

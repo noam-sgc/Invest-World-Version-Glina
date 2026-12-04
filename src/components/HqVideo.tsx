@@ -35,8 +35,8 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
   // no fim de toda HQ, o Lume indica a Biblioteca para aprender mais
   const pp = phone ? PHONE_PRACTICE[phone] : undefined;
   // antes da Biblioteca: a Lina leva para a prática no celular, com o passo a passo
-  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Opcional: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }] : base;
-  const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Opcional: Biblioteca', text: 'E se quiser saber mais, na Biblioteca dá para ler tudo com calma, com exemplos e quiz. Os botões estão aqui embaixo.' }] : withPhone;
+  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Se quiser: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }] : base;
+  const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Se quiser: Biblioteca', text: 'E se quiser saber mais, na Biblioteca dá para ler tudo com calma, com exemplos e quiz. Os botões estão aqui embaixo.' }] : withPhone;
   const phoneAt = pp ? base.length : -1;
   const voice = useGame((g) => g.settings.lumeSpeaks !== false);
   const [k, setK] = useState(0);
@@ -107,7 +107,7 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
       {pp && phoneAt >= 0 && (done || k >= phoneAt) && <PhonePracticeCard id={phone!} compact />}
       {lib.length > 0 && (done || k === scenes.length - 1) && (
         <div className="hq-library hq-library-on">
-          <b>📚 Opcional: quer saber mais? Continue na Biblioteca:</b>
+          <b>📚 Se quiser saber mais, continue na Biblioteca:</b>
           <div className="row wrap" style={{ gap: 6 }}>
             {lib.map((t) => (
               <button key={t} className="btn xs yellow" onClick={() => { stopSpeaking(); useUI.getState().openLibrary(t); }}>
