@@ -26,6 +26,7 @@ import { STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import QuestComplete from '../journey/QuestComplete';
 import { QUEST, questStep } from '../journey/quest';
 import { DEFAULT_COUNTRY } from '../data/countries';
+import { ExitButton, PhoneButton, SettingsButton } from '../components/HudButtons';
 import { ViewButtons } from '../components/ViewButtons';
 import { cityTheme, currentCity, currentNation, homeNationOf } from '../data/places';
 import { ASSETS, ASSET_MAP } from '../data/assets';
@@ -434,7 +435,7 @@ export default function WorldScreen() {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const u = useUI.getState();
-      if (u.building || u.phoneOpen || u.lumeOpen || u.mapOpen || u.settingsOpen || questOpen) return;
+      if (u.building || u.phoneOpen || u.lumeOpen || u.mapOpen || u.settingsOpen || u.exitOpen || questOpen) return;
       if (spotOpen) {
         if (e.key === 'Escape') setSpotOpen(null);
         return;
@@ -447,7 +448,8 @@ export default function WorldScreen() {
         if (spot.kind === 'shop' && !spot.id.startsWith('lot:')) u.enterStore(spot.id);
         else setSpotOpen(spot);
       }
-      if (e.key === 'c') u.openPhone();
+      if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) u.setExit(true);
+      if (e.key === 'c' || e.key === 'C') u.openPhone();
       if (e.key === 'v') u.toggleFirstPerson();
       if (e.key === 'm') u.setMap(true);
     };
@@ -512,20 +514,14 @@ export default function WorldScreen() {
           <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace(/^\S+ /, '')}</button>
           <button className="plus" onClick={() => ui.openPhone('banco')} aria-label="Banco">+</button>
         </div>
-        <button className="icon-btn" onClick={() => ui.openPhone()} aria-label="Abrir celular" title="Celular (C)">
-          📱
-        </button>
+        <PhoneButton />
         {!LEAN && (<button className="icon-btn" onClick={() => useGame.getState().setTutorialDone(false)} aria-label="Rever o tutorial" title="Rever o tutorial">
           🎓
         </button>)}
-        <button className="icon-btn" onClick={() => ui.setSettings(true)} aria-label="Configurações">
-          ⚙️
-        </button>
+        <SettingsButton />
         {LEAN && questActive && leanDest() && <button className="icon-btn" onClick={autoRoute} aria-label="Traçar rota até o próximo lugar" title="Traçar rota até o próximo lugar">🧭</button>}
         <ViewButtons />
-        <button className="icon-btn exit-btn" onClick={() => ui.setExit(true)} aria-label="Sair para a tela inicial" title="Sair para a tela inicial">
-          🚪 <span>Sair</span>
-        </button>
+        <ExitButton onExit={() => ui.setExit(true)} title="Sair para a tela inicial" />
       </div>
 
       {/* guia escolhido conversando com o Lume */}

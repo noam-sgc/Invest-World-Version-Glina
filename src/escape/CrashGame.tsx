@@ -1,3 +1,4 @@
+import { ExitButton } from '../components/HudButtons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Stage3D from './Stage3D';
 import { buildCrash, type CrashApi } from './scenes';
@@ -94,7 +95,7 @@ export default function CrashGame({ onFinish, onExit }: PhaseProps) {
     <div className="escape-phase">
       <Stage3D<CrashApi> label="Cidade em crise: a torre do preço sobe e desce" build={buildCrash} onReady={(a) => { api.current = a; a.setPrice(1); a.setHolding(true); }} />
       <div className="escape-panel">
-        <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">Dia {t}/{TICKS}</span>{panic > 0 && <span className="chip red">Pânico ×{panic}</span>}{dipBuys > 0 && <span className="chip blue">💎 Compras na baixa ×{dipBuys}</span>}</div>
+        <div className="escape-top"><ExitButton onExit={onExit} title="Sair do jogo" small esc /><span className="chip yellow">Dia {t}/{TICKS}</span>{panic > 0 && <span className="chip red">Pânico ×{panic}</span>}{dipBuys > 0 && <span className="chip blue">💎 Compras na baixa ×{dipBuys}</span>}</div>
         <LumeSays text={say} />
         {flash && <div className="escape-flash">{flash}</div>}
         <svg className="escape-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Gráfico do preço do índice"><polyline points={pts || '0,0'} fill="none" stroke={drop > 0.3 ? '#ef4444' : '#22c55e'} strokeWidth="2.5" /></svg>

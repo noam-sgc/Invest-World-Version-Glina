@@ -5,6 +5,7 @@ import { landmarkOf, currentCityName } from '../data/landmarks';
 import type { PlaceId } from '../types';
 import HqVideo from '../components/HqVideo';
 import { HQ } from '../data/hqScripts';
+import { HQ_PHONE } from '../data/phonePractice';
 
 const ContaCorretora = lazy(() => import('./ContaCorretora'));
 const Cruzadinha = lazy(() => import('./Cruzadinha'));
@@ -43,7 +44,7 @@ export default function GameStation({ id }: { id: string }) {
   if (ex) {
     const hq = HQ[id];
     return (
-      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} textSummary={
+      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} phone={HQ_PHONE[id]} textSummary={
         <div className="col" style={{ gap: 6 }}>
           {ex.items.map(([ico, t, d]) => <div key={t} className="small"><span aria-hidden="true">{ico}</span> <b>{t}:</b> {d}</div>)}
         </div>
@@ -53,7 +54,7 @@ export default function GameStation({ id }: { id: string }) {
   if (id === 'impostos') {
     const hq = HQ.impostos;
     return (
-      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} textSummary={
+      <HqVideo title={hq.title} scenes={hq.scenes} library={hq.library} phone={HQ_PHONE[id]} textSummary={
         <div style={{ overflowX: 'auto' }}>
           <table className="tax-table">
             <thead><tr><th>Momento</th><th>Qual imposto paga?</th><th>Quanto custa?</th></tr></thead>

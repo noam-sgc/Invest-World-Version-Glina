@@ -36,6 +36,8 @@ import { GenericShopPanel, OwnShelfPanel } from './StoreParts';
 import { ownerOfPanel, STOREFRONT_MAP, zoneOfLocation } from '../data/storefronts';
 import { ASSET_MAP } from '../data/assets';
 import { priceBRL } from '../store/game';
+import PhonePracticeCard from '../components/PhonePracticeCard';
+import { ExitButton, PhoneButton, SettingsButton } from '../components/HudButtons';
 import { ViewButtons } from '../components/ViewButtons';
 import { StepInternational } from '../screens/JourneyScreen';
 
@@ -118,6 +120,8 @@ export function panelContent(panel: string, close: () => void): ReactNode | null
       return <TradingFloor />;
     case 'game':
       return <GameStation id={arg} />;
+    case 'phone':
+      return <PhonePracticeCard id={arg} onOpen={close} />;
     case 'stocks':
       return <App><BolsaApp /></App>;
     case 'portfolio':
@@ -315,6 +319,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       }
       if (e.key === 'Escape') exit();
       if (e.key === 'v' || e.key === 'V') useUI.getState().toggleFirstPerson();
+      if (e.key === 'c' || e.key === 'C') useUI.getState().openPhone();
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
@@ -331,9 +336,6 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       </Suspense>
 
       <div className="interior-top" role="banner" aria-label="Topo do prédio">
-        <button className="btn yellow" onClick={exit} aria-label="Sair">
-          🚪 Sair
-        </button>
         <div className="interior-title" style={{ borderColor: def.color }}>
           <span style={{ fontSize: 26 }}>{def.icon}</span>
           <div>
@@ -349,13 +351,10 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           <span className="coin">$</span>
           <span>{money(cash, false).replace(/^\S+ /, '')}</span>
         </div>
+        <PhoneButton />
+        <SettingsButton />
         <ViewButtons />
-        <button className="icon-btn" onClick={() => useUI.getState().openPhone()} aria-label="Celular">
-          📱
-        </button>
-        <button className="icon-btn" onClick={() => useUI.getState().setSettings(true)} aria-label="Configurações">
-          ⚙️
-        </button>
+        <ExitButton onExit={exit} title="Sair do prédio" />
       </div>
 
       {LEAN && questActive ? null : questActive ? (

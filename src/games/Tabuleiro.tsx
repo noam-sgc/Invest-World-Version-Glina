@@ -1,3 +1,4 @@
+import { ExitButton } from '../components/HudButtons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import T from '../tabuleiro/textos.json';
 import { earn } from './earn';
@@ -149,7 +150,7 @@ export default function Tabuleiro({ onExit }: { onExit: () => void }) {
 
   const shell = (children: React.ReactNode, showPanel = false) => (
     <div className={`tab-root ${screen === 'jogo' ? 'tab-wide' : ''}`}>
-      <div className="tab-head"><button className="btn sm ghost tab-exit" onClick={onExit}>🚪 Sair do jogo</button><b>{T.titulo}</b><small>{T.aviso}</small></div>
+      <div className="tab-head"><span className="tab-exit"><ExitButton onExit={onExit} title="Sair do jogo" small esc /></span><b>{T.titulo}</b><small>{T.aviso}</small></div>
       {showPanel && <Panel cash={cash} hold={hold} history={history} />}
       {children}
     </div>

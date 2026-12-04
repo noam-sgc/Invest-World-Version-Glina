@@ -1,3 +1,4 @@
+import { ExitButton } from '../components/HudButtons';
 import { useRef, useState } from 'react';
 import Stage3D from './Stage3D';
 import { buildMonster, type MonsterApi } from './scenes';
@@ -81,7 +82,7 @@ export default function ExchangeGame({ onFinish, onExit }: PhaseProps) {
     <div className="escape-phase">
       <Stage3D<MonsterApi> label="Caverna do Monstro do Câmbio" build={buildMonster} onReady={(a) => { api.current = a; }} />
       <div className="escape-panel">
-        <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">Rodada {i + 1} de {ROUNDS.length}</span></div>
+        <div className="escape-top"><ExitButton onExit={onExit} title="Sair do jogo" small esc /><span className="chip yellow">Rodada {i + 1} de {ROUNDS.length}</span></div>
         <LumeSays text={picked ? (chosen?.ok ? r.reveal : `Quase! ${r.reveal}`) : r.lume} />
         <h3 className="escape-ask">{r.ask}</h3>
         <div className="escape-opts">

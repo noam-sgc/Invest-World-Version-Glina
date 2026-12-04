@@ -1,3 +1,4 @@
+import { ExitButton } from '../components/HudButtons';
 import { LESSONS } from '../data/lessons';
 import { usePauseClock } from '../store/ui';
 import { useState } from 'react';
@@ -73,9 +74,7 @@ export function PreTestScreen() {
   return (
     <div className="page">
       <div className="page-head" role="banner">
-        <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Sair">
-          ←
-        </button>
+        <ExitButton onExit={() => useUI.getState().back()} small esc />
         <h1 className="grow">Antes de começar…</h1>
         <button className="btn sm ghost" onClick={() => useUI.getState().home()}>
           🚪 Sair

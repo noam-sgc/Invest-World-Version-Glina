@@ -1702,3 +1702,10 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 /* HQ: Lina em vídeo (recorte do fundo verde), mesma altura da imagem antiga */
 .hq-char .lina-video{height:100%}
 .hq-char .lina-video canvas{height:100%;width:auto;max-width:none}
+/* botões padrão: Sair (Esc) e Celular (C) */
+.icon-btn.phone-btn{width:auto;padding:0 10px;gap:4px}
+.hud-kbd{font:inherit;font-size:10px;font-weight:800;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin:0;opacity:.8;background:transparent;color:inherit}
+.icon-btn.exit-btn.exit-sm{height:34px;font-size:13px}
+@media (max-width: 640px){.hud-kbd{display:none}}
+.phone-practice{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#ecfeff,#e0e7ff);border:2px solid #22d3ee;color:#0f172a}
+.phone-practice ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:2px}

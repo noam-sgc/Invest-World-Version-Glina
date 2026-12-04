@@ -1,3 +1,4 @@
+import { ExitButton } from '../components/HudButtons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Stage3D from './Stage3D';
 import { buildPac, makeGrid, isWall, type PacApi } from './scenes';
@@ -160,7 +161,7 @@ export default function PacGame({ onFinish, onExit }: PhaseProps) {
     <div className="escape-phase">
       <Stage3D<PacApi> key={lvl} label="Labirinto neon do Pac-Man dos Impostos" build={(c) => buildPac(c, GRID, GH.map((x) => x.color), GH.map((x) => x.name))} onReady={(a) => { api.current = a; a.setPlayer(L.start[0], L.start[1], 0); GH.forEach((_, i) => a.setGhost(i, L.home[0], L.home[1], false)); }} />
       <div className="escape-panel">
-        <div className="escape-top"><button className="btn xs ghost" onClick={onExit}>← Sair</button><span className="chip yellow">{L.name}</span>{hud.shield > 0 && <span className="chip blue">💠 Devorador {Math.ceil(hud.shield)}s</span>}{hud.invis > 0 && <span className="chip green">👻 Invisível {Math.ceil(hud.invis)}s</span>}{hud.rage > 0 && <span className="chip red">😡 Impostos ativados {Math.ceil(hud.rage)}s</span>}</div>
+        <div className="escape-top"><ExitButton onExit={onExit} title="Sair do jogo" small esc /><span className="chip yellow">{L.name}</span>{hud.shield > 0 && <span className="chip blue">💠 Devorador {Math.ceil(hud.shield)}s</span>}{hud.invis > 0 && <span className="chip green">👻 Invisível {Math.ceil(hud.invis)}s</span>}{hud.rage > 0 && <span className="chip red">😡 Impostos ativados {Math.ceil(hud.rage)}s</span>}</div>
         <LumeSays text={say} />
         <div className="escape-stats"><span>💎 Investimentos: <b>{hud.gems}/{goal}</b></span><span>Pegaram você: <b>×{hud.hits}</b></span><span>Fantasmas: <b>{GH.length}</b></span></div>
         <div className="escape-legend tiny">{GH.map((x) => <span key={x.name} style={{ color: x.color, marginRight: 8 }}>{x.ico} <b>{x.name}</b> · {x.info}</span>)}</div>

@@ -5,6 +5,8 @@ import { speak, stopSpeaking, whenSpeechDone } from './Common';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
 import { TOPIC_MAP } from '../data/library';
+import { PHONE_PRACTICE } from '../data/phonePractice';
+import PhonePracticeCard from './PhonePracticeCard';
 
 /** Um quadrinho do vídeo em HQ: quem fala, o que diz e a arte do fundo. */
 export interface HqScene {
@@ -28,10 +30,14 @@ const isImg = (a?: string) => !!a && (a.startsWith('data:') || a.startsWith('/')
  * Vídeo em HQ (quadrinhos animados) da Lina e do Lume: os quadrinhos aparecem um a um, cada um com
  * balão de fala, e a voz de quem fala narra o texto. Dá para pausar, voltar, avançar e rever.
  */
-export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary, library = [] }: { title: string; scenes: HqScene[]; onFirstPlay?: () => void; textSummary?: React.ReactNode; /** assuntos da Biblioteca indicados no fim da HQ */ library?: string[] }) {
+export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary, library = [], phone }: { title: string; scenes: HqScene[]; onFirstPlay?: () => void; textSummary?: React.ReactNode; /** assuntos da Biblioteca indicados no fim da HQ */ library?: string[]; /** atividade prática no celular indicada antes da Biblioteca */ phone?: string }) {
   const lib = library.filter((t) => TOPIC_MAP[t]);
   // no fim de toda HQ, o Lume indica a Biblioteca para aprender mais
-  const scenes: HqScene[] = lib.length ? [...base, { who: 'lume', art: '📚', caption: 'Quer saber mais?', text: 'Quer saber mais? Vá até a Biblioteca: toque nos botões aqui embaixo e leia tudo com calma, com exemplos e quiz!' }] : base;
+  const pp = phone ? PHONE_PRACTICE[phone] : undefined;
+  // antes da Biblioteca: a Lina leva para a prática no celular, com o passo a passo
+  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Agora é na prática!', sfx: 'BIP!', text: `Agora pratique no celular! Abra ${pp.appName.replace(/^\S+\s/, 'o app ')}. ${pp.steps.slice(0, 2).join(' ')} O passo a passo está aqui embaixo.` }] : base;
+  const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Quer saber mais?', text: 'Quer saber mais? Vá até a Biblioteca: toque nos botões aqui embaixo e leia tudo com calma, com exemplos e quiz!' }] : withPhone;
+  const phoneAt = pp ? base.length : -1;
   const voice = useGame((g) => g.settings.lumeSpeaks !== false);
   const [k, setK] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -98,6 +104,7 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
         <div className="hq-bar" aria-hidden="true"><i style={{ width: `${((k + (done ? 1 : 0.5)) / scenes.length) * 100}%` }} /></div>
         <span className="tiny muted">{k + 1}/{scenes.length}</span>
       </div>
+      {pp && phoneAt >= 0 && (done || k >= phoneAt) && <PhonePracticeCard id={phone!} compact />}
       {lib.length > 0 && (done || k === scenes.length - 1) && (
         <div className="hq-library hq-library-on">
           <b>📚 Quer saber mais? Continue na Biblioteca:</b>
