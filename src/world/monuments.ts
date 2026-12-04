@@ -122,7 +122,7 @@ export function makeLiberty(anim: Anim): THREE.Group {
 
 // ---------------------------------------------------------------- Torre Eiffel
 /** textura de treliça (vigas de ferro em X), com transparência entre as barras */
-function latticeTexture(color: string) {
+export function latticeTexture(color: string) {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const x = c.getContext('2d')!;

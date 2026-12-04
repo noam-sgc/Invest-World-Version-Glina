@@ -2,6 +2,13 @@ import * as THREE from 'three';
 import type { LandmarkKind } from '../data/landmarks';
 import { cylM, facade, glass, mat, metal, neon, rbox, sph } from './builders';
 import { makeEiffel, makeLiberty } from './monuments';
+import * as M2 from './monuments2';
+
+const FAMOUS: Partial<Record<LandmarkKind, (a: ((t: number, dt: number) => void)[]) => M2.Monument>> = {
+  cntower: M2.cnTower, masp: M2.masp, giza: M2.giza, costanera: M2.costanera, obeliscoba: M2.obelisco, bigben: M2.bigBen,
+  romer: M2.romer, pearl: M2.pearlTower, tokyotower: M2.tokyoTower, apartheid: M2.apartheidMuseum, lekki: M2.lekki,
+  opera: M2.operaHouse, fijimuseum: M2.fijiMuseum, gateway: M2.gatewayOfIndia, beehive: M2.beehive,
+};
 
 /** Pontos turísticos estilizados (lúdicos). Origem na frente do prédio; o corpo fica atrás (z negativo); a porta fica na frente. */
 type G = THREE.Group;
@@ -11,6 +18,8 @@ const door = (g: G, z = -0.2, w = 2.2, h = 3) => { put(g, rbox(w, h, 0.5, mat('#
 
 export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: number, dt: number) => void)[]): G {
   const g = new THREE.Group();
+  const famous = FAMOUS[kind];
+  if (famous) { const m = famous(animators); g.add(m.g); door(g, m.doorZ, 1.6, 2.2); return g; }
   const C = facade(color);
   const Cm = mat(color);
   const dark = mat('#334155');
