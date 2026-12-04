@@ -35,8 +35,8 @@ export default function HqVideo({ title, scenes: base, onFirstPlay, textSummary,
   // no fim de toda HQ, o Lume indica a Biblioteca para aprender mais
   const pp = phone ? PHONE_PRACTICE[phone] : undefined;
   // antes da Biblioteca: a Lina leva para a prática no celular, com o passo a passo
-  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Opcional: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular, mas é opcional! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }] : base;
-  const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Opcional: Biblioteca', text: 'E se quiser saber mais, também é opcional: na Biblioteca dá para ler tudo com calma, com exemplos e quiz. Os botões estão aqui embaixo.' }] : withPhone;
+  const withPhone: HqScene[] = pp ? [...base, { who: 'lina', art: '📱', caption: 'Opcional: prática no celular', sfx: 'BIP!', text: `Se você quiser, dá para praticar no celular! É só abrir ${pp.appName.replace(/^\S+\s/, 'o app ')}. O passo a passo está aqui embaixo.` }] : base;
+  const scenes: HqScene[] = lib.length ? [...withPhone, { who: 'lume', art: '📚', caption: 'Opcional: Biblioteca', text: 'E se quiser saber mais, na Biblioteca dá para ler tudo com calma, com exemplos e quiz. Os botões estão aqui embaixo.' }] : withPhone;
   const phoneAt = pp ? base.length : -1;
   const voice = useGame((g) => g.settings.lumeSpeaks !== false);
   const [k, setK] = useState(0);
