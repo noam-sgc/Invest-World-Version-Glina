@@ -221,6 +221,54 @@ async function fetchVoice(chunk: string, lang: string, gender: string, npc?: num
   return url;
 }
 
+// ---------------------------------------------------------------- vozes naturais da Microsoft (Edge)
+/** As duas vozes mais naturais da Microsoft para cada idioma e gênero (vozes "Online (Natural)" do Microsoft Edge). */
+export type MsVoice = { id: string; label: string; lang: string };
+export const MS_VOICES: Record<'pt' | 'en' | 'es', Record<'F' | 'M', MsVoice[]>> = {
+  pt: {
+    F: [{ id: 'Francisca', label: 'Francisca', lang: 'pt-BR' }, { id: 'Thalita', label: 'Thalita', lang: 'pt-BR' }],
+    M: [{ id: 'Antonio', label: 'Antonio', lang: 'pt-BR' }, { id: 'Duarte', label: 'Duarte (sotaque de Portugal)', lang: 'pt-PT' }],
+  },
+  en: {
+    F: [{ id: 'Ava', label: 'Ava', lang: 'en-US' }, { id: 'Emma', label: 'Emma', lang: 'en-US' }],
+    M: [{ id: 'Andrew', label: 'Andrew', lang: 'en-US' }, { id: 'Brian', label: 'Brian', lang: 'en-US' }],
+  },
+  es: {
+    F: [{ id: 'Elvira', label: 'Elvira (Espanha)', lang: 'es-ES' }, { id: 'Dalia', label: 'Dalia (México)', lang: 'es-MX' }],
+    M: [{ id: 'Alvaro', label: 'Álvaro (Espanha)', lang: 'es-ES' }, { id: 'Jorge', label: 'Jorge (México)', lang: 'es-MX' }],
+  },
+};
+/** procura a voz da Microsoft no navegador (prefere a "Online (Natural)") */
+export function findMsVoice(id: string, lang: string): SpeechSynthesisVoice | undefined {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
+  const all = window.speechSynthesis.getVoices().filter((v) => /microsoft/i.test(v.name) && new RegExp(`\\b${id}\\b`, 'i').test(v.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+  const sameLang = all.filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
+  const pool = sameLang.length ? sameLang : all;
+  return pool.find((v) => /natural|online/i.test(v.name)) ?? pool[0];
+}
+/** avisa a tela quando a lista de vozes do navegador fica pronta (as vozes online do Edge chegam depois) */
+export const useMsVoices = create<{ n: number }>(() => ({ n: 0 }));
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  const upd = () => useMsVoices.setState({ n: window.speechSynthesis.getVoices().length });
+  window.speechSynthesis.addEventListener?.('voiceschanged', upd);
+  setTimeout(upd, 500);
+}
+/** fala com uma voz natural da Microsoft, frase por frase */
+function msSpeak(text: string, voice: SpeechSynthesisVoice, rate: number, vol: number, token: number) {
+  const parts = chunkText(text, 300);
+  useSpeech.setState({ speaking: true, paused: false });
+  const next = (i: number) => {
+    if (token !== speakToken) return;
+    if (i >= parts.length) { useSpeech.setState({ speaking: false, paused: false }); return; }
+    const u = new SpeechSynthesisUtterance(parts[i]);
+    u.voice = voice; u.lang = voice.lang; u.rate = rate; u.volume = vol; u.pitch = 1;
+    u.onend = () => next(i + 1);
+    u.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
+    window.speechSynthesis.speak(u);
+  };
+  next(0);
+}
+
 /** Reserva: voz do aparelho (Web Speech) quando a ElevenLabs não responde. */
 function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean, rate: number, vol: number, token: number) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) { useSpeech.setState({ speaking: false, paused: false }); return; }
@@ -259,6 +307,8 @@ function flushQueue() {
   }, 150);
 }
 
+/** voz de um personagem nas configurações; engine 'microsoft' usa as vozes naturais da Microsoft (ms: voz escolhida por idioma+gênero, ex.: ptF) */
+export type CharVoiceSettings = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft'; ms?: Record<string, string> };
 export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
   speakNow(text, enabled, kind, who, false);
@@ -287,7 +337,7 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const clean = cleanText(text);
   if (!clean) return;
   const ch = who?.character ?? 'lume';
-  const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+  const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as CharVoiceSettings;
   if (cv.on === false) return;
   const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : (st.voiceGender as string) === 'M' ? 'M' : 'F');
   const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
@@ -295,6 +345,14 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   useSpeech.setState({ who: who?.npc !== undefined ? 'npc' : ch });
+  // voz natural da Microsoft escolhida nas configurações (se o navegador não tiver essa voz, segue com a ElevenLabs)
+  if (who?.npc === undefined && cv.engine === 'microsoft') {
+    const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
+    const opts = MS_VOICES[l3][gender];
+    const pick = opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
+    const v = findMsVoice(pick.id, pick.lang);
+    if (v) { msSpeak(clean, v, rate, vol, token); return; }
+  }
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
 
   const chunks = chunkText(clean);

@@ -133,6 +133,10 @@ Compare taxa, prazo e risco; juros altos pedem atenção.|Compare rate, term and
 você empresta|you lend|tú prestas
 CURSO INTERNACIONAL · AULA|INTERNATIONAL COURSE · LESSON|CURSO INTERNACIONAL · CLASE
 CURSO INTERNACIONAL · MÓDULO|INTERNATIONAL COURSE · MODULE|CURSO INTERNACIONAL · MÓDULO
+Quem faz a voz|Who does the voice|Quién hace la voz
+🪟 Microsoft (natural)|🪟 Microsoft (natural)|🪟 Microsoft (natural)
+As vozes naturais da Microsoft funcionam no navegador Microsoft Edge. Neste navegador elas não aparecem, então|Microsoft's natural voices work in the Microsoft Edge browser. They don't show up in this browser, so|Las voces naturales de Microsoft funcionan en el navegador Microsoft Edge. En este navegador no aparecen, así que
+continua com a voz da ElevenLabs.|keeps the ElevenLabs voice.|sigue con la voz de ElevenLabs.
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial

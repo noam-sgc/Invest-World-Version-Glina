@@ -174,8 +174,8 @@ export interface GameState {
     voiceGender?: 'F' | 'M';
     lumeSpeaks?: boolean;
     /** configurações de voz por personagem (Lina e Lume) */
-    linaVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
-    lumeVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+    linaVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft'; ms?: Record<string, string> };
+    lumeVoice?: { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft'; ms?: Record<string, string> };
     /** o Lume lê as leituras da Biblioteca em voz alta (ligado por padrão) */
     lumeReads?: boolean;
     /** Radar de Bolsa do Lume (ligado por padrão) */

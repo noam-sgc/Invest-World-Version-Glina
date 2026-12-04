@@ -1,6 +1,6 @@
 import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
-import { Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, speak, useEleven, useSpeech } from './Common';
+import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, findMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
 import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -47,7 +47,7 @@ function LanguageTab() {
 }
 
 
-type CharVoice = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number };
+type CharVoice = CharVoiceSettings;
 /** Voz de um personagem (Lina ou Lume): liga/desliga, voz feminina ou masculina, velocidade e volume. */
 function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' | 'lume'; name: string; emoji: string; defGender: 'F' | 'M'; sample: string }) {
   const raw = useGame((s) => s.settings);
@@ -56,6 +56,12 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
   const cv = ((raw as Record<string, unknown>)[key] ?? {}) as CharVoice;
   const upd = (patch: CharVoice) => setSettings({ [key]: { ...cv, ...patch } } as never);
   const gender = cv.gender ?? defGender;
+  const engine = cv.engine ?? 'eleven';
+  useMsVoices((s) => s.n); // atualiza quando as vozes do navegador ficam prontas
+  const l3 = (['pt', 'en', 'es'].includes(raw.lang ?? 'pt') ? raw.lang ?? 'pt' : 'pt') as 'pt' | 'en' | 'es';
+  const msKey = `${l3}${gender}`;
+  const msOpts = MS_VOICES[l3][gender];
+  const msPick = msOpts.find((o) => o.id === cv.ms?.[msKey]) ?? msOpts[0];
   const rate = cv.rate ?? raw.voiceRate ?? 1;
   const vol = cv.volume ?? raw.voiceVolume ?? 0.9;
   return (
@@ -68,6 +74,28 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
         <button role="radio" aria-checked={gender === 'F'} className={`btn xs grow ${gender === 'F' ? 'yellow' : 'light'}`} onClick={() => upd({ gender: 'F' })}>👩 Feminina</button>
         <button role="radio" aria-checked={gender === 'M'} className={`btn xs grow ${gender === 'M' ? 'yellow' : 'light'}`} onClick={() => upd({ gender: 'M' })}>👨 Masculina</button>
       </div>
+      <div className="small bold">Quem faz a voz</div>
+      <div className="row" role="radiogroup" aria-label={`Serviço de voz de ${name}`} style={{ gap: 8 }}>
+        <button role="radio" aria-checked={engine === 'eleven'} className={`btn xs grow ${engine === 'eleven' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'eleven' })}>🎙️ ElevenLabs</button>
+        <button role="radio" aria-checked={engine === 'microsoft'} className={`btn xs grow ${engine === 'microsoft' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'microsoft' })}>🪟 Microsoft (natural)</button>
+      </div>
+      {engine === 'microsoft' && (
+        <div className="col" style={{ gap: 6 }}>
+          <div className="row" role="radiogroup" aria-label={`Voz da Microsoft para ${name}`} style={{ gap: 8 }}>
+            {msOpts.map((o) => {
+              const has = !!findMsVoice(o.id, o.lang);
+              return (
+                <button key={o.id} role="radio" aria-checked={msPick.id === o.id} className={`btn xs grow ${msPick.id === o.id ? 'yellow' : 'light'}`} onClick={() => { upd({ engine: 'microsoft', ms: { ...(cv.ms ?? {}), [msKey]: o.id } }); }}>
+                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {has ? '✅' : '⚠️'}
+                </button>
+              );
+            })}
+          </div>
+          {!msOpts.some((o) => findMsVoice(o.id, o.lang)) && (
+            <div className="notice warn tiny">As vozes naturais da Microsoft funcionam no navegador Microsoft Edge. Neste navegador elas não aparecem, então {name} continua com a voz da ElevenLabs.</div>
+          )}
+        </div>
+      )}
       <label className="field">Velocidade: {rate.toFixed(2)}×
         <input type="range" min={0.6} max={1.5} step={0.05} value={rate} onChange={(e) => upd({ rate: +e.target.value })} />
       </label>
