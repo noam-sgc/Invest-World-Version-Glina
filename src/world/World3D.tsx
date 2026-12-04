@@ -21,7 +21,7 @@ import { buildColonial, cobbleTexture, yellowArch } from './colonial';
 import { buildManhattan } from './manhattan';
 import { buildCentralPark } from './centralpark';
 import { buildCitySquare } from './plazas';
-import { eastAsianLook, mexicanLook } from '../art/look';
+import { eastAsianLook, germanLook, mexicanLook } from '../art/look';
 
 const COUNTRY_SEED: Record<string, number> = { tropical: 1, neon: 2, classico: 3, industrial: 4, praia: 5, zen: 6, colonial: 7, manhattan: 2 };
 
@@ -598,7 +598,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         });
       }
     }
-    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, colonial ? (i) => mexicanLook(i * 13 + 5) : theme.people === 'eastasian' ? (i) => eastAsianLook(i * 17 + 3) : undefined);
+    const citizens = createCitizens(scene, graph, COUNTRY_SEED[theme.style] ?? 1, colonial ? (i) => mexicanLook(i * 13 + 5) : theme.people === 'eastasian' ? (i) => eastAsianLook(i * 17 + 3) : theme.people === 'german' ? (i) => germanLook(i * 19 + 7) : undefined);
     clickables.push(...citizens.objects);
 
     // jogador
