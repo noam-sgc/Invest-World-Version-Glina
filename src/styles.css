@@ -227,7 +227,7 @@ table.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03e
   padding: 10px; position: relative; min-height: 300px;
 }
 .avatar-stage::after { content: ''; position: absolute; bottom: 16px; width: 60%; height: 22px; border-radius: 50%; background: radial-gradient(#93c5fd, #2563eb); box-shadow: 0 0 30px #60a5fa; z-index: 0; }
-.avatar-stage svg { position: relative; z-index: 1; }
+.avatar-stage svg, .avatar-stage img { position: relative; z-index: 1; }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
 .swatch.sel { outline: 3px solid var(--yellow); outline-offset: 2px; }
@@ -1691,3 +1691,8 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
   .hq-balloon{max-width:70%;font-size:13px}
   .hq-art{font-size:64px}
 }
+/* avatar com foto: palco arrastável */
+.avatar-stage.photo-stage { cursor: grab; touch-action: none; user-select: none; }
+.avatar-stage.photo-stage:active { cursor: grabbing; }
+.avatar-stage.photo-stage img { pointer-events: none; -webkit-user-drag: none; }
+.photo-stage-tip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; background: rgba(15,23,42,0.72); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
