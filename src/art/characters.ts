@@ -28,6 +28,8 @@ export const BASES: Record<CharacterPreset, BaseDef> = {
   cruzado: { url: '/art/char-cruzado.webp', label: 'Braços cruzados', face: [0.22, 0.63, 0.1, 0.27] },
   /** recortado do vídeo de fundo verde da pessoa caminhando (anda de verdade no mundo 3D) */
   andando: { url: '/art/char-andando.webp', label: 'Caminhando', face: [0.3, 0.68, 0.07, 0.2], walk: { url: '/art/char-andando-walk.webp', cols: 4, rows: 4, fps: 8, aspect: 0.533 } },
+  /** menino 3D caminhando (recorte do vídeo de fundo verde) */
+  menino: { url: '/art/char-menino.webp', label: 'Menino', face: [0.25, 0.75, 0.03, 0.2], walk: { url: '/art/char-menino-walk.webp', cols: 4, rows: 4, fps: 8, aspect: 0.421 } },
   /** a Lina caminhando (recorte do vídeo de fundo branco) */
   lina: { url: '/art/char-lina.webp', label: 'Lina', face: [0.3, 0.8, 0.05, 0.25], walk: { url: '/art/char-lina-walk.webp', cols: 4, rows: 4, fps: 8, aspect: 0.588 } },
 };
@@ -64,23 +66,20 @@ const mk = (id: string, label: string, base: CharacterPreset, c: Partial<Record<
   },
 });
 
-/** Personagens prontos: as ilustrações originais e variações no mesmo estilo (as de tranças e de braços cruzados foram retiradas). */
+/** Personagens prontos: as ilustrações originais e variações no mesmo estilo (tranças, braços cruzados e cacheado grande foram retirados). */
 export const CHARACTERS: CharacterDef[] = [
-  mk('cg', 'Cacheado Grande', 'cacheada'),
   mk('cc', 'Cacheado', 'cacheado'),
+  mk('menino', 'Menino (caminhando)', 'menino'),
   mk('andando', 'Caminhando (animado)', 'andando'),
   mk('lina', 'Lina (caminhando)', 'lina'),
-  mk('cg-ruivo', 'Cacheado Grande Ruivo', 'cacheada', { skin: '#f6d2b8', hair: '#b5651d', shirt: '#93c5fd', glasses: '#111827' }),
   mk('cc-esporte', 'Cacheado Esporte', 'cacheado', { skin: '#8d5a36', hair: '#1a120d', shirt: '#ef4444', pants: '#334155', shoes: '#0f172a' }),
-  mk('cg-noite', 'Cacheado Grande Noite', 'cacheada', { skin: '#5f3a22', hair: '#1a120d', shirt: '#7c3aed', pants: '#0f172a', glasses: '#facc15' }),
   mk('cc-claro', 'Cacheado Castanho-claro', 'cacheado', { skin: '#f6d2b8', hair: '#7a4a24', shirt: '#14b8a6', pants: '#c2a878', shoes: '#a16207' }),
-  mk('cg-rosa', 'Cacheado Grande Rosa', 'cacheada', { hair: '#db2777', shirt: '#1f2937', pants: '#9ca3af', shoes: '#ec4899', glasses: '#ec4899' }),
   mk('cc-grafite', 'Cacheado Grafite', 'cacheado', { skin: '#b97a4c', hair: '#3b2314', shirt: '#1f2937', pants: '#9ca3af', shoes: '#facc15' }),
 ];
 
 export const DEFAULT_CHARACTER = CHARACTERS[0].avatar;
 /** estilos de cabelo que aparecem para escolher (as ilustrações de tranças e de braços cruzados foram retiradas) */
-export const PICKABLE_BASES = (Object.keys(BASES) as CharacterPreset[]).filter((p) => p !== 'trancas' && p !== 'cruzado');
+export const PICKABLE_BASES = (Object.keys(BASES) as CharacterPreset[]).filter((p) => p !== 'trancas' && p !== 'cruzado' && p !== 'cacheada');
 
 export const regionColor = (a: AvatarConfig, r: Region): string =>
   ({ skin: a.skin, hair: a.hairColor, shirt: a.shirt, pants: a.pants, shoes: a.shoes, glasses: a.glassesColor ?? '' })[r] ?? '';
@@ -263,7 +262,7 @@ const renderCache = new Map<string, Promise<HTMLCanvasElement>>();
 export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
   if (a.photo) return renderPhoto(a.photo);
   if (a.look) return renderLook(a.look);
-  const p = a.preset ?? 'cacheada';
+  const p = a.preset ?? 'cacheado';
   const key = avatarKey({ ...a, preset: p });
   if (!renderCache.has(key)) {
     renderCache.set(
