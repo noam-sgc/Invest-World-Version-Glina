@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
-import { SpeechControls, speak, stopSpeaking } from './Common';
+import { speak } from './Common';
 import { type Question, type Topic } from '../data/library';
 import { useGame } from '../store/game';
 import InteractiveLesson from './InteractiveLesson';
-import LessonArt, { artFor } from './LessonArt';
-import HqVideo, { type HqScene } from './HqVideo';
-import { COURSE_MAP } from '../data/course';
+import type { HqScene } from './HqVideo';
+import HqComic from './HqComic';
 import { useLearn } from '../store/learn';
 import { altFor, conceptOf } from '../data/adapt';
 
-/** Primeiro módulo do Curso Internacional: a leitura vira uma HQ da Lina e do Lume (com o MESMO texto, sem mudar o conteúdo). */
-const HQ_TOPICS = new Set(COURSE_MAP['m10d']?.topics ?? []);
+/** A leitura vira uma HQ da Lina e do Lume (com o MESMO texto, sem mudar o conteúdo). */
 const firstEmoji = (x: string) => x.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/u)?.[0];
 function topicScenes(t: Topic): HqScene[] {
   // a explicação original, dividida em falas curtas (as frases não mudam)
@@ -47,66 +45,16 @@ export function EscolaExample({ topic, card }: { topic: Topic; card?: boolean })
 export function TopicCard({ topic, onAnswered, quiet }: { topic: Topic; onAnswered?: (correct: boolean) => void; quiet?: boolean }) {
   // quiet: ambiente só de leitura (Biblioteca) — Lina e Lume não falam sozinhos
   const narration = useGame((s) => s.settings.narration) && !quiet;
-  const lumeReads = useGame((s) => s.settings.lumeReads !== false) && !quiet;
-  const [live, setLive] = useState(false);
   useEffect(() => {
     useGame.getState().markTopic(topic.id);
-    setLive(false);
   }, [topic.id]);
-  // a Lina lê a leitura em voz alta (ligado por padrão; dá para desligar nas configurações)
-  useEffect(() => {
-    if (lumeReads && !live && !HQ_TOPICS.has(topic.id)) speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}. ${topic.situation}`, true, 'main', { character: 'lina' });
-    return () => stopSpeaking();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topic.id, lumeReads, live]);
-  if (live) return <div className="panel"><InteractiveLesson topicIds={[topic.id]} onClose={() => setLive(false)} /></div>;
-  if (HQ_TOPICS.has(topic.id)) {
-    return (
+  // toda leitura da Biblioteca é uma história em quadrinhos estática da Lina e do Lume (sem vídeo e sem áudio; o texto é o mesmo)
+  return (
       <div className="col" style={{ gap: 10 }}>
-        <HqVideo key={topic.id} title={topic.title} scenes={topicScenes(topic)} textSummary={
-          <div className="col small" style={{ gap: 6 }}>
-            <p><b>📘 Explicação simples:</b> {topic.explanation}</p>
-            <p><b>💡 Analogia:</b> {topic.analogy}</p>
-            <p><b>🎨 Ilustração:</b> {topic.illustration.join(' · ')}</p>
-            <p><b>🧩 Situação prática:</b> {topic.situation}</p>
-          </div>
-        } />
+        <HqComic key={topic.id} title={topic.title} scenes={topicScenes(topic)} />
         <EscolaExample topic={topic} card />
         <QuestionCard q={topic.question} onAnswered={onAnswered} narration={narration} hint={`${topic.id} ${topic.title}`} />
       </div>
-    );
-  }
-  return (
-    <div className="col" style={{ gap: 10 }}>
-      <button className="il-start" onClick={() => { stopSpeaking(); setLive(true); }}>
-        <span className="grow"><b>▶ Assistir à aula interativa</b><small>A Lina e o Lume explicam este assunto, com cartões para tocar e uma pergunta no meio.</small></span>
-      </button>
-      <div className="card-light col">
-        <div className="row">
-          <span style={{ fontSize: 30 }}>{topic.icon}</span>
-          <h3 className="grow">{topic.title}</h3>
-          <SpeechControls />
-          <button className="btn xs light" onClick={() => speak(`${topic.title}. ${topic.explanation}. ${topic.analogy}. ${topic.situation}`, true, 'main', { character: 'lina' })} aria-label="Ouvir de novo">
-            🔊
-          </button>
-        </div>
-        <LessonArt k={artFor(topic.id)} />
-        <div className="chip blue" style={{ alignSelf: 'flex-start' }}>📘 Explicação simples</div>
-        <p>{topic.explanation}</p>
-        <div className="chip yellow" style={{ alignSelf: 'flex-start' }}>💡 Analogia</div>
-        <p>{topic.analogy}</p>
-        <div className="chip purple" style={{ alignSelf: 'flex-start' }}>🎨 Ilustração</div>
-        <div className="comic">
-          {topic.illustration.map((x, i) => (
-            <div key={i}>{x}</div>
-          ))}
-        </div>
-        <div className="chip green" style={{ alignSelf: 'flex-start' }}>🧩 Situação prática</div>
-        <p>{topic.situation}</p>
-        <EscolaExample topic={topic} />
-      </div>
-      <QuestionCard q={topic.question} onAnswered={onAnswered} narration={narration} hint={`${topic.id} ${topic.title}`} />
-    </div>
   );
 }
 

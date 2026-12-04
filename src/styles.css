@@ -1727,3 +1727,56 @@ html[data-device="phone"] .arrival-talk .cg-say{max-width:170px;font-size:12px}
 .div-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
 .div-legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
 .hero-lina { position: relative; }
+
+/* HQ estática da Biblioteca (sem vídeo e sem áudio): o quadrinho cresce com o texto */
+.hq-static .hq-panel{cursor:default;animation:none;min-height:190px;display:flex;align-items:flex-start;padding:34px 10px 12px}
+.hq-static .hq-balloon{position:relative;top:auto;left:auto;right:auto;max-width:none;flex:1}
+.hq-static .hq-lina .hq-balloon{margin-left:34%}
+.hq-static .hq-lume .hq-balloon{margin-right:96px}
+.hq-static .hq-char{height:150px}
+.hq-static .hq-char img{height:100%;width:auto;display:block}
+.hq-static .hq-art{font-size:46px;bottom:auto;top:6px;right:10px;opacity:.85}
+.hq-static .hq-lume .hq-art{left:auto;right:10px;top:auto;bottom:100px}
+.hq-static .hq-lina .hq-art{right:10px}
+.hq-static .hq-panel:has(.hq-sfx) .hq-art{display:none}
+@media (max-width:560px){ .hq-static .hq-lina .hq-balloon{margin-left:40%} .hq-static .hq-char{height:130px} }
+
+/* ======== Tela inicial no celular: tudo numa tela, menu em grade de ícones ======== */
+html[data-device="phone"] .title-grid { padding-top: calc(66px + var(--safe-t)); gap: 8px; }
+html[data-device="phone"] .title-logo-area { padding-top: 0; }
+html[data-device="phone"] .title-logo-area .logo .l1 { font-size: 42px; }
+html[data-device="phone"] .title-logo-area .logo .l2 { font-size: 48px; }
+html[data-device="phone"] .title-ribbon { font-size: 14px; padding: 5px 14px; }
+html[data-device="phone"] .glina-ribbon { font-size: 10px; padding: 3px 12px; }
+html[data-device="phone"] .hero-lina .lina-video, html[data-device="phone"] .hero-lina img { height: 150px; }
+html[data-device="phone"] .hero-lume-m svg { width: 64px; height: 64px; }
+html[data-device="phone"] .title-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html[data-device="phone"] .tm-btn { flex-direction: column; justify-content: center; text-align: center; gap: 3px; min-height: 86px; padding: 8px 6px; font-size: 15px; line-height: 1.1; border-radius: 16px; }
+html[data-device="phone"] .tm-btn .tm-ico { width: auto; font-size: 28px; line-height: 1; }
+html[data-device="phone"] .tm-btn .tm-sub { margin: 0; font-size: 10px; padding: 1px 7px; }
+html[data-device="phone"] .tm-btn.tm-green { grid-column: 1 / -1; flex-direction: row; min-height: 58px; font-size: 19px; gap: 10px; }
+html[data-device="phone"] .tm-btn.tm-green .tm-sub { margin-left: auto; }
+html[data-device="phone"] .school-bubble { left: 50%; bottom: 60%; width: 220px; font-size: 12px; transform: translateX(-30%); }
+/* celular deitado: logo e Lina à esquerda, menu à direita */
+html[data-device="phone"][data-orientation="landscape"] .title-grid { grid-template-columns: 1fr 1.2fr; grid-template-rows: auto 1fr; grid-template-areas: 'logo menu' 'hero menu'; padding-top: calc(10px + var(--safe-t)); align-items: center; }
+html[data-device="phone"][data-orientation="landscape"] .title-menu { grid-template-columns: 1fr 1fr 1fr; padding-top: 56px; }
+html[data-device="phone"][data-orientation="landscape"] .tm-btn { min-height: 70px; font-size: 13px; }
+html[data-device="phone"][data-orientation="landscape"] .tm-btn.tm-green { min-height: 48px; }
+html[data-device="phone"][data-orientation="landscape"] .hero-lina .lina-video, html[data-device="phone"][data-orientation="landscape"] .hero-lina img { height: 110px; }
+html[data-device="phone"][data-orientation="landscape"] .title-logo-area .logo .l1 { font-size: 30px; }
+html[data-device="phone"][data-orientation="landscape"] .title-logo-area .logo .l2 { font-size: 34px; }
+html[data-device="phone"] .tm-btn.tm-teal { grid-column: 1 / -1; flex-direction: row; min-height: 58px; gap: 10px; }
+html[data-device="phone"][data-orientation="landscape"] .tm-btn.tm-teal { grid-column: span 2; min-height: 70px; }
+html[data-device="phone"][data-orientation="landscape"] .title-logo-area { padding-top: 54px; }
+html[data-device="phone"][data-orientation="landscape"] .logo-wrap { transform: scale(.5); margin-bottom: -48px; margin-top: -30px; }
+html[data-device="phone"][data-orientation="landscape"] .title-ribbon { display: none; }
+
+/* tablet em pé: Lina menor e menu em grade de ícones, tudo acima do aviso */
+html[data-device="tablet"][data-orientation="portrait"] .hero-lina .lina-video, html[data-device="tablet"][data-orientation="portrait"] .hero-lina img { height: 30vh; }
+html[data-device="tablet"][data-orientation="portrait"] .title-menu { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; max-width: 640px; }
+html[data-device="tablet"][data-orientation="portrait"] .tm-btn { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: 104px; padding: 10px 8px; font-size: 17px; line-height: 1.1; }
+html[data-device="tablet"][data-orientation="portrait"] .tm-btn .tm-ico { width: auto; font-size: 32px; }
+html[data-device="tablet"][data-orientation="portrait"] .tm-btn .tm-sub { margin: 0; font-size: 11px; }
+html[data-device="tablet"][data-orientation="portrait"] .tm-btn.tm-green { grid-column: 1 / -1; flex-direction: row; min-height: 64px; }
+html[data-device="tablet"][data-orientation="portrait"] .tm-btn.tm-teal { grid-column: span 2; flex-direction: row; }
+html[data-device="tablet"][data-orientation="portrait"] .title-grid { padding-bottom: 90px; }

@@ -32,7 +32,7 @@ const TILES: { key: Key; icon: string; title: string; sub: string; color: string
  * Falas do game center. Na 1ª visita, Lina e Lume dão as boas-vindas juntos;
  * depois, a cada volta de um jogo, só um deles fala, revezando: Lina, Lume, Lina…
  */
-const HUB_WELCOME: [string, string] = ['Aqui no Invest World Games você escolhe como quer aprender.', 'E é divertido!'];
+const HUB_WELCOME: [string, string] = ['Aqui no Invest World Games você escolhe como quer aprender.', 'E vamos aprender sobre investimento nos divertindo!'];
 const HUB_LINES: { who: 'lina' | 'lume'; text: string }[] = [
   { who: 'lina', text: 'Que bom ter você de volta! Que tal viver uma nova experiência?' },
   { who: 'lume', text: 'Tem muito mais para explorar no nosso game center.' },
