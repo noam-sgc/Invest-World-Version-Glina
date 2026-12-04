@@ -1,6 +1,6 @@
 import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
-import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, findMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
+import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, resolveMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
 import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -83,16 +83,20 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
         <div className="col" style={{ gap: 6 }}>
           <div className="row" role="radiogroup" aria-label={`Voz da Microsoft para ${name}`} style={{ gap: 8 }}>
             {msOpts.map((o) => {
-              const has = !!findMsVoice(o.id, o.lang);
+              const r = resolveMsVoice(o);
+              const backupName = r?.backup ? r.voice.name.replace(/^Microsoft\s+/i, '').split(/\s+-\s+|\s/)[0] : '';
               return (
                 <button key={o.id} role="radio" aria-checked={msPick.id === o.id} className={`btn xs grow ${msPick.id === o.id ? 'yellow' : 'light'}`} onClick={() => { upd({ engine: 'microsoft', ms: { ...(cv.ms ?? {}), [msKey]: o.id } }); }}>
-                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {has ? '✅' : '⚠️'}
+                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {r ? (r.backup ? <small className="ms-backup">→ reserva: <span data-notranslate>{backupName}</span></small> : '✅') : '⚠️'}
                 </button>
               );
             })}
           </div>
-          {!msOpts.some((o) => findMsVoice(o.id, o.lang)) && (
-            <div className="notice warn tiny">As vozes naturais da Microsoft funcionam no navegador Microsoft Edge. Neste navegador elas não aparecem, então {name} continua com a voz da ElevenLabs.</div>
+          {msOpts.some((o) => resolveMsVoice(o)?.backup) && (
+            <div className="notice info tiny">As vozes naturais aparecem só no Microsoft Edge. Neste navegador, {name} usa a voz reserva da Microsoft (do Windows), como a Maria ou o Daniel.</div>
+          )}
+          {!msOpts.some((o) => resolveMsVoice(o)) && (
+            <div className="notice warn tiny">Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então {name} continua com a voz da ElevenLabs.</div>
           )}
         </div>
       )}

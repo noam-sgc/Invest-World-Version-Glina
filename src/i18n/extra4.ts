@@ -135,8 +135,11 @@ CURSO INTERNACIONAL · AULA|INTERNATIONAL COURSE · LESSON|CURSO INTERNACIONAL �
 CURSO INTERNACIONAL · MÓDULO|INTERNATIONAL COURSE · MODULE|CURSO INTERNACIONAL · MÓDULO
 Quem faz a voz|Who does the voice|Quién hace la voz
 🪟 Microsoft (natural)|🪟 Microsoft (natural)|🪟 Microsoft (natural)
-As vozes naturais da Microsoft funcionam no navegador Microsoft Edge. Neste navegador elas não aparecem, então|Microsoft's natural voices work in the Microsoft Edge browser. They don't show up in this browser, so|Las voces naturales de Microsoft funcionan en el navegador Microsoft Edge. En este navegador no aparecen, así que
+As vozes naturais aparecem só no Microsoft Edge. Neste navegador,|The natural voices only show up in Microsoft Edge. In this browser,|Las voces naturales solo aparecen en Microsoft Edge. En este navegador,
+usa a voz reserva da Microsoft (do Windows), como a Maria ou o Daniel.|uses Microsoft's backup voice (from Windows), like Maria or Daniel.|usa la voz de reserva de Microsoft (de Windows), como María o Daniel.
+Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então|This browser has no Microsoft voices (neither Edge's natural ones nor the Windows backups). So|Este navegador no tiene voces de Microsoft (ni las naturales de Edge ni las de reserva de Windows). Así que
 continua com a voz da ElevenLabs.|keeps the ElevenLabs voice.|sigue con la voz de ElevenLabs.
+→ reserva:|→ backup:|→ reserva:
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial
