@@ -3,7 +3,7 @@ import type { PhotoAvatar } from '../types';
 
 /**
  * Avatar a partir de uma foto enviada pela própria pessoa, de dois jeitos:
- * - "rosto": a foto vira a cabeça de um boneco (estilo "cabeçudo"), com roupa e acessórios customizáveis;
+ * - "rosto": só a foto, num retrato redondo com moldura (sem corpo desenhado), com acessórios;
  * - "corpo": a foto de corpo inteiro vira o próprio boneco — o fundo é retirado automaticamente,
  *   a pessoa é enquadrada de pé (pés no chão) e ganha um contorno de figurinha.
  * Dá para ajustar zoom, posição (arrastando), giro, brilho, contraste, filtro, moldura e acessórios.
@@ -168,11 +168,6 @@ function applyFilter(ctx: CanvasRenderingContext2D, size: number, f: PhotoAvatar
   ctx.putImageData(im, 0, 0);
 }
 
-function darker(hex: string, k = 0.78) {
-  const n = (i: number) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k);
-  return `rgb(${n(1)},${n(3)},${n(5)})`;
-}
-
 export function drawAccessory(ctx: CanvasRenderingContext2D, a: PhotoAvatar['accessory'], frame: string) {
   ctx.save();
   ctx.lineJoin = 'round';
@@ -298,98 +293,50 @@ export function renderPhoto(p: PhotoAvatar): Promise<HTMLCanvasElement> {
   return renderCache.get(key)!;
 }
 
-/** Só o rosto: a foto vira a cabeça redonda de um boneco desenhado. */
+/** Só a foto: o retrato redondo com moldura (sem corpo desenhado), com espaço em cima para o acessório. */
 function renderHead(img: HTMLImageElement, p: PhotoAvatar): HTMLCanvasElement {
-        const c = document.createElement('canvas');
-        c.width = W;
-        c.height = H;
-        const ctx = c.getContext('2d')!;
-        ctx.lineJoin = 'round';
-        // cabeça: recorte da foto
-        const S = 300;
-        const hc = document.createElement('canvas');
-        hc.width = S;
-        hc.height = S;
-        const hx = hc.getContext('2d')!;
-        hx.fillStyle = '#fff';
-        hx.fillRect(0, 0, S, S);
-        const base = S / Math.min(img.naturalWidth, img.naturalHeight);
-        const sc = base * Math.max(0.6, p.zoom);
-        const dw = img.naturalWidth * sc;
-        const dh = img.naturalHeight * sc;
-        hx.save();
-        hx.translate(S / 2 + p.ox * 90, S / 2 + p.oy * 90);
-        hx.rotate(((p.rot ?? 0) * Math.PI) / 180);
-        hx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
-        hx.restore();
-        applyFilter(hx, S, p.filter, p.light ?? 0, p.contrast ?? 0);
-        // cor aproximada da pele (centro do rosto) para mãos
-        const px = hx.getImageData(S / 2 - 20, S / 2 - 6, 40, 40).data;
-        let r = 0;
-        let g = 0;
-        let b = 0;
-        for (let i = 0; i < px.length; i += 4) {
-          r += px[i];
-          g += px[i + 1];
-          b += px[i + 2];
-        }
-        const n = px.length / 4;
-        const skin = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
-        // pernas e tênis
-        ctx.fillStyle = p.pants;
-        for (const x of [HX - 52, HX + 6]) {
-          ctx.beginPath();
-          ctx.roundRect(x, 500, 46, 110, 18);
-          ctx.fill();
-        }
-        ctx.fillStyle = p.shoes;
-        for (const x of [HX - 62, HX + 2]) {
-          ctx.beginPath();
-          ctx.ellipse(x + 32, 618, 42, 20, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // braços e mãos
-        ctx.fillStyle = p.shirt;
-        ctx.strokeStyle = darker(p.shirt.startsWith('#') ? p.shirt : '#2563eb');
-        ctx.lineWidth = 5;
-        for (const x of [HX - 130, HX + 98]) {
-          ctx.beginPath();
-          ctx.roundRect(x, 350, 32, 140, 16);
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.fillStyle = skin;
-        for (const x of [HX - 114, HX + 114]) {
-          ctx.beginPath();
-          ctx.arc(x, 500, 19, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // tronco
-        ctx.fillStyle = p.shirt;
-        ctx.beginPath();
-        ctx.roundRect(HX - 100, 340, 200, 190, 36);
-        ctx.fill();
-        ctx.stroke();
-        // cinto
-        ctx.fillStyle = 'rgba(15,23,42,0.28)';
-        ctx.fillRect(HX - 98, 500, 196, 14);
-        // cabeça com moldura
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.25)';
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(HX, HY, HR + 8, 0, Math.PI * 2);
-        ctx.fillStyle = p.frame;
-        ctx.fill();
-        ctx.restore();
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(HX, HY, HR, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(hc, HX - HR, HY - HR, HR * 2, HR * 2);
-        ctx.restore();
-        drawAccessory(ctx, p.accessory, p.frame);
-        return c;
+  const top = ({ festa: 150, coroa: 80, bone: 24, laco: 30 } as Record<string, number>)[p.accessory] ?? 4;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = top + (HR + 14) * 2;
+  const ctx = c.getContext('2d')!;
+  ctx.lineJoin = 'round';
+  ctx.translate(0, top + HR + 14 - HY);
+  // recorte da foto
+  const S = 300;
+  const hc = document.createElement('canvas');
+  hc.width = S;
+  hc.height = S;
+  const hx = hc.getContext('2d')!;
+  hx.fillStyle = '#fff';
+  hx.fillRect(0, 0, S, S);
+  const base = S / Math.min(img.naturalWidth, img.naturalHeight);
+  const sc = base * Math.max(0.6, p.zoom);
+  const dw = img.naturalWidth * sc;
+  const dh = img.naturalHeight * sc;
+  hx.save();
+  hx.translate(S / 2 + p.ox * 90, S / 2 + p.oy * 90);
+  hx.rotate(((p.rot ?? 0) * Math.PI) / 180);
+  hx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  hx.restore();
+  applyFilter(hx, S, p.filter, p.light ?? 0, p.contrast ?? 0);
+  // foto com moldura
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.arc(HX, HY, HR + 8, 0, Math.PI * 2);
+  ctx.fillStyle = p.frame;
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(HX, HY, HR, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(hc, HX - HR, HY - HR, HR * 2, HR * 2);
+  ctx.restore();
+  drawAccessory(ctx, p.accessory, p.frame);
+  return c;
 }
 
 /**

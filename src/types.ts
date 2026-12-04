@@ -24,7 +24,7 @@ export interface AvatarConfig {
   photo?: PhotoAvatar;
 }
 
-/** Avatar feito a partir da foto da própria pessoa: só o rosto (cabeça = foto, corpo desenhado) ou a foto de corpo inteiro (recortada do fundo). */
+/** Avatar feito a partir da foto da própria pessoa: só a foto (retrato redondo, sem corpo desenhado) ou a foto de corpo inteiro (recortada do fundo). */
 export interface PhotoAvatar {
   /** foto reduzida (JPEG em base64) */
   src: string;
@@ -34,7 +34,7 @@ export interface PhotoAvatar {
   ox: number;
   oy: number;
   filter: 'original' | 'desenho' | 'pop' | 'vintage' | 'pb' | 'quente' | 'frio';
-  /** 'rosto' (padrão): a foto vira a cabeça; 'corpo': a foto de corpo inteiro vira o boneco */
+  /** 'rosto' (padrão): só a foto, em retrato redondo; 'corpo': a foto de corpo inteiro vira o boneco */
   kind?: 'rosto' | 'corpo';
   /** giro fino em graus (rosto) */
   rot?: number;

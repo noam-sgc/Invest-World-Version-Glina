@@ -47,9 +47,6 @@ function Swatches({ region, value, onChange }: { region: Region; value: string; 
   );
 }
 
-const SHIRT_COLORS = ['#2563eb', '#16a34a', '#ef4444', '#facc15', '#7c3aed', '#ec4899', '#f97316', '#14b8a6', '#ffffff', '#1f2937'];
-const PANTS_COLORS = ['#1f2937', '#334155', '#1d4ed8', '#78350f', '#c2a878', '#166534', '#7f1d1d', '#9ca3af'];
-const SHOE_COLORS = ['#0f172a', '#ef4444', '#2563eb', '#facc15', '#16a34a', '#ec4899', '#ffffff'];
 const FRAME_COLORS = ['#facc15', '#ffffff', '#ef4444', '#2563eb', '#16a34a', '#ec4899', '#7c3aed', '#0f172a'];
 
 function ColorRow({ label, colors, value, onChange }: { label: string; colors: string[]; value: string; onChange: (c: string) => void }) {
@@ -172,13 +169,13 @@ export default function AvatarScreen() {
                 <div className="col" style={{ gap: 6 }}>
                   <div className="bold small">Como usar a foto?</div>
                   <div className="row wrap" role="radiogroup" aria-label="Tipo de foto">
-                    <button role="radio" aria-checked={!corpo} className={`btn sm ${!corpo ? 'yellow' : 'light'}`} onClick={() => setKind('rosto')}>🙂 Só o rosto</button>
+                    <button role="radio" aria-checked={!corpo} className={`btn sm ${!corpo ? 'yellow' : 'light'}`} onClick={() => setKind('rosto')}>🙂 Só a foto</button>
                     <button role="radio" aria-checked={corpo} className={`btn sm ${corpo ? 'yellow' : 'light'}`} onClick={() => setKind('corpo')}>🧍 Corpo inteiro</button>
                   </div>
                   <span className="tiny muted">
                     {corpo
                       ? 'Use uma foto sua de pé, da cabeça aos pés. O fundo sai sozinho (funciona melhor com parede lisa atrás) e você vira uma figurinha no jogo.'
-                      : 'A foto vira a cabeça do seu boneco, e você escolhe a roupa e os acessórios.'}
+                      : 'Só a sua foto vira o avatar, num retrato redondo com moldura (dá para pôr acessórios).'}
                   </span>
                   {photo && !corpo && tall && <div className="notice info small">💡 Essa foto parece de corpo inteiro. Que tal escolher <b>🧍 Corpo inteiro</b>?</div>}
                 </div>
@@ -267,13 +264,6 @@ export default function AvatarScreen() {
                           </div>
                         </div>
                         <ColorRow label={corpo ? (photo.bgRemove !== false ? 'Contorno de figurinha' : 'Moldura do cartaz') : 'Moldura da foto'} colors={FRAME_COLORS} value={photo.frame} onChange={(c) => upd({ frame: c })} />
-                        {!corpo && (
-                          <>
-                            <ColorRow label="Camisa" colors={SHIRT_COLORS} value={photo.shirt} onChange={(c) => upd({ shirt: c })} />
-                            <ColorRow label="Calça" colors={PANTS_COLORS} value={photo.pants} onChange={(c) => upd({ pants: c })} />
-                            <ColorRow label="Tênis" colors={SHOE_COLORS} value={photo.shoes} onChange={(c) => upd({ shoes: c })} />
-                          </>
-                        )}
                         <button className="btn sm light" onClick={() => upd({ ...DEFAULT_PHOTO_STYLE, ...(corpo ? BODY_START : {}) })}>↺ Voltar ao estilo inicial</button>
                       </>
                     )}
