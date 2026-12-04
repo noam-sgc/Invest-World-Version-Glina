@@ -397,17 +397,17 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       label.position.set(x, s.model === 'door' ? 2.6 : s.model === 'screen' || s.model === 'blocks' ? 5.2 : s.model === 'kiosk' || s.model === 'desk' ? 3.0 : 4.2, z);
       scene.add(label);
       // farol do próximo passo
-      // seta VERMELHA grande apontando para baixo: "comece por aqui" (vai para o próximo ponto a cada passo feito)
+      // seta VERMELHA pequena apontando para baixo: "comece por aqui" (vai para o próximo ponto a cada passo feito)
       const beacon = new THREE.Group();
       const red = new THREE.MeshBasicMaterial({ color: '#dc2626' });
-      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.3, 4), red);
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.66, 4), red);
       arrow.rotation.x = Math.PI;
-      arrow.position.y = 1.2;
+      arrow.position.y = 0.6;
       beacon.add(arrow);
-      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.1, 0.42), red);
-      shaft.position.y = 2.35;
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.55, 0.2), red);
+      shaft.position.y = 1.2;
       beacon.add(shaft);
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 6, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
       pillar.position.y = -1;
       beacon.add(pillar);
       beacon.position.set(ix, 2.6, iz);
@@ -517,6 +517,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       const sh = new THREE.Shape();
       sh.moveTo(0, 0.9); sh.lineTo(0.55, 0.2); sh.lineTo(0.2, 0.2); sh.lineTo(0.2, -0.7); sh.lineTo(-0.2, -0.7); sh.lineTo(-0.2, 0.2); sh.lineTo(-0.55, 0.2); sh.closePath();
       const g = new THREE.ShapeGeometry(sh);
+      g.scale(0.55, 0.55, 1);
       g.rotateX(-Math.PI / 2); // deitada no chão, apontando para -z
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.9, depthWrite: false }));
       m.renderOrder = 5;
@@ -636,7 +637,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         }
         sp.beacon.visible = sp.id === p.highlight;
         if (sp.beacon.visible) {
-          sp.beacon.position.y = 2.6 + Math.sin(t * 4) * 0.35;
+          sp.beacon.position.y = 2.4 + Math.sin(t * 4) * 0.2;
           sp.beacon.rotation.y = t;
         }
       }
@@ -647,7 +648,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         if (tg && floorArrow.m.visible) {
           const dx = tg.x - pl.x, dz = tg.z - pl.z;
           const yaw = Math.atan2(-dx, -dz); // a seta deitada aponta para -z
-          const off = 1.5 + Math.sin(t * 5) * 0.15;
+          const off = 1.2 + Math.sin(t * 5) * 0.1;
           floorArrow.holder.position.set(pl.x + (dx / dist) * off, 0.06, pl.z + (dz / dist) * off);
           floorArrow.holder.rotation.y = yaw;
         }

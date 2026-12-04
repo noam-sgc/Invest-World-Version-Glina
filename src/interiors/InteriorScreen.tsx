@@ -230,7 +230,10 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const exitNext = !store && ((!!tgt && !tgtHere) || (!tgt && questActive));
   // seta vermelha: a tarefa pedida aqui; senão o próximo ponto ainda não visitado, na ordem da lista; no fim, a saída
   const nextUnused = interior.stations.find((s) => s.panel !== 'exit' && !used.includes(s.id))?.id ?? interior.stations.find((s) => s.panel === 'exit')?.id ?? null;
-  const highlight = tgtHere ? tgt!.station : exitNext ? 'saida' : nextUnused;
+  // a seta segue a lista "O que fazer aqui": o item tocado na lista, ou o próximo item ainda não feito
+  const [chosen, setChosen] = useState<string | null>(null);
+  const chosenOk = chosen && !used.includes(chosen) && interior.stations.some((s) => s.id === chosen) ? chosen : null;
+  const highlight = tgtHere ? tgt!.station : exitNext ? 'saida' : chosenOk ?? nextUnused;
   const tgtKey = tgt ? `${tgt.place}/${tgt.station}` : questActive ? `q${journey.step}` : '';
   const nearStation = interior.stations.find((s) => s.id === near) ?? null;
 
@@ -372,12 +375,13 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
           📋 O que fazer aqui <span aria-hidden="true">{todoOpen ? '▾' : '▸'}</span>
         </button>
         {todoOpen && interior.stations.map((s) => (
-          <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''}`} onClick={(e) => { input.current.walkTo = s.id; e.currentTarget.blur(); }} title="Ir até lá">
+          <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''} ${highlight === s.id ? 'todo-next' : ''}`} aria-current={highlight === s.id ? 'step' : undefined} onClick={(e) => { input.current.walkTo = s.id; setChosen(s.id); e.currentTarget.blur(); }} title="Ir até lá">
+            {highlight === s.id && <span className="todo-arrow" aria-hidden="true">➜</span>}
             <span>{used.includes(s.id) ? '✅' : questHere === s.id ? '⭐' : s.icon}</span>
             <span className="grow">{s.verb}</span>
           </button>
         ))}
-        {todoOpen && <div className="tiny muted">Toque em um item para ir até ele.</div>}
+        {todoOpen && <div className="tiny muted">A seta vermelha mostra o próximo item ➜. Toque em um item para ir até ele.</div>}
       </nav>
 
       {nearStation && !paused && (
