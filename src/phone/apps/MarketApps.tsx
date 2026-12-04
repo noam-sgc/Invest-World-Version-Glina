@@ -305,6 +305,47 @@ function CompareAssets() {
 
 // ------------------------------------------------------------------
 
+/** Comparação dos títulos de renda fixa (usada no app Tesouro e nos Comparadores da Biblioteca) */
+export function RendaFixaCompare() {
+  const s = useGame();
+  const annual = (id: string) => {
+    const f = FI_MAP[id];
+    if (f.kind === 'prefixado' || f.kind === 'tbond') return f.rate * 100;
+    if (f.kind === 'ipca') return s.market.inflation + f.rate * 100;
+    if (f.kind === 'poupanca' || f.kind === 'selic') return s.market.selic * f.rate;
+    return (s.market.selic - 0.1) * f.rate;
+  };
+  return (
+        <div className="card-light tbl-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Taxa hoje</th>
+                <th>Liquidez</th>
+                <th>IR</th>
+                <th>Risco</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FIXED_INCOME.map((f) => (
+                <tr key={f.id}>
+                  <td className="bold">{f.name}</td>
+                  <td>{f.rateType}</td>
+                  <td>{annual(f.id).toFixed(2)}%</td>
+                  <td>{f.liquidity}</td>
+                  <td>{f.taxFree ? 'Isento*' : 'Sim*'}</td>
+                  <td>{f.risk}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="tiny muted mt">*Regras simplificadas e fictícias. Compare taxa, prazo, liquidez, impostos e garantia — não só a maior taxa.</div>
+        </div>
+  );
+}
+
 export function TesouroApp() {
   const s = useGame();
   const [sel, setSel] = useState<string>('tselic');
@@ -371,35 +412,7 @@ export function TesouroApp() {
           </div>
         </>
       )}
-      {view === 'comparar' && (
-        <div className="card-light tbl-wrap">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Título</th>
-                <th>Tipo</th>
-                <th>Taxa hoje</th>
-                <th>Liquidez</th>
-                <th>IR</th>
-                <th>Risco</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FIXED_INCOME.map((f) => (
-                <tr key={f.id}>
-                  <td className="bold">{f.name}</td>
-                  <td>{f.rateType}</td>
-                  <td>{annual(f.id).toFixed(2)}%</td>
-                  <td>{f.liquidity}</td>
-                  <td>{f.taxFree ? 'Isento*' : 'Sim*'}</td>
-                  <td>{f.risk}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="tiny muted mt">*Regras simplificadas e fictícias. Compare taxa, prazo, liquidez, impostos e garantia — não só a maior taxa.</div>
-        </div>
-      )}
+      {view === 'comparar' && <RendaFixaCompare />}
       {view === 'minhas' && (
         <>
           {s.fixedIncome.length === 0 && <div className="small muted">Nenhuma aplicação ainda.</div>}

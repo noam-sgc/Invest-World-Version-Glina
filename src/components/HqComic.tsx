@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { LumeSVG } from './Characters';
 import LinaImg from './LinaImg';
 import type { HqScene } from './HqVideo';
 
+/** quadrinhos por página: HQs grandes viram várias páginas, com botão para virar a folha */
+const PER_PAGE = 5;
 const BGS = ['#fde68a', '#bae6fd', '#fbcfe8', '#bbf7d0', '#ddd6fe', '#fed7aa'];
 
 /**
@@ -9,12 +12,25 @@ const BGS = ['#fde68a', '#bae6fd', '#fbcfe8', '#bbf7d0', '#ddd6fe', '#fed7aa'];
  * com a Lina e o Lume falando em balões, para ler no próprio ritmo. Usada na Biblioteca.
  */
 export default function HqComic({ title, scenes }: { title: string; scenes: HqScene[] }) {
+  const pages = Math.max(1, Math.ceil(scenes.length / PER_PAGE));
+  const [pg, setPg] = useState(0);
+  const [dir, setDir] = useState<'next' | 'prev'>('next');
+  useEffect(() => setPg(0), [scenes]);
+  const turn = (d: number) => { setDir(d > 0 ? 'next' : 'prev'); setPg((p) => Math.min(pages - 1, Math.max(0, p + d))); document.querySelector('.hq-static')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  const onPage = scenes.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE);
+  const nav = pages > 1 && (
+    <div className="hq-turn">
+      <button className="btn sm light" disabled={pg === 0} onClick={() => turn(-1)}>◀ Folha anterior</button>
+      <span className="hq-pgnum">Página {pg + 1} de {pages}</span>
+      <button className="btn sm yellow" disabled={pg === pages - 1} onClick={() => turn(1)}>Virar a folha ▶</button>
+    </div>
+  );
   return (
     <div className="hq-video hq-static" role="region" aria-label={`História em quadrinhos: ${title}`}>
       <div className="hq-title"><span>📖 HQ da Lina e do Lume</span> <b>{title}</b></div>
-      <div className="hq-page">
-        {scenes.map((sc, i) => (
-          <div key={i} className={`hq-panel ${i === 0 ? 'hq-p0' : ''} hq-${sc.who}`} style={{ ['--hq-bg' as string]: sc.bg ?? BGS[i % BGS.length] }}>
+      <div className={`hq-page hq-flip-${dir}`} key={pg}>
+        {onPage.map((sc, j) => { const i = pg * PER_PAGE + j; return (
+          <div key={i} className={`hq-panel ${j === 0 ? 'hq-p0' : ''} hq-${sc.who}`} style={{ ['--hq-bg' as string]: sc.bg ?? BGS[i % BGS.length] }}>
             {sc.art && <span className="hq-art" aria-hidden="true">{sc.art}</span>}
             {sc.caption && <div className="hq-caption">{sc.caption}</div>}
             {sc.sfx && <div className="hq-sfx" aria-hidden="true">{sc.sfx}</div>}
@@ -23,8 +39,9 @@ export default function HqComic({ title, scenes }: { title: string; scenes: HqSc
             </div>
             <div className="hq-balloon"><b>{sc.who === 'lina' ? 'Lina' : 'Lume'}</b>{sc.text}</div>
           </div>
-        ))}
+        ); })}
       </div>
+      {nav}
     </div>
   );
 }

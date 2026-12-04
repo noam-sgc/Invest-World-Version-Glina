@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { RendaFixaCompare } from '../phone/apps/MarketApps';
 import { LumeSVG } from '../components/Characters';
 import { MultiLine } from '../components/Charts';
 import { NumberInput } from '../components/Common';
@@ -114,17 +115,7 @@ export default function LibraryScreen() {
           ) : tab === 'simuladores' ? (
             <Simulators />
           ) : tab === 'comparadores' ? (
-            <>
-              <h3>⚖️ Ação × cota tokenizada × token</h3>
-              <TypesCompare3D />
-              <GrowthCompare3D />
-              <h3>Tabela detalhada</h3>
-              <TypesComparison />
-              <h3>Carteiras</h3>
-              <PortfolioCompare />
-              <h3>Renda fixa</h3>
-              <div className="notice dark small">Compare títulos no app Tesouro (aba Comparar) dentro da cidade. Lembre: taxa, prazo, liquidez, impostos e garantias juntos.</div>
-            </>
+            <Comparadores />
           ) : tab === 'quizzes' ? (
             <Quizzes />
           ) : (
@@ -167,6 +158,25 @@ function Glossary({ onTopic }: { onTopic: (t: string) => void }) {
           );
         })}
       </div>
+    </>
+  );
+}
+
+/** Comparadores em 4 abas clicáveis, cada uma numa página */
+function Comparadores() {
+  const [c, setC] = useState<'tipos' | 'tabela' | 'carteiras' | 'renda'>('tipos');
+  const TABS = { tipos: '⚖️ Ação × cota × token', tabela: '📋 Tabela detalhada', carteiras: '🧺 Carteiras', renda: '🏦 Renda fixa' } as const;
+  return (
+    <>
+      <div className="tabs" role="tablist" aria-label="Comparadores">
+        {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
+          <button key={t} role="tab" aria-selected={c === t} className={`tab ${c === t ? 'active' : ''}`} onClick={() => setC(t)}>{TABS[t]}</button>
+        ))}
+      </div>
+      {c === 'tipos' && (<><h3>⚖️ Ação × cota tokenizada × token</h3><TypesCompare3D /><GrowthCompare3D /></>)}
+      {c === 'tabela' && (<><h3>📋 Tabela detalhada</h3><TypesComparison /></>)}
+      {c === 'carteiras' && (<><h3>🧺 Carteiras</h3><PortfolioCompare /></>)}
+      {c === 'renda' && (<><h3>🏦 Renda fixa</h3><RendaFixaCompare /><div className="notice dark small">Também dá para comparar e aplicar no app Tesouro do celular, dentro da cidade.</div></>)}
     </>
   );
 }

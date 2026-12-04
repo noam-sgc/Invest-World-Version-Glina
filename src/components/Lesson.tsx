@@ -22,7 +22,7 @@ function topicScenes(t: Topic): HqScene[] {
   const arts = t.illustration.map((x) => firstEmoji(x) ?? t.icon);
   const out: HqScene[] = chunks.map((c, i) => ({ who: i % 2 ? 'lume' : 'lina', art: arts[i % arts.length] ?? t.icon, caption: i === 0 ? `${t.icon} ${t.title}` : i === 1 ? '📘 Explicação simples' : undefined, text: c }));
   out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '💡', caption: '💡 Analogia', text: t.analogy });
-  t.illustration.forEach((x, i) => out.push({ who: (out.length + i) % 2 ? 'lume' : 'lina', art: firstEmoji(x) ?? t.icon, caption: i === 0 ? '🎨 Ilustração' : undefined, text: x.replace(firstEmoji(x) ?? '', '').trim() || x }));
+  t.illustration.forEach((x, i) => out.push({ who: out.length % 2 ? 'lume' : 'lina', art: firstEmoji(x) ?? t.icon, caption: i === 0 ? '🎨 Ilustração' : undefined, text: x.replace(firstEmoji(x) ?? '', '').trim() || x }));
   out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '🧩', caption: '🧩 Situação prática', text: t.situation });
   return out;
 }

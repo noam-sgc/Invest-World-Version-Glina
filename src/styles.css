@@ -1780,3 +1780,35 @@ html[data-device="tablet"][data-orientation="portrait"] .tm-btn .tm-sub { margin
 html[data-device="tablet"][data-orientation="portrait"] .tm-btn.tm-green { grid-column: 1 / -1; flex-direction: row; min-height: 64px; }
 html[data-device="tablet"][data-orientation="portrait"] .tm-btn.tm-teal { grid-column: span 2; flex-direction: row; }
 html[data-device="tablet"][data-orientation="portrait"] .title-grid { padding-bottom: 90px; }
+.hq-turn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.hq-pgnum{font-family:var(--font-title);font-weight:800;font-size:14px;color:#fff;background:#111827;border-radius:999px;padding:3px 12px}
+.hq-flip-next{animation:hqFlipN .45s ease both;transform-origin:left center}
+.hq-flip-prev{animation:hqFlipP .45s ease both;transform-origin:right center}
+@keyframes hqFlipN{from{opacity:0;transform:perspective(1200px) rotateY(-35deg)}to{opacity:1;transform:none}}
+@keyframes hqFlipP{from{opacity:0;transform:perspective(1200px) rotateY(35deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hq-flip-next,.hq-flip-prev{animation:none}}
+
+/* tela inicial: Lina diz "Invest World!" e o Lume completa "Versão Glina!" */
+.hero-lume-wrap{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.hero-lume-m{display:block;margin-left:-10px;margin-bottom:10px}
+.hero-lume-m svg{width:140px;height:140px}
+.title-lume.lume-fab,.lume-hint-chips.title-lume{display:none !important}
+.title-say{position:absolute;z-index:4;background:#fff;color:#0f172a;border:3px solid #0f172a;border-radius:18px;padding:6px 14px;font-family:var(--font-title);font-weight:800;font-size:22px;line-height:1.1;white-space:nowrap;box-shadow:4px 4px 0 #0f172a;animation:sayPop .5s cubic-bezier(.2,1.5,.4,1) both}
+.title-say b{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.say-lina{top:2%;right:-18%}
+.say-lina b{color:#9333ea}
+.say-lume{bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);animation-delay:1.2s}
+.say-lume b{color:#2563eb}
+.title-say::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-right:3px solid #0f172a;border-bottom:3px solid #0f172a;bottom:-9px;left:22px;transform:rotate(45deg)}
+.say-lume::after{left:50%;margin-left:-7px}
+@keyframes sayPop{from{opacity:0;transform:scale(.4)}to{opacity:1}}
+.say-lume{animation-name:sayPopC}
+@keyframes sayPopC{from{opacity:0;transform:translateX(-50%) scale(.4)}to{opacity:1;transform:translateX(-50%)}}
+html[data-device="phone"] .hero-lume-m svg{width:64px;height:64px}
+html[data-device="phone"] .title-say{font-size:14px;padding:4px 9px;border-width:2px;box-shadow:2px 2px 0 #0f172a}
+html[data-device="phone"] .title-say b{font-size:9px}
+html[data-device="phone"] .say-lina{top:4%;right:-60%}
+html[data-device="tablet"] .hero-lume-m svg{width:100px;height:100px}
+@media (prefers-reduced-motion:reduce){.title-say{animation:none}}
+html[data-device="phone"] .say-lina{right:auto;left:-105%;top:18%}
+html[data-device="phone"] .say-lina::after{left:auto;right:-8px;bottom:8px;transform:rotate(-45deg)}
