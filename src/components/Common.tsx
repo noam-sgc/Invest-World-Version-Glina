@@ -273,8 +273,8 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
     }
   }
   if (!fromQueue) speechQueue.length = 0;
-  // na tela inicial (Continuar, Avatar, Novo Mundo) não há voz do Lume nem da Lina; só o teste de voz das Configurações
-  { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen) return; }
+  // na tela inicial (Continuar, Avatar, Novo Mundo) não há voz do Lume nem da Lina; só o teste de voz das Configurações e a abertura
+  { const u = useUI.getState(); if (u.screen === 'title' && !u.settingsOpen && u.introDone) return; } // a abertura (antes da tela inicial) tem voz
   const st = { ...VOICE_DEFAULTS, ...useGame.getState().settings } as typeof VOICE_DEFAULTS & Record<string, unknown>;
   if (st.voiceVolume <= 0) return;
   haltAudio();

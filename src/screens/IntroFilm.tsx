@@ -126,6 +126,13 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
     });
   }, [finish]);
 
+  // tela "Clique para começar": a Lina se apresenta (se o navegador ainda não liberou o som, ela fala no primeiro toque)
+  useEffect(() => {
+    if (started || !lumeSpeaks) return;
+    const t = setTimeout(() => speak('Invest World Games, versão Glina! Clique para começar.', true, 'main', { character: 'lina' }), 600);
+    return () => clearTimeout(t);
+  }, [started, lumeSpeaks]);
+
   // o filme anda sozinho
   useEffect(() => {
     if (!started) return;
@@ -144,7 +151,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (!started) { if (e.key === 'Escape') finish(); else setStarted(true); return; }
+      if (!started) { if (e.key === 'Escape') finish(); else { stopSpeaking(); setStarted(true); } return; }
       if (e.key === 'Escape') finish();
       else if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
@@ -157,7 +164,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
 
   if (!started) {
     return (
-      <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => setStarted(true)}>
+      <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => { stopSpeaking(); setStarted(true); }}>
         <div className="film-bg" />
         <Stars />
         <div className="film-start">
@@ -174,7 +181,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
         <div className="film-bar film-bar-top" aria-hidden="true" />
         <div className="film-bar film-bar-bottom" aria-hidden="true" />
         <div className="film-ui" onClick={(e) => e.stopPropagation()}>
-          <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => setStarted(true)}>▶ Começar abertura</button>
+          <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => { stopSpeaking(); setStarted(true); }}>▶ Começar abertura</button>
           <button className="film-btn film-btn-skip" onClick={finish}>Pular abertura ✕</button>
         </div>
       </div>
