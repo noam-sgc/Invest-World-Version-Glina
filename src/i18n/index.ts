@@ -1,5 +1,17 @@
 import { EN } from './en';
 import { ES } from './es';
+import { EXTRA1 } from './extra1';
+import { EXTRA2 } from './extra2';
+import { EXTRA3 } from './extra3';
+import { EXTRA4 } from './extra4';
+
+// junta as traduções extras (português | inglês | espanhol) nos dicionários, sem sobrescrever as que já existem
+for (const line of (EXTRA1 + EXTRA2 + EXTRA3 + EXTRA4).split('\n')) {
+  const [pt, en, es] = line.split('|').map((x) => x?.replace(/\\n/g, '\n'));
+  if (!pt || !en || !es) continue;
+  if (!(pt in EN)) EN[pt] = en;
+  if (!(pt in ES)) ES[pt] = es;
+}
 
 /**
  * Idiomas do jogo: português (original), inglês e espanhol.
@@ -27,6 +39,13 @@ const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
     [RADAR_I, (m) => ` 📡 Radar: today the best opportunity is in ${m[1]} (${m[2]}). Ask "stock radar" to see the ranking.`],
     [RADAR_N, (m) => ` 📡 Radar: in your market, today the best signal is ${m[1]}.`],
     [/^Cidade de (.+)$/, (m) => `City of ${m[1]}`],
+    [/^Aula (\d+)$/, (m) => `Lesson ${m[1]}`],
+    [/^Aulas (\d+) a (\d+)$/, (m) => `Lessons ${m[1]} to ${m[2]}`],
+    [/^(\d+) pontos de (\d+)$/, (m) => `${m[1]} points out of ${m[2]}`],
+    [/^Mês (\d+), dia (\d+)$/, (m) => `Month ${m[1]}, day ${m[2]}`],
+    [/^História em quadrinhos: (.+)$/, (m, tr) => `Comic: ${tr(m[1])}`],
+    [/^🔒 Nível (\d+) \+ visite (.+)$/, (m, tr) => `🔒 Level ${m[1]} + visit ${tr(m[2])}`],
+    [/^Dividindo, você nunca fica com o melhor resultado, mas também nunca com o pior\. A diferença entre o melhor e o pior cenário cai para (.+)\. Isso é diversificar!$/, (m) => `By splitting, you never get the best result, but never the worst either. The gap between the best and worst scenario drops to ${m[1]}. That's diversifying!`],
   ],
   es: [
     [/^Nível (\d+)$/, (m) => `Nivel ${m[1]}`],
@@ -36,6 +55,13 @@ const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
     [RADAR_I, (m) => ` 📡 Radar: hoy la mejor oportunidad está en ${m[1]} (${m[2]}). Pregunta "radar de bolsa" para ver el ranking.`],
     [RADAR_N, (m) => ` 📡 Radar: en tu mercado, hoy la mejor señal es ${m[1]}.`],
     [/^Cidade de (.+)$/, (m) => `Ciudad de ${m[1]}`],
+    [/^Aula (\d+)$/, (m) => `Clase ${m[1]}`],
+    [/^Aulas (\d+) a (\d+)$/, (m) => `Clases ${m[1]} a ${m[2]}`],
+    [/^(\d+) pontos de (\d+)$/, (m) => `${m[1]} puntos de ${m[2]}`],
+    [/^Mês (\d+), dia (\d+)$/, (m) => `Mes ${m[1]}, día ${m[2]}`],
+    [/^História em quadrinhos: (.+)$/, (m, tr) => `Historieta: ${tr(m[1])}`],
+    [/^🔒 Nível (\d+) \+ visite (.+)$/, (m, tr) => `🔒 Nivel ${m[1]} + visita ${tr(m[2])}`],
+    [/^Dividindo, você nunca fica com o melhor resultado, mas também nunca com o pior\. A diferença entre o melhor e o pior cenário cai para (.+)\. Isso é diversificar!$/, (m) => `Dividiendo, nunca obtienes el mejor resultado, pero tampoco el peor. La diferencia entre el mejor y el peor escenario baja a ${m[1]}. ¡Eso es diversificar!`],
   ],
 };
 
@@ -56,6 +82,8 @@ export function translate(s: string, lang: Lang = current): string {
     const hit = re.exec(s);
     if (hit) return fn(hit, (x) => translate(x, lang));
   }
+  // em desenvolvimento, guarda os textos sem tradução (para completar os dicionários)
+  if (import.meta.env.DEV && /[a-zà-ú]{3}/i.test(s)) ((window as unknown as { __iwMiss?: Set<string> }).__iwMiss ??= new Set()).add(m[2]);
   return s;
 }
 export const t = translate;

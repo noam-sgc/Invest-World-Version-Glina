@@ -1,0 +1,135 @@
+// Traduções extras (português | inglês | espanhol): Invest Games e apps do celular.
+export const EXTRA4 = String.raw`
+✅ Concluído|✅ Done|✅ Completado
+Passeie, aprenda e invista|Stroll, learn and invest|Pasea, aprende e invierte
+Colete e fuja dos impostos|Collect and escape the taxes|Recolecta y escapa de los impuestos
+Uma porta por alternativa|One door per answer|Una puerta por alternativa
+Dólar, IOF e spread|Dollar, IOF and spread|Dólar, IOF y spread
+Mãos de Diamante contra o pânico|Diamond Hands against panic|Manos de Diamante contra el pánico
+Pronto para investir|Ready to invest|Listo para invertir
+Veja o quanto você aprendeu|See how much you learned|Mira cuánto aprendiste
+· tema:|· topic:|· tema:
+O que é um token?|What is a token?|¿Qué es un token?
+Uma moeda de plástico|A plastic coin|Una moneda de plástico
+Um tipo de imposto|A kind of tax|Un tipo de impuesto
+Um registro digital de algo do mundo real, como um certificado|A digital record of something in the real world, like a certificate|Un registro digital de algo del mundo real, como un certificado
+← Sair do teste (precisa terminar para liberar os jogos)|← Leave the test (you must finish it to unlock the games)|← Salir de la prueba (debes terminarla para desbloquear los juegos)
+Que bom ter você de volta! Que tal viver uma nova experiência?|Great to have you back! How about a new experience?|¡Qué bueno tenerte de vuelta! ¿Qué tal vivir una nueva experiencia?
+Tem muito mais para explorar no nosso game center.|There's much more to explore in our game center.|Hay mucho más para explorar en nuestro centro de juegos.
+Labirinto neon do Pac-Man dos Impostos|Neon maze of Tax Pac-Man|Laberinto neón del Pac-Man de los Impuestos
+Sair do jogo|Exit the game|Salir del juego
+Sair do jogo (Esc)|Exit the game (Esc)|Salir del juego (Esc)
+Nível 1 · Praça dos Tributos|Level 1 · Tax Square|Nivel 1 · Plaza de los Tributos
+Pac-Man dos Impostos! 🟡 Colete as gemas de investimento 💎. Cada fantasma é um imposto: o nome dele aparece sobre a cabeça. As gemas roxas ❓ trazem uma pergunta: acertou, você fica invisível e continua coletando; errou, os fantasmas se enfurecem! A gema azul deixa você comer os fantasmas.|Tax Pac-Man! 🟡 Collect the investment gems 💎. Each ghost is a tax: its name appears above its head. Purple gems ❓ bring a question: get it right and you turn invisible and keep collecting; get it wrong and the ghosts get furious! The blue gem lets you eat the ghosts.|¡Pac-Man de los Impuestos! 🟡 Recolecta las gemas de inversión 💎. Cada fantasma es un impuesto: su nombre aparece sobre la cabeza. Las gemas moradas ❓ traen una pregunta: si aciertas, te vuelves invisible y sigues recolectando; si fallas, ¡los fantasmas se enfurecen! La gema azul te deja comer a los fantasmas.
+💎 Investimentos:|💎 Investments:|💎 Inversiones:
+Pegaram você:|Caught you:|Te atraparon:
+Fantasmas:|Ghosts:|Fantasmas:
+Imposto de Renda|Income Tax|Impuesto a la Renta
+incide sobre ganhos e rendas|applies to gains and income|se aplica a ganancias e ingresos
+cobrado em câmbio e operações financeiras|charged on exchange and financial operations|cobrado en cambio y operaciones financieras
+Come-cotas|Fund tax ("Come-cotas")|Come-cuotas
+IR antecipado em certos fundos|Income tax charged in advance on certain funds|Impuesto a la renta anticipado en ciertos fondos
+Começar ▶|Start ▶|Empezar ▶
+Meta do nível: coletar|Level goal: collect|Meta del nivel: recolectar
+% das gemas. Simulação fictícia e educativa.|% of the gems. Fictional, educational simulation.|% de las gemas. Simulación ficticia y educativa.
+Foi muito legal jogar com você. Vamos conhecer outro jogo?|It was great playing with you. Shall we try another game?|Fue muy divertido jugar contigo. ¿Conocemos otro juego?
+Labirinto das Cotas em 3D|Shares Maze in 3D|Laberinto de las Cuotas en 3D
+← Sair|← Exit|← Salir
+Portões|Gates|Portones
+Erros|Mistakes|Errores
+👁️ Primeira pessoa|👁️ First person|👁️ Primera persona
+🗺️ Mapa do alto|🗺️ Top view map|🗺️ Mapa desde arriba
+Você está dentro do Labirinto das Cotas, em primeira pessoa! Use ▲ para andar para a frente, ◀ ▶ para virar e ▼ para recuar. Em cada portão há uma porta para cada alternativa: escolha a certa. Errou? Você sai da rota e precisa acertar mais perguntas para voltar. 🚪|You're inside the Shares Maze, in first person! Use ▲ to walk forward, ◀ ▶ to turn and ▼ to step back. At each gate there's a door for each answer: pick the right one. Wrong? You leave the route and need to answer more questions to get back. 🚪|¡Estás dentro del Laberinto de las Cuotas, en primera persona! Usa ▲ para avanzar, ◀ ▶ para girar y ▼ para retroceder. En cada portón hay una puerta para cada alternativa: elige la correcta. ¿Fallaste? Sales de la ruta y debes acertar más preguntas para volver. 🚪
+Direções em primeira pessoa|First-person directions|Direcciones en primera persona
+Andar para a frente|Walk forward|Avanzar
+Virar à esquerda|Turn left|Girar a la izquierda
+Virar à direita|Turn right|Girar a la derecha
+Recuar um passo|Step back|Retroceder un paso
+Cada jogo traz uma descoberta diferente.|Each game brings a different discovery.|Cada juego trae un descubrimiento diferente.
+Caverna do Monstro do Câmbio|Exchange Monster's Cave|Cueva del Monstruo del Cambio
+Rodada|Round|Ronda
+Rrrraaah! Eu sou o Monstro do Câmbio e devoro quem não entende o preço do dólar! Primeiro: qual destas cotações é a do DÓLAR COMERCIAL?|Rrrraaah! I'm the Exchange Monster and I devour anyone who doesn't understand the dollar's price! First: which of these rates is the COMMERCIAL DOLLAR?|¡Rrrraaah! ¡Soy el Monstruo del Cambio y devoro a quien no entiende el precio del dólar! Primero: ¿cuál de estas cotizaciones es la del DÓLAR COMERCIAL?
+Hoje o US$ 1 aparece em três vitrines. Qual é o dólar comercial?|Today US$ 1 shows up in three windows. Which one is the commercial dollar?|Hoy US$ 1 aparece en tres vitrinas. ¿Cuál es el dólar comercial?
+Vitrine 1 · Casa de câmbio do aeroporto|Window 1 · Airport exchange office|Vitrina 1 · Casa de cambio del aeropuerto
+Cotação "de balcão", vendida a turistas|"Counter" rate, sold to tourists|Cotización "de mostrador", vendida a turistas
+Vitrine 2 · Painel dos bancos e empresas|Window 2 · Banks and companies board|Vitrina 2 · Panel de bancos y empresas
+Cotação usada em grandes operações e comércio exterior|Rate used in big operations and foreign trade|Cotización usada en grandes operaciones y comercio exterior
+Vitrine 3 · Cartão internacional|Window 3 · International card|Vitrina 3 · Tarjeta internacional
+Cotação do cartão, com imposto na fatura|Card rate, with tax on the bill|Cotización de la tarjeta, con impuesto en el resumen
+Com calma, cada jogo ensina um pouquinho mais.|Calmly, each game teaches a little more.|Con calma, cada juego enseña un poquito más.
+Cidade em crise: a torre do preço sobe e desce|City in crisis: the price tower goes up and down|Ciudad en crisis: la torre del precio sube y baja
+Sobrevivendo ao Crash! 🌪️ Uma crise fictícia vai acontecer. Vender no pânico faz perder pontos; manter a calma ou comprar mais barato rende a medalha "Mãos de Diamante" 💎. Pronto?|Surviving the Crash! 🌪️ A fictional crisis is coming. Selling in panic loses points; staying calm or buying cheaper earns the "Diamond Hands" medal 💎. Ready?|¡Sobreviviendo al Crash! 🌪️ Va a ocurrir una crisis ficticia. Vender en pánico hace perder puntos; mantener la calma o comprar más barato da la medalla "Manos de Diamante" 💎. ¿Listo?
+Gráfico do preço do índice|Index price chart|Gráfico del precio del índice
+Preço:|Price:|Precio:
+Cotas:|Shares:|Cuotas:
+Caixa:|Cash:|Caja:
+Patrimônio:|Net worth:|Patrimonio:
+Simulação fictícia e educativa. Não é recomendação de investimento.|Fictional, educational simulation. Not investment advice.|Simulación ficticia y educativa. No es recomendación de inversión.
+Escolha o que chamar a sua atenção.|Pick whatever catches your eye.|Elige lo que te llame la atención.
+Tudo aqui é uma simulação com números inventados. Não é recomendação de investimento nem promessa de rentabilidade.|Everything here is a simulation with made-up numbers. It's not investment advice or a promise of returns.|Todo aquí es una simulación con números inventados. No es recomendación de inversión ni promesa de rentabilidad.
+Escolha a versão da Lina|Choose Lina's version|Elige la versión de Lina
+Adulto|Adult|Adulto
+Linguagem direta, exemplos do dia a dia financeiro.|Direct language, everyday money examples.|Lenguaje directo, ejemplos del día a día financiero.
+Adolescente (escola)|Teen (school)|Adolescente (escuela)
+Lina com linguagem e exemplos da sua idade: mesada, jogos e turma.|Lina with language and examples for your age: allowance, games and friends.|Lina con lenguaje y ejemplos de tu edad: mesada, juegos y amigos.
+Começar|Start|Empezar
+Voltar aos jogos|Back to the games|Volver a los juegos
+Aprender jogando fica bem mais leve, não acha?|Learning by playing is much lighter, don't you think?|Aprender jugando es mucho más ligero, ¿no crees?
+🎓 Teste final|🎓 Final test|🎓 Prueba final
+Vamos ver o que você aprendeu! São|Let's see what you learned! There are|¡Veamos lo que aprendiste! Son
+perguntas, uma de cada tema do teste inicial. No fim você recebe um relatório comparando o começo e o fim.|questions, one from each topic of the initial test. At the end you get a report comparing the start and the end.|preguntas, una de cada tema de la prueba inicial. Al final recibes un informe que compara el comienzo y el final.
+🔑 Lembre das palavras-chave de cada tema:|🔑 Remember each topic's keywords:|🔑 Recuerda las palabras clave de cada tema:
+cota · token · fatia · registro digital · emissor|share · token · slice · digital record · issuer|cuota · token · porción · registro digital · emisor
+cota · fatia · fundo · valor da cota|share · slice · fund · share value|cuota · porción · fondo · valor de la cuota
+token · tokenização · representação digital · direito|token · tokenization · digital representation · right|token · tokenización · representación digital · derecho
+offshore · exterior · câmbio · impostos|offshore · abroad · exchange · taxes|offshore · exterior · cambio · impuestos
+risco · diversificar · perder · emissor · liquidez|risk · diversify · lose · issuer · liquidity|riesgo · diversificar · perder · emisor · liquidez
+Golpe|Scam|Estafa
+golpe · chave privada · promessa de lucro · desconfiar|scam · private key · promise of profit · be suspicious|estafa · clave privada · promesa de ganancia · desconfiar
+Primeiro passo|First step|Primer paso
+perfil · objetivo · prazo · reserva|profile · goal · term · reserve|perfil · objetivo · plazo · reserva
+Corretora|Broker|Corredora
+corretora · ordem · custódia · regulada|broker · order · custody · regulated|corredora · orden · custodia · regulada
+Impostos|Taxes|Impuestos
+imposto · IOF · declarar · ganho de capital|tax · IOF · declare · capital gain|impuesto · IOF · declarar · ganancia de capital
+ação · sócio · empresa · oscilação|stock · partner · company · swing|acción · socio · empresa · oscilación
+blockchain · registro · rede · carteira · contrato inteligente|blockchain · record · network · wallet · smart contract|blockchain · registro · red · billetera · contrato inteligente
+Começar o teste final|Start the final test|Empezar la prueba final
+← Voltar aos jogos|← Back to the games|← Volver a los juegos
+Vamos juntos para o próximo?|Shall we go to the next one together?|¿Vamos juntos al siguiente?
+desde o início|since the start|desde el inicio
+Disponível:|Available:|Disponible:
+Investido:|Invested:|Invertido:
+Patrimônio em várias moedas|Net worth in several currencies|Patrimonio en varias monedas
+🌍 Seu patrimônio em várias moedas|🌍 Your net worth in several currencies|🌍 Tu patrimonio en varias monedas
+Ver patrimônio em|See net worth in|Ver patrimonio en
+Real (R$) (moeda da casa)|Real (R$) (home currency)|Real (R$) (moneda local)
+Na moeda da casa o seu patrimônio fica fixo; nas outras moedas ele muda quando o câmbio muda.|In the home currency your net worth stays fixed; in other currencies it changes when the exchange rate changes.|En la moneda local tu patrimonio queda fijo; en las otras monedas cambia cuando cambia el tipo de cambio.
+Ativos|Assets|Activos
+Histórico|History|Historial
+Distribuição|Allocation|Distribución
+Saldo disponível|Available balance|Saldo disponible
+Você ainda não investiu. Visite o Banco, a Bolsa ou o Mercado de Cotas para começar a simular!|You haven't invested yet. Visit the Bank, the Exchange or the Shares Market to start simulating!|Aún no invertiste. ¡Visita el Banco, la Bolsa o el Mercado de Cuotas para empezar a simular!
+Dúvidas sobre o conceito?|Questions about the concept?|¿Dudas sobre el concepto?
+Ir para a Biblioteca|Go to the Library|Ir a la Biblioteca
+Libra esterlina (£) · Reino Unido|Pound sterling (£) · United Kingdom|Libra esterlina (£) · Reino Unido
+Saldo da conta|Account balance|Saldo de la cuenta
+Poupança:|Savings:|Ahorro:
+· rende 70% da Selic (|· earns 70% of the Selic (|· rinde el 70% de la Selic (
+🐷 Poupança|🐷 Savings|🐷 Ahorro
+Depositar|Deposit|Depositar
+🧮 Simulador: juros simples × compostos|🧮 Simulator: simple × compound interest|🧮 Simulador: interés simple × compuesto
+Valor|Amount|Valor
+% ao mês|% a month|% al mes
+Meses|Months|Meses
+Simples:|Simple:|Simple:
+Compostos:|Compound:|Compuesto:
+Diferença:|Difference:|Diferencia:
+— é o efeito dos "juros sobre juros". Nas dívidas (como o rotativo do cartão), o mesmo efeito trabalha contra você!|— that's the "interest on interest" effect. In debts (like credit card revolving), the same effect works against you!|— es el efecto del "interés sobre interés". ¡En las deudas (como el saldo de la tarjeta), el mismo efecto trabaja en tu contra!
+✔ Entendi o efeito dos juros|✔ I understand the interest effect|✔ Entendí el efecto de los intereses
+Aplicação realizada!|Investment made!|¡Inversión realizada!
+Compare taxa, prazo e risco; juros altos pedem atenção.|Compare rate, term and risk; high interest calls for attention.|Compara tasa, plazo y riesgo; los intereses altos piden atención.
+🏦 O que é renda fixa|🏦 What fixed income is|🏦 Qué es la renta fija
+você empresta|you lend|tú prestas
+Investimento nacional: o que existe no seu país|Domestic investing: what exists in your country|Inversión nacional: lo que existe en tu país
+`;
