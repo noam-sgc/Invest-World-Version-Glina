@@ -68,7 +68,7 @@ export default function AvatarScreen() {
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
   const back = useUI((s) => s.back);
-  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset && profile.avatar.preset !== 'trancas' && profile.avatar.preset !== 'cruzado' && profile.avatar.preset !== 'cacheada' ? { ...profile.avatar, photo: undefined } : { ...CHARACTERS[0].avatar });
+  const [a, setA] = useState<AvatarConfig>(profile.avatar.preset && profile.avatar.preset !== 'trancas' && profile.avatar.preset !== 'cruzado' && profile.avatar.preset !== 'cacheada' && profile.avatar.preset !== 'cacheado' ? { ...profile.avatar, photo: undefined } : { ...CHARACTERS[0].avatar });
   const [photo, setPhoto] = useState<PhotoAvatar | undefined>(profile.avatar.photo);
   const [name, setName] = useState(profile.name === 'Jogador(a)' ? '' : profile.name);
   const [tab, setTab] = useState<'personagens' | 'pele' | 'cabelo' | 'roupa' | 'misturar'>('personagens');

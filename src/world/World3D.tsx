@@ -14,6 +14,7 @@ import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { currentCityId, landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
+import { makeAngel } from './monuments';
 import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
 import { centralGraph, createCitizens } from './npcs';
@@ -282,6 +283,12 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const colliders: Collider[] = [];
     const FOUNTAIN_R = 3.8;
     const animators: ((t: number, dt: number) => void)[] = [];
+    // Cidade do México: no centro da praça, o Anjo da Independência sobre a fonte (no lugar do pilar futurista com a moeda)
+    if (colonial) {
+      [pillar, top, spout, coinStatue, coinRing, ...jets].forEach((o) => (o.visible = false));
+      scene.add(makeAngel(animators));
+    }
+
     const clickables: THREE.Object3D[] = [];
     const doors: { id: PlaceId; x: number; z: number; dx: number; dz: number }[] = [];
     let archFront: THREE.Vector3 | null = null;

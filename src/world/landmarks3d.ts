@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { LandmarkKind } from '../data/landmarks';
 import { cylM, facade, glass, mat, metal, neon, rbox, sph } from './builders';
+import { makeEiffel, makeLiberty } from './monuments';
 
 /** Pontos turísticos estilizados (lúdicos). Origem na frente do prédio; o corpo fica atrás (z negativo); a porta fica na frente. */
 type G = THREE.Group;
@@ -24,16 +25,15 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       break;
     }
     case 'eiffel': {
-      const m = mat(color, { metalness: 0.6, roughness: 0.4 });
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-        const leg = cylM(0.3, 0.7, 7.5, m, 6);
-        put(g, leg, sx * 1.9, 3.6, -4.2 + sz * 1.9).rotation.set(sz * 0.2, 0, -sx * 0.2);
-      }
-      for (const y of [4.2, 8.4]) put(g, rbox(6 - y * 0.35, 0.35, 6 - y * 0.35, m, 0.05), 0, y, -4.2);
-      put(g, cylM(0.5, 1.5, 8, m, 6), 0, 12.2, -4.2);
-      put(g, cylM(0.08, 0.45, 5, m, 6), 0, 18.4, -4.2);
-      put(g, rbox(2.4, 3, 0.4, dark, 0.1), 0, 1.5, -1.5);
-      door(g, -2);
+      // Torre Eiffel: pés curvos em treliça, arcos, plataformas e perfil exponencial
+      g.add(makeEiffel());
+      door(g, -1.9, 1.6, 2.2);
+      break;
+    }
+    case 'liberty': {
+      // Estátua da Liberdade: forte em estrela, pedestal de granito e a estátua de cobre verde com tocha e coroa
+      g.add(makeLiberty(animators));
+      door(g, -2.3, 1.6, 2.2);
       break;
     }
     case 'clock': {

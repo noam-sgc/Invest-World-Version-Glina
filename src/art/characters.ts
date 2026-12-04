@@ -66,20 +66,16 @@ const mk = (id: string, label: string, base: CharacterPreset, c: Partial<Record<
   },
 });
 
-/** Personagens prontos: as ilustrações originais e variações no mesmo estilo (tranças, braços cruzados e cacheado grande foram retirados). */
+/** Personagens prontos: as ilustrações originais e variações no mesmo estilo (tranças, braços cruzados, cacheado grande e cacheado foram retirados). */
 export const CHARACTERS: CharacterDef[] = [
-  mk('cc', 'Cacheado', 'cacheado'),
   mk('menino', 'Menino (caminhando)', 'menino'),
   mk('andando', 'Caminhando (animado)', 'andando'),
   mk('lina', 'Lina (caminhando)', 'lina'),
-  mk('cc-esporte', 'Cacheado Esporte', 'cacheado', { skin: '#8d5a36', hair: '#1a120d', shirt: '#ef4444', pants: '#334155', shoes: '#0f172a' }),
-  mk('cc-claro', 'Cacheado Castanho-claro', 'cacheado', { skin: '#f6d2b8', hair: '#7a4a24', shirt: '#14b8a6', pants: '#c2a878', shoes: '#a16207' }),
-  mk('cc-grafite', 'Cacheado Grafite', 'cacheado', { skin: '#b97a4c', hair: '#3b2314', shirt: '#1f2937', pants: '#9ca3af', shoes: '#facc15' }),
 ];
 
 export const DEFAULT_CHARACTER = CHARACTERS[0].avatar;
 /** estilos de cabelo que aparecem para escolher (as ilustrações de tranças e de braços cruzados foram retiradas) */
-export const PICKABLE_BASES = (Object.keys(BASES) as CharacterPreset[]).filter((p) => p !== 'trancas' && p !== 'cruzado' && p !== 'cacheada');
+export const PICKABLE_BASES = (Object.keys(BASES) as CharacterPreset[]).filter((p) => p !== 'trancas' && p !== 'cruzado' && p !== 'cacheada' && p !== 'cacheado');
 
 export const regionColor = (a: AvatarConfig, r: Region): string =>
   ({ skin: a.skin, hair: a.hairColor, shirt: a.shirt, pants: a.pants, shoes: a.shoes, glasses: a.glassesColor ?? '' })[r] ?? '';
@@ -262,7 +258,7 @@ const renderCache = new Map<string, Promise<HTMLCanvasElement>>();
 export function renderCharacter(a: AvatarConfig): Promise<HTMLCanvasElement> {
   if (a.photo) return renderPhoto(a.photo);
   if (a.look) return renderLook(a.look);
-  const p = a.preset ?? 'cacheado';
+  const p = a.preset ?? 'menino';
   const key = avatarKey({ ...a, preset: p });
   if (!renderCache.has(key)) {
     renderCache.set(
