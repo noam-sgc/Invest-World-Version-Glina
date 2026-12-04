@@ -229,11 +229,14 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const tgtHere = !!tgt && tgt.place === place;
   const exitNext = !store && ((!!tgt && !tgtHere) || (!tgt && questActive));
   // seta vermelha: a tarefa pedida aqui; senão o próximo ponto ainda não visitado, na ordem da lista; no fim, a saída
-  const nextUnused = interior.stations.find((s) => s.panel !== 'exit' && !used.includes(s.id))?.id ?? interior.stations.find((s) => s.panel === 'exit')?.id ?? null;
-  // a seta segue a lista "O que fazer aqui": o item tocado na lista, ou o próximo item ainda não feito
-  const [chosen, setChosen] = useState<string | null>(null);
-  const chosenOk = chosen && !used.includes(chosen) && interior.stations.some((s) => s.id === chosen) ? chosen : null;
-  const highlight = tgtHere ? tgt!.station : exitNext ? 'saida' : chosenOk ?? nextUnused;
+  // ordem da lista "O que fazer aqui?": primeiro aprender (aulas e explicações), depois praticar, a saída por último
+  const stations = useMemo(() => {
+    const rank = (x: Station) => (x.panel === 'exit' ? 3 : x.panel.startsWith('lessons:') ? 0 : x.panel.startsWith('topic:') ? 1 : 2);
+    return interior.stations.map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map((e) => e.x);
+  }, [interior.stations]);
+  // a seta vermelha segue a lista de cima para baixo: o primeiro item ainda não feito; no fim, a saída
+  const nextUnused = stations.find((s) => s.panel !== 'exit' && !used.includes(s.id))?.id ?? stations.find((s) => s.panel === 'exit')?.id ?? null;
+  const highlight = nextUnused;
   const tgtKey = tgt ? `${tgt.place}/${tgt.station}` : questActive ? `q${journey.step}` : '';
   const nearStation = interior.stations.find((s) => s.id === near) ?? null;
 
@@ -282,9 +285,9 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
     const stLabel = (id: string | null | undefined) => interior.stations.find((x) => x.id === id)?.label;
     useUI.getState().setHint(
       tgt && tgtHere && tgt.station
-        ? `${questHere ? step.title + '. ' : ''}Siga a seta vermelha até 📍 ${stLabel(tgt.station)} (ou toque no botão abaixo que eu te levo) e aperte Espaço.`
+        ? `${questHere ? step.title + '. ' : ''}O pedido é em 📍 ${stLabel(tgt.station)}. A seta vermelha segue a lista 📋 de cima para baixo: primeiro aprenda, depois pratique.`
         : exitNext
-          ? `✅ Por aqui está tudo certo! Siga a seta vermelha até a 🚪 Saída para encontrar o próximo pedido${tgt ? `: ${tgt.title} (${PLACE_MAP[tgt.place]?.name})` : ''}.`
+          ? `Siga a seta vermelha pela lista 📋 de cima para baixo; no fim ela leva à 🚪 Saída para o próximo pedido${tgt ? `: ${tgt.title} (${PLACE_MAP[tgt.place]?.name})` : ''}.`
           : `${interior.intro} Onde você quer ir? Toque em um lugar que eu te levo até lá.`,
     );
     const first = tgtHere && tgt?.station ? interior.stations.find((x) => x.id === tgt.station) : exitNext ? interior.stations.find((x) => x.panel === 'exit') : null;
@@ -356,7 +359,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
       </div>
 
       {LEAN && questActive ? null : questActive ? (
-        <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} exitNext={exitNext} />
+        <QuestBanner here={!!questHere} onDoNow={() => setQuestOpen(true)} exitNext={exitNext && highlight === 'saida'} />
       ) : (
         tgt && (
           <div className="quest-banner" role="status">
@@ -364,7 +367,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
             <div className="grow" style={{ minWidth: 0 }}>
               <div className="tiny bold" style={{ color: 'var(--yellow)' }}>🎯 PRÓXIMO PEDIDO</div>
               <div className="bold">{tgt.title}</div>
-              <div className="small">{tgtHere ? `Siga a seta vermelha até 📍 ${interior.stations.find((x) => x.id === tgt.station)?.label ?? 'o ponto indicado'}.` : `Terminou aqui? Siga a seta vermelha até a 🚪 Saída: o pedido está em ${PLACE_MAP[tgt.place]?.name}.`}</div>
+              <div className="small">{tgtHere ? `O pedido é em 📍 ${interior.stations.find((x) => x.id === tgt.station)?.label ?? 'um ponto daqui'}. A seta segue a lista 📋 na ordem.` : `Siga a seta pela lista 📋; no fim, a 🚪 Saída: o pedido está em ${PLACE_MAP[tgt.place]?.name}.`}</div>
             </div>
           </div>
         )
@@ -374,14 +377,14 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
         <button className="todo-head bold" onClick={() => setTodoOpen((o) => !o)} aria-expanded={todoOpen} title={todoOpen ? 'Recolher a lista' : 'Abrir a lista'}>
           📋 O que fazer aqui? <span aria-hidden="true">{todoOpen ? '▾' : '▸'}</span>
         </button>
-        {todoOpen && interior.stations.map((s) => (
-          <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''} ${highlight === s.id ? 'todo-next' : ''}`} aria-current={highlight === s.id ? 'step' : undefined} onClick={(e) => { input.current.walkTo = s.id; setChosen(s.id); e.currentTarget.blur(); }} title="Ir até lá">
+        {todoOpen && stations.map((s) => (
+          <button key={s.id} className={`todo-item ${used.includes(s.id) ? 'done' : ''} ${questHere === s.id ? 'quest' : ''} ${highlight === s.id ? 'todo-next' : ''}`} aria-current={highlight === s.id ? 'step' : undefined} onClick={(e) => { input.current.walkTo = s.id; e.currentTarget.blur(); }} title="Ir até lá">
             {highlight === s.id && <span className="todo-arrow" aria-hidden="true">➜</span>}
             <span>{used.includes(s.id) ? '✅' : questHere === s.id ? '⭐' : s.icon}</span>
             <span className="grow">{s.verb}</span>
           </button>
         ))}
-        {todoOpen && <div className="tiny muted">A seta vermelha mostra o próximo item ➜. Toque em um item para ir até ele.</div>}
+        {todoOpen && <div className="tiny muted">A seta vermelha segue a lista de cima para baixo ➜: primeiro aprenda, depois pratique. Toque em um item para ir até ele.</div>}
       </nav>
 
       {nearStation && !paused && (
