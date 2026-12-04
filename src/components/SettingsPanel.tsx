@@ -56,7 +56,7 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
   const cv = ((raw as Record<string, unknown>)[key] ?? {}) as CharVoice;
   const upd = (patch: CharVoice) => setSettings({ [key]: { ...cv, ...patch } } as never);
   const gender = cv.gender ?? defGender;
-  const engine = cv.engine ?? 'eleven';
+  const engine = cv.engine ?? 'microsoft'; // padrão: vozes da Microsoft
   useMsVoices((s) => s.n); // atualiza quando as vozes do navegador ficam prontas
   const l3 = (['pt', 'en', 'es'].includes(raw.lang ?? 'pt') ? raw.lang ?? 'pt' : 'pt') as 'pt' | 'en' | 'es';
   const msKey = `${l3}${gender}`;
@@ -87,13 +87,13 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
               const backupName = r?.backup ? r.voice.name.replace(/^Microsoft\s+/i, '').split(/\s+-\s+|\s/)[0] : '';
               return (
                 <button key={o.id} role="radio" aria-checked={msPick.id === o.id} className={`btn xs grow ${msPick.id === o.id ? 'yellow' : 'light'}`} onClick={() => { upd({ engine: 'microsoft', ms: { ...(cv.ms ?? {}), [msKey]: o.id } }); }}>
-                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {r ? (r.backup ? <small className="ms-backup">→ reserva: <span data-notranslate>{backupName}</span></small> : '✅') : '⚠️'}
+                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {r ? (r.generic ? <small className="ms-backup">→ voz do aparelho</small> : r.backup ? <small className="ms-backup">→ reserva: <span data-notranslate>{backupName}</span></small> : '✅') : '⚠️'}
                 </button>
               );
             })}
           </div>
           {msOpts.some((o) => resolveMsVoice(o)?.backup) && (
-            <div className="notice info tiny">As vozes naturais aparecem só no Microsoft Edge. Neste navegador, {name} usa a voz reserva da Microsoft (do Windows), como a Maria ou o Daniel.</div>
+            <div className="notice info tiny">As vozes naturais aparecem só no Microsoft Edge. Neste aparelho, {name} usa a voz reserva mostrada no botão: no Windows (Chrome e Firefox) a Maria ou o Daniel, no Mac e no iPhone a Luciana ou o Felipe, e no Android a voz do aparelho.</div>
           )}
           {!msOpts.some((o) => resolveMsVoice(o)) && (
             <div className="notice warn tiny">Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então {name} continua com a voz da ElevenLabs.</div>
@@ -140,7 +140,7 @@ export function VoiceSettings() {
     <div className="col" style={{ gap: 12 }}>
       <ElevenStatus />
       <CharacterVoice who="lina" name="Lina" emoji="👧" defGender="F" sample="Eu sou a Lina: vamos aprender e entender como investir pelo mundo!" />
-      <CharacterVoice who="lume" name="Lume" emoji="🌍" defGender={st.voiceGender === 'M' ? 'M' : 'F'} sample="Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?" />
+      <CharacterVoice who="lume" name="Lume" emoji="🌍" defGender="M" sample="Olá! Eu sou o Lume! Vamos aprender sobre finanças juntos?" />
       <label className="field">
         🔊 Volume da voz: {Math.round(st.voiceVolume * 100)}%
         <input type="range" min={0} max={1} step={0.05} value={st.voiceVolume} onChange={(e) => setSettings({ voiceVolume: +e.target.value })} />

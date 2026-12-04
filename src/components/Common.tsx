@@ -223,19 +223,26 @@ async function fetchVoice(chunk: string, lang: string, gender: string, npc?: num
 
 // ---------------------------------------------------------------- vozes naturais da Microsoft (Edge)
 /** As duas vozes mais naturais da Microsoft para cada idioma e gênero (vozes "Online (Natural)" do Microsoft Edge). */
-export type MsVoice = { id: string; label: string; lang: string; /** reservas: vozes antigas da Microsoft (Windows) que aparecem no Chrome e no Firefox */ backup: string[] };
+export type MsVoice = { id: string; label: string; lang: string; /** reservas, em ordem: vozes antigas da Microsoft (Chrome e Firefox no Windows), depois as do Mac/iPhone (Apple) */ backup: string[] };
+// reservas por idioma e gênero: Windows (Maria, Daniel, Zira, David...), Apple no Mac e no iPhone (Luciana, Felipe, Samantha, Alex, Mónica, Jorge...)
+const BK = {
+  ptF: ['Maria', 'Luciana', 'Joana', 'Catarina', 'Fernanda'], ptM: ['Daniel', 'Felipe', 'Duarte'],
+  enF: ['Zira', 'Hazel', 'Samantha', 'Allison', 'Susan', 'Karen', 'Serena'], enM: ['David', 'Mark', 'George', 'Alex', 'Aaron', 'Fred', 'Tom', 'Evan', 'Arthur'],
+  esF: ['Helena', 'Laura', 'Sabina', 'Monica', 'Paulina', 'Marisol', 'Angelica'], esM: ['Pablo', 'Raul', 'Jorge', 'Juan', 'Diego', 'Carlos'],
+};
+const first = (pref: string, list: string[]) => [pref, ...list.filter((x) => x !== pref)];
 export const MS_VOICES: Record<'pt' | 'en' | 'es', Record<'F' | 'M', MsVoice[]>> = {
   pt: {
-    F: [{ id: 'Francisca', label: 'Francisca', lang: 'pt-BR', backup: ['Maria'] }, { id: 'Thalita', label: 'Thalita', lang: 'pt-BR', backup: ['Maria'] }],
-    M: [{ id: 'Antonio', label: 'Antonio', lang: 'pt-BR', backup: ['Daniel'] }, { id: 'Duarte', label: 'Duarte (sotaque de Portugal)', lang: 'pt-PT', backup: ['Daniel'] }],
+    F: [{ id: 'Francisca', label: 'Francisca', lang: 'pt-BR', backup: BK.ptF }, { id: 'Thalita', label: 'Thalita', lang: 'pt-BR', backup: first('Luciana', BK.ptF) }],
+    M: [{ id: 'Antonio', label: 'Antonio', lang: 'pt-BR', backup: BK.ptM }, { id: 'Duarte', label: 'Duarte (sotaque de Portugal)', lang: 'pt-PT', backup: first('Felipe', BK.ptM) }],
   },
   en: {
-    F: [{ id: 'Ava', label: 'Ava', lang: 'en-US', backup: ['Zira', 'Hazel'] }, { id: 'Emma', label: 'Emma', lang: 'en-US', backup: ['Hazel', 'Zira'] }],
-    M: [{ id: 'Andrew', label: 'Andrew', lang: 'en-US', backup: ['David', 'Mark', 'George'] }, { id: 'Brian', label: 'Brian', lang: 'en-US', backup: ['Mark', 'David', 'George'] }],
+    F: [{ id: 'Ava', label: 'Ava', lang: 'en-US', backup: BK.enF }, { id: 'Emma', label: 'Emma', lang: 'en-US', backup: first('Samantha', first('Hazel', BK.enF)) }],
+    M: [{ id: 'Andrew', label: 'Andrew', lang: 'en-US', backup: BK.enM }, { id: 'Brian', label: 'Brian', lang: 'en-US', backup: first('Aaron', first('Mark', BK.enM)) }],
   },
   es: {
-    F: [{ id: 'Elvira', label: 'Elvira (Espanha)', lang: 'es-ES', backup: ['Helena', 'Laura', 'Sabina'] }, { id: 'Dalia', label: 'Dalia (México)', lang: 'es-MX', backup: ['Sabina', 'Laura', 'Helena'] }],
-    M: [{ id: 'Alvaro', label: 'Álvaro (Espanha)', lang: 'es-ES', backup: ['Pablo', 'Raul'] }, { id: 'Jorge', label: 'Jorge (México)', lang: 'es-MX', backup: ['Raul', 'Pablo'] }],
+    F: [{ id: 'Elvira', label: 'Elvira (Espanha)', lang: 'es-ES', backup: BK.esF }, { id: 'Dalia', label: 'Dalia (México)', lang: 'es-MX', backup: first('Paulina', first('Sabina', BK.esF)) }],
+    M: [{ id: 'Alvaro', label: 'Álvaro (Espanha)', lang: 'es-ES', backup: BK.esM }, { id: 'Jorge', label: 'Jorge (México)', lang: 'es-MX', backup: first('Juan', first('Raul', BK.esM)) }],
   },
 };
 /** procura a voz da Microsoft no navegador (prefere a "Online (Natural)") */
@@ -247,11 +254,24 @@ export function findMsVoice(id: string, lang: string): SpeechSynthesisVoice | un
   return pool.find((v) => /natural|online/i.test(v.name)) ?? pool[0];
 }
 /** a voz que vai falar: a natural (Edge) ou, se o navegador não tiver, a reserva antiga da Microsoft (Chrome e Firefox no Windows) */
-export function resolveMsVoice(o: MsVoice): { voice: SpeechSynthesisVoice; backup: boolean } | null {
+const normName = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** reserva pelo nome (qualquer fabricante: Microsoft no Windows, Apple no Mac e no iPhone), no mesmo idioma */
+function findNamedVoice(name: string, lang: string): SpeechSynthesisVoice | undefined {
+  const l2 = lang.slice(0, 2).toLowerCase();
+  const all = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(l2) && new RegExp(`\\b${name}\\b`, 'i').test(normName(v.name)));
+  return all.find((v) => /premium|enhanced|natural|online/i.test(v.name)) ?? all[0];
+}
+/**
+ * A voz que vai falar: a natural da Microsoft (Edge); se o navegador não tiver, a reserva pelo nome
+ * (Windows no Chrome/Firefox, Apple no Mac e no iPhone); e, por último (Android), a melhor voz do aparelho no idioma.
+ */
+export function resolveMsVoice(o: MsVoice): { voice: SpeechSynthesisVoice; backup: boolean; generic?: boolean } | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const nat = findMsVoice(o.id, o.lang);
   if (nat) return { voice: nat, backup: false };
-  for (const b of o.backup) { const v = findMsVoice(b, o.lang); if (v) return { voice: v, backup: true }; }
-  return null;
+  for (const b of o.backup) { const v = findNamedVoice(b, o.lang); if (v) return { voice: v, backup: true }; }
+  const any = pickVoice(o.lang);
+  return any ? { voice: any, backup: true, generic: true } : null;
 }
 /** avisa a tela quando a lista de vozes do navegador fica pronta (as vozes online do Edge chegam depois) */
 export const useMsVoices = create<{ n: number }>(() => ({ n: 0 }));
@@ -261,14 +281,14 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   setTimeout(upd, 500);
 }
 /** fala com uma voz natural da Microsoft, frase por frase */
-function msSpeak(text: string, voice: SpeechSynthesisVoice, rate: number, vol: number, token: number) {
+function msSpeak(text: string, voice: SpeechSynthesisVoice, rate: number, vol: number, token: number, pitch = 1) {
   const parts = chunkText(text, 300);
   useSpeech.setState({ speaking: true, paused: false });
   const next = (i: number) => {
     if (token !== speakToken) return;
     if (i >= parts.length) { useSpeech.setState({ speaking: false, paused: false }); return; }
     const u = new SpeechSynthesisUtterance(parts[i]);
-    u.voice = voice; u.lang = voice.lang; u.rate = rate; u.volume = vol; u.pitch = 1;
+    u.voice = voice; u.lang = voice.lang; u.rate = rate; u.volume = vol; u.pitch = pitch;
     u.onend = () => next(i + 1);
     u.onerror = () => { if (token === speakToken) useSpeech.setState({ speaking: false, paused: false }); };
     window.speechSynthesis.speak(u);
@@ -346,19 +366,20 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const ch = who?.character ?? 'lume';
   const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as CharVoiceSettings;
   if (cv.on === false) return;
-  const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : (st.voiceGender as string) === 'M' ? 'M' : 'F');
+  const gender = who?.gender ?? cv.gender ?? (ch === 'lina' ? 'F' : 'M'); // padrão: Lina feminina, Lume masculino (Antonio)
   const npc = who?.npc ?? (ch === 'lina' ? 3 : undefined); // a Lina usa uma voz diferente da do Lume
   const voiceChar = who?.npc === undefined ? ch : undefined; // Lina = Ana Clara, Lume = Will
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   useSpeech.setState({ who: who?.npc !== undefined ? 'npc' : ch });
   // voz natural da Microsoft escolhida nas configurações (se o navegador não tiver essa voz, segue com a ElevenLabs)
-  if (who?.npc === undefined && cv.engine === 'microsoft') {
+  if (who?.npc === undefined && (cv.engine ?? 'microsoft') === 'microsoft') { // padrão: vozes da Microsoft
     const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
     const opts = MS_VOICES[l3][gender];
     const pick = opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
     const r = resolveMsVoice(pick);
-    if (r) { msSpeak(clean, r.voice, rate, vol, token); return; }
+    // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
+    if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : 1.1) : 1); return; }
   }
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
 

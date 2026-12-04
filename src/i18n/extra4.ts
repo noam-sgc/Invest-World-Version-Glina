@@ -135,8 +135,9 @@ CURSO INTERNACIONAL · AULA|INTERNATIONAL COURSE · LESSON|CURSO INTERNACIONAL �
 CURSO INTERNACIONAL · MÓDULO|INTERNATIONAL COURSE · MODULE|CURSO INTERNACIONAL · MÓDULO
 Quem faz a voz|Who does the voice|Quién hace la voz
 🪟 Microsoft (natural)|🪟 Microsoft (natural)|🪟 Microsoft (natural)
-As vozes naturais aparecem só no Microsoft Edge. Neste navegador,|The natural voices only show up in Microsoft Edge. In this browser,|Las voces naturales solo aparecen en Microsoft Edge. En este navegador,
-usa a voz reserva da Microsoft (do Windows), como a Maria ou o Daniel.|uses Microsoft's backup voice (from Windows), like Maria or Daniel.|usa la voz de reserva de Microsoft (de Windows), como María o Daniel.
+As vozes naturais aparecem só no Microsoft Edge. Neste aparelho,|The natural voices only show up in Microsoft Edge. On this device,|Las voces naturales solo aparecen en Microsoft Edge. En este dispositivo,
+usa a voz reserva mostrada no botão: no Windows (Chrome e Firefox) a Maria ou o Daniel, no Mac e no iPhone a Luciana ou o Felipe, e no Android a voz do aparelho.|uses the backup voice shown on the button: on Windows (Chrome and Firefox) Maria or Daniel, on Mac and iPhone Luciana or Felipe, and on Android the device voice.|usa la voz de reserva que aparece en el botón: en Windows (Chrome y Firefox) María o Daniel, en Mac y iPhone Luciana o Felipe, y en Android la voz del dispositivo.
+→ voz do aparelho|→ device voice|→ voz del dispositivo
 Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então|This browser has no Microsoft voices (neither Edge's natural ones nor the Windows backups). So|Este navegador no tiene voces de Microsoft (ni las naturales de Edge ni las de reserva de Windows). Así que
 continua com a voz da ElevenLabs.|keeps the ElevenLabs voice.|sigue con la voz de ElevenLabs.
 → reserva:|→ backup:|→ reserva:
