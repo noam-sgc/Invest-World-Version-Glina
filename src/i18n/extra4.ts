@@ -179,4 +179,27 @@ Girar a câmera para a direita|Rotate the camera right|Girar la cámara a la der
 Girar a câmera (Q)|Rotate the camera (Q)|Girar la cámara (Q)
 Girar a câmera (E)|Rotate the camera (E)|Girar la cámara (E)
 Girar|Rotate|Girar
+Numa tarde qualquer…|One ordinary afternoon…|Una tarde cualquiera…
+📩 Nova mensagem|📩 New message|📩 Nuevo mensaje
+🚀 Invista em token internacional e ganhe 30% por mês. Garantido!|🚀 Invest in an international token and earn 30% a month. Guaranteed!|🚀 Invierte en un token internacional y gana 30% al mes. ¡Garantizado!
+Lume, olha essa mensagem que chegou no meu celular!|Lume, look at this message I got on my phone!|¡Lume, mira este mensaje que llegó a mi celular!
+Ganhar 30% por mês, garantido?|Earn 30% a month, guaranteed?|¿Ganar 30% al mes, garantizado?
+Hmm… lucro alto e garantido?|Hmm… high and guaranteed profit?|Hmm… ¿ganancia alta y garantizada?
+Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.|That looks like a scam, Lina! Nobody can guarantee profit.|¡Eso parece una estafa, Lina! Nadie puede garantizar ganancias.
+Mas eu quero investir fora do país…|But I want to invest abroad…|Pero quiero invertir fuera del país…
+Só que nem sei o que é cota, token, registro ou câmbio.|But I don't even know what a share, token, record or exchange rate is.|Pero ni sé qué es cuota, token, registro o tipo de cambio.
+Muita gente passa por isso|Many people go through this|Mucha gente pasa por esto
+Você não está sozinha!|You're not alone!|¡No estás sola!
+Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
+E se eu errar?|What if I make a mistake?|¿Y si me equivoco?
+É o meu dinheiro de verdade…|It's my real money…|Es mi dinero de verdad…
+Por isso existe o Planeta Lume!|That's why Planet Lume exists!|¡Por eso existe el Planeta Lume!
+Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.|A complete simulation: banks, stock exchanges, currency, news and companies, all working together.|Una simulación completa: bancos, bolsas, cambio, noticias y empresas, todo funcionando junto.
+Então eu posso treinar, errar,|So I can practice, make mistakes,|Entonces puedo practicar, equivocarme,
+entender o porquê… e só depois decidir?|understand why… and only then decide?|entender por qué… ¿y solo después decidir?
+Desafio 01|Challenge 01|Desafío 01
+Exato! Vamos descobrir juntos:|Exactly! Let's find out together:|¡Exacto! Vamos a descubrirlo juntos:
+cota, tokenização, carteira, registro e risco.|shares, tokenization, portfolio, records and risk.|cuota, tokenización, cartera, registro y riesgo.
+Vem com a gente!|Come with us!|¡Ven con nosotros!
+Antes de investir, a gente aprende a perguntar.|Before investing, we learn to ask.|Antes de invertir, aprendemos a preguntar.
 `;

@@ -12,9 +12,17 @@ interface Frame {
   /** linhas que entram uma a uma */
   lines: string[];
   /** cena de fundo */
-  scene: 'cosmos' | 'planeta' | 'cidade' | 'moedas' | 'lume' | 'lina' | 'titulo';
+  scene: 'cosmos' | 'planeta' | 'cidade' | 'moedas' | 'lume' | 'lina' | 'hq' | 'titulo';
   /** duração em segundos */
   secs: number;
+  /** HQ: quem fala neste quadro */
+  who?: 'lina' | 'lume';
+  /** HQ: legenda amarela no canto do quadro */
+  caption?: string;
+  /** HQ: onomatopeia */
+  sfx?: string;
+  /** HQ: mensagem que aparece no celular da Lina */
+  phone?: string;
 }
 
 const FRAMES: Frame[] = [
@@ -24,6 +32,16 @@ const FRAMES: Frame[] = [
   { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
   { scene: 'lume', secs: 6, lines: ['Este é o Lume!', 'Ele vai te guiar neste mundo de investimentos.'] },
   { scene: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },
+  // HQ: o problema que o jogo resolve, contado pela Lina e pelo Lume
+  { scene: 'hq', who: 'lina', secs: 6, caption: 'Numa tarde qualquer…', sfx: 'PLIM!', phone: '🚀 Invista em token internacional e ganhe 30% por mês. Garantido!', lines: ['Lume, olha essa mensagem que chegou no meu celular!', 'Ganhar 30% por mês, garantido?'] },
+  { scene: 'hq', who: 'lume', secs: 6, sfx: 'GOLPE?!', lines: ['Hmm… lucro alto e garantido?', 'Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.'] },
+  { scene: 'hq', who: 'lina', secs: 6, lines: ['Mas eu quero investir fora do país…', 'Só que nem sei o que é cota, token, registro ou câmbio.'] },
+  { scene: 'hq', who: 'lume', secs: 6.5, caption: 'Muita gente passa por isso', lines: ['Você não está sozinha!', 'Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.'] },
+  { scene: 'hq', who: 'lina', secs: 5.5, sfx: 'GLUP!', lines: ['E se eu errar?', 'É o meu dinheiro de verdade…'] },
+  { scene: 'hq', who: 'lume', secs: 6.5, sfx: 'TCHARAM!', lines: ['Por isso existe o Planeta Lume!', 'Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.'] },
+  { scene: 'hq', who: 'lina', secs: 6, lines: ['Então eu posso treinar, errar,', 'entender o porquê… e só depois decidir?'] },
+  { scene: 'hq', who: 'lume', secs: 6, sfx: 'BORA!', caption: 'Desafio 01', lines: ['Exato! Vamos descobrir juntos:', 'cota, tokenização, carteira, registro e risco.'] },
+  { scene: 'hq', who: 'lina', secs: 5.5, lines: ['Vem com a gente!', 'Antes de investir, a gente aprende a perguntar.'] },
   { scene: 'titulo', secs: 5.5, lines: ['INVEST WORLD', 'Versão Glina', 'Aprenda • Explore • Invista'] },
 ];
 
@@ -156,7 +174,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'lina' || f.scene === 'lume' ? { character: 'lina' } : undefined);
+    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'hq' ? { character: f.who ?? 'lina' } : f.scene === 'lina' || f.scene === 'lume' ? { character: 'lina' } : undefined);
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 
@@ -208,8 +226,33 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
       {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
-      <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking /></div>
-      {!['lume', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
+      {f.scene !== 'hq' && <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking /></div>}
+      {!['lume', 'planeta', 'hq'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
+      {f.scene === 'hq' && (
+        <div className={`hq-film hq-film-${f.who}`} key={`hq-${i}`}>
+          <div className="hq-film-panel">
+            {f.caption && <p className="hq-film-cap">{f.caption}</p>}
+            <div className="hq-film-char" aria-hidden="true">
+              {f.who === 'lume' ? <LumeSVG size={190} talking mood={f.sfx ? 'wow' : 'happy'} /> : <LinaVideo clip="busto" talking />}
+            </div>
+            <div className="hq-film-side">
+              {f.phone && (
+                <div className="hq-film-phone">
+                  <b>📩 Nova mensagem</b>
+                  <p>{f.phone}</p>
+                </div>
+              )}
+              <div className="hq-film-balloon" role="status" aria-live="polite">
+                <b>{f.who === 'lume' ? 'Lume' : 'Lina'}</b>
+                {f.lines.map((l, k) => (
+                  <p key={k} style={{ animationDelay: `${0.3 + k * 0.9}s` }}>{l}</p>
+                ))}
+              </div>
+            </div>
+            {f.sfx && <span className="hq-film-sfx" aria-hidden="true">{f.sfx}</span>}
+          </div>
+        </div>
+      )}
       {(f.scene === 'lume' || f.scene === 'lina') && (
         <div className="film-bubble film-bubble-lina" key={`b-${i}`} role="status" aria-live="polite">
           <b>Lina</b>
@@ -218,7 +261,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
           ))}
         </div>
       )}
-      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''} ${f.scene === 'lume' || f.scene === 'lina' ? 'film-text-hidden' : ''}`} key={`t-${i}`} aria-live="polite">
+      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''} ${f.scene === 'lume' || f.scene === 'lina' || f.scene === 'hq' ? 'film-text-hidden' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>
             {l}

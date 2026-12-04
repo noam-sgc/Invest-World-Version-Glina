@@ -1871,3 +1871,36 @@ html[data-device="phone"] .lume-cheer::after { right: auto; left: 22px; }
 .ctl-dock .cam-btns .view-btn { width: 40px; min-height: 40px; font-size: 20px; }
 .ctl-dock .cam-btns .view-btn .lbl { display: none !important; }
 @media (max-width: 760px) { .ctl-dock .cam-btns .view-btn { width: 34px; min-height: 36px; font-size: 18px; } }
+
+/* abertura: HQ do problema (Lina e Lume) */
+.scene-hq .film-bg { background: radial-gradient(circle, rgba(20, 33, 61, 0.16) 1.6px, transparent 2px) 0 0 / 16px 16px, radial-gradient(ellipse at 50% 45%, #fde68a 0%, #fbbf24 45%, #b45309 100%); }
+.hq-film { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 4; padding: calc(9vh + 12px) 16px calc(9vh + 56px); }
+.hq-film-panel { position: relative; width: min(980px, 100%); max-height: 100%; display: flex; align-items: flex-end; gap: clamp(10px, 2.5vw, 32px); background: #fffbeb; border: 6px solid #14213d; border-radius: 12px; box-shadow: 12px 12px 0 #14213d; padding: clamp(14px, 3vw, 36px); padding-top: clamp(40px, 6vh, 64px); color: #14213d; animation: hqpanel 0.55s cubic-bezier(.2, 1.4, .4, 1) both; transform: rotate(-1deg); }
+.hq-film-lume .hq-film-panel { flex-direction: row-reverse; transform: rotate(1deg); background: #eff6ff; }
+.hq-film-char { flex: 0 0 auto; width: clamp(110px, 24vw, 240px); display: flex; justify-content: center; align-items: flex-end; }
+.hq-film-char .lina-video, .hq-film-char img, .hq-film-char canvas { width: 100%; height: auto; }
+.hq-film-char svg { width: 100%; height: auto; filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.55)); }
+.hq-film-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.hq-film-cap { position: absolute; left: -6px; top: -6px; margin: 0; background: #fbbf24; border: 5px solid #14213d; padding: 6px 16px; font-weight: 900; font-size: clamp(14px, 1.8vw, 20px); border-radius: 10px 0 10px 0; }
+.hq-film-balloon { position: relative; background: #fff; border: 5px solid #14213d; border-radius: 34px; padding: clamp(12px, 2vw, 22px) clamp(16px, 2.6vw, 30px); box-shadow: 5px 5px 0 rgba(20, 33, 61, 0.25); }
+.hq-film-balloon::after { content: ''; position: absolute; bottom: 18px; left: -26px; border: 14px solid transparent; border-right: 22px solid #14213d; }
+.hq-film-lume .hq-film-balloon::after { left: auto; right: -26px; border-right: 14px solid transparent; border-left: 22px solid #14213d; }
+.hq-film-balloon b { display: block; font-family: 'Bangers', 'Comic Sans MS', system-ui, sans-serif; letter-spacing: 1.5px; font-size: clamp(18px, 2.4vw, 28px); color: #c2185b; }
+.hq-film-lume .hq-film-balloon b { color: #1d4ed8; }
+.hq-film-balloon p { margin: 4px 0; font-size: clamp(16px, min(2.6vw, 4vh), 30px); font-weight: 800; line-height: 1.3; opacity: 0; animation: filmline 0.8s ease-out forwards; }
+.hq-film-phone { align-self: flex-start; max-width: 420px; background: #0e1b4d; color: #f8fafc; border: 4px solid #14213d; border-radius: 18px; padding: 10px 16px; animation: hqshake 0.5s 0.2s ease-in-out 2; }
+.hq-film-phone b { font-size: clamp(12px, 1.5vw, 15px); color: #fbbf24; }
+.hq-film-phone p { margin: 4px 0 0; font-size: clamp(14px, 1.9vw, 20px); font-weight: 700; }
+.hq-film-sfx { position: absolute; right: -14px; top: -30px; font-family: 'Bangers', 'Comic Sans MS', system-ui, sans-serif; font-size: clamp(30px, 5vw, 60px); letter-spacing: 3px; color: #fff; background: #e0412f; border: 5px solid #14213d; padding: 2px 18px; transform: rotate(6deg); box-shadow: 6px 6px 0 #14213d; animation: hqsfx 0.5s 0.25s cubic-bezier(.2, 1.6, .4, 1) both; }
+.hq-film-lume .hq-film-sfx { right: auto; left: -14px; transform: rotate(-6deg); }
+@keyframes hqpanel { from { opacity: 0; transform: scale(0.85) rotate(-4deg); } }
+@keyframes hqsfx { from { opacity: 0; scale: 0.3; } }
+@keyframes hqshake { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+@media (max-width: 640px), (max-height: 520px) {
+  .hq-film-panel { flex-direction: column; align-items: stretch; }
+  .hq-film-lume .hq-film-panel { flex-direction: column; }
+  .hq-film-char { width: clamp(80px, 22vh, 150px); align-self: center; }
+  .hq-film-balloon::after { display: none; }
+}
+@media (max-height: 520px) and (min-width: 641px) { .hq-film-panel { flex-direction: row; } .hq-film-lume .hq-film-panel { flex-direction: row-reverse; } }
+@media (prefers-reduced-motion: reduce) { .hq-film-panel, .hq-film-sfx, .hq-film-phone { animation: none; } }
