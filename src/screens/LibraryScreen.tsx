@@ -371,7 +371,7 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
   return (
     <div className="col" style={{ gap: 12 }}>
       <div className="card-light" style={{ background: `linear-gradient(135deg, ${m.color}, #1e3a8a)`, color: '#fff' }}>
-        <div className="tiny bold" style={{ opacity: 0.85 }}>CURSO {m.course === 'nacional' ? 'NACIONAL' : 'INTERNACIONAL'} · MÓDULO {idx + 1} · {lessonRange(m.lessons)}</div>
+        <div className="tiny bold" style={{ opacity: 0.85 }}>CURSO INTERNACIONAL · MÓDULO {idx + 1} · {lessonRange(m.lessons)}</div>
         <h2 style={{ margin: '2px 0' }}>{m.icon} {m.title}</h2>
         <div className="small">{m.intro}</div>
       </div>
@@ -383,7 +383,7 @@ function ModulePage({ id, onTopic, onLesson }: { id: string; onTopic: (t: string
             <button key={l} className={`activity-card ${done.includes(l) ? 'done' : ''}`} onClick={() => onLesson(l)}>
               <div className="ico" style={{ background: '#e0e7ff' }}>{done.includes(l) ? '✅' : '▶️'}</div>
               <div className="grow">
-                <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO {ls.course?.toUpperCase()} · AULA {ls.number}</div>
+                <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO INTERNACIONAL · AULA {ls.number}</div>
                 <div className="bold">{ls.title}</div>
                 <div className="tiny muted">{ls.topics.length} conteúdos · quiz</div>
               </div>

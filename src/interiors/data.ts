@@ -196,7 +196,7 @@ export interface Interior {
 }
 
 const exit: Station = { id: 'saida', label: 'Saída', icon: '🚪', verb: 'Sair para a rua', hint: 'Volte para a cidade.', model: 'door', pos: [0, 7.2], panel: 'exit' };
-const lesson = (env: EnvId, pos: [number, number], label = 'Lousa da aula'): Station => ({ id: 'aula', label, icon: '🎬', verb: 'Assistir à mini-aula', hint: 'Assista à aula narrada pelo Lume e responda ao quiz.', model: 'board', pos, panel: `lessons:${env}` });
+const lesson = (env: EnvId, pos: [number, number], label = 'Lousa da aula'): Station => ({ id: 'aula', label, icon: '🎬', verb: 'Assistir à mini-aula', hint: 'Assista à aula narrada pela Lina e pelo Lume e responda ao quiz.', model: 'board', pos, panel: `lessons:${env}` });
 
 const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' | 'escape4' | 'portal1' | 'portal2'>, Interior> = {
   mercado: {
@@ -415,7 +415,7 @@ const BASE_INTERIORS: Record<Exclude<PlaceId, 'escape1' | 'escape2' | 'escape3' 
     accent: '#16a34a',
     stations: [
       { id: 'estantes', label: 'Estante de módulos', icon: '📚', verb: 'Estudar um módulo', hint: '8 módulos com 39 conteúdos.', model: 'bookshelf', pos: [-7, -6.6], panel: 'lib:modulos' },
-      { id: 'videos', label: 'Sala de mini-aulas', icon: '🎬', verb: 'Assistir mini-aulas', hint: 'Aulas narradas com quiz.', model: 'screen', pos: [0, -7.3], panel: 'lib:videos' },
+      { id: 'videos', label: 'Sala de mini-aulas', icon: '🎬', verb: 'Assistir mini-aulas', hint: 'Aulas narradas pela Lina e pelo Lume, com quiz.', model: 'screen', pos: [0, -7.3], panel: 'lib:videos' },
       { id: 'quizzes', label: 'Terminal de quizzes', icon: '❓', verb: 'Fazer um quiz', hint: 'Teste o que aprendeu.', model: 'desk', pos: [7, -5], panel: 'lib:quizzes' },
       { id: 'glossario', label: 'Glossário', icon: '🔤', verb: 'Consultar termos', hint: 'Significados de termos financeiros.', model: 'kiosk', pos: [-4, 3], panel: 'lib:glossario' },
       { id: 'simuladores', label: 'Simuladores', icon: '🧮', verb: 'Usar simuladores', hint: 'Juros, inflação, câmbio e cotas.', model: 'kiosk', pos: [4, 3], panel: 'lib:simuladores' },

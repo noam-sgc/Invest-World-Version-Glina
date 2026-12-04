@@ -19,7 +19,7 @@ export type CourseId = 'nacional' | 'internacional';
 
 export const COURSES: { id: CourseId; title: string; icon: string; color: string; intro: string }[] = [
   { id: 'nacional', title: 'Curso de Investimento Nacional', icon: '🏠', color: '#2563eb', intro: 'Do orçamento à empresa própria: tudo o que dá para fazer e investir no seu país, na sua moeda.' },
-  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Curso independente do Nacional: começa pelo Básico para Investimento Internacional e segue com câmbio, bolsa e ações, fundos e ETFs, cotas tokenizadas, blockchain, tokenização, empresas e sociedades, carteira, ativos de outros países, economia mundial e offshore.' },
+  { id: 'internacional', title: 'Curso de Investimento Internacional', icon: '🌍', color: '#0d9488', intro: 'Começa pelo Básico para Investimento Internacional e segue com câmbio, bolsa e ações, fundos e ETFs, cotas tokenizadas, blockchain, tokenização, empresas e sociedades, carteira, ativos de outros países, economia mundial e offshore.' },
 ];
 
 export interface CourseModule {

@@ -54,7 +54,7 @@ function LessonPicker({ env }: { env: string }) {
         <button key={l.id} className={`activity-card ${done.includes(l.id) ? 'done' : ''}`} onClick={() => setPlaying(l.id)}>
           <div className="ico" style={{ background: '#e0e7ff' }}>{done.includes(l.id) ? '✅' : '▶️'}</div>
           <div className="grow">
-            <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO {l.course?.toUpperCase()} · AULA {l.number}</div>
+            <div className="tiny bold" style={{ color: '#6366f1' }}>CURSO INTERNACIONAL · AULA {l.number}</div>
             <div className="bold">{l.title}</div>
             <div className="tiny muted">{l.topics.length} conteúdos · quiz</div>
           </div>

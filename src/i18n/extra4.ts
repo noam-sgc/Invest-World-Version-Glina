@@ -131,6 +131,8 @@ Aplicação realizada!|Investment made!|¡Inversión realizada!
 Compare taxa, prazo e risco; juros altos pedem atenção.|Compare rate, term and risk; high interest calls for attention.|Compara tasa, plazo y riesgo; los intereses altos piden atención.
 🏦 O que é renda fixa|🏦 What fixed income is|🏦 Qué es la renta fija
 você empresta|you lend|tú prestas
+CURSO INTERNACIONAL · AULA|INTERNATIONAL COURSE · LESSON|CURSO INTERNACIONAL · CLASE
+CURSO INTERNACIONAL · MÓDULO|INTERNATIONAL COURSE · MODULE|CURSO INTERNACIONAL · MÓDULO
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial

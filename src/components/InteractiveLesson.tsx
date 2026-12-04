@@ -191,7 +191,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
     <div className="il-head">
       <div className="grow" style={{ minWidth: 0 }}>
         <div className="tiny bold" style={{ color: 'var(--yellow)' }}>
-          {lesson ? `${lesson.course ? `CURSO ${lesson.course.toUpperCase()} · ` : ''}${lesson.number ? `AULA ${lesson.number}` : 'AULA'}` : 'AULA INTERATIVA'} · COM A LINA E O LUME
+          {lesson ? `${lesson.course ? 'CURSO INTERNACIONAL · ' : ''}${lesson.number ? `AULA ${lesson.number}` : 'AULA'}` : 'AULA INTERATIVA'} · COM A LINA E O LUME
         </div>
         <h3 style={{ margin: 0 }}>{lesson?.title ?? topics[0].title}</h3>
       </div>
