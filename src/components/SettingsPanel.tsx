@@ -1,6 +1,6 @@
 import { LEAN } from '../edition';
 import { useEffect, useState } from 'react';
-import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, checkEleven, resolveMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
+import { MS_VOICES, Modal, SpeechControls, VOICE_DEFAULTS, GOOGLE_VOICES, checkEleven, resolveGgVoice, resolveMsVoice, speak, useEleven, useMsVoices, useSpeech, type CharVoiceSettings } from './Common';
 import { useDevice } from '../device';
 import { useGame } from '../store/game';
 import { useUI } from '../store/ui';
@@ -62,6 +62,8 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
   const msKey = `${l3}${gender}`;
   const msOpts = MS_VOICES[l3][gender];
   const msPick = msOpts.find((o) => o.id === cv.ms?.[msKey]) ?? msOpts[0];
+  const ggOpts = GOOGLE_VOICES[l3][gender];
+  const ggPick = ggOpts.find((o) => o.id === cv.gg?.[msKey]) ?? ggOpts[0];
   const rate = cv.rate ?? raw.voiceRate ?? 1;
   const vol = cv.volume ?? raw.voiceVolume ?? 0.9;
   return (
@@ -78,7 +80,23 @@ function CharacterVoice({ who, name, emoji, defGender, sample }: { who: 'lina' |
       <div className="row" role="radiogroup" aria-label={`Serviço de voz de ${name}`} style={{ gap: 8 }}>
         <button role="radio" aria-checked={engine === 'eleven'} className={`btn xs grow ${engine === 'eleven' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'eleven' })}>🎙️ ElevenLabs</button>
         <button role="radio" aria-checked={engine === 'microsoft'} className={`btn xs grow ${engine === 'microsoft' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'microsoft' })}>🪟 Microsoft (natural)</button>
+        <button role="radio" aria-checked={engine === 'google'} className={`btn xs grow ${engine === 'google' ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'google' })}>🔎 Google (grátis)</button>
       </div>
+      {engine === 'google' && (
+        <div className="col" style={{ gap: 6 }}>
+          <div className="row wrap" role="radiogroup" aria-label={`Voz do Google para ${name}`} style={{ gap: 8 }}>
+            {ggOpts.map((o) => {
+              const r = resolveGgVoice(o);
+              return (
+                <button key={o.id} role="radio" aria-checked={ggPick.id === o.id} className={`btn xs grow ${ggPick.id === o.id ? 'yellow' : 'light'}`} onClick={() => upd({ engine: 'google', gg: { ...(cv.gg ?? {}), [msKey]: o.id } })}>
+                  {gender === 'F' ? '👩' : '👨'} <span data-notranslate>{o.label}</span> {r ? (r.exact ? '✅' : r.google ? <small className="ms-backup">→ tom ajustado</small> : <small className="ms-backup">→ voz do aparelho</small>) : '⚠️'}
+                </button>
+              );
+            })}
+          </div>
+          <div className="notice info tiny">Vozes gratuitas do Google: aparecem no Chrome (computador) e no Android. Quando o aparelho não tem a voz desse gênero, {name} usa a voz do Google do idioma com o tom ajustado.</div>
+        </div>
+      )}
       {engine === 'microsoft' && (
         <div className="col" style={{ gap: 6 }}>
           <div className="row" role="radiogroup" aria-label={`Voz da Microsoft para ${name}`} style={{ gap: 8 }}>

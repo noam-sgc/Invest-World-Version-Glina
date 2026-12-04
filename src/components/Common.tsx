@@ -280,6 +280,58 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.addEventListener?.('voiceschanged', upd);
   setTimeout(upd, 500);
 }
+// ---------------------------------------------------------------- vozes gratuitas do Google
+/**
+ * As melhores vozes gratuitas do Google: as do Chrome no computador ("Google português do Brasil", "Google UK English Male"...)
+ * e as do Google no Android (códigos como pt-br-x-ptd). Quando o aparelho não tem a voz do gênero, usa a voz do Google
+ * do idioma com o tom ajustado (pitch).
+ */
+export type GgVoice = { id: string; label: string; lang: string; match: RegExp[]; pitch: number; fallbackPitch: number };
+export const GOOGLE_VOICES: Record<'pt' | 'en' | 'es', Record<'F' | 'M', GgVoice[]>> = {
+  pt: {
+    F: [
+      { id: 'ptF1', label: 'Google Brasil', lang: 'pt-BR', match: [/^Google portugu[eê]s do Brasil/i, /pt-br-x-afs/i], pitch: 1, fallbackPitch: 1.05 },
+      { id: 'ptF2', label: 'Google Brasil (voz 2)', lang: 'pt-BR', match: [/pt-br-x-(pta|ptc)/i, /^Google portugu[eê]s do Brasil/i], pitch: 1.12, fallbackPitch: 1.15 },
+    ],
+    M: [
+      { id: 'ptM1', label: 'Google Brasil (masculina)', lang: 'pt-BR', match: [/pt-br-x-ptd/i, /pt-br-x-pte/i], pitch: 1, fallbackPitch: 0.78 },
+      { id: 'ptM2', label: 'Google Brasil (masculina, voz 2)', lang: 'pt-BR', match: [/pt-br-x-pte/i, /pt-br-x-ptd/i], pitch: 0.92, fallbackPitch: 0.7 },
+    ],
+  },
+  en: {
+    F: [
+      { id: 'enF1', label: 'Google US English', lang: 'en-US', match: [/^Google US English/i, /en-us-x-(sfg|tpc)/i], pitch: 1, fallbackPitch: 1.05 },
+      { id: 'enF2', label: 'Google UK English Female', lang: 'en-GB', match: [/^Google UK English Female/i, /en-gb-x-(gba|gbc)/i], pitch: 1, fallbackPitch: 1.12 },
+    ],
+    M: [
+      { id: 'enM1', label: 'Google UK English Male', lang: 'en-GB', match: [/^Google UK English Male/i, /en-gb-x-(gbb|gbd|rjs)/i], pitch: 1, fallbackPitch: 0.78 },
+      { id: 'enM2', label: 'Google US (masculina)', lang: 'en-US', match: [/en-us-x-(iom|iol|tpd)/i, /^Google UK English Male/i], pitch: 1, fallbackPitch: 0.72 },
+    ],
+  },
+  es: {
+    F: [
+      { id: 'esF1', label: 'Google español (EUA)', lang: 'es-US', match: [/^Google español de Estados Unidos/i, /es-us-x-sfb/i], pitch: 1, fallbackPitch: 1.05 },
+      { id: 'esF2', label: 'Google español (Espanha)', lang: 'es-ES', match: [/^Google español$/i, /es-es-x-(eea|eec)/i], pitch: 1, fallbackPitch: 1.12 },
+    ],
+    M: [
+      { id: 'esM1', label: 'Google español (masculina)', lang: 'es-US', match: [/es-us-x-(esd|esf)/i, /es-es-x-(eed|eef)/i], pitch: 1, fallbackPitch: 0.78 },
+      { id: 'esM2', label: 'Google español (masculina, voz 2)', lang: 'es-ES', match: [/es-es-x-(eed|eef)/i, /es-us-x-(esd|esf)/i], pitch: 1, fallbackPitch: 0.7 },
+    ],
+  },
+};
+/** a voz do Google que vai falar e o tom; exact = o aparelho tem essa voz do Google */
+export function resolveGgVoice(o: GgVoice): { voice: SpeechSynthesisVoice; pitch: number; exact: boolean; google: boolean } | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  const vs = window.speechSynthesis.getVoices();
+  for (const re of o.match) { const v = vs.find((x) => re.test(x.name) || re.test(x.voiceURI)); if (v) return { voice: v, pitch: o.pitch, exact: true, google: true }; }
+  const l2 = o.lang.slice(0, 2).toLowerCase();
+  const sameLang = vs.filter((x) => x.lang.replace('_', '-').toLowerCase().startsWith(l2));
+  const g = sameLang.find((x) => x.lang.toLowerCase() === o.lang.toLowerCase() && /google/i.test(x.name + x.voiceURI)) ?? sameLang.find((x) => /google/i.test(x.name + x.voiceURI));
+  if (g) return { voice: g, pitch: o.fallbackPitch, exact: false, google: true };
+  const any = pickVoice(o.lang);
+  return any ? { voice: any, pitch: o.fallbackPitch, exact: false, google: false } : null;
+}
+
 /** fala com uma voz natural da Microsoft, frase por frase */
 function msSpeak(text: string, voice: SpeechSynthesisVoice, rate: number, vol: number, token: number, pitch = 1) {
   const parts = chunkText(text, 300);
@@ -335,7 +387,7 @@ function flushQueue() {
 }
 
 /** voz de um personagem nas configurações; engine 'microsoft' usa as vozes naturais da Microsoft (ms: voz escolhida por idioma+gênero, ex.: ptF) */
-export type CharVoiceSettings = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft'; ms?: Record<string, string> };
+export type CharVoiceSettings = { on?: boolean; gender?: 'F' | 'M'; rate?: number; volume?: number; engine?: 'eleven' | 'microsoft' | 'google'; ms?: Record<string, string>; gg?: Record<string, string> };
 export interface VoiceOpts { /** personagem da cidade: cada número usa uma voz diferente do grupo */ npc?: number; gender?: 'F' | 'M'; /** quem está falando: usa as configurações de voz da Lina ou do Lume (padrão: Lume) */ character?: 'lina' | 'lume' }
 export function speak(text: string, enabled = true, kind: 'main' | 'hint' = 'main', who?: VoiceOpts) {
   speakNow(text, enabled, kind, who, false);
@@ -380,6 +432,14 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
     const r = resolveMsVoice(pick);
     // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
     if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : 1.1) : 1); return; }
+  }
+  // vozes gratuitas do Google escolhidas nas configurações
+  if (who?.npc === undefined && cv.engine === 'google') {
+    const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
+    const opts = GOOGLE_VOICES[l3][gender];
+    const pick = opts.find((o) => o.id === cv.gg?.[`${l3}${gender}`]) ?? opts[0];
+    const r = resolveGgVoice(pick);
+    if (r) { msSpeak(clean, r.voice, rate, vol, token, r.pitch); return; }
   }
   if (Date.now() < elevenOffUntil) { deviceSpeak(clean, lang, gender, (who?.character ?? 'lume') === 'lina', Number(((who?.character === 'lina' ? st.linaVoice : st.lumeVoice) as { rate?: number } | undefined)?.rate ?? st.voiceRate) || 1, Math.min(1, Number(st.voiceVolume)), token); return; }
 

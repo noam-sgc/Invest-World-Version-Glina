@@ -141,6 +141,10 @@ usa a voz reserva mostrada no botão: no Windows (Chrome e Firefox) a Maria ou o
 Este navegador não tem vozes da Microsoft (nem as naturais do Edge, nem as reservas do Windows). Então|This browser has no Microsoft voices (neither Edge's natural ones nor the Windows backups). So|Este navegador no tiene voces de Microsoft (ni las naturales de Edge ni las de reserva de Windows). Así que
 continua com a voz da ElevenLabs.|keeps the ElevenLabs voice.|sigue con la voz de ElevenLabs.
 → reserva:|→ backup:|→ reserva:
+🔎 Google (grátis)|🔎 Google (free)|🔎 Google (gratis)
+→ tom ajustado|→ adjusted pitch|→ tono ajustado
+Vozes gratuitas do Google: aparecem no Chrome (computador) e no Android. Quando o aparelho não tem a voz desse gênero,|Free Google voices: they show up in Chrome (computer) and on Android. When the device doesn't have a voice of this gender,|Voces gratuitas de Google: aparecen en Chrome (computadora) y en Android. Cuando el dispositivo no tiene la voz de ese género,
+usa a voz do Google do idioma com o tom ajustado.|uses the language's Google voice with an adjusted pitch.|usa la voz de Google del idioma con el tono ajustado.
 📱 Toque para abrir|📱 Tap to open|📱 Toca para abrir
 Comece uma jornada para usar o celular ▶|Start a journey to use the phone ▶|Empieza un viaje para usar el celular ▶
 Bolsa Mundial|World Exchange|Bolsa Mundial
