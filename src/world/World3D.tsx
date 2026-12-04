@@ -14,6 +14,7 @@ import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
 import { LEAN } from '../edition';
 import { currentCityId, landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
+import { addCitySet, makeExchange } from './citySets';
 import { makeAngel } from './monuments';
 import { buildEscapeStreet, ESCAPE_F0, ESCAPE_SPOTS, makePortal } from './escapeStreet';
 import { buildDistrict, type DistrictResult, type PlayerCompanyInfo } from './district';
@@ -311,10 +312,12 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       }
       const lm = LEAN ? landmarkOf(id) : undefined;
       // Versão Glina: ponto turístico real (ou a bolsa) no lugar do prédio genérico
+      // a Bolsa de cada cidade com a arquitetura parecida com a real
+      const exch = LEAN && !lm && id === 'financeiro' ? makeExchange(currentCityId(), theme.exchange ?? 'Bolsa de Valores', theme.ticker, animators) : null;
       const { group, animate } = lm
         ? { group: makeLandmark(lm.kind, lm.color, animators), animate: undefined }
-        : makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
-      if (!lm) styleBuilding(group, id, theme.style, animators);
+        : exch ? { group: exch, animate: undefined } : makeBuilding(id, env.color, { exchange: theme.exchange, ticker: theme.ticker });
+      if (!lm && !exch) styleBuilding(group, id, theme.style, animators);
       group.position.set(x, 0, z);
       group.scale.setScalar(lm ? BSCALE * 0.82 : BSCALE);
       group.rotation.y = Math.atan2(dx, dz);
@@ -494,6 +497,9 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       }
     }
     if (manhattan) buildManhattan(scene, animators, quality === 'low').colliders.forEach((c) => colliders.push(c));
+    // peças do horizonte de cada cidade (pontes, montanhas, estádio...), do lado oposto ao bairro
+    let setAngles: number[] = [];
+    if (LEAN) { const [cxa, cza] = doorPosition('cidade'); setAngles = addCitySet(currentCityId(), scene, Math.atan2(cxa, cza) + Math.PI, animators); }
     // megacidade ao fundo
     const srnd = mulberry(7);
     for (let i = 0; i < theme.towerCount; i++) {
@@ -504,6 +510,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       const [cxx, czz] = doorPosition('cidade');
       const da = Math.atan2(Math.sin(a - Math.atan2(cxx, czz)), Math.cos(a - Math.atan2(cxx, czz)));
       if (Math.abs(da) < 0.55) continue; // não esconder o bairro atrás dos arranha-céus
+      if (setAngles.some((sa) => Math.abs(Math.atan2(Math.sin(a - sa), Math.cos(a - sa))) < 0.3)) continue; // espaço para a ponte/estádio da cidade
       tw.position.set(Math.sin(a) * (r + 15), 0, Math.cos(a) * (r + 15));
       scene.add(tw);
     }

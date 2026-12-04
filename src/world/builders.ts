@@ -162,7 +162,7 @@ function chartScreen(w: number, h: number, title: string, color = '#22c55e') {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
 }
 
-function tickerBand(text: string, w: number, h: number, color = '#4ade80') {
+export function tickerBand(text: string, w: number, h: number, color = '#4ade80') {
   const c = document.createElement('canvas');
   c.width = 2048;
   c.height = 96;

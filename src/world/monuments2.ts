@@ -536,3 +536,76 @@ export function beehive(): Monument {
   add(g, cyl(4.1, 4.1, 0.5, band, 40), 0, 0.25, Z);
   return { g, doorZ: -0.9 };
 }
+
+/** ameias (merlões) ao longo de um muro */
+function crenels(g: THREE.Object3D, w: number, y: number, z: number, x0: number, m: THREE.Material, rotY = 0) {
+  const n = Math.max(3, Math.round(w / 0.7));
+  const grp = new THREE.Group();
+  for (let i = 0; i < n; i += 2) add(grp, box(w / n, 0.45, 0.4, m), -w / 2 + (i + 0.5) * (w / n), 0, 0);
+  grp.position.set(x0, y, z); grp.rotation.y = rotY;
+  g.add(grp);
+}
+
+// ------------------------------------------------ Londres: Torre de Londres (White Tower e muralhas)
+export function towerOfLondon(): Monument {
+  const g = new THREE.Group();
+  const stone = new THREE.MeshStandardMaterial({ map: (() => { const t = windowsTex('#d9c49a', '#2b2723', 4, 4, '#2b2723'); t.repeat.set(2, 2); return t; })(), roughness: 0.85 });
+  const st = M('#d2bc8f', { roughness: 0.9 });
+  const lead = M('#9ca3af', { metalness: 0.5, roughness: 0.35 });
+  const gold = M('#d4a017', { metalness: 0.7 });
+  // White Tower (torre de menagem quadrada)
+  const K = -6.2;
+  add(g, box(7, 7.5, 6, stone), 0, 3.75, K);
+  for (const z of [K + 3.01]) crenels(g, 7, 7.7, z, 0, st);
+  crenels(g, 7, 7.7, K - 3.01, 0, st);
+  crenels(g, 6, 7.7, K, 3.51, st, Math.PI / 2); crenels(g, 6, 7.7, K, -3.51, st, Math.PI / 2);
+  // 4 torres de canto: 3 quadradas e 1 redonda, com cúpulas de chumbo e cata-ventos dourados
+  const corners: [number, number, boolean][] = [[-3.5, K + 3, false], [3.5, K + 3, false], [-3.5, K - 3, false], [3.5, K - 3, true]];
+  for (const [x, z, round] of corners) {
+    add(g, round ? cyl(0.95, 0.95, 9.4, st, 16) : box(1.6, 9.4, 1.6, st), x, 4.7, z);
+    add(g, cyl(0.15, 0.95, 0.9, lead, 16), x, 9.85, z);
+    add(g, new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lead), x, 9.4, z).scale.y = 1.2;
+    add(g, cyl(0.05, 0.05, 1.2, gold, 6), x, 10.8, z);
+    add(g, box(0.5, 0.04, 0.04, gold), x, 11.2, z);
+  }
+  // bandeira do Reino Unido no mastro
+  add(g, cyl(0.06, 0.06, 4, M('#e5e7eb'), 6), 0, 9.5, K);
+  const flag = (() => { const c = document.createElement('canvas'); c.width = 60; c.height = 30; const x = c.getContext('2d')!; x.fillStyle = '#1e3a8a'; x.fillRect(0, 0, 60, 30); x.strokeStyle = '#fff'; x.lineWidth = 6; x.beginPath(); x.moveTo(0, 0); x.lineTo(60, 30); x.moveTo(60, 0); x.lineTo(0, 30); x.stroke(); x.strokeStyle = '#dc2626'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillRect(25, 0, 10, 30); x.fillRect(0, 10, 60, 10); x.fillStyle = '#dc2626'; x.fillRect(27, 0, 6, 30); x.fillRect(0, 12, 60, 6); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  add(g, new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.8), new THREE.MeshStandardMaterial({ map: flag, side: THREE.DoubleSide })), 0.82, 11, K);
+  // muralha da frente com torres redondas e portão
+  add(g, box(12, 3.2, 1, st), 0, 1.6, -2.2);
+  crenels(g, 12, 3.4, -1.75, 0, st);
+  for (const x of [-6, -2.1, 2.1, 6]) {
+    add(g, cyl(0.95, 1.05, 4, st, 16), x, 2, -2.2);
+    for (let k = 0; k < 8; k += 2) { const a = (k / 8) * Math.PI * 2; add(g, box(0.4, 0.45, 0.4, st), x + Math.sin(a) * 0.85, 4.2, -2.2 + Math.cos(a) * 0.85); }
+  }
+  return { g, doorZ: -1.65 };
+}
+
+// ------------------------------------------------ Buenos Aires: Casa Rosada
+export function casaRosada(): Monument {
+  const g = new THREE.Group();
+  const pinkT = windowsTex('#e79a9a', '#4b2a2a', 6, 3, '#fde68a');
+  const pink = new THREE.MeshStandardMaterial({ map: (() => { const t = pinkT.clone(); t.needsUpdate = true; t.repeat.set(3, 1); return t; })(), roughness: 0.7 });
+  const trim = M('#f3d0c8', { roughness: 0.7 });
+  add(g, box(13, 6, 5.5, pink), 0, 3, -5);
+  for (const y of [2.1, 4.1, 6]) add(g, box(13.3, 0.25, 5.8, trim), 0, y, -5);
+  // corpo central com o grande arco de entrada e balcão
+  add(g, box(4.4, 7.6, 1.2, M('#e79a9a', { roughness: 0.7 })), 0, 3.8, -2.0);
+  const arch = new THREE.Shape(); arch.moveTo(-1, 0); arch.lineTo(1, 0); arch.lineTo(1, 2.2); arch.absarc(0, 2.2, 1, 0, Math.PI, false); arch.closePath();
+  add(g, new THREE.Mesh(new THREE.ShapeGeometry(arch), M('#3b2a1a')), 0, 0, -1.38);
+  add(g, box(3.2, 0.15, 0.8, trim), 0, 4.2, -1.1);
+  for (let i = 0; i < 5; i++) add(g, box(0.08, 0.5, 0.08, trim), -1.4 + i * 0.7, 4.5, -0.75);
+  for (const x of [-1.8, 1.8]) add(g, cyl(0.18, 0.2, 4, trim, 10), x, 5.4, -1.35);
+  const ped = new THREE.Shape(); ped.moveTo(-2.4, 0); ped.lineTo(2.4, 0); ped.lineTo(0, 1.1); ped.closePath();
+  add(g, new THREE.Mesh(new THREE.ExtrudeGeometry(ped, { depth: 0.6, bevelEnabled: false }), trim), 0, 7.6, -2.0);
+  // pavilhões laterais mais altos com telhado em mansarda
+  for (const x of [-5.6, 5.6]) {
+    add(g, box(2.4, 7.4, 5.8, M('#e79a9a', { roughness: 0.7 })), x, 3.7, -5);
+    add(g, cyl(0.9, 1.6, 1.6, M('#475569'), 4), x, 8.2, -5).rotation.y = Math.PI / 4;
+  }
+  // bandeira da Argentina
+  add(g, cyl(0.05, 0.05, 3, M('#e5e7eb'), 6), 0, 9.6, -4);
+  ['#74acdf', '#ffffff', '#74acdf'].forEach((c, k) => add(g, box(1.4, 0.25, 0.02, M(c)), 0.75, 10.8 - k * 0.25, -4));
+  return { g, doorZ: -1.3 };
+}

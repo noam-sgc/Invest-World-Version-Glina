@@ -841,7 +841,7 @@ const PAINTERS: Record<Landmark['kind'], Painter> = {
   crystal: drawCrystal,
   cntower: drawTower, masp: drawHall, giza: drawPyramid, costanera: drawSkyscraper, obeliscoba: drawObelisk, bigben: drawClock,
   romer: drawHouses, pearl: drawTower, tokyotower: drawEiffel, apartheid: drawHall, lekki: drawPark, opera: drawSails,
-  fijimuseum: drawHall, gateway: drawArch, beehive: drawDome,
+  fijimuseum: drawHall, gateway: drawArch, beehive: drawDome, toweroflondon: drawCastle, casarosada: drawHall,
 };
 
 /** Desenha o quadro completo (desenho + textura de tela + legenda + moldura) num canvas novo. */

@@ -8,6 +8,7 @@ const FAMOUS: Partial<Record<LandmarkKind, (a: ((t: number, dt: number) => void)
   cntower: M2.cnTower, masp: M2.masp, giza: M2.giza, costanera: M2.costanera, obeliscoba: M2.obelisco, bigben: M2.bigBen,
   romer: M2.romer, pearl: M2.pearlTower, tokyotower: M2.tokyoTower, apartheid: M2.apartheidMuseum, lekki: M2.lekki,
   opera: M2.operaHouse, fijimuseum: M2.fijiMuseum, gateway: M2.gatewayOfIndia, beehive: M2.beehive,
+  toweroflondon: M2.towerOfLondon, casarosada: M2.casaRosada,
 };
 
 /** Pontos turísticos estilizados (lúdicos). Origem na frente do prédio; o corpo fica atrás (z negativo); a porta fica na frente. */
