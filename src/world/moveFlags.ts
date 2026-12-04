@@ -1,5 +1,10 @@
 /** Estado compartilhado de movimento: correr (Shift ou botão) e pular (J ou botão). Vale em qualquer ambiente. */
-export const moveFlags = { run: false, jump: false };
+export const moveFlags = { run: false, jump: false, camYaw: Math.atan2(17, 29) };
+
+/** Gira a câmera aérea 45° (1 = para a esquerda, -1 = para a direita). */
+export function turnCamera(dir: 1 | -1) {
+  moveFlags.camYaw += (dir * Math.PI) / 4;
+}
 export const RUN_MULT = 1.75;
 export const JUMP_V = 7.2;
 export const GRAVITY = 22;

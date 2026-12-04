@@ -411,7 +411,7 @@ export function buildStreet(plan: StreetPlan, scene: THREE.Scene, animators: ((t
       else if (kind === 'cross' && i % 2 === 0) g = minibus();
       else g = car(carCols[(i + li) % carCols.length]);
       scene.add(g);
-      traffic.push({ g, L, len, s: (i / n) * len + rnd() * 6, sp: dir * (5 + rnd() * 2.5), lane: dir * -2 });
+      traffic.push({ g, L, len, s: (i / n) * len + rnd() * 6, sp: dir * (5.6 + (li % 3) * 0.5), lane: dir * -2 });
     }
   });
   animators.push((_t, dt) => {

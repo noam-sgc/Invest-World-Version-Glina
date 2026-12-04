@@ -1239,6 +1239,12 @@ html[data-device="phone"] .cg-lina img{height:190px}
 html[data-device="phone"] .cg-lume svg{width:96px;height:96px}
 html[data-device="phone"] .cg-say{font-size:12.5px;max-width:150px;padding:7px 9px}
 html[data-device="phone"] .city-greet{bottom:calc(84px + var(--safe-b));left:6px}
+/* iPad e celular: a fala da Lina e do Lume não pode ficar em cima do joystick (a bolinha de andar) */
+.joystick{z-index:65}
+html[data-device="tablet"] .city-greet,html[data-device="tablet"] .lina-dock{left:156px}
+html[data-device="phone"] .city-greet{left:6px;bottom:auto;top:calc(172px + var(--safe-t))}
+html[data-device="phone"] .city-greet .cg-say::after{display:none}
+html[data-device="phone"] .city-greet .cg-lina img{height:150px}
 
 /* ---------- Aulas interativas da Biblioteca (Lina e Lume) ---------- */
 .lesson-art{margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
@@ -1860,3 +1866,8 @@ html[data-device="phone"] .lina-cheer { left: 40%; top: -6%; }
 /* falas animadas da página inicial no celular: balão do Lume à direita, sem cobrir o rosto da Lina */
 html[data-device="phone"] .lume-cheer { right: auto; left: 0; max-width: 165px; }
 html[data-device="phone"] .lume-cheer::after { right: auto; left: 22px; }
+/* girar a câmera aérea: dois botões lado a lado e mais baixinhos */
+.ctl-dock .cam-btns { flex-direction: row !important; }
+.ctl-dock .cam-btns .view-btn { width: 40px; min-height: 40px; font-size: 20px; }
+.ctl-dock .cam-btns .view-btn .lbl { display: none !important; }
+@media (max-width: 760px) { .ctl-dock .cam-btns .view-btn { width: 34px; min-height: 36px; font-size: 18px; } }

@@ -22,7 +22,7 @@ const FRAMES: Frame[] = [
   { scene: 'planeta', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
   { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo para aprender.'] },
   { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
-  { scene: 'lume', secs: 6, lines: ['Eu sou o Lume.', 'Vou te guiar neste mundo de investimentos.'] },
+  { scene: 'lume', secs: 6, lines: ['Este é o Lume!', 'Ele vai te guiar neste mundo de investimentos.'] },
   { scene: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },
   { scene: 'titulo', secs: 5.5, lines: ['INVEST WORLD', 'Versão Glina', 'Aprenda • Explore • Invista'] },
 ];
@@ -156,7 +156,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'lina' ? { character: 'lina' } : undefined);
+    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'lina' || f.scene === 'lume' ? { character: 'lina' } : undefined);
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 
@@ -211,8 +211,8 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking /></div>
       {!['lume', 'planeta'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
       {(f.scene === 'lume' || f.scene === 'lina') && (
-        <div className={`film-bubble film-bubble-${f.scene}`} key={`b-${i}`} role="status" aria-live="polite">
-          <b>{f.scene === 'lume' ? 'Lume' : 'Lina'}</b>
+        <div className="film-bubble film-bubble-lina" key={`b-${i}`} role="status" aria-live="polite">
+          <b>Lina</b>
           {f.lines.map((l, k) => (
             <p key={k} style={{ animationDelay: `${0.4 + k * 1.1}s` }}>{l}</p>
           ))}

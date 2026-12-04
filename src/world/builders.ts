@@ -913,7 +913,7 @@ export interface CharacterRig extends AvatarRig {
   sprite: THREE.Object3D | null;
   facing: number; // 1 = olhando para a direita da tela, -1 = esquerda
   /** personagem com caminhada em vídeo: troca o boneco parado pela animação enquanto anda */
-  walk?: { body: THREE.Object3D | null; anim: THREE.Mesh; tex: THREE.Texture; cols: number; rows: number; fps: number } | null;
+  walk?: { body: THREE.Object3D | null; anim: THREE.Mesh; tex: THREE.Texture; cols: number; rows: number; fps: number; shadow?: [THREE.Mesh | null, THREE.Mesh] } | null;
 }
 
 /** Direção (yaw) da câmera atual, para o personagem 3D ficar de frente para ela. */
@@ -1010,6 +1010,19 @@ function inflateGeometry(art: HTMLCanvasElement): THREE.BufferGeometry {
  * Cria o personagem: a ilustração escolhida, inflada em 3D (com volume, luz e sombra),
  * sempre de frente para a câmera e girando levemente ao andar.
  */
+/** Direção da sombra no chão (oposta ao sol, que fica em (30, 50, 20)) e o quanto ela se estica. */
+const SHADOW_DIR = new THREE.Vector2(-30, -20).normalize();
+const SHADOW_LEN = 0.62;
+/** Sombra com o formato do corpo: a mesma figura do personagem, deitada no chão e esticada para longe do sol. */
+function silhouetteShadow(tex: THREE.Texture, aspect: number, height: number) {
+  const m = new THREE.MeshBasicMaterial({ color: '#000000', map: tex, transparent: true, opacity: 0.3, alphaTest: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(aspect, 1).translate(0, 0.5, 0), m);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.scale.set(height, height * SHADOW_LEN, 1);
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
 export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
   const root = new THREE.Group();
   const inner = new THREE.Group();
@@ -1025,6 +1038,13 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
     const holder = new THREE.Group();
     holder.visible = false;
     inner.add(holder);
+    // sombra do corpo (fica fixa na direção do sol, gire o boneco como girar)
+    const shadowG = new THREE.Group();
+    shadowG.position.y = 0.04;
+    shadowG.name = 'char-shadow';
+    inner.add(shadowG);
+    let bodyShadow: THREE.Mesh | null = null;
+    let walkShadow: THREE.Mesh | null = null;
     rig.sprite = holder;
     rig.walk = null;
     const wdef = !preset.photo && !preset.look && preset.preset ? BASES[preset.preset]?.walk : undefined;
@@ -1036,6 +1056,7 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
         const fh = t.image.height / wdef.rows;
         anim.geometry.dispose();
         anim.geometry = new THREE.PlaneGeometry(fw / fh, 1).translate(0, 0.5, 0);
+        if (walkShadow) { walkShadow.geometry.dispose(); walkShadow.geometry = new THREE.PlaneGeometry(fw / fh, 1).translate(0, 0.5, 0); }
       });
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.repeat.set(1 / wdef.cols, 1 / wdef.rows);
@@ -1044,7 +1065,10 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
       const anim = new THREE.Mesh(new THREE.PlaneGeometry(wdef.aspect, 1).translate(0, 0.5, 0), am);
       anim.scale.setScalar(height);
       anim.visible = false;
-      anim.castShadow = true;
+      anim.castShadow = false;
+      walkShadow = silhouetteShadow(tex, wdef.aspect, height);
+      walkShadow.visible = false;
+      shadowG.add(walkShadow);
       anim.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
       holder.add(anim);
       rig.walk = { body: null, anim, tex, cols: wdef.cols, rows: wdef.rows, fps: wdef.fps };
@@ -1056,16 +1080,20 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
       const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.5, roughness: 0.6, metalness: 0, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.38, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(inflateGeometry(art), m);
       mesh.scale.setScalar(height);
-      mesh.castShadow = true;
+      mesh.castShadow = false; // a sombra é a silhueta no chão (funciona em qualquer aparelho)
       mesh.receiveShadow = false;
+      bodyShadow = silhouetteShadow(tex, art.width / art.height, height);
+      shadowG.add(bodyShadow);
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
       holder.add(mesh);
       if (rig.walk) rig.walk.body = mesh;
+      if (walkShadow && rig.walk) rig.walk.shadow = [bodyShadow, walkShadow];
       holder.visible = true;
     });
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.22 }));
+    // sombrinha de contato bem suave sob os pés
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.16, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2;
-    shadow.scale.set(1, 0.55, 1);
+    shadow.scale.set(0.8, 0.45, 1);
     shadow.position.y = 0.03;
     inner.add(shadow);
   };
@@ -1078,6 +1106,13 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
 /** Anima o personagem 3D inflado. `screenDx` = direção horizontal na tela (para virar para o lado certo). */
 export function animateCharacter(rig: CharacterRig, t: number, moving: boolean, screenDx = 0) {
   const h = rig.sprite;
+  const sg = h?.parent?.getObjectByName('char-shadow');
+  if (sg) {
+    // a figura deitada aponta para -z do grupo: gira para a direção oposta ao sol, no mundo
+    sg.rotation.y = Math.atan2(-SHADOW_DIR.x, -SHADOW_DIR.y) - rig.group.rotation.y;
+    const sh = rig.walk?.shadow;
+    if (sh) { sh[1].visible = moving; if (sh[0]) sh[0].visible = !moving; }
+  }
   if (h) {
     if (Math.abs(screenDx) > 0.15) rig.facing = screenDx > 0 ? 1 : -1;
     // de frente para a câmera; ao andar, vira ~35° para o lado do movimento (e de costas = espelho)

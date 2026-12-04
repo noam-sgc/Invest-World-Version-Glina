@@ -277,6 +277,163 @@ function buildStation(s: Station, accent: string): { group: THREE.Group; animate
   return { group: g, animate };
 }
 
+/** Quadro com um gráfico de linha (subindo) ou de pizza, como nos escritórios de investimento. */
+function chartTexture(kind: 'line' | 'bars' | 'pie', accent: string, seed: number) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 180;
+  const x = c.getContext('2d')!;
+  x.fillStyle = '#0f172a';
+  x.fillRect(0, 0, 256, 180);
+  x.strokeStyle = 'rgba(148,163,184,.25)';
+  for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(0, i * 36); x.lineTo(256, i * 36); x.stroke(); }
+  let r = seed;
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  if (kind === 'line') {
+    x.strokeStyle = '#4ade80';
+    x.lineWidth = 5;
+    x.beginPath();
+    let y = 150;
+    for (let i = 0; i <= 12; i++) { y = Math.max(20, Math.min(165, y - 8 + (rnd() - 0.45) * 30)); if (i === 0) x.moveTo(10, y); else x.lineTo(10 + i * 20, y); }
+    x.stroke();
+  } else if (kind === 'bars') {
+    for (let i = 0; i < 7; i++) { const h = 30 + rnd() * 110 + i * 6; x.fillStyle = i % 2 ? accent : '#38bdf8'; x.fillRect(18 + i * 33, 170 - h, 22, h); }
+  } else {
+    let a = -Math.PI / 2;
+    ['#38bdf8', '#4ade80', '#facc15', accent, '#f472b6'].forEach((col, i) => { const part = [0.35, 0.25, 0.18, 0.12, 0.1][i] * Math.PI * 2; x.fillStyle = col; x.beginPath(); x.moveTo(128, 90); x.arc(128, 90, 70, a, a + part); x.fill(); a += part; });
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Lugar livre para um móvel de decoração: longe de todas as estações (para não entrar dentro de uma lousa ou balcão). */
+function freeSpot(interior: Interior) {
+  return (x: number, z: number, r: number) => interior.stations.every((st) => st.model === 'door' || Math.hypot(st.pos[0] - x, st.pos[1] - z) > stationRadius(st) + r + 1.2);
+}
+
+/** Móveis de decoração que existem nesta sala (mesma regra para desenhar e para a colisão). */
+export function decorFurniture(interior: Interior) {
+  const free = freeSpot(interior);
+  const wx = ROOM_W / 2 - 0.2;
+  return { cabinets: free(-wx + 0.6, -2.8, 1.2), sofa: free(-wx + 1.2, 2.2, 1.8), cooler: free(wx - 0.5, 6.6, 0.6) };
+}
+
+function decorateBusiness(scene: THREE.Scene, accent: string, animators: ((t: number) => void)[], free: (x: number, z: number, r: number) => boolean) {
+  const wallX = ROOM_W / 2 - 0.2;
+  // letreiro de cotações correndo no alto da parede do fundo
+  {
+    const c = document.createElement('canvas');
+    c.width = 2048;
+    c.height = 64;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#020617';
+    x.fillRect(0, 0, 2048, 64);
+    x.font = 'bold 38px system-ui, sans-serif';
+    x.textBaseline = 'middle';
+    let px = 20;
+    for (const [k, v, up] of [['IW-500', '+0,8%', 1], ['ENRG3', '+1,2%', 1], ['BNCO4', '-0,4%', 0], ['AGRO3', '+2,1%', 1], ['TECH3', '+0,6%', 1], ['OURO', '+0,3%', 1], ['DÓLAR', '-0,2%', 0], ['TESOURO', '+0,1%', 1]] as const) {
+      x.fillStyle = '#e2e8f0';
+      x.fillText(k, px, 34);
+      px += x.measureText(k).width + 12;
+      x.fillStyle = up ? '#4ade80' : '#f87171';
+      const tx = `${up ? '▲' : '▼'} ${v}`;
+      x.fillText(tx, px, 34);
+      px += x.measureText(tx).width + 46;
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.set(1.4, 1);
+    const tk = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W - 2, 0.55), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    tk.position.set(0, 5.05, -ROOM_D / 2 + 0.12);
+    scene.add(tk);
+    animators.push((t) => (tex.offset.x = (t * 0.04) % 1));
+  }
+  // quadros com gráficos nas paredes laterais
+  ([[-1, -5.6, 'line'], [-1, 4.6, 'pie'], [1, -5.9, 'bars'], [1, 5.2, 'line']] as const).forEach(([sd, z, kind], i) => {
+    const fr = rbox(0.12, 1.75, 2.4, mat('#1f2937', { metalness: 0.4, roughness: 0.4 }), 0.04);
+    fr.position.set(sd * wallX, 2.9, z);
+    scene.add(fr);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55), new THREE.MeshBasicMaterial({ map: chartTexture(kind, accent, 7 + i * 13), toneMapped: false }));
+    pic.position.set(sd * (wallX - 0.08), 2.9, z);
+    pic.rotation.y = -sd * Math.PI / 2;
+    scene.add(pic);
+  });
+  // relógio de parede
+  {
+    const face = cylM(0.62, 0.62, 0.08, facade('#ffffff'), 32);
+    face.rotation.z = Math.PI / 2;
+    face.position.set(-wallX + 0.02, 4.3, -0.5);
+    scene.add(face);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.06, 8, 32), metal('#334155'));
+    ring.rotation.y = Math.PI / 2;
+    ring.position.copy(face.position);
+    scene.add(ring);
+    const hand = (len: number, w: number) => {
+      const g = new THREE.Group();
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, len, w), mat('#0f172a'));
+      m.position.y = len / 2;
+      g.add(m);
+      g.position.set(-wallX + 0.08, 4.3, -0.5);
+      scene.add(g);
+      return g;
+    };
+    const hh = hand(0.32, 0.06);
+    const mh = hand(0.5, 0.04);
+    animators.push((t) => { mh.rotation.x = -t * 0.5; hh.rotation.x = -t * 0.04 - 1; });
+  }
+  // arquivos de metal e um sofá de espera encostados na parede esquerda; bebedouro de água
+  if (free(-wallX + 0.6, -2.8, 1.2)) for (let k = 0; k < 2; k++) {
+    const cab = rbox(0.9, 1.6, 1, metal('#94a3b8'), 0.06);
+    cab.position.set(-wallX + 0.6, 0.8, -3.3 + k * 1.05);
+    scene.add(cab);
+    for (let d = 0; d < 3; d++) {
+      const hd = rbox(0.06, 0.06, 0.35, metal('#e2e8f0'), 0.02);
+      hd.position.set(-wallX + 1.08, 0.35 + d * 0.5, -3.3 + k * 1.05);
+      scene.add(hd);
+    }
+  }
+  if (free(-wallX + 1.2, 2.2, 1.8)) {
+    const sofa = new THREE.Group();
+    const cushion = mat(accent, { roughness: 0.85 });
+    const seat = rbox(1, 0.45, 2.8, cushion, 0.15);
+    seat.position.set(0, 0.45, 0);
+    const backr = rbox(0.3, 0.9, 2.8, cushion, 0.12);
+    backr.position.set(-0.45, 0.85, 0);
+    const armA = rbox(1, 0.7, 0.25, cushion, 0.1);
+    armA.position.set(0, 0.55, 1.4);
+    const armB = armA.clone();
+    armB.position.z = -1.4;
+    sofa.add(seat, backr, armA, armB);
+    sofa.position.set(-wallX + 0.75, 0, 2.2);
+    scene.add(sofa);
+    const table = cylM(0.45, 0.45, 0.06, glass('#e0f2fe'), 20);
+    table.position.set(-wallX + 2.1, 0.55, 2.2);
+    scene.add(table);
+    const leg = cylM(0.05, 0.05, 0.55, metal('#475569'), 8);
+    leg.position.set(-wallX + 2.1, 0.27, 2.2);
+    scene.add(leg);
+    const mag = rbox(0.35, 0.03, 0.45, mat('#f43f5e'), 0.01);
+    mag.position.set(-wallX + 2.05, 0.6, 2.1);
+    scene.add(mag);
+  }
+  if (free(wallX - 0.5, 6.6, 0.6)) {
+    const base = rbox(0.55, 1.1, 0.55, facade('#f8fafc'), 0.08);
+    base.position.set(wallX - 0.5, 0.55, 6.6);
+    scene.add(base);
+    const bottle = cylM(0.24, 0.24, 0.6, new THREE.MeshStandardMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.7, roughness: 0.1 }), 16);
+    bottle.position.set(wallX - 0.5, 1.4, 6.6);
+    scene.add(bottle);
+  }
+  // tapete de entrada com a cor do lugar
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.4), new THREE.MeshStandardMaterial({ color: accent, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0, 0.02, 5.3);
+  rug.receiveShadow = true;
+  scene.add(rug);
+}
+
 /** Ambiente interno 3D: sala temática com pontos de interação. */
 export default function Interior3D({ interior, avatar, name, input, onNear, paused, highlight, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -374,8 +531,17 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
 
     // estações
     const animators: ((t: number) => void)[] = [];
+    // decoração de escritório/negócio (menos em casa): letreiro de cotações, quadros com gráficos, relógio, arquivos, sofá e tapete
+    if (!interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];
     const colliders: { x: number; z: number; r: number }[] = [];
+    if (!interior.stations.some((st) => st.model === 'bed')) {
+      const wx = ROOM_W / 2 - 0.2;
+      const df = decorFurniture(interior);
+      if (df.sofa) colliders.push({ x: -wx + 0.9, z: 1.4, r: 0.9 }, { x: -wx + 0.9, z: 3.0, r: 0.9 }, { x: -wx + 2.1, z: 2.2, r: 0.55 });
+      if (df.cabinets) colliders.push({ x: -wx + 0.6, z: -2.8, r: 0.9 });
+      if (df.cooler) colliders.push({ x: wx - 0.5, z: 6.6, r: 0.5 });
+    }
     for (const s of interior.stations) {
       const { group, animate } = buildStation(s, interior.accent);
       const [x, z] = s.pos;
@@ -502,6 +668,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       const portrait = mount.clientHeight > mount.clientWidth;
       camOffset.set(0, portrait ? 19 : 13.5, portrait ? 17 : 14);
       camera.fov = portrait ? 60 : 48;
+      camera.near = 1; // vista de cima: mais precisão de profundidade (sem tapete/piso piscando)
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
@@ -672,6 +839,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         camera.lookAt(pl.x + Math.sin(fpYaw) * 10, 2.3 + jumpY + fpPitch * 10, pl.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 72) {
           camera.fov = 72;
+          camera.near = 0.1;
           camera.updateProjectionMatrix();
         }
       } else {

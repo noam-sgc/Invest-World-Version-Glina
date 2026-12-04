@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
-import { moveFlags } from '../world/moveFlags';
+import { moveFlags, turnCamera } from '../world/moveFlags';
 
 /** Correr (Shift segura; o botão liga/desliga) e Pular (J). Funciona na cidade, nos prédios, nas lojas e na primeira pessoa. */
 export function MoveButtons() {
@@ -23,6 +23,7 @@ export function MoveButtons() {
 /** Dois botões: Visão aérea e Visão em primeira pessoa (a tecla V alterna entre as duas). */
 export function ViewButtons() {
   const firstPerson = useUI((s) => s.firstPerson);
+  const inside = useUI((s) => s.screen !== 'world' || !!s.building);
   const set = (v: boolean) => useUI.getState().setFirstPerson(v);
   return (
     <div className="ctl-dock" role="toolbar" aria-label="Controles de visão e movimento">
@@ -37,6 +38,18 @@ export function ViewButtons() {
         <span className="lbl lbl-short">Primeira pessoa</span>
       </button>
     </div>
+    {!firstPerson && !inside && (
+      <div className="view-btns cam-btns" role="group" aria-label="Girar a câmera">
+        <button className="view-btn" onClick={() => turnCamera(1)} aria-label="Girar a câmera para a esquerda" title="Girar a câmera (Q)">
+          <span aria-hidden="true">⟲</span>
+          <span className="lbl">Girar <kbd>Q</kbd></span>
+        </button>
+        <button className="view-btn" onClick={() => turnCamera(-1)} aria-label="Girar a câmera para a direita" title="Girar a câmera (E)">
+          <span aria-hidden="true">⟳</span>
+          <span className="lbl">Girar <kbd>E</kbd></span>
+        </button>
+      </div>
+    )}
     <MoveButtons />
     </div>
   );

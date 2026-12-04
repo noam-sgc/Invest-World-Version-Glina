@@ -630,15 +630,7 @@ export default function WorldScreen() {
 
       {/* botões inferiores */}
       <nav className="hud-bottom" aria-label="Atalhos do jogo">
-        <button className="hud-btn" onClick={() => ui.openPhone('carteira')}>
-          <span className="ico">👛</span>Minha Carteira
-        </button>
-        <button className="hud-btn" onClick={() => ui.openPhone('bolsa')} style={{ borderColor: '#c4b5fd' }}>
-          <span className="ico">💹</span>IW Invest
-        </button>
-        <button className="hud-btn" onClick={() => ui.openPhone('metas')}>
-          <span className="ico">🎯</span>Metas
-        </button>
+        {/* Carteira, IW Invest e Metas ficam dentro do celular: canto mais limpo */}
         <button className="hud-btn" onClick={() => ui.setMap(true)}>
           <span className="ico">🗺️</span>Mapa
         </button>

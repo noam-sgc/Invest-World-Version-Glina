@@ -10,7 +10,8 @@ import { decorateSkyline, styleBuilding } from './styles';
 import { animateCharacter, setCharacterCameraYaw, cylM, facade, glass, makeBench, makeCharacter, type CharacterRig, makeBuilding, makeFlyingCar, makeLabel, holoSign, makeLamp, makeSkylineTower, makeTree, metal, neon, sphere, sph } from './builders';
 import { RING_ORDER, currentStreet, doorFacing, doorPosition, layoutKey, setStreetLayout, spawnPoint } from './layout';
 import { buildStreet } from './street';
-import { isRunning, moveFlags, RUN_MULT, stepJump } from './moveFlags';
+import { isRunning, moveFlags, RUN_MULT, stepJump, turnCamera } from './moveFlags';
+import { nightAmount } from './dayNight';
 import { LEAN } from '../edition';
 import { currentCityId, landmarkOf } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
@@ -184,10 +185,11 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     });
     scene.add(new THREE.Mesh(skyGeo, skyMat));
 
-    const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 0.1, 300);
+    const camera = new THREE.PerspectiveCamera(50, mount.clientWidth / mount.clientHeight, 2.5, 300);
 
     // luzes
-    scene.add(new THREE.HemisphereLight(theme.night ? '#c4b5fd' : '#e0f2fe', '#4d7c0f', theme.hemi));
+    const hemiL = new THREE.HemisphereLight(theme.night ? '#c4b5fd' : '#e0f2fe', '#4d7c0f', theme.hemi);
+    scene.add(hemiL);
     const sun = new THREE.DirectionalLight(theme.sun, theme.sunIntensity);
     sun.position.set(30, 50, 20);
     sun.castShadow = quality === 'high';
@@ -561,10 +563,71 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         puff.position.set(k * 2.2, rnd(), rnd());
         c.add(puff);
       }
-      c.position.set(-60 + rnd() * 120, 28 + rnd() * 8, -60 + rnd() * 120);
+      c.position.set(-60 + rnd() * 120, 52 + rnd() * 10, -60 + rnd() * 120); // bem acima da câmera aérea: não tapam a visão
       scene.add(c);
       clouds.push(c);
     }
+
+    // ---------- ciclo de dia e noite: 2 min de dia, 2 min de noite ----------
+    const starGeo = new THREE.BufferGeometry();
+    {
+      const pts: number[] = [];
+      for (let i = 0; i < 500; i++) {
+        const a = rnd() * Math.PI * 2, e = 0.12 + rnd() * 1.3;
+        pts.push(Math.cos(a) * Math.cos(e) * 380, Math.sin(e) * 380, Math.sin(a) * Math.cos(e) * 380);
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    }
+    const starMat = new THREE.PointsMaterial({ color: '#ffffff', size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+    const DAY_GENERIC = { skyTop: '#2f7fe0', skyBottom: '#d8f0ff', fog: '#bfe6ff', sun: '#fff7ed', sunIntensity: 2.3, hemi: 0.75, exposure: 0.93 };
+    const dayPal = theme.night ? DAY_GENERIC : { skyTop: theme.skyTop, skyBottom: theme.skyBottom, fog: theme.fog, sun: theme.sun, sunIntensity: theme.sunIntensity, hemi: theme.hemi, exposure: theme.exposure };
+    const nightPal = theme.night
+      ? { skyTop: theme.skyTop, skyBottom: theme.skyBottom, fog: theme.fog, sun: theme.sun, sunIntensity: theme.sunIntensity * 0.6, hemi: theme.hemi * 0.8, exposure: theme.exposure }
+      : { skyTop: '#040818', skyBottom: '#141d45', fog: '#111a3d', sun: '#9fb2ff', sunIntensity: 0.28, hemi: 0.2, exposure: 0.8 };
+    const cA = new THREE.Color(), cB = new THREE.Color();
+    const mixC = (out: THREE.Color, a: string, b: string, k: number) => out.copy(cA.set(a)).lerp(cB.set(b), k);
+    const hemiDay = new THREE.Color(theme.night ? '#e0f2fe' : hemiL.color.getHex()), hemiNight = new THREE.Color('#6d7fd6');
+    let lastNightK = -1;
+    // à noite, janelas, letreiros, postes e neons brilham mais
+    let glowMats: [THREE.MeshStandardMaterial, number][] | null = null;
+    const collectGlow = () => {
+      const seen = new Set<THREE.Material>();
+      const list: [THREE.MeshStandardMaterial, number][] = [];
+      scene.traverse((o) => {
+        const mm = (o as THREE.Mesh).material;
+        if (!mm) return;
+        for (const m of Array.isArray(mm) ? mm : [mm]) {
+          const sm = m as THREE.MeshStandardMaterial;
+          if (seen.has(m) || !sm.isMeshStandardMaterial || !(sm.emissiveIntensity > 0) || sm.emissive.getHex() === 0 || sm.emissiveMap) continue;
+          seen.add(m);
+          list.push([sm, sm.emissiveIntensity]);
+        }
+      });
+      glowMats = list;
+      lastNightK = -1;
+    };
+    const applyDayNight = () => {
+      const k = nightAmount();
+      if (Math.abs(k - lastNightK) < 0.002) return;
+      lastNightK = k;
+      glowMats?.forEach(([m, base]) => (m.emissiveIntensity = base * (1 + 1.3 * k)));
+      mixC(skyMat.uniforms.top.value, dayPal.skyTop, nightPal.skyTop, k);
+      mixC(skyMat.uniforms.bottom.value, dayPal.skyBottom, nightPal.skyBottom, k);
+      mixC(scene.background as THREE.Color, dayPal.skyBottom, nightPal.skyBottom, k);
+      mixC((scene.fog as THREE.Fog).color, dayPal.fog, nightPal.fog, k);
+      mixC(sun.color, dayPal.sun, nightPal.sun, k);
+      sun.intensity = dayPal.sunIntensity + (nightPal.sunIntensity - dayPal.sunIntensity) * k;
+      hemiL.intensity = dayPal.hemi + (nightPal.hemi - dayPal.hemi) * k;
+      hemiL.color.copy(hemiDay).lerp(hemiNight, k);
+      renderer.toneMappingExposure = dayPal.exposure + (nightPal.exposure - dayPal.exposure) * k;
+      scene.environmentIntensity = 0.45 - 0.37 * k;
+      starMat.opacity = Math.max(0, k * 1.2 - 0.2);
+      stars.visible = k > 0.05;
+      clouds.forEach((c) => c.children.forEach((m) => mixC(((m as THREE.Mesh).material as THREE.MeshStandardMaterial).color, '#ffffff', '#475569', k * 0.8)));
+    };
+    applyDayNight();
 
     // moradores (NPCs) caminhando pela cidade toda
     const central = centralGraph(doors, RING_ORDER.filter((e) => e !== 'cidade'));
@@ -684,6 +747,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       if (e.type === 'keydown') {
         keys.add(e.key.toLowerCase());
         if (e.key.toLowerCase() === 'j' && !e.repeat && !e.ctrlKey && !e.metaKey) moveFlags.jump = true;
+        if ((e.key.toLowerCase() === 'q' || e.key.toLowerCase() === 'e') && !e.repeat && !e.ctrlKey && !e.metaKey) turnCamera(e.key.toLowerCase() === 'q' ? 1 : -1);
       } else keys.delete(e.key.toLowerCase());
     };
     window.addEventListener('keydown', onKey);
@@ -755,6 +819,11 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         if (hit) target = hit.point.clone().setY(0);
       }
       if (target) {
+        // clicou dentro da fonte, de um banco ou de um prédio: o destino vai para a beirada (antes o boneco ficava rodando a fonte sem parar)
+        const fr = Math.hypot(target.x, target.z);
+        if (fr < FOUNTAIN_R + 0.6) { const k = (FOUNTAIN_R + 0.6) / Math.max(fr, 0.001); target.set(fr > 0.001 ? target.x * k : FOUNTAIN_R + 0.6, 0, fr > 0.001 ? target.z * k : 0); }
+        const [ox, oz] = collide(target.x, target.z);
+        target.set(ox, 0, oz);
         marker.position.set(target.x, 0.06, target.z);
         marker.visible = true;
       }
@@ -769,6 +838,8 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     let lastNear: PlaceId | null = null;
     let lastSpot = '';
     const camOffset = new THREE.Vector3(17, 31, 29);
+    let camR = Math.hypot(17, 29), camH = 31;
+    let camYaw = moveFlags.camYaw;
     const camTarget = new THREE.Vector3();
     const tmp = new THREE.Vector2();
 
@@ -908,7 +979,11 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
           mz = tmp.y / dist;
           // contorna a fonte quando o caminho reto passa por ela
           const pr = Math.hypot(pl.x, pl.z);
-          if (pr < FOUNTAIN_R + 1.6 && mx * -pl.x + mz * -pl.z > 0) {
+          // só contorna se a linha reta até o destino cruzar a fonte
+          const sx = target.x - pl.x, sz = target.z - pl.z;
+          const u = Math.max(0, Math.min(1, -(pl.x * sx + pl.z * sz) / Math.max(sx * sx + sz * sz, 1e-6)));
+          const crosses = Math.hypot(pl.x + sx * u, pl.z + sz * u) < FOUNTAIN_R + 0.3;
+          if (crosses && pr < FOUNTAIN_R + 1.6 && mx * -pl.x + mz * -pl.z > 0) {
             const side = pl.x * mz - pl.z * mx >= 0 ? 1 : -1;
             const tx = (-pl.z / pr) * side;
             const tz = (pl.x / pr) * side;
@@ -1030,17 +1105,26 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         camera.lookAt(eye.x + Math.sin(fpYaw) * 10, 2.5 + jumpY + fpPitch * 10, eye.z + Math.cos(fpYaw) * 10);
         if (camera.fov !== 70) {
           camera.fov = 70;
+          camera.near = 0.1;
           camera.updateProjectionMatrix();
         }
       } else {
         rig.group.visible = true;
         fpYaw = rig.group.rotation.y;
+        // girar a câmera aérea (botões ⟲ ⟳ ou teclas Q/E)
+        let dy = moveFlags.camYaw - camYaw;
+        dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        camYaw += dy * Math.min(1, dt * 6);
+        camOffset.set(Math.sin(camYaw) * camR, camH, Math.cos(camYaw) * camR);
         camTarget.set(pl.x, 1.5, pl.z);
         const desired = camTarget.clone().add(camOffset);
         camera.position.lerp(desired, Math.min(1, dt * 5));
         camera.lookAt(camTarget);
         if (camera.fov !== 50) {
           camera.fov = 50;
+          // vista de cima: a câmera fica longe, então o plano de corte mais distante dá muito mais precisão de profundidade
+          // (acaba com as cores "misturando"/piscando onde um piso, faixa ou calçada fica bem em cima de outro)
+          camera.near = 2.5;
           camera.updateProjectionMatrix();
         }
       }
@@ -1115,8 +1199,27 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         useNet.getState().sendState({ x: +pl.x.toFixed(2), z: +pl.z.toFixed(2), rot: +rig.group.rotation.y.toFixed(2), moving, env: null });
       }
 
+      if (!glowMats && t > 0.5) collectGlow();
+      applyDayNight();
       renderer.render(scene, camera);
+      // partes do jogador escondidas atrás de prédios, árvores ou muros aparecem como silhueta (nada de boneco cortado ao meio)
+      if (!p.firstPerson) {
+        rig.sprite?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry.type !== 'PlaneGeometry') o.layers.enable(1); }); // só o corpo (a sombra no chão não)
+        const prevAuto = renderer.autoClear, prevSh = renderer.shadowMap.autoUpdate, prevBg = scene.background;
+        renderer.autoClear = false;
+        renderer.shadowMap.autoUpdate = false;
+        scene.background = null;
+        scene.overrideMaterial = xray;
+        camera.layers.set(1);
+        renderer.render(scene, camera);
+        camera.layers.set(0);
+        scene.overrideMaterial = null;
+        scene.background = prevBg;
+        renderer.autoClear = prevAuto;
+        renderer.shadowMap.autoUpdate = prevSh;
+      }
     };
+    const xray = new THREE.MeshBasicMaterial({ color: '#7dd3fc', transparent: true, opacity: 0.55, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false });
     loop();
 
     const onResize = () => {
@@ -1124,6 +1227,9 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       // em telas em pé, afasta a câmera para ver mais
       const portrait = mount.clientHeight > mount.clientWidth;
       camOffset.set(portrait ? 18 : 17, portrait ? 38 : 31, portrait ? 32 : 29);
+      camR = Math.hypot(camOffset.x, camOffset.z);
+      camH = camOffset.y;
+      camOffset.set(Math.sin(camYaw) * camR, camH, Math.cos(camYaw) * camR);
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
     };
@@ -1133,6 +1239,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
 
     return () => {
       cancelAnimationFrame(raf);
+      (glowMats as [THREE.MeshStandardMaterial, number][] | null)?.forEach(([m, base]) => (m.emissiveIntensity = base)); // materiais compartilhados voltam ao normal
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);

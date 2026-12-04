@@ -228,7 +228,7 @@ export function buildManhattan(scene: THREE.Scene, animators: ((t: number, dt: n
     for (let i = 0; i < ln.n; i++) {
       const g = taxi(rnd() < 0.72 ? '#facc15' : others[Math.floor(rnd() * others.length)]);
       scene.add(g);
-      cars.push({ g, r: ln.r, a: (i / ln.n) * Math.PI * 2 + rnd() * 0.3, sp: (ln.dir * (5 + rnd() * 2.5)) / ln.r });
+      cars.push({ g, r: ln.r, a: (i / ln.n) * Math.PI * 2 + rnd() * 0.3, sp: (ln.dir * 6) / ln.r /* mesma velocidade na faixa: ninguém atravessa o carro da frente */ });
     }
   });
   animators.push((_t, dt) => {

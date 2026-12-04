@@ -26,7 +26,7 @@ const STEPS: Step[] = [
   { icon: '📱', title: 'O celular', text: 'O celular tem os apps: carteira, IW Investimentos (bolsa), cotas tokenizadas, câmbio e mais. Atalho: tecla C.', target: '[aria-label="Abrir celular"]' },
   { icon: '👁️', title: 'Visão aérea e primeira pessoa', text: 'Use os botões "Visão aérea" e "Visão em primeira pessoa" (ou a tecla V para alternar), na rua e dentro das lojas. Em primeira pessoa você anda para onde olha: W/S frente e trás, A/D de lado, ←/→ ou arrastar a tela para virar. No celular, o joystick anda e vira.', target: '.view-btns' },
   { icon: '⚙️', title: 'Configurações', text: 'Volume, voz, tamanho do texto e o botão para rever este tutorial quando quiser. A porta 🚪 ao lado volta à tela inicial, salvando ou não.', target: '[aria-label="Configurações"]' },
-  { icon: '⚡', title: 'Atalhos rápidos', text: 'Carteira, Bolsa, metas, mapa da cidade e celular, sempre à mão aqui embaixo.', target: '.hud-bottom' },
+  { icon: '⚡', title: 'Atalhos rápidos', text: 'O mapa da cidade e o celular ficam sempre à mão aqui embaixo. Carteira, Bolsa e metas estão dentro do celular.', target: '.hud-bottom' },
   { icon: '💬', title: 'Fale comigo!', text: 'Toque em mim a qualquer hora: respondo dúvidas, explico cada tela, abro aulas e, se você disser “quero ir ao banco”, eu te levo até lá.', target: '.lume-fab' },
   { icon: '🚀', title: 'O que dá para fazer', text: 'Explorar os prédios da cidade, conversar com as pessoas, ver a bolsa de valores, comprar cotas tokenizadas, trocar moedas, entender os impostos e, no fim, enfrentar a Wall Street. Siga o farol amarelo da missão para começar!' },
 ];

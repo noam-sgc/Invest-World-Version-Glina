@@ -170,4 +170,13 @@ Empresa|Company|Empresa
 Guia do Lume|Lume's Guide|Guía de Lume
 Celular|Phone|Celular
 Investimento nacional: o que existe no seu país|Domestic investing: what exists in your country|Inversión nacional: lo que existe en tu país
+Este é o Lume!|This is Lume!|¡Este es Lume!
+Ele vai te guiar neste mundo de investimentos.|He will guide you through this world of investments.|Él te guiará por este mundo de inversiones.
+O mapa da cidade e o celular ficam sempre à mão aqui embaixo. Carteira, Bolsa e metas estão dentro do celular.|The city map and the phone are always at hand down here. Wallet, Stock Exchange and goals are inside the phone.|El mapa de la ciudad y el celular están siempre a mano aquí abajo. Cartera, Bolsa y metas están dentro del celular.
+Girar a câmera|Rotate the camera|Girar la cámara
+Girar a câmera para a esquerda|Rotate the camera left|Girar la cámara a la izquierda
+Girar a câmera para a direita|Rotate the camera right|Girar la cámara a la derecha
+Girar a câmera (Q)|Rotate the camera (Q)|Girar la cámara (Q)
+Girar a câmera (E)|Rotate the camera (E)|Girar la cámara (E)
+Girar|Rotate|Girar
 `;
