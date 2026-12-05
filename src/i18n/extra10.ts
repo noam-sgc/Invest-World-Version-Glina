@@ -1,0 +1,24 @@
+/** Abertura e tela inicial: textos que faltavam (português | inglês | espanhol) */
+export const EXTRA10 = String.raw`
+▶ Começar abertura|▶ Start intro|▶ Comenzar introducción
+Começar abertura|Start intro|Comenzar introducción
+PLIM!|DING!|¡PLIN!
+GOLPE?!|SCAM?!|¿ESTAFA?!
+GLUP!|GULP!|¡GLUP!
+TCHARAM!|TA-DA!|¡TACHÁN!
+BORA!|LET'S GO!|¡VAMOS!
+E aí! Modo Escola ligado: agora eu explico com exemplos do seu dia a dia, como mesada, celular, games e lanche.|Hey! School Mode is on: now I'll explain with examples from your everyday life, like allowance, phones, games and snacks.|¡Hola! Modo Escuela activado: ahora te explico con ejemplos de tu día a día, como la mesada, el celular, los videojuegos y la merienda.
+Modo Escola desligado: voltei a explicar para todas as idades.|School Mode is off: I'm back to explaining for all ages.|Modo Escuela desactivado: vuelvo a explicar para todas las edades.
+ligado · adolescentes|on · teens|activado · adolescentes
+para adolescentes|for teens|para adolescentes
+começar|start|comenzar
+jornada|journey|jornada
+jornadas|journeys|jornadas
+O Invest World é uma plataforma gamificada de educação financeira internacional. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o celular virtual para administrar sua vida financeira — sem usar dinheiro de verdade.|Invest World is a gamified platform for international financial education. Explore the city, visit places, watch mini-lessons, complete missions and use the virtual phone to manage your financial life — without using real money.|Invest World es una plataforma gamificada de educación financiera internacional. Explora la ciudad, visita lugares, mira minilecciones, cumple misiones y usa el celular virtual para administrar tu vida financiera, sin usar dinero real.
+O jogo ensina você sobre investimento internacional:|The game teaches you about international investing:|El juego te enseña sobre inversión internacional:
+câmbio, ações e fundos de fora, BDRs, offshore, tokenização e como investir no exterior com segurança — e você pratica tudo viajando pelas cidades do Planeta Lume, cada uma com a sua moeda e a sua Bolsa.|currency exchange, foreign stocks and funds, BDRs, offshore, tokenization and how to invest abroad safely — and you practice it all by traveling through the cities of Planet Lume, each with its own currency and stock exchange.|cambio, acciones y fondos extranjeros, BDR, offshore, tokenización y cómo invertir en el exterior con seguridad, y lo practicas todo viajando por las ciudades del Planeta Lume, cada una con su moneda y su bolsa.
+Você vai aprender sobre orçamento, câmbio, Bolsas de outros países, fundos internacionais, cotas tokenizadas, blockchain, impostos sobre investimentos no exterior e como montar uma carteira global. A Lina e o Lume são seus guias e o Lume responde dúvidas com uma IA que roda no seu próprio aparelho.|You'll learn about budgeting, currency exchange, stock exchanges in other countries, international funds, tokenized fund shares, blockchain, taxes on investments abroad and how to build a global portfolio. Lina and Lume are your guides, and Lume answers questions with an AI that runs on your own device.|Aprenderás sobre presupuesto, cambio, bolsas de otros países, fondos internacionales, cuotas tokenizadas, blockchain, impuestos sobre inversiones en el exterior y cómo armar una cartera global. Lina y Lume son tus guías, y Lume responde dudas con una IA que funciona en tu propio dispositivo.
+Modo Escola:|School Mode:|Modo Escuela:
+no botão da tela inicial, a Lina passa a explicar com a linguagem e os exemplos de adolescentes (mesada, celular, games, lanche). E quando alguém erra uma pergunta, ela explica de outro jeito e a trilha ganha reforços nos assuntos que ficaram difíceis.|with the button on the start screen, Lina explains using teens' language and examples (allowance, phones, games, snacks). And when someone gets a question wrong, she explains it another way and the path adds extra practice on the topics that were hard.|con el botón de la pantalla de inicio, Lina explica con el lenguaje y los ejemplos de los adolescentes (mesada, celular, videojuegos, merienda). Y cuando alguien falla una pregunta, ella lo explica de otra forma y el recorrido suma refuerzos en los temas que costaron.
+Princípios: aprender explorando; linguagem simples; mostrar riscos e limitações; diferenciar ativos reais de representações simuladas; nunca prometer rentabilidade nem recomendar investimentos reais.|Principles: learn by exploring; plain language; show risks and limitations; tell real assets apart from simulated representations; never promise returns or recommend real investments.|Principios: aprender explorando; lenguaje sencillo; mostrar riesgos y limitaciones; diferenciar activos reales de representaciones simuladas; nunca prometer rentabilidad ni recomendar inversiones reales.
+`;

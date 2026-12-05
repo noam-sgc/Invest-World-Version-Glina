@@ -208,9 +208,9 @@ Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo fu
 Então eu posso treinar, tentar de novo,|So I can practice, try again,|Entonces puedo practicar, intentarlo de nuevo,
 entender o porquê… e só depois decidir?|understand why… and only then decide?|entender por qué… ¿y solo después decidir?
 Desafio 01|Challenge 01|Desafío 01
-Exato! Vamos descobrir juntos termos como|Exactly! Let's discover together terms like|¡Exacto! Vamos a descubrir juntos términos como
-Exato! Vamos descobrir juntos termos como cota, tokenização, carteira, registro e risco.|Exactly! Let's discover together terms like shares, tokenization, portfolio, registration and risk.|¡Exacto! Vamos a descubrir juntos términos como cuota, tokenización, cartera, registro y riesgo.
-cota, tokenização, carteira, registro e risco.|shares, tokenization, portfolio, records and risk.|cuota, tokenización, cartera, registro y riesgo.
+Exato! Vamos descobrir juntos termos como|Exactly! Together we'll discover terms like|¡Exacto! Vamos a descubrir juntos términos como
+Exato! Vamos descobrir juntos termos como cota, tokenização, carteira, registro e risco.|Exactly! Together we'll discover terms like fund shares, tokenization, wallet, registration and risk.|¡Exacto! Vamos a descubrir juntos términos como cuota, tokenización, cartera, registro y riesgo.
+cota, tokenização, carteira, registro e risco.|fund shares, tokenization, wallet, registration and risk.|cuota, tokenización, cartera, registro y riesgo.
 Vem com a gente!|Come with us!|¡Ven con nosotros!
 Antes de investir, a gente aprende a perguntar.|Before investing, we learn to ask.|Antes de invertir, aprendemos a preguntar.
 E esta é a Lina!|And this is Lina!|¡Y esta es Lina!

@@ -113,7 +113,7 @@ export default function TitleScreen() {
       {about && (
         <Modal title="Sobre o Invest World" onClose={() => setAbout(false)}>
           <p>
-            O <b>Invest World</b> é uma plataforma gamificada de educação financeira internacional. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
+            O Invest World é uma plataforma gamificada de educação financeira internacional. Explore a cidade, visite ambientes, assista mini-aulas, cumpra missões e use o
             celular virtual para administrar sua vida financeira — sem usar dinheiro de verdade.
           </p>
           <p>
@@ -121,7 +121,7 @@ export default function TitleScreen() {
             com segurança — e você pratica tudo viajando pelas cidades do Planeta Lume, cada uma com a sua moeda e a sua Bolsa.
           </p>
           <p>
-            Você vai aprender sobre orçamento, câmbio, Bolsas de outros países, fundos internacionais, <b>cotas tokenizadas</b>, blockchain, impostos sobre
+            Você vai aprender sobre orçamento, câmbio, Bolsas de outros países, fundos internacionais, cotas tokenizadas, blockchain, impostos sobre
             investimentos no exterior e como montar uma carteira global. A Lina e o Lume são seus guias e o Lume responde dúvidas com uma IA que roda no seu próprio aparelho.
           </p>
           <p>
