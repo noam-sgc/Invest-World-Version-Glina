@@ -329,7 +329,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         nameSign.position.set(0, 3.4, 0.35);
         nameSign.renderOrder = 5;
         group.add(nameSign);
-        if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'ibirapuera', 'beach', 'sphinx'].includes(lm.kind)) {
+        if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'ibirapuera', 'centralpark', 'beach', 'sphinx'].includes(lm.kind)) {
           // porta na fachada dos pontos turísticos: batente, folha de madeira, maçaneta, degrau e toldo
           const dm = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
           const door = new THREE.Group();
@@ -758,7 +758,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const jumpSt = { y: 0, v: 0 };
     if (typeof navigator !== 'undefined' && navigator.webdriver) {
       // gancho só para testes automatizados
-      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; } };
+      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }) };
     }
     let target: THREE.Vector3 | null = null;
     let route: THREE.Vector3[] = [];

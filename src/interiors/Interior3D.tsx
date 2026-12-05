@@ -323,7 +323,7 @@ export function decorFurniture(interior: Interior) {
 const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4, r: 0.9 }, { x: 12, z: -7.4, r: 0.9 }];
 
 /** Paisagem de parque em volta da área das atividades: gramado até o horizonte, árvores, lago, flores, bancos e postes. */
-function buildParkScenery(scene: THREE.Scene, ibira: boolean) {
+function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false) {
   const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; scene.add(o); return o; };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat('#57b35a', { roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
@@ -382,6 +382,19 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean) {
     for (let x = -1; x <= 14; x += 2.5) add(cylM(0.1, 0.1, 3, mat('#e7e5e4'), 8), x, 1.5, -20 + Math.sin(x) * 0.8);
     add(cylM(0.5, 1.2, 22, mat('#e5e0d4'), 4), -2, 11, -34);
     add(new THREE.Mesh(new THREE.ConeGeometry(0.55, 2, 4), mat('#e5e0d4')), -2, 23, -34);
+  }
+  if (cpark) {
+    // Central Park: a Bow Bridge sobre o lago, o Castelo Belvedere na pedra e os arranha-céus de Manhattan em volta
+    const iron = mat('#e7e2d3', { roughness: 0.5 });
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.08, 40), glass('#3b82c4')); water.scale.set(14, 1, 4); water.position.set(-2, 0.03, -21); scene.add(water);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(6, 0.25, 8, 40, Math.PI), iron); arc.scale.set(1, 0.28, 1); arc.position.set(-2, 0, -21); scene.add(arc);
+    add(rbox(12.4, 0.2, 1.6, mat('#d6cfbd'), 0.05), -2, 1.75, -21);
+    for (let x = -7.6; x <= 3.6; x += 0.8) add(cylM(0.05, 0.05, 0.7, iron, 6), x, 2.2, -20.3), add(cylM(0.05, 0.05, 0.7, iron, 6), x, 2.2, -21.7);
+    add(rbox(4, 4, 4, mat('#8a8578'), 0.3), 14, 2, -24);
+    add(rbox(2.4, 3.2, 2.4, mat('#a8a29e'), 0.05), 14, 5.6, -24);
+    add(cylM(0.8, 0.8, 4.4, mat('#a8a29e'), 12), 15.4, 6.2, -23);
+    add(new THREE.Mesh(new THREE.ConeGeometry(1, 1.6, 12), mat('#475569')), 15.4, 9.2, -23);
+    for (let i = 0; i < 7; i++) { const sky = add(rbox(5, 18 + (i % 3) * 8, 5, mat(['#cbd5e1', '#94a3b8', '#e2e8f0', '#a3b1c6'][i % 4]), 0.1), -30 + i * 10, 9 + (i % 3) * 4, -52); sky.castShadow = false; }
   }
   // nuvens
   for (let i = 0; i < 8; i++) {
@@ -532,7 +545,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const scene = new THREE.Scene();
     // parques não são prédios: o "interior" vira uma paisagem ao ar livre (gramado, céu, árvores, lago e bancos)
     const parkKind = landmarkOf(interior.id)?.kind;
-    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera';
+    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark';
     scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
     if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -581,7 +594,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
-    if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera');
+    if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera', parkKind === 'centralpark');
     else {
     // paredes (fundo e laterais) com faixa de luz
     const wallM = new THREE.MeshStandardMaterial({ color: interior.wall, roughness: 0.6 });

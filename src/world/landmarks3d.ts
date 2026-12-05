@@ -183,6 +183,71 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       door(g, -0.4, 2.4, 2.6);
       break;
     }
+    case 'centralpark': {
+      // Central Park (Nova York): gramado retangular com muros de pedra, o lago com barquinhos a remo,
+      // a Bow Bridge (ponte de ferro em arco), a Fonte Bethesda com o Anjo das Águas no terraço,
+      // o Castelo Belvedere na pedra, olmos americanos e uma charrete com cavalo
+      const stone = mat('#a8a29e', { roughness: 0.9 });
+      const cream = mat('#e7e2d3', { roughness: 0.5 });
+      put(g, rbox(12, 0.3, 9.5, mat('#4ade80'), 0.1), 0, 0.15, -4.6);
+      for (const [x, z, w, d] of [[0, -0.05, 12.2, 0.35], [-6.05, -4.6, 0.35, 9.5], [6.05, -4.6, 0.35, 9.5], [0, -9.3, 12.2, 0.35]] as [number, number, number, number][]) put(g, rbox(w, 0.55, d, stone, 0.05), x, 0.4, z);
+      // Sheep Meadow: gramado mais claro
+      put(g, rbox(4.2, 0.04, 2.6, mat('#86efac'), 0.02), 3.2, 0.33, -2.2);
+      // o lago (forma irregular) com barquinhos
+      const water = glass('#3b82c4');
+      for (const [x, z, sx, sz] of [[-2.6, -6.4, 2.8, 1.4], [0.4, -7.3, 2.0, 1.0], [-4.2, -7.6, 1.2, 0.9]] as [number, number, number, number][]) {
+        const r = put(g, cylM(1, 1, 0.1, mat('#78716c'), 28), x, 0.32, z); r.scale.set(sx + 0.15, 1, sz + 0.15);
+        const w = put(g, cylM(1, 1, 0.12, water, 28), x, 0.36, z); w.scale.set(sx, 1, sz);
+      }
+      const boats: THREE.Object3D[] = [];
+      for (const [x, z, c] of [[-3.6, -6.2, '#ef4444'], [-1.2, -6.9, '#f8fafc'], [0.8, -7.6, '#16a34a']] as [number, number, string][]) {
+        const bt = new THREE.Group();
+        const hull = rbox(0.7, 0.16, 0.3, mat(c), 0.06); hull.position.y = 0.08; bt.add(hull);
+        const rower = sph(0.1, mat('#fcd34d'), 8); rower.position.y = 0.28; bt.add(rower);
+        boats.push(put(g, bt, x, 0.42, z));
+      }
+      animators.push((t) => boats.forEach((b, i) => { b.position.x += Math.sin(t * 0.4 + i * 2) * 0.002; b.rotation.y = Math.sin(t * 0.3 + i) * 0.6; }));
+      // Bow Bridge: arco baixo de ferro creme com guarda-corpo trabalhado
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.09, 8, 24, Math.PI), cream); arch.scale.set(1, 0.35, 1); put(g, arch, -1.1, 0.35, -6.8);
+      put(g, rbox(3.4, 0.08, 0.55, mat('#d6cfbd'), 0.02), -1.1, 0.92, -6.8);
+      for (let i = 0; i < 9; i++) { put(g, cylM(0.025, 0.025, 0.3, cream, 6), -2.7 + i * 0.4, 1.1, -6.55); put(g, cylM(0.025, 0.025, 0.3, cream, 6), -2.7 + i * 0.4, 1.1, -7.05); }
+      for (const z of [-6.55, -7.05]) put(g, rbox(3.4, 0.05, 0.05, cream, 0.01), -1.1, 1.26, z);
+      // Fonte Bethesda: terraço de pedra, bacia em dois níveis e o Anjo das Águas com as asas abertas
+      put(g, rbox(3.2, 0.25, 2.2, mat('#d6cfbd'), 0.05), -2.6, 0.42, -3.2);
+      put(g, cylM(1.0, 1.05, 0.3, cream, 24), -2.6, 0.68, -3.2);
+      put(g, cylM(0.9, 0.9, 0.08, water, 24), -2.6, 0.82, -3.2);
+      put(g, cylM(0.14, 0.2, 0.8, cream, 10), -2.6, 1.2, -3.2);
+      put(g, cylM(0.45, 0.25, 0.18, cream, 16), -2.6, 1.65, -3.2);
+      put(g, cylM(0.12, 0.16, 0.5, cream, 8), -2.6, 1.95, -3.2);
+      const bronze = mat('#4d7c6f', { metalness: 0.4, roughness: 0.5 });
+      put(g, cylM(0.1, 0.16, 0.55, bronze, 8), -2.6, 2.45, -3.2);
+      put(g, sph(0.09, bronze, 8), -2.6, 2.8, -3.2);
+      for (const sx of [-1, 1]) { const wing = put(g, rbox(0.42, 0.5, 0.05, bronze, 0.03), -2.6 + sx * 0.25, 2.65, -3.25); wing.rotation.z = sx * -0.5; }
+      const arm = put(g, cylM(0.025, 0.025, 0.4, bronze, 6), -2.48, 2.75, -3.1); arm.rotation.z = -0.9;
+      // escadaria do terraço
+      for (let i = 0; i < 3; i++) put(g, rbox(1.4, 0.08, 0.25, mat('#d6cfbd'), 0.01), -2.6, 0.33 + i * 0.08, -1.9 - i * 0.2);
+      // Castelo Belvedere sobre a pedra (Vista Rock)
+      put(g, sph(1.3, stone, 10), 4.4, 0.6, -7.6).scale.set(1.2, 0.7, 1);
+      put(g, rbox(1.4, 1.2, 1.0, mat('#9c958a'), 0.03), 4.2, 1.7, -7.7);
+      put(g, cylM(0.4, 0.4, 2.0, mat('#9c958a'), 10), 5.0, 2.1, -7.5);
+      put(g, cone(0.5, 0.7, mat('#475569'), 10), 5.0, 3.45, -7.5);
+      for (let i = 0; i < 4; i++) put(g, rbox(0.22, 0.22, 0.22, mat('#9c958a'), 0.01), 3.65 + i * 0.36, 2.4, -7.2);
+      // olmos americanos (copas altas em forma de vaso)
+      const greens = ['#15803d', '#16a34a', '#166534', '#22c55e'];
+      for (const [x, z, s, k] of [[-5.2, -1.2, 1, 0], [-5.2, -4.6, 1.1, 1], [-5.0, -8.4, 1.2, 2], [5.3, -1.0, 1, 3], [5.3, -4.4, 1.1, 0], [1.8, -4.4, 0.9, 1], [-0.4, -1.4, 0.8, 2], [2.6, -8.6, 1.1, 3], [0.6, -4.6, 0.7, 0]] as [number, number, number, number][]) {
+        put(g, cylM(0.16 * s, 0.24 * s, 2.0 * s, mat('#5b3a1f'), 8), x, 0.3 + s, z);
+        const cr = put(g, sph(1.1 * s, mat(greens[k]), 12), x, 0.3 + 2.6 * s, z); cr.scale.set(1.1, 0.75, 1.1);
+      }
+      // charrete com cavalo, perto da entrada
+      const cart = new THREE.Group();
+      const body = rbox(0.9, 0.5, 0.6, mat('#111827'), 0.08); body.position.set(0, 0.55, 0); cart.add(body);
+      for (const sx of [-0.45, 0.45]) { const wh = cylM(0.28, 0.28, 0.06, mat('#b91c1c'), 14); wh.rotation.x = Math.PI / 2; wh.position.set(sx * 0.6, 0.28, 0.33); cart.add(wh); const wh2 = wh.clone(); wh2.position.z = -0.33; cart.add(wh2); }
+      const horse = rbox(0.9, 0.45, 0.3, mat('#f5f5f4'), 0.12); horse.position.set(1.0, 0.75, 0); cart.add(horse);
+      const head = rbox(0.25, 0.4, 0.2, mat('#f5f5f4'), 0.06); head.position.set(1.5, 1.05, 0); head.rotation.z = -0.4; cart.add(head);
+      for (const [lx, lz] of [[0.7, 0.1], [0.7, -0.1], [1.3, 0.1], [1.3, -0.1]]) { const lg = cylM(0.04, 0.04, 0.5, mat('#e7e5e4'), 6); lg.position.set(lx, 0.27, lz); cart.add(lg); }
+      put(g, cart, 3.2, 0.3, -0.9);
+      break;
+    }
     case 'ibirapuera': {
       // Parque Ibirapuera (São Paulo): gramado com o lago e a fonte, a Oca (cúpula branca de Niemeyer),
       // a Marquise (laje branca sinuosa sobre pilares finos), o Auditório (cunha branca com a "labareda" vermelha),

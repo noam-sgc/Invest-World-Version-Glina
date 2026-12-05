@@ -834,7 +834,7 @@ const drawCrystal: Painter = (c, lm, r) => {
 };
 
 const PAINTERS: Record<Landmark['kind'], Painter> = {
-  park: drawPark, ibirapuera: drawPark, tower: drawTower, eiffel: drawEiffel, clock: drawClock, obelisk: drawObelisk, statue: drawStatue,
+  park: drawPark, ibirapuera: drawPark, centralpark: drawPark, tower: drawTower, eiffel: drawEiffel, clock: drawClock, obelisk: drawObelisk, statue: drawStatue,
   skyscraper: drawSkyscraper, bridge: drawBridge, dome: drawDome, cathedral: drawCathedral, pyramid: drawPyramid,
   arch: drawArch, wheel: drawWheel, pagoda: drawPagoda, sails: drawSails, castle: drawCastle, stadium: drawStadium,
   hall: drawHall, buckingham: drawHall, liberty: drawStatue, mosque: drawMosque, houses: drawHouses, beach: drawBeach, sphinx: drawSphinx, screens: drawScreens,
