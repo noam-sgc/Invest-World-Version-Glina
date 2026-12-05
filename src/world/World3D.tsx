@@ -395,8 +395,18 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       scene.add(group);
       clickables.push(group);
       if (animate) animators.push(animate);
-      colliders.push({ pos: new THREE.Vector2(x, z), rot: group.rotation.y, minX: -5.2 * BSCALE, maxX: 5.2 * BSCALE, minZ: -8 * BSCALE, maxZ: -0.15 });
-      doors.push({ id: id as PlaceId, x: x + dx * 1.5, z: z + dz * 1.5, dx, dz });
+      if (lm?.kind === 'beco') {
+        // Beco do Batman: dá para entrar pelo beco até a porta no muro do fundo
+        const k = BSCALE * 0.82;
+        const rot = group.rotation.y;
+        colliders.push({ pos: new THREE.Vector2(x, z), rot, minX: -4.5 * k, maxX: -1.75 * k, minZ: -10.6 * k, maxZ: -0.3 * k });
+        colliders.push({ pos: new THREE.Vector2(x, z), rot, minX: 1.75 * k, maxX: 4.5 * k, minZ: -10.6 * k, maxZ: -0.3 * k });
+        colliders.push({ pos: new THREE.Vector2(x, z), rot, minX: -2.2 * k, maxX: 2.2 * k, minZ: -10.6 * k, maxZ: -9.3 * k });
+        doors.push({ id: id as PlaceId, x: x - dx * 8.3 * k, z: z - dz * 8.3 * k, dx, dz });
+      } else {
+        colliders.push({ pos: new THREE.Vector2(x, z), rot: group.rotation.y, minX: -5.2 * BSCALE, maxX: 5.2 * BSCALE, minZ: -8 * BSCALE, maxZ: -0.15 });
+        doors.push({ id: id as PlaceId, x: x + dx * 1.5, z: z + dz * 1.5, dx, dz });
+      }
       // caminho da rua até a porta
       const path = new THREE.Mesh(new THREE.PlaneGeometry(3, 9), new THREE.MeshStandardMaterial({ color: '#d6c7a8' }));
       path.rotation.x = -Math.PI / 2;
@@ -822,7 +832,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const jumpSt = { y: 0, v: 0 };
     if (typeof navigator !== 'undefined' && navigator.webdriver) {
       // gancho só para testes automatizados
-      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }), cam: (yaw: number) => { moveFlags.camYaw = yaw; }, camRH: (r: number, h: number, ly = 1.5) => { camR = r; camH = h; camLookY = ly; }, camPose: (p: number[] | null) => { camPose = p; } };
+      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }), cam: (yaw: number) => { moveFlags.camYaw = yaw; }, camRH: (r: number, h: number, ly = 1.5) => { camR = r; camH = h; camLookY = ly; }, camPose: (p: number[] | null) => { camPose = p; }, pos: () => [rig.group.position.x, rig.group.position.z], walk: (id: PlaceId) => { input.current.walkTo = id; }, hit: (x: number, z: number) => collide(x, z), cols: (x: number, z: number) => colliders.filter((c) => { const cs = Math.cos(-c.rot), sn = Math.sin(-c.rot); const lx = (x - c.pos.x) * cs + (z - c.pos.y) * sn; const lz = -(x - c.pos.x) * sn + (z - c.pos.y) * cs; return lx > c.minX - 0.5 && lx < c.maxX + 0.5 && lz > c.minZ - 0.5 && lz < c.maxZ + 0.5; }).map((c) => [c.pos.x, c.pos.y, c.rot, c.minX, c.maxX, c.minZ, c.maxZ].map((v) => +v.toFixed(2))) };
     }
     let target: THREE.Vector3 | null = null;
     let route: THREE.Vector3[] = [];
