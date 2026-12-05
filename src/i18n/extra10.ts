@@ -34,4 +34,6 @@ Renda que entra todo mês é a base do planejamento: pague o essencial, guarde a
 Renda mensal|Monthly income|Ingreso mensual
 Continuar ➜|Continue ➜|Continuar ➜
 🧭 Ver minha orientação|🧭 See my guidance|🧭 Ver mi orientación
+Perfil de Investidor|Investor Profile|Perfil de Inversor
+Descubra ou mude o seu perfil|Discover or change your profile|Descubre o cambia tu perfil
 `;

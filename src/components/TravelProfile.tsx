@@ -27,7 +27,7 @@ const ICON: Record<InvestorProfileName, string> = { Conservador: '🛡️', Mode
 const AGE_ICON: Record<InvestorAge, string> = { crianca: '🧒', adolescente: '🧑', adulto: '🧑‍💼' };
 
 /** Antes de viajar para a cidade: quem joga (criança, adolescente ou adulto), o perfil de investidor e quanto vai ganhar por mês. */
-export default function TravelProfile({ cityName, nation, onGo, onClose }: { cityName: string; nation: { name: string; sym: string }; onGo: () => void; onClose: () => void }) {
+export default function TravelProfile({ cityName, nation, onGo, onClose }: { cityName?: string; nation: { name: string; sym: string }; onGo: () => void; onClose: () => void }) {
   const escola = useLearn((s) => s.escola);
   const saved = useGame((s) => s.investor);
   const lng = useGame((s) => s.settings.lang) ?? 'pt';
@@ -39,6 +39,7 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
   const [profile, setProfile] = useState<InvestorProfileName>(saved?.profile ?? 'Moderado');
   const ages: InvestorAge[] = escola ? ['crianca', 'adolescente', 'adulto'] : ['crianca', 'adulto'];
   const inc = (a: InvestorAge) => `${nation.sym} ${Math.round(INCOME_BASE[a].local * econOf(nation.name).inc).toLocaleString('pt-BR')}`;
+  const goText = cityName ? `✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}` : `✅ ${T('Salvar meu perfil', 'Save my profile', 'Guardar mi perfil')}`;
   const go = (p: InvestorProfileName = profile) => { useGame.getState().setInvestor({ age, profile: p }); onGo(); };
 
   const summary = (
@@ -61,12 +62,12 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
   );
 
   return (
-    <Modal title={`🧭 ${T('Antes de entrar em', 'Before entering', 'Antes de entrar en')} ${cityName}`} onClose={onClose} light>
+    <Modal title={cityName ? `🧭 ${T('Antes de entrar em', 'Before entering', 'Antes de entrar en')} ${cityName}` : `🧭 ${T('Seu perfil de investidor', 'Your investor profile', 'Tu perfil de inversor')}`} onClose={onClose} light>
       {step === 'resumo' && (
         <div className="col" style={{ gap: 12 }}>
           {summary}
           <div className="row wrap" style={{ gap: 8 }}>
-            <button className="btn yellow big grow" onClick={() => go()}>{`✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}`}</button>
+            <button className="btn yellow big grow" onClick={() => go()}>{goText}</button>
             <button className="btn ghost" onClick={() => setStep('idade')}>{T('↻ Refazer o perfil', '↻ Redo the profile', '↻ Rehacer el perfil')}</button>
           </div>
         </div>
@@ -86,12 +87,12 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
         </div>
       )}
       {step === 'quiz' && (
-        <InvestorProfile kids={age !== 'adulto'} skipIntro onBack={() => setStep('idade')} goLabel={`✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}`} onGo={(n) => go(n as InvestorProfileName)} onResult={(n) => { setProfile(n as InvestorProfileName); setStep('fim'); }} />
+        <InvestorProfile kids={age !== 'adulto'} skipIntro onBack={() => setStep('idade')} goLabel={goText} onGo={(n) => go(n as InvestorProfileName)} onResult={(n) => { setProfile(n as InvestorProfileName); setStep('fim'); }} />
       )}
       {step === 'fim' && (
         <div className="col" style={{ gap: 12 }}>
           {summary}
-          <button className="btn yellow big" onClick={() => go()}>{`✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}`}</button>
+          <button className="btn yellow big" onClick={() => go()}>{goText}</button>
         </div>
       )}
     </Modal>

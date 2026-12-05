@@ -8,6 +8,8 @@ import { Stars } from '../escape/common';
 import { earn } from '../games/earn';
 import { LumeSVG } from '../components/Characters';
 import LinaVideo from '../components/LinaVideo';
+import TravelProfile from '../components/TravelProfile';
+import { currentNation } from '../data/places';
 
 const TesteFinal = lazy(() => import('../games/TesteFinal'));
 const Tabuleiro = lazy(() => import('../games/Tabuleiro'));
@@ -17,9 +19,10 @@ const PacGame = lazy(() => import('../escape/PacGame'));
 const ExchangeGame = lazy(() => import('../escape/ExchangeGame'));
 const CrashGame = lazy(() => import('../escape/CrashGame'));
 
-type Key = 'teste' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'torre' | 'tabuleiro' | 'final';
+type Key = 'teste' | 'perfil' | 'cidades' | 'pacman' | 'labirinto' | 'cambio' | 'torre' | 'tabuleiro' | 'final';
 const TILES: { key: Key; icon: string; title: string; sub: string; color: string }[] = [
   { key: 'teste', icon: '🧪', title: 'Teste inicial', sub: 'Veja o que você já sabe', color: '#7c3aed' },
+  { key: 'perfil', icon: '🧭', title: 'Perfil de Investidor', sub: 'Descubra ou mude o seu perfil', color: '#ea580c' },
   { key: 'cidades', icon: '🏙️', title: 'Cidades do Dinheiro', sub: 'Passeie, aprenda e invista', color: '#0ea5e9' },
   { key: 'pacman', icon: '🟡', title: 'Pac-Man dos Impostos', sub: 'Colete e fuja dos impostos', color: '#f59e0b' },
   { key: 'labirinto', icon: '🚪', title: 'Labirinto das Cotas', sub: 'Uma porta por alternativa', color: '#16a34a' },
@@ -61,6 +64,8 @@ export default function GamesHub() {
   const [playing, setPlaying] = useState<Key | null>(null);
   const testDone = useGame((g) => (g.dlgSeen ?? []).includes('games-test-done'));
   const [res, setRes] = useState<{ stars: number; summary: string } | null>(null);
+  const investor = useGame((g) => g.investor);
+  const [perfilOpen, setPerfilOpen] = useState(false);
   const voiceOn = useGame((g) => g.settings.lumeSpeaks !== false);
   // visita atual ao hub: 0 = boas-vindas; depois, uma fala por volta
   const [visit, setVisit] = useState(hubVisit);
@@ -100,7 +105,7 @@ export default function GamesHub() {
     useUI.getState().setHint(null);
     useUI.getState().go('worldmap');
   };
-  const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { startCity(); return; } setRes(null); setPlaying(k); };
+  const open = (k: Key) => { if (k !== 'teste' && !testDone) return; if (k === 'cidades') { startCity(); return; } if (k === 'perfil') { setPerfilOpen(true); return; } setRes(null); setPlaying(k); };
   const fin = (stars: number, _s: number, summary: string) => { earn(30 + stars * 40, 'Jogo concluído'); setRes({ stars, summary }); };
 
   return (
@@ -122,7 +127,7 @@ export default function GamesHub() {
               <button key={t.key} className={`game-tile ${t.key !== 'teste' && !testDone ? 'locked' : ''}`} style={{ ['--tile' as string]: t.color }} onClick={() => open(t.key)} disabled={t.key !== 'teste' && !testDone}>
                 <span className="game-ico" aria-hidden="true">{t.key !== 'teste' && !testDone ? '🔒' : t.icon}</span>
                 <b>{t.title}</b>
-                <small>{t.key === 'teste' ? (testDone ? '✅ Concluído' : 'Obrigatório: faça primeiro') : !testDone ? 'Faça o teste inicial' : t.sub}</small>
+                <small>{t.key === 'teste' ? (testDone ? '✅ Concluído' : 'Obrigatório: faça primeiro') : !testDone ? 'Faça o teste inicial' : t.key === 'perfil' && investor ? `✅ ${investor.profile} · toque para mudar` : t.sub}</small>
               </button>
             ))}
           </div>
@@ -132,6 +137,7 @@ export default function GamesHub() {
           </div>
           </div>
         )}
+        {perfilOpen && (() => { const n = currentNation(useGame.getState()); return <TravelProfile nation={{ name: n.name, sym: n.sym }} onGo={() => setPerfilOpen(false)} onClose={() => setPerfilOpen(false)} />; })()}
         <Suspense fallback={<div className="escape-loading">Carregando…</div>}>
           {playing === 'teste' && <TesteInicial onExit={back} onDone={() => useGame.getState().markDlg('games-test-done')} />}
           {playing === 'labirinto' && <LabirintoCotas onExit={back} />}

@@ -462,6 +462,8 @@ const fail = (msg: string): Result => ({ ok: false, msg });
 
 export interface GameActions {
   newWorld: (mode: JourneyMode, track?: Track) => void;
+  /** Novo Invest Games: tudo do zero (teste, perfil de investidor, guias…), menos idioma/voz e o avatar */
+  freshStart: () => void;
   setTrack: (t: Track) => void;
   completeActivity: (id: string, xp: number, best: boolean) => void;
   markGuide: (id: string) => void;
@@ -651,6 +653,12 @@ export const useGame = create<GameState & GameActions>()(
         const profile = get().profile;
         // as preferências (idioma, voz, tamanho do texto…) acompanham a pessoa, não a partida
         set({ ...freshWorld(profile, mode, track), settings: get().settings, lumeChat: [] });
+      },
+      freshStart: () => {
+        const fresh = freshWorld(get().profile, 'compacta', 'internacional');
+        const clear: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(get())) if (typeof v !== 'function' && !(k in fresh) && k !== 'settings') clear[k] = undefined;
+        set({ ...clear, ...fresh, settings: get().settings, lumeChat: [], dlgSeen: [], started: false } as Partial<GameState>);
       },
       setTrack: (track) => set({ track }),
       completeActivity: (id, xp, best) => {

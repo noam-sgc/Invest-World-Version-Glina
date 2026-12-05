@@ -12,6 +12,7 @@ import { useSaves } from '../store/saves';
 import LinaVideo from '../components/LinaVideo';
 import { LumeSVG } from '../components/Characters';
 import { useLearn } from '../store/learn';
+import { startFreshGames } from '../store/newGames';
 
 /** Tela inicial no layout da referência: logo no topo, personagem + Lume à esquerda, menu colorido à direita. */
 export default function TitleScreen() {
@@ -87,7 +88,7 @@ export default function TitleScreen() {
               {slotCount > 0 ? <span className="tm-sub">{slotCount} {slotCount === 1 ? 'jornada' : 'jornadas'}</span> : <span className="tm-sub">começar</span>}
             </button>
           )}
-          <button className="tm-btn tm-blue" onClick={() => go('games')}>
+          <button className="tm-btn tm-blue" onClick={() => { startFreshGames(); go('games'); }}>
             <span className="tm-ico">🎮</span> Novo Invest Games
           </button>
           <button className="tm-btn tm-purple" onClick={() => useUI.getState().openLibrary()}>
