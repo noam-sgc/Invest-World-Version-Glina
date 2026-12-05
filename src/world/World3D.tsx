@@ -822,7 +822,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const jumpSt = { y: 0, v: 0 };
     if (typeof navigator !== 'undefined' && navigator.webdriver) {
       // gancho só para testes automatizados
-      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }), cam: (yaw: number) => { moveFlags.camYaw = yaw; } };
+      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }), cam: (yaw: number) => { moveFlags.camYaw = yaw; }, camRH: (r: number, h: number, ly = 1.5) => { camR = r; camH = h; camLookY = ly; }, camPose: (p: number[] | null) => { camPose = p; } };
     }
     let target: THREE.Vector3 | null = null;
     let route: THREE.Vector3[] = [];
@@ -903,6 +903,8 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     let lastSpot = '';
     const camOffset = new THREE.Vector3(17, 31, 29);
     let camR = Math.hypot(17, 29), camH = 31;
+    let camLookY = 1.5;
+    let camPose: number[] | null = null; // só nos testes: câmera posta à mão (fotos da apresentação)
     let camYaw = moveFlags.camYaw;
     const camTarget = new THREE.Vector3();
     const tmp = new THREE.Vector2();
@@ -1142,7 +1144,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
 
       // farol e seta-guia
       const bt = p.beacon;
-      const bd = bt === 'cidade' ? archFront : bt ? doors.find((dd) => dd.id === bt) : null;
+      const bd = camPose ? null : bt === 'cidade' ? archFront : bt ? doors.find((dd) => dd.id === bt) : null;
       if (bd) {
         const bx = 'dx' in bd ? bd.x + bd.dx * 0.8 : bd.x;
         const bz = 'dx' in bd ? bd.z + bd.dz * 0.8 : bd.z;
@@ -1180,10 +1182,11 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         camYaw += dy * Math.min(1, dt * 6);
         camOffset.set(Math.sin(camYaw) * camR, camH, Math.cos(camYaw) * camR);
-        camTarget.set(pl.x, 1.5, pl.z);
+        camTarget.set(pl.x, camLookY, pl.z);
         const desired = camTarget.clone().add(camOffset);
         camera.position.lerp(desired, Math.min(1, dt * 5));
         camera.lookAt(camTarget);
+        if (camPose) { camera.position.set(camPose[0], camPose[1], camPose[2]); camera.lookAt(camPose[3], camPose[4], camPose[5]); }
         if (camera.fov !== 50) {
           camera.fov = 50;
           // vista de cima: a câmera fica longe, então o plano de corte mais distante dá muito mais precisão de profundidade

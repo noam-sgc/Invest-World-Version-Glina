@@ -323,7 +323,60 @@ export function decorFurniture(interior: Interior) {
 const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4, r: 0.9 }, { x: 12, z: -7.4, r: 0.9 }];
 
 /** Paisagem de parque em volta da área das atividades: gramado até o horizonte, árvores, lago, flores, bancos e postes. */
-function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false) {
+/** Praias (Tarkwa Bay, Bondi, Ilhas de Toronto…): ao entrar, a pessoa está na areia, de frente para o mar */
+function buildBeachScenery(scene: THREE.Scene, animators: ((t: number) => void)[]) {
+  const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; scene.add(o); return o; };
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 70), mat('#f1dcaa', { roughness: 1 }));
+  sand.rotation.x = -Math.PI / 2; sand.position.set(0, -0.02, 22); sand.receiveShadow = true; scene.add(sand);
+  // o mar: água turquesa até o horizonte, faixa de espuma e ondas que vão e voltam
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(200, 120), mat('#1ea7c9', { roughness: 0.25, metalness: 0.2 }));
+  sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.05, -72); scene.add(sea);
+  const shallow = new THREE.Mesh(new THREE.PlaneGeometry(200, 6), mat('#5fd3df', { roughness: 0.3, transparent: true, opacity: 0.9 }));
+  shallow.rotation.x = -Math.PI / 2; shallow.position.set(0, -0.03, -14.5); scene.add(shallow);
+  const foams: THREE.Mesh[] = [];
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(200, 0.6), mat('#ffffff', { transparent: true, opacity: 0.85 }));
+    f.rotation.x = -Math.PI / 2; f.position.set(0, -0.01, -11.8 - i * 2.5); scene.add(f); foams.push(f);
+  }
+  animators.push((t) => foams.forEach((f, i) => { f.position.z = -11.8 - i * 2.5 + Math.sin(t * 0.9 + i * 1.3) * 0.8; (f.material as THREE.MeshStandardMaterial).opacity = 0.55 + 0.35 * Math.sin(t * 0.9 + i * 1.3 + 1); }));
+  // coqueiros
+  const palm = (x: number, z: number, h = 5, lean = 0.15) => {
+    const tr = add(cylM(0.16, 0.24, h, mat('#a0703c'), 7), x, h / 2, z); tr.rotation.z = lean;
+    const tx = x - Math.sin(lean) * h / 2;
+    for (let i = 0; i < 8; i++) { const lf = add(rbox(2.6, 0.06, 0.5, mat(i % 2 ? '#15803d' : '#16a34a'), 0.02), tx + Math.cos(i * 0.8) * 1.1, h - 0.1, z + Math.sin(i * 0.8) * 1.1); lf.rotation.y = -i * 0.8; lf.rotation.z = -0.45; }
+    for (let i = 0; i < 3; i++) add(sph(0.2, mat('#7c5a2b'), 8), tx + (i - 1) * 0.25, h - 0.45, z);
+  };
+  for (const [x, z, h, l] of [[-15, 6, 5.5, 0.2], [-17, -2, 6, -0.1], [15.5, 5, 5, -0.2], [17, -3, 6.2, 0.15], [-22, 10, 5.8, 0.1], [23, 9, 5.2, -0.15], [-28, 2, 6, 0.2], [29, 1, 6.4, -0.1]] as [number, number, number, number][]) palm(x, z, h, l);
+  // guarda-sóis listrados, cangas e espreguiçadeiras (fora da área de passeio)
+  const cols = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e', '#ec4899'];
+  const umbrella = (x: number, z: number, k: number) => {
+    add(cylM(0.05, 0.05, 2.6, mat('#f8fafc'), 6), x, 1.3, z);
+    const top = add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.7, 10), mat(cols[k % cols.length])), x, 2.7, z);
+    top.castShadow = true;
+    const towel = add(rbox(1.0, 0.03, 1.9, mat(cols[(k + 2) % cols.length]), 0.01), x + 1.2, 0.02, z + 0.3); towel.rotation.y = 0.2;
+  };
+  [[-13, 9], [-9, 11.5], [9.5, 11.5], [13, 9], [-20, 4], [20, 3]].forEach(([x, z], k) => umbrella(x, z, k));
+  for (const [x, z] of [[-11, 10.5], [11, 10.5]] as [number, number][]) { const ch = add(rbox(0.7, 0.08, 1.8, mat('#fafafa'), 0.02), x, 0.45, z); ch.rotation.x = -0.25; }
+  // posto de salva-vidas, barcos no mar e um castelo de areia
+  add(cylM(0.08, 0.08, 3, mat('#f8fafc'), 6), -20.5, 1.5, -6); add(cylM(0.08, 0.08, 3, mat('#f8fafc'), 6), -19.3, 1.5, -6);
+  add(rbox(2, 1.2, 1.6, mat('#ef4444'), 0.05), -19.9, 3.4, -6);
+  add(rbox(2.2, 0.15, 1.8, mat('#f8fafc'), 0.02), -19.9, 4.1, -6);
+  const boats: THREE.Object3D[] = [];
+  for (const [x, z, c] of [[-8, -24, '#f97316'], [10, -30, '#2563eb'], [26, -40, '#16a34a']] as [number, number, string][]) {
+    const b = new THREE.Group();
+    const hull = rbox(3, 0.5, 1, mat(c), 0.15); hull.position.y = 0.2; b.add(hull);
+    const mast = cylM(0.05, 0.05, 2.6, mat('#f8fafc'), 5); mast.position.y = 1.5; b.add(mast);
+    const sail = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.2, 3), mat('#ffffff')); sail.position.set(0.5, 1.6, 0); sail.scale.z = 0.15; b.add(sail);
+    boats.push(add(b, x, 0, z));
+  }
+  animators.push((t) => boats.forEach((b, i) => { b.position.y = Math.sin(t * 1.4 + i) * 0.12; b.rotation.z = Math.sin(t * 1.1 + i) * 0.06; b.position.x += Math.sin(t * 0.2 + i) * 0.004; }));
+  add(rbox(1, 0.6, 1, mat('#e8c98a'), 0.05), 8, 0.3, -9.6); add(cylM(0.25, 0.3, 0.9, mat('#e8c98a'), 8), 8, 1, -9.6);
+  // nuvens e sol
+  add(sph(3, mat('#fde68a', { emissive: '#fbbf24', emissiveIntensity: 0.8 }), 20), 30, 22, -70);
+  for (const [x, y, z] of [[-25, 16, -50], [5, 19, -60], [35, 15, -45]] as [number, number, number][]) for (let i = 0; i < 3; i++) add(sph(2.2 - i * 0.4, mat('#ffffff'), 12), x + i * 2.4, y + (i % 2) * 0.6, z);
+}
+
+function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lekki = false) {
   const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; scene.add(o); return o; };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat('#57b35a', { roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
@@ -371,6 +424,31 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false) {
   for (const [x, z] of [[-13.5, 4], [13.5, 4], [-13.5, -4], [13.5, -4], [-9, -9], [9, -9]] as [number, number][]) {
     add(cylM(0.07, 0.09, 3.6, mat('#1f2937'), 8), x, 1.8, z);
     add(sph(0.3, neon('#fef3c7', 1.2), 10), x, 3.7, z);
+  }
+  if (lekki) {
+    // Lekki Conservation Centre: floresta fechada e a passarela suspensa nas copas (a mais longa da África)
+    const rope = mat('#a16207'), plank = mat('#8b5a2b'), net = mat('#f59e0b');
+    for (let i = 0; i < 30; i++) { const x = -30 + i * 2.1; tree(x, -18 - (i % 3) * 2, 1.9 + (i % 4) * 0.3, i); }
+    const pts: [number, number, number][] = [[-22, 9, -15], [-12, 11, -17], [-2, 9.5, -15.5], [8, 11.5, -17.5], [18, 9, -15]];
+    for (const [x, y, z] of pts) { add(cylM(0.35, 0.45, y, mat('#5b3a1f'), 8), x, y / 2, z); add(rbox(2.4, 0.3, 2.4, plank, 0.05), x, y, z); }
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1];
+      const n = 14;
+      for (let k = 1; k < n; k++) {
+        const t = k / n, sag = Math.sin(t * Math.PI) * 1.4;
+        const x = ax + (bx - ax) * t, y = ay + (by - ay) * t - sag, z = az + (bz - az) * t;
+        const pl = add(rbox(0.7, 0.08, 1.2, plank, 0.02), x, y, z); pl.rotation.y = Math.atan2(-(bz - az), bx - ax);
+        if (k % 2 === 0) for (const side of [-0.6, 0.6]) add(cylM(0.03, 0.03, 1.0, net, 4), x, y + 0.5, z + side);
+      }
+      for (const side of [-0.6, 0.6]) {
+        const len = Math.hypot(bx - ax, bz - az);
+        const r = add(cylM(0.04, 0.04, len, rope, 4), (ax + bx) / 2, (ay + by) / 2 - 0.4, (az + bz) / 2 + side);
+        r.rotation.z = Math.PI / 2; r.rotation.y = Math.atan2(-(bz - az), bx - ax);
+      }
+    }
+    // macaquinhos nas árvores e placa da reserva
+    for (const [x, y, z] of [[-9, 6.5, -13], [11, 7, -14], [-18, 6, -12]] as [number, number, number][]) { add(sph(0.35, mat('#6b4423'), 10), x, y, z); add(sph(0.22, mat('#8b5e3c'), 8), x, y + 0.45, z); }
+    add(rbox(4, 1.4, 0.2, mat('#14532d'), 0.05), 0, 2.4, -10.5);
   }
   if (ibira) {
     // Ibirapuera: a Oca, a Marquise e o Obelisco ao fundo
@@ -545,7 +623,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const scene = new THREE.Scene();
     // parques não são prédios: o "interior" vira uma paisagem ao ar livre (gramado, céu, árvores, lago e bancos)
     const parkKind = landmarkOf(interior.id)?.kind;
-    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten';
+    const beach = parkKind === 'beach';
+    const outdoor = beach || parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten' || parkKind === 'lekki';
     scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
     if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -568,7 +647,15 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const c = document.createElement('canvas');
     c.width = c.height = 512;
     const ctx = c.getContext('2d')!;
-    if (outdoor) {
+    if (beach) {
+      // areia clarinha com grãos
+      ctx.fillStyle = '#f3dfb0';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 3000; i++) {
+        ctx.fillStyle = ['#e8d099', '#f8e8c4', '#dcc188', '#fff3d6'][i % 4];
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+    } else if (outdoor) {
       // grama com tufos de tons diferentes
       ctx.fillStyle = '#5cb85c';
       ctx.fillRect(0, 0, 512, 512);
@@ -594,7 +681,9 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
-    if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera', parkKind === 'centralpark');
+    const beachAnims: ((t: number) => void)[] = [];
+    if (beach) buildBeachScenery(scene, beachAnims);
+    else if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera', parkKind === 'centralpark', parkKind === 'lekki');
     else {
     // paredes (fundo e laterais) com faixa de luz
     const wallM = new THREE.MeshStandardMaterial({ color: interior.wall, roughness: 0.6 });
@@ -633,7 +722,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
 
     }
     // estações
-    const animators: ((t: number) => void)[] = [];
+    const animators: ((t: number) => void)[] = [...beachAnims];
     // decoração de escritório/negócio (menos em casa): letreiro de cotações, quadros com gráficos, relógio, arquivos, sofá e tapete
     if (!outdoor && !interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];

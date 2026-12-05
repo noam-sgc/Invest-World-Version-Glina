@@ -79,7 +79,7 @@ function Panel({ cash, hold, history }: { cash: number; hold: Record<string, Hol
 
 let fichaN = 0;
 export default function Tabuleiro({ onExit }: { onExit: () => void }) {
-  const [screen, setScreen] = useState<'modo' | 'menu' | 'jogo' | 'explica' | 'final'>('modo');
+  const [screen, setScreen] = useState<'modo' | 'menu' | 'jogo' | 'explica' | 'final'>('jogo'); // entra direto no tabuleiro (sem as telas de modo e menu)
   const [mode, setMode] = useState<Mode>('adulto');
   const [r, setR] = useState(0);
   const [step, setStep] = useState<'teach' | 'quiz' | 'market' | 'sim'>('teach');
