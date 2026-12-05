@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
-import { speak, stopSpeaking, whenSpeechDone } from '../components/Common';
+import { speak, stopSpeaking, useSpeech, whenSpeechDone } from '../components/Common';
 import { useGame } from '../store/game';
 import LinaVideo from '../components/LinaVideo';
 
@@ -15,7 +15,7 @@ interface Frame {
   scene: 'cosmos' | 'planeta' | 'cidade' | 'moedas' | 'lume' | 'lina' | 'hq' | 'titulo';
   /** duração em segundos */
   secs: number;
-  /** HQ: quem fala neste quadro */
+  /** quem fala neste quadro (a Lina e o Lume dividem as falas da abertura) */
   who?: 'lina' | 'lume';
   /** HQ: legenda amarela no canto do quadro */
   caption?: string;
@@ -26,12 +26,12 @@ interface Frame {
 }
 
 const FRAMES: Frame[] = [
-  { scene: 'cosmos', secs: 5.5, lines: ['Em algum lugar do universo,', 'existe um planeta feito de ideias, moedas e oportunidades…'] },
-  { scene: 'planeta', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
-  { scene: 'cidade', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo para aprender.'] },
-  { scene: 'moedas', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
-  { scene: 'lume', secs: 6, lines: ['Este é o Lume!', 'Ele vai te guiar neste mundo de investimentos.'] },
-  { scene: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },
+  { scene: 'cosmos', who: 'lume', secs: 5.5, lines: ['Em algum lugar do universo,', 'existe um planeta feito de ideias, moedas e oportunidades…'] },
+  { scene: 'planeta', who: 'lina', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
+  { scene: 'cidade', who: 'lume', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo para aprender.'] },
+  { scene: 'moedas', who: 'lina', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
+  { scene: 'lume', who: 'lina', secs: 6, lines: ['Este é o Lume!', 'Ele vai te guiar neste mundo de investimentos.'] },
+  { scene: 'lina', who: 'lume', secs: 6, lines: ['E esta é a Lina!', 'Juntos, vamos aprender e entender como investir pelo mundo.'] },
   // HQ: o problema que o jogo resolve, contado pela Lina e pelo Lume
   { scene: 'hq', who: 'lina', secs: 6, caption: 'Numa tarde qualquer…', sfx: 'PLIM!', phone: '🚀 Invista em token internacional e ganhe 30% por mês. Garantido!', lines: ['Lume, olha essa mensagem que chegou no meu celular!', 'Ganhar 30% por mês, garantido?'] },
   { scene: 'hq', who: 'lume', secs: 6, sfx: 'GOLPE?!', lines: ['Hmm… lucro alto e garantido?', 'Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.'] },
@@ -125,6 +125,9 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   const [started, setStarted] = useState(false);
   const lumeSpeaks = useGame((s) => s.settings.lumeSpeaks !== false);
   const f = FRAMES[i];
+  // só mexe a boca quem está falando, e só enquanto a voz toca (o outro fica calado)
+  const voiceOn = useSpeech((st) => st.speaking);
+  const mouth = (who: 'lina' | 'lume') => f.who === who && (!lumeSpeaks || voiceOn);
   const doneRef = useRef(false);
 
   const finish = useCallback(() => {
@@ -144,22 +147,28 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
     });
   }, [finish]);
 
-  // tela "Clique para começar": a Lina e o Lume falam juntos, só com voz (sem balão):
-  // "INVEST WORLD: Versão Glina: Clique para começar!" — os dois mexem a boca e as três linhas acendem enquanto falam.
-  // (o navegador só toca uma voz por vez: a fala sai na voz da Lina, com os dois animados juntos)
-  const [talker, setTalker] = useState<'both' | null>(null);
-  const [said, setSaid] = useState(false); // as linhas acendem uma vez (não pisca de novo quando a fala acaba)
+  // tela "Clique para começar": a Lina e o Lume dividem a fala, só com voz (sem balão):
+  // Lina: "Invest World!" · Lume: "Versão Glina!" · Lina: "Clique para começar!".
+  // Quem fala mexe a boca, e a linha dita acende.
+  const [talker, setTalker] = useState<'lina' | 'lume' | null>(null);
+  const [say, setSay] = useState(-1); // linha sendo dita (as anteriores ficam acesas)
   useEffect(() => {
     if (started) return;
+    const script: ['lina' | 'lume', string][] = [['lina', 'Invest World!'], ['lume', 'Versão Glina!'], ['lina', 'Clique para começar!']];
+    let alive = true;
     let cancel = () => {};
-    const t = setTimeout(() => {
-      setTalker('both'); setSaid(true);
+    const step = (k: number) => {
+      if (!alive) return;
+      if (k >= script.length) { setTalker(null); setSay(script.length); return; }
+      const [who, txt] = script[k];
+      setTalker(who); setSay(k);
       if (lumeSpeaks) {
-        speak('Invest World: Versão Glina: Clique para começar!', true, 'main', { character: 'lina' });
-        cancel = whenSpeechDone(() => setTalker(null), 8000);
-      } else { const t2 = setTimeout(() => setTalker(null), 3500); cancel = () => clearTimeout(t2); }
-    }, 600);
-    return () => { clearTimeout(t); cancel(); };
+        speak(txt, true, 'main', { character: who });
+        cancel = whenSpeechDone(() => step(k + 1), 5000);
+      } else { const t2 = setTimeout(() => step(k + 1), 1300); cancel = () => clearTimeout(t2); }
+    };
+    const t = setTimeout(() => step(0), 600);
+    return () => { alive = false; clearTimeout(t); cancel(); };
   }, [started, lumeSpeaks]);
 
   // o filme anda sozinho
@@ -174,7 +183,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.scene === 'hq' ? { character: f.who ?? 'lina' } : f.scene === 'lina' || f.scene === 'lume' ? { character: 'lina' } : undefined);
+    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.who ? { character: f.who } : undefined);
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 
@@ -198,13 +207,13 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
         <Stars />
         <div className="film-start">
           <div className="film-duo" aria-hidden="true">
-            <LumeSVG size={200} talking={talker === 'both'} />
-            <LinaVideo clip="inteira" talking />
+            <LumeSVG size={200} talking={talker === 'lume' && (!lumeSpeaks || voiceOn)} />
+            <LinaVideo clip="inteira" talking={talker === 'lina' && (!lumeSpeaks || voiceOn)} />
           </div>
-          <div className={`film-start-text ${said ? 'film-saying' : ''}`}>
-            <p style={{ animationDelay: '0.2s' }} className="film-logo">INVEST WORLD</p>
-            <p style={{ animationDelay: '0.4s' }}>Versão Glina</p>
-            <p style={{ animationDelay: '0.6s' }}>Clique para começar</p>
+          <div className="film-start-text">
+            {['INVEST WORLD', 'Versão Glina', 'Clique para começar'].map((l, k) => (
+              <p key={k} style={{ animationDelay: `${0.2 + k * 0.2}s` }} className={`${k === 0 ? 'film-logo' : ''} ${k === say ? 'film-say-on' : k < say ? 'film-said' : ''}`}>{l}</p>
+            ))}
           </div>
         </div>
         <div className="film-bar film-bar-top" aria-hidden="true" />
@@ -225,15 +234,15 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
       {f.scene === 'cosmos' && <div className="film-glint" aria-hidden="true" />}
       {f.scene === 'cidade' && <Skyline />}
       {f.scene === 'moedas' && <Coins />}
-      {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking /></div>}
-      {f.scene !== 'hq' && <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking /></div>}
-      {!['lume', 'planeta', 'hq'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking /></div>}
+      {f.scene === 'lume' && <div className="film-lume" aria-hidden="true"><LumeSVG size={200} talking={mouth('lume')} /></div>}
+      {f.scene !== 'hq' && <div className="film-lina-fixed" aria-hidden="true"><LinaVideo clip="inteira" talking={mouth('lina')} /></div>}
+      {!['lume', 'planeta', 'hq'].includes(f.scene) && <div className="film-lume-fixed" aria-hidden="true"><LumeSVG size={130} talking={mouth('lume')} /></div>}
       {f.scene === 'hq' && (
         <div className={`hq-film hq-film-${f.who}`} key={`hq-${i}`}>
           <div className="hq-film-panel">
             {f.caption && <p className="hq-film-cap">{f.caption}</p>}
             <div className="hq-film-char" aria-hidden="true">
-              {f.who === 'lume' ? <LumeSVG size={190} talking mood={f.sfx ? 'wow' : 'happy'} /> : <LinaVideo clip="busto" talking />}
+              {f.who === 'lume' ? <LumeSVG size={190} talking={mouth('lume')} mood={f.sfx ? 'wow' : 'happy'} /> : <LinaVideo clip="busto" talking={mouth('lina')} />}
             </div>
             <div className="hq-film-side">
               {f.phone && (
@@ -253,15 +262,15 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
           </div>
         </div>
       )}
-      {(f.scene === 'lume' || f.scene === 'lina') && (
-        <div className="film-bubble film-bubble-lina" key={`b-${i}`} role="status" aria-live="polite">
-          <b>Lina</b>
+      {f.who && f.scene !== 'hq' && (
+        <div className={`film-bubble ${f.who === 'lina' ? 'film-bubble-lina' : f.scene === 'lume' ? 'film-bubble-lume' : 'film-bubble-lumefix'}`} key={`b-${i}`} role="status" aria-live="polite">
+          <b>{f.who === 'lina' ? 'Lina' : 'Lume'}</b>
           {f.lines.map((l, k) => (
             <p key={k} style={{ animationDelay: `${0.4 + k * 1.1}s` }}>{l}</p>
           ))}
         </div>
       )}
-      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''} ${f.scene === 'lume' || f.scene === 'lina' || f.scene === 'hq' ? 'film-text-hidden' : ''}`} key={`t-${i}`} aria-live="polite">
+      <div className={`film-text ${f.scene === 'titulo' ? 'film-title' : ''} ${f.who ? 'film-text-hidden' : ''}`} key={`t-${i}`} aria-live="polite">
         {f.lines.map((l, k) => (
           <p key={k} style={{ animationDelay: `${0.5 + k * 1.1}s` }} className={f.scene === 'titulo' && k === 0 ? 'film-logo' : ''}>
             {l}

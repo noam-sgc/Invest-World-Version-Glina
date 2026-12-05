@@ -1904,3 +1904,10 @@ html[data-device="phone"] .lume-cheer::after { right: auto; left: 22px; }
 }
 @media (max-height: 520px) and (min-width: 641px) { .hq-film-panel { flex-direction: row; } .hq-film-lume .hq-film-panel { flex-direction: row-reverse; } }
 @media (prefers-reduced-motion: reduce) { .hq-film-panel, .hq-film-sfx, .hq-film-phone { animation: none; } }
+/* abertura: balão do Lume pequeno (canto inferior direito) */
+.film-bubble-lumefix { right: calc(clamp(8px, 4vw, 60px) + min(130px, 18vh, 24vw) + 14px); bottom: calc(11vh + 70px); }
+.film-bubble-lumefix::before { right: -10px; border-left-color: #fff; border-right: 0; bottom: 20px; top: auto; }
+@media (max-width: 700px) { .film-bubble-lumefix { left: 8px; right: 8px; max-width: none; bottom: 40vh; } .film-bubble-lumefix::before { display: none; } }
+/* tela inicial da abertura: a linha que a Lina ou o Lume está dizendo acende */
+.film-start-text p.film-said { opacity: 1; animation: none; }
+.film-start-text p.film-say-on { opacity: 1; animation: filmSay 1.1s ease-in-out both; }
