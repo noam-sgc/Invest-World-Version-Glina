@@ -155,6 +155,9 @@ export interface GameState {
   part2Unlocked?: boolean;
   /** conversas do Lume e da Lina já vistas (para não repetir) */
   dlgSeen?: string[];
+  /** moedas flutuantes das portas: missão feita no prédio (cidade:lugar) — aguardando virar dinheiro / já recolhidas */
+  coinsPending?: string[];
+  coinsTaken?: string[];
   /** total ganho nos jogos e atividades (contador do topo; fica para o simulador de investimentos) */
   earned?: number;
   scenarioDecisions: { id: string; choice: string; day: number }[];
@@ -477,6 +480,8 @@ export interface GameActions {
   markApp: (id: string) => void;
   unlockPart2: () => void;
   markDlg: (id: string) => void;
+  pendCoin: (key: string) => void;
+  takeCoin: (key: string) => void;
   earnGame: (n: number) => void;
   markSimulator: (id: string) => void;
   tx: (description: string, amount: number, category: TxCategory) => void;
@@ -734,6 +739,8 @@ export const useGame = create<GameState & GameActions>()(
         set((s) => ({ visited: [...s.visited, id], xp: s.xp + 10 }));
       },
       earnGame: (n) => set((s) => ({ cash: s.cash + n, earned: (s.earned ?? 0) + n })),
+      pendCoin: (key) => set((s) => ((s.coinsTaken ?? []).includes(key) || (s.coinsPending ?? []).includes(key) ? s : { coinsPending: [...(s.coinsPending ?? []), key] })),
+      takeCoin: (key) => set((s) => ({ coinsPending: (s.coinsPending ?? []).filter((k) => k !== key), coinsTaken: (s.coinsTaken ?? []).includes(key) ? s.coinsTaken : [...(s.coinsTaken ?? []), key] })),
       markDlg: (id) => set((s) => ((s.dlgSeen ?? []).includes(id) ? s : { dlgSeen: [...(s.dlgSeen ?? []), id] })),
       unlockPart2: () => set((s) => (s.part2Unlocked ? s : { part2Unlocked: true, xp: s.xp + 100 })),
       markApp: (id) => {

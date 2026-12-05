@@ -808,3 +808,52 @@ export function bellasArtes(): Monument {
   for (const x of [-4.6, 4.6]) { const d = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), orange); add(g, d, x, 5, -4.8); add(g, cyl(0.15, 0.2, 0.6, gold, 8), x, 6.3, -4.8); }
   return { g, doorZ: -1.65 };
 }
+
+// ------------------------------------------------ Frankfurt: Catedral (Kaiserdom São Bartolomeu), arenito vermelho, torre gótica com cúpula
+export function kaiserdom(): Monument {
+  const g = new THREE.Group();
+  const red = M('#b4573f', { roughness: 0.85 });
+  const red2 = M('#97452f', { roughness: 0.9 });
+  const slate = M('#3d4450', { roughness: 0.7, metalness: 0.2 });
+  const dark = M('#2b2622');
+  const lancet = (w: number, h: number) => { const p = new THREE.Shape(); p.moveTo(-w / 2, 0); p.lineTo(w / 2, 0); p.lineTo(w / 2, h * 0.7); p.quadraticCurveTo(w / 2, h * 0.92, 0, h); p.quadraticCurveTo(-w / 2, h * 0.92, -w / 2, h * 0.7); p.closePath(); return new THREE.ShapeGeometry(p); };
+  // torre oeste: base quadrada alta com janelas góticas e contrafortes
+  const TZ = -3.6;
+  add(g, box(4.4, 10, 4.4, red), 0, 5, TZ);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, box(0.6, 10.4, 0.6, red2), sx * 2.2, 5.2, TZ + sz * 2.2);
+  for (const y of [4.6, 7.4]) for (const x of [-0.8, 0.8]) add(g, new THREE.Mesh(lancet(0.6, 2.1), dark), x, y, TZ + 2.21);
+  for (const s of [-1, 1]) for (const y of [4.6, 7.4]) { const w = add(g, new THREE.Mesh(lancet(0.6, 2.1), dark), s * 2.21, y, TZ); w.rotation.y = s * Math.PI / 2; }
+  // portal gótico na base da torre
+  add(g, new THREE.Mesh(lancet(1.7, 3.1), dark), 0, 0, TZ + 2.22);
+  add(g, box(4.6, 0.35, 4.6, red2), 0, 10.1, TZ);
+  // andar de transição com pináculos nos cantos
+  add(g, box(3.8, 2.4, 3.8, red), 0, 11.4, TZ);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { add(g, box(0.45, 2.6, 0.45, red2), sx * 1.9, 11.5, TZ + sz * 1.9); add(g, cone(0.32, 1.6, red2, 4), sx * 1.9, 13.6, TZ + sz * 1.9); }
+  // octógono alto com janelas compridas
+  add(g, cyl(1.85, 1.95, 5, red, 8), 0, 15.1, TZ);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    const w = add(g, new THREE.Mesh(lancet(0.55, 3.2), dark), Math.sin(a) * 1.79, 13.3, TZ + Math.cos(a) * 1.79); w.rotation.y = a;
+    add(g, cone(0.2, 1.2, red2, 4), Math.sin(a) * 1.95, 18.2, TZ + Math.cos(a) * 1.95);
+  }
+  add(g, cyl(2.05, 2.05, 0.3, red2, 8), 0, 17.6, TZ);
+  // cúpula gótica pontuda (nervurada), lanterna e cruz
+  const dome = add(g, new THREE.Mesh(new THREE.SphereGeometry(1.75, 8, 8, 0, Math.PI * 2, 0, Math.PI / 2), red), 0, 17.75, TZ); dome.scale.y = 1.9;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; beam(g, new THREE.Vector3(Math.sin(a) * 1.78, 17.8, TZ + Math.cos(a) * 1.78), new THREE.Vector3(Math.sin(a) * 0.35, 21, TZ + Math.cos(a) * 0.35), 0.14, red2); }
+  add(g, cyl(0.4, 0.45, 1.2, red2, 8), 0, 21.4, TZ);
+  add(g, cone(0.42, 1.8, slate, 8), 0, 22.9, TZ);
+  add(g, ball(0.18, M('#facc15', { metalness: 0.7, roughness: 0.3 })), 0, 23.9, TZ);
+  // nave e transepto (igreja-salão) com telhados de ardósia íngremes
+  add(g, box(6, 7, 8, red), 0, 3.5, -9.8);
+  const tri = (w: number, h: number, d: number) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); geo.translate(0, 0, -d / 2); return geo; };
+  add(g, new THREE.Mesh(tri(6.6, 4.4, 8.4), slate), 0, 7, -9.8);
+  add(g, box(13, 6.4, 4.2, red), 0, 3.2, -10.6);
+  const tr = add(g, new THREE.Mesh(tri(4.8, 3.8, 13.4), slate), 0, 6.4, -10.6); tr.rotation.y = Math.PI / 2;
+  // empenas do transepto com janelões góticos
+  for (const s of [-1, 1]) {
+    const gable = add(g, new THREE.Mesh(new THREE.ShapeGeometry((() => { const p = new THREE.Shape(); p.moveTo(-2.1, 0); p.lineTo(2.1, 0); p.lineTo(0, 3.3); p.closePath(); return p; })()), red), s * 6.51, 6.4, -10.6); gable.rotation.y = s * Math.PI / 2;
+    const w = add(g, new THREE.Mesh(lancet(1.6, 4.2), dark), s * 6.52, 1.2, -10.6); w.rotation.y = s * Math.PI / 2;
+    for (const z of [-7.6, -13.2]) { const ww = add(g, new THREE.Mesh(lancet(0.9, 3), dark), s * 3.01, 1.8, z); ww.rotation.y = s * Math.PI / 2; }
+  }
+  return { g, doorZ: -1.2 };
+}

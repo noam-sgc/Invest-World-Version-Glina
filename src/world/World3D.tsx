@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useUI } from '../store/ui';
+import { useGame } from '../store/game';
+import { earn } from '../games/earn';
+import { translate } from '../i18n';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENVS } from '../data/lessons';
 import type { AvatarConfig, EnvId, PlaceId } from '../types';
@@ -107,6 +110,23 @@ function planRoute(px: number, pz: number, final: THREE.Vector3): THREE.Vector3[
 }
 
 /** Moeda dourada com o cifrão, que flutua sobre a porta onde é preciso entrar. */
+/** dinheiro que a moeda da porta vira quando a missão do prédio é feita */
+const COIN_REWARD = 25;
+let coinCtx: AudioContext | null = null;
+/** som de moeda (dois "plins" rápidos, como em jogos) */
+function coinChime() {
+  try {
+    coinCtx ??= new AudioContext();
+    const ac = coinCtx;
+    [[988, 0], [1319, 0.09], [1760, 0.18]].forEach(([f, d]) => {
+      const o = ac.createOscillator(); const g = ac.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      const t0 = ac.currentTime + d;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
+    });
+  } catch { /* sem áudio */ }
+}
 function makeCoinSprite(): THREE.Sprite {
   const cv = document.createElement('canvas');
   cv.width = 128; cv.height = 128;
@@ -691,9 +711,28 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         coin.userData.coin = true;
         scene.add(coin);
         clickables.push(coin);
+        // missão feita no prédio: a moeda gira, sobe, toca um som e vira dinheiro para o jogador
+        const key = `${currentCityId()}:${d.id}`;
+        let collectT = -1;
         animators.push((t) => {
-          const show = true; // moeda em toda porta que se pode entrar
-          coin.visible = show;
+          const gs = useGame.getState();
+          if (collectT < 0 && (gs.coinsTaken ?? []).includes(key)) { coin.visible = false; return; }
+          if (collectT < 0 && (gs.coinsPending ?? []).includes(key)) {
+            collectT = t;
+            gs.takeCoin(key);
+            if (gs.settings.sound) coinChime();
+            earn(COIN_REWARD, translate('Moeda do prédio recolhida: missão cumprida!'));
+          }
+          if (collectT >= 0) {
+            const e = (t - collectT) / 1.1;
+            if (e >= 1) { coin.visible = false; return; }
+            coin.position.y = baseY + e * 4;
+            const k = 2.6 * (1 + e * 0.6) * (1 - e * e);
+            coin.scale.set(k * Math.abs(Math.cos(e * 18)) + 0.05, k, 1);
+            (coin.material as THREE.SpriteMaterial).opacity = 1 - e * e;
+            return;
+          }
+          coin.visible = true; // moeda em toda porta que se pode entrar
           coin.position.y = baseY + Math.sin(t * 2.4 + d.x) * 0.45;
           const k = 1 + Math.sin(t * 3 + d.z) * 0.08;
           coin.scale.set(2.6 * k, 2.6 * k, 1);

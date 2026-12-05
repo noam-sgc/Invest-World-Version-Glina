@@ -28,6 +28,7 @@ import EarnBar from '../games/EarnBar';
 import QuestPanel from '../journey/QuestPanel';
 import { CitizenCard, CompanyCard, MyCompanyCard } from '../components/CityInfo';
 import { storeInterior, storeName } from './store';
+import { currentCityId } from '../data/landmarks';
 import { currentTarget } from '../journey/target';
 import { envUnlocked } from '../data/progression';
 import { levelFromXp } from '../utils';
@@ -252,6 +253,7 @@ export default function InteriorScreen({ place }: { place: PlaceId }) {
   const interact = (s: Station) => {
     if (s.panel === 'exit') return exit();
     setUsed((u) => (u.includes(s.id) ? u : [...u, s.id])); // a seta vermelha passa para o próximo ponto
+    if (!useUI.getState().store) useGame.getState().pendCoin(`${currentCityId()}:${place}`); // missão feita: a moeda da porta vira dinheiro ao sair
     if (questHere === s.id) {
       setQuestOpen(true);
       return;

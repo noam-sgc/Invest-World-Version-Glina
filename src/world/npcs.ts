@@ -77,7 +77,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookF
     const look = uniqueLook(i);
     const av = look ? { ...c.avatar, preset: undefined, look } : c.avatar;
     setCitizenAvatar(c.id, av);
-    const rig = makeCharacter(av, 3.0);
+    const rig = makeCharacter(av, 2.75);
     const start = g.stops[(i * 7) % g.stops.length];
     const pos = g.nodes[start].clone();
     rig.group.position.set(pos.x, 0, pos.y);

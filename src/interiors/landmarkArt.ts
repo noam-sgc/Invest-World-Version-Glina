@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import * as THREE from 'three';
 import type { Landmark } from '../data/landmarks';
 import { bigPhoto, lookupCached } from '../data/wikiPhoto';
@@ -834,8 +835,8 @@ const drawCrystal: Painter = (c, lm, r) => {
 };
 
 const PAINTERS: Record<Landmark['kind'], Painter> = {
-  park: drawPark, ibirapuera: drawPark, centralpark: drawPark, tower: drawTower, eiffel: drawEiffel, clock: drawClock, obelisk: drawObelisk, statue: drawStatue,
-  skyscraper: drawSkyscraper, bridge: drawBridge, dome: drawDome, cathedral: drawCathedral, pyramid: drawPyramid,
+  park: drawPark, palmengarten: drawPark, xochimilco: drawBeach, ibirapuera: drawPark, centralpark: drawPark, tower: drawTower, eiffel: drawEiffel, clock: drawClock, obelisk: drawObelisk, statue: drawStatue,
+  skyscraper: drawSkyscraper, bridge: drawBridge, dome: drawDome, cathedral: drawCathedral, kaiserdom: drawCathedral, pyramid: drawPyramid,
   arch: drawArch, wheel: drawWheel, pagoda: drawPagoda, sails: drawSails, castle: drawCastle, stadium: drawStadium,
   hall: drawHall, buckingham: drawHall, liberty: drawStatue, mosque: drawMosque, houses: drawHouses, beach: drawBeach, sphinx: drawSphinx, screens: drawScreens,
   crystal: drawCrystal,
@@ -899,7 +900,7 @@ export function paintLandmark(lm: Landmark, photo?: HTMLImageElement, target?: H
   c.fillStyle = '#7c2d12';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(name, W / 2, H - 49);
+  c.fillText(translate(name), W / 2, H - 49);
   // moldura dourada com relevo
   const fg = c.createLinearGradient(0, 0, W, H);
   fg.addColorStop(0, '#f5d27a'); fg.addColorStop(0.3, '#b8860b'); fg.addColorStop(0.55, '#f8e08e'); fg.addColorStop(0.8, '#a0700a'); fg.addColorStop(1, '#e8c060');

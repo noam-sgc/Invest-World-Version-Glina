@@ -5,6 +5,7 @@ import { type Country } from '../data/countries';
 import { CITIES, CITY_MAP } from '../data/worldAtlas';
 import { currentCity, nationOfCity } from '../data/places';
 import { useGame } from '../store/game';
+import { translate } from '../i18n';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
 
@@ -73,7 +74,7 @@ export default function WorldMapScreen() {
             <div className="row" style={{ gap: 10 }}>
               <Flag c={{ flag: nation.flag }} size={46} />
               <div className="grow" style={{ minWidth: 0 }}>
-                <div className="tiny bold" style={{ color: 'var(--yellow)' }}>{city.country.toUpperCase()}</div>
+                <div className="tiny bold" style={{ color: 'var(--yellow)' }}>{translate(city.country).toUpperCase()}</div>
                 <h2 style={{ margin: 0 }}>{city.name}</h2>
               </div>
             </div>

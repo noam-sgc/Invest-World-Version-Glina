@@ -545,7 +545,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const scene = new THREE.Scene();
     // parques não são prédios: o "interior" vira uma paisagem ao ar livre (gramado, céu, árvores, lago e bancos)
     const parkKind = landmarkOf(interior.id)?.kind;
-    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark';
+    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten';
     scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
     if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -691,7 +691,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         // atendente: cada um com um visual diferente, usando a cor do lugar como uniforme
         const seed = spots.length * 31 + s.id.length * 7 + interior.accent.charCodeAt(2) + [...(currentCityId() + interior.id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 99991, 0) * 13;
         const look = randomLook(seed);
-        const npc = makeCharacter({ ...CHARACTERS[0].avatar, look: { ...look, topColor: /^#[0-9a-f]{6}$/i.test(interior.accent) ? interior.accent : look.topColor, top: look.top === 'regata' ? 'polo' : look.top } }, 2.9);
+        const npc = makeCharacter({ ...CHARACTERS[0].avatar, look: { ...look, topColor: /^#[0-9a-f]{6}$/i.test(interior.accent) ? interior.accent : look.topColor, top: look.top === 'regata' ? 'polo' : look.top } }, 2.7);
         const zz = Math.abs(x) > 8.5 && z > -4 ? z : z - 1.4;
         const xx = Math.abs(x) > 8.5 && z > -4 ? x + Math.sign(x) * 1.4 : x;
         npc.group.position.set(xx, 0, zz);

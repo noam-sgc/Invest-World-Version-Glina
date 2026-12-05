@@ -1028,7 +1028,7 @@ function silhouetteShadow(tex: THREE.Texture, aspect: number, height: number) {
 
 
 /** Cidade de teste com personagens "de blocos" (estilo voxel): só para ver como fica. */
-export const BLOCKY_CITY = 'porto-solar';
+export const BLOCKY_CITY = ''; // estilo de blocos desligado
 type BlockyParts = { legL: THREE.Object3D; legR: THREE.Object3D; armL: THREE.Object3D; armR: THREE.Object3D; body: THREE.Object3D };
 const PRESET_COLORS: Record<string, { skin: string; hair: string; top: string; bottom: string; shoes: string; long?: boolean; glasses?: boolean }> = {
   lina: { skin: '#f1c7a5', hair: '#7a3e1d', top: '#ffffff', bottom: '#2f5d9b', shoes: '#f97316', long: true, glasses: true },
@@ -1080,7 +1080,7 @@ function makeBlockyCharacter(cfg: AvatarConfig, height: number): CharacterRig {
   return rig;
 }
 
-export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
+export function makeCharacter(cfg: AvatarConfig, height = 3.0): CharacterRig {
   if (!cfg.photo && currentCityId() === BLOCKY_CITY) return makeBlockyCharacter(cfg, height);
   const root = new THREE.Group();
   const inner = new THREE.Group();

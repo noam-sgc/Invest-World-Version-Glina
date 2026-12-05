@@ -10,7 +10,7 @@ const FAMOUS: Partial<Record<LandmarkKind, (a: ((t: number, dt: number) => void)
   opera: M2.operaHouse, fijimuseum: M2.fijiMuseum, gateway: M2.gatewayOfIndia, beehive: M2.beehive,
   toweroflondon: M2.towerOfLondon, casarosada: M2.casaRosada,
   empire: M2.empireState, brooklyn: M2.brooklynBridge, louvre: M2.louvre, arctriomphe: M2.arcTriomphe, notredame: M2.notreDame, sacrecoeur: M2.sacreCoeur,
-  chapultepec: M2.chapultepec, bellasartes: M2.bellasArtes,
+  chapultepec: M2.chapultepec, bellasartes: M2.bellasArtes, kaiserdom: M2.kaiserdom,
 };
 
 /** Pontos turísticos estilizados (lúdicos). Origem na frente do prédio; o corpo fica atrás (z negativo); a porta fica na frente. */
@@ -246,6 +246,116 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       const head = rbox(0.25, 0.4, 0.2, mat('#f5f5f4'), 0.06); head.position.set(1.5, 1.05, 0); head.rotation.z = -0.4; cart.add(head);
       for (const [lx, lz] of [[0.7, 0.1], [0.7, -0.1], [1.3, 0.1], [1.3, -0.1]]) { const lg = cylM(0.04, 0.04, 0.5, mat('#e7e5e4'), 6); lg.position.set(lx, 0.27, lz); cart.add(lg); }
       put(g, cart, 3.2, 0.3, -0.9);
+      break;
+    }
+    case 'palmengarten': {
+      // Palmengarten (Frankfurt): a Palmenhaus (grande estufa de ferro e vidro com abóbada em arco e palmeiras dentro),
+      // o Gesellschaftshaus (casarão creme com telhado mansarda na frente), o Tropicarium (pavilhões de vidro em pirâmide),
+      // o lago das gôndolas, canteiros de flores coloridos e árvores
+      put(g, rbox(12, 0.3, 9.5, mat('#4ade80'), 0.1), 0, 0.15, -4.6);
+      const iron = mat('#e5e7eb', { metalness: 0.5, roughness: 0.4 });
+      const gl = mat('#bfe6f2', { transparent: true, opacity: 0.38, roughness: 0.1, metalness: 0.1 });
+      const cream = mat('#efe2bf', { roughness: 0.7 });
+      const roofM = mat('#3f4652', { roughness: 0.6 });
+      // caminho central de cascalho até a entrada
+      put(g, rbox(1.6, 0.05, 3.2, mat('#d6c7a8'), 0.02), 0, 0.33, -1.4);
+      // Gesellschaftshaus: casarão creme com janelas em arco e telhado mansarda
+      put(g, rbox(6.4, 2.6, 1.8, cream, 0.05), 0, 1.6, -3.4);
+      put(g, rbox(2.2, 3.2, 2.1, cream, 0.05), 0, 1.9, -3.3);
+      const mans = new THREE.Shape(); mans.moveTo(-3.3, 0); mans.lineTo(3.3, 0); mans.lineTo(2.8, 0.9); mans.lineTo(-2.8, 0.9); mans.closePath();
+      const mg = new THREE.ExtrudeGeometry(mans, { depth: 1.9, bevelEnabled: false }); mg.translate(0, 0, -0.95);
+      put(g, new THREE.Mesh(mg, roofM), 0, 2.9, -3.4);
+      put(g, cone(1.6, 1.0, roofM, 4), 0, 4.0, -3.3).rotation.y = Math.PI / 4;
+      for (const x of [-2.6, -1.7, 1.7, 2.6]) { put(g, rbox(0.5, 1.0, 0.06, mat('#334155'), 0.02), x, 1.7, -2.47); put(g, sph(0.25, mat('#334155'), 10), x, 2.2, -2.47).scale.set(1, 0.6, 0.2); }
+      for (const x of [-0.6, 0.6]) put(g, cylM(0.12, 0.12, 2.4, mat('#fff7e6'), 10), x, 1.5, -2.15);
+      door(g, -2.2, 0.9, 1.7);
+      // Palmenhaus: abóbada central de vidro em arco (ferro e vidro), alas laterais mais baixas
+      const vault = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 6.2, 24, 1, true, 0, Math.PI), gl);
+      put(g, vault, 0, 2.2, -6.4).rotation.set(0, 0, Math.PI / 2);
+      put(g, rbox(6.2, 1.9, 4.8, gl, 0.02), 0, 1.25, -6.4);
+      for (let i = 0; i <= 6; i++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.05, 6, 20, Math.PI), iron); put(g, rib, -3.1 + i * (6.2 / 6), 2.2, -6.4).rotation.y = Math.PI / 2; }
+      for (const x of [-3.1, 3.1]) for (let i = 0; i < 5; i++) put(g, cylM(0.04, 0.04, 1.9, iron, 6), x, 1.25, -4.2 - i * 1.1);
+      for (const sx of [-1, 1]) {
+        put(g, rbox(2.6, 1.6, 3.6, gl, 0.02), sx * 4.4, 1.1, -6.4);
+        const wr = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 3.6, 16, 1, true, 0, Math.PI), gl); put(g, wr, sx * 4.4, 1.9, -6.4).rotation.set(Math.PI / 2, 0, 0);
+        put(g, rbox(2.6, 0.06, 3.7, iron, 0.01), sx * 4.4, 1.92, -6.4);
+      }
+      // palmeiras dentro da estufa (aparecem através do vidro)
+      for (const [x, z, h] of [[-1.2, -5.6, 3.4], [1.0, -7.0, 3.8], [0, -6.0, 2.6], [-4.4, -6.2, 2.4], [4.4, -6.6, 2.2]] as [number, number, number][]) {
+        put(g, cylM(0.08, 0.12, h, mat('#a16207'), 6), x, 0.3 + h / 2, z);
+        for (let i = 0; i < 7; i++) { const lf = put(g, rbox(1.2, 0.04, 0.28, mat('#15803d'), 0.02), x + Math.cos(i) * 0.5, 0.3 + h, z + Math.sin(i) * 0.5); lf.rotation.y = -i; lf.rotation.z = -0.4; }
+      }
+      // Tropicarium: pavilhões de vidro em pirâmide, nos fundos
+      for (const [x, z, s] of [[3.6, -8.7, 1], [5.0, -8.3, 0.8], [-3.8, -8.8, 0.9]] as [number, number, number][]) {
+        put(g, cone(1.1 * s, 1.5 * s, gl, 4), x, 0.3 + 0.75 * s, z).rotation.y = Math.PI / 4;
+        put(g, cone(1.12 * s, 1.52 * s, mat('#cbd5e1', { wireframe: true }), 4), x, 0.3 + 0.75 * s, z).rotation.y = Math.PI / 4;
+      }
+      // lago das gôndolas com barquinho
+      const water = glass('#3b82c4');
+      const rim = put(g, cylM(1, 1, 0.1, mat('#a8a29e'), 28), -3.9, 0.32, -1.8); rim.scale.set(1.9, 1, 1.1);
+      const wt = put(g, cylM(1, 1, 0.12, water, 28), -3.9, 0.36, -1.8); wt.scale.set(1.75, 1, 0.95);
+      const boat = put(g, rbox(0.6, 0.14, 0.26, mat('#f8fafc'), 0.05), -3.9, 0.48, -1.8);
+      animators.push((t) => { boat.position.x = -3.9 + Math.sin(t * 0.3) * 0.9; boat.rotation.y = Math.cos(t * 0.3) * 0.3; });
+      // canteiros de flores coloridos (jardim de rosas)
+      const fl = ['#f43f5e', '#facc15', '#a855f7', '#fb923c', '#f9a8d4'];
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) {
+        put(g, rbox(0.9, 0.12, 0.5, mat('#6b4f2a'), 0.02), 2.2 + i * 0.75 - (r ? 0.35 : 0), 0.36, -1.0 - r * 0.8);
+        put(g, rbox(0.8, 0.14, 0.4, mat(fl[(i + r * 2) % fl.length]), 0.06), 2.2 + i * 0.75 - (r ? 0.35 : 0), 0.48, -1.0 - r * 0.8);
+      }
+      // árvores ao redor
+      for (const [x, z, s] of [[-5.4, -4.4, 1], [-5.3, -7.6, 1.1], [5.5, -3.8, 0.9], [1.6, -9.0, 0.9], [-1.4, -9.1, 1]] as [number, number, number][]) {
+        put(g, cylM(0.16 * s, 0.22 * s, 1.8 * s, mat('#5b3a1f'), 8), x, 0.3 + 0.9 * s, z);
+        put(g, sph(1.0 * s, mat('#16a34a'), 12), x, 0.3 + 2.3 * s, z);
+      }
+      break;
+    }
+    case 'xochimilco': {
+      // Canais de Xochimilco (Cidade do México): canais verdes entre ilhas de grama (chinampas) com salgueiros,
+      // e as trajineras — barcos compridos e coloridos com toldo e o arco pintado com o nome na frente
+      put(g, rbox(12, 0.3, 9.5, mat('#65a30d'), 0.1), 0, 0.15, -4.6);
+      const water = glass('#2f8f7a');
+      for (const [x, z, w, d] of [[0, -3.0, 12, 2.2], [0, -7.0, 12, 2.0], [-3.2, -5.0, 1.6, 6.2]] as [number, number, number, number][]) put(g, rbox(w, 0.12, d, water, 0.02), x, 0.33, z);
+      // margens de terra com estacas
+      for (const z of [-1.85, -4.15, -5.95, -8.05]) put(g, rbox(12, 0.18, 0.12, mat('#7c5a33'), 0.02), 0, 0.36, z);
+      // salgueiros e árvores altas nas chinampas
+      for (const [x, z, s] of [[-5.2, -5.0, 1], [-1.4, -5.1, 0.9], [2.0, -5.0, 1.1], [5.0, -5.1, 1], [-4.8, -9.0, 1.1], [3.6, -9.0, 1.2], [0.4, -9.1, 0.9]] as [number, number, number][]) {
+        put(g, cylM(0.12 * s, 0.18 * s, 2.2 * s, mat('#5b3a1f'), 8), x, 0.3 + 1.1 * s, z);
+        const cr = put(g, sph(0.95 * s, mat('#4d7c0f'), 12), x, 0.3 + 2.5 * s, z); cr.scale.set(1, 1.25, 1);
+      }
+      // trajineras
+      const cols = ['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#ec4899', '#f97316'];
+      const boats: THREE.Object3D[] = [];
+      const trajinera = (k: number) => {
+        const b = new THREE.Group();
+        const hull = rbox(2.6, 0.32, 0.95, mat('#1e3a8a'), 0.08); hull.position.y = 0.16; b.add(hull);
+        const stripe = rbox(2.62, 0.08, 0.97, mat(cols[(k + 2) % cols.length]), 0.02); stripe.position.y = 0.3; b.add(stripe);
+        const deck = rbox(2.4, 0.06, 0.8, mat('#a16207'), 0.02); deck.position.y = 0.34; b.add(deck);
+        for (const sx of [-1.05, 1.05]) for (const sz of [-0.38, 0.38]) { const post = cylM(0.03, 0.03, 0.9, mat('#f8fafc'), 6); post.position.set(sx, 0.8, sz); b.add(post); }
+        const roof = rbox(2.4, 0.08, 0.95, mat(cols[k % cols.length]), 0.03); roof.position.y = 1.27; b.add(roof);
+        for (let i = 0; i < 6; i++) { const fl = rbox(0.38, 0.1, 0.97, mat(cols[(k + i) % cols.length]), 0.02); fl.position.set(-1.0 + i * 0.4, 1.35, 0); b.add(fl); }
+        // arco pintado na frente (onde vai o nome da trajinera, cheio de flores)
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.11, 6, 16, Math.PI), mat(cols[(k + 3) % cols.length])); arc.position.set(1.15, 1.45, 0); arc.rotation.y = Math.PI / 2; b.add(arc);
+        const board = rbox(0.06, 0.32, 0.8, mat('#fef3c7'), 0.02); board.position.set(1.18, 1.55, 0); b.add(board);
+        for (let i = 0; i < 5; i++) { const f = sph(0.07, mat(cols[(k + i + 1) % cols.length]), 6); f.position.set(1.22, 1.55, -0.3 + i * 0.15); b.add(f); }
+        const table = rbox(1.4, 0.06, 0.4, mat('#f8fafc'), 0.02); table.position.set(-0.1, 0.65, 0); b.add(table);
+        // remador com a vara (trajinero)
+        const man = cylM(0.1, 0.12, 0.6, mat('#f8fafc'), 8); man.position.set(-1.2, 0.68, 0); b.add(man);
+        const hd = sph(0.1, mat('#a16207'), 8); hd.position.set(-1.2, 1.08, 0); b.add(hd);
+        const pole = cylM(0.02, 0.02, 2.4, mat('#78350f'), 5); pole.position.set(-1.35, 0.7, 0.15); pole.rotation.z = 0.5; b.add(pole);
+        return b;
+      };
+      for (const [x, z, k] of [[-3.6, -3.0, 0], [0.6, -3.0, 1], [4.4, -3.0, 2], [-1.6, -7.0, 3], [2.6, -7.0, 4], [-5.0, -7.0, 5]] as [number, number, number][]) boats.push(put(g, trajinera(k), x, 0.3, z));
+      animators.push((t) => boats.forEach((b, i) => {
+        const dir = i < 3 ? 1 : -1;
+        b.position.x = ((((t * 0.25 * dir + i * 4.1) % 12) + 12) % 12) - 6;
+        b.rotation.y = dir > 0 ? 0 : Math.PI;
+        b.position.y = 0.3 + Math.sin(t * 1.6 + i) * 0.03;
+      }));
+      // embarcadouro colorido na frente
+      put(g, rbox(3.2, 0.2, 1.0, mat('#a16207'), 0.03), 0, 0.42, -1.2);
+      const gate = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.14, 6, 18, Math.PI), mat('#ec4899')); put(g, gate, 0, 0.5, -0.9);
+      put(g, rbox(2.2, 0.4, 0.1, mat('#facc15'), 0.03), 0, 1.75, -0.9);
+      door(g, -1.4, 0.9, 1.3);
       break;
     }
     case 'ibirapuera': {

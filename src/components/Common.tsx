@@ -91,12 +91,12 @@ export function LevelUpPopup() {
             <div className="col" style={{ gap: 6, textAlign: 'left' }}>
               {envs.length + spaces.length > 0 ? (
                 <div className="notice ok small">
-                  🔓 <b>Liberado agora:</b> {[...envs.map((e) => `${e.icon} ${e.name}${UNLOCKS[e.id].after ? ` (depois de visitar ${ENV_MAP[UNLOCKS[e.id].after!].name})` : ''}`), ...spaces.map((x) => `${x.icon} ${x.name} — ${x.desc}`)].join(' · ')}
+                  🔓 <b>Liberado agora:</b> {[...envs.map((e) => `${e.icon} ${translate(e.name)}${UNLOCKS[e.id].after ? ` (${translate('depois de visitar')} ${translate(ENV_MAP[UNLOCKS[e.id].after!].name)})` : ''}`), ...spaces.map((x) => `${x.icon} ${translate(x.name)} — ${translate(x.desc)}`)].join(' · ')}
                 </div>
               ) : (
                 <p className="muted small">Você subiu de nível! Continue: cada lugar que você visita libera o próximo.</p>
               )}
-              {next && <div className="small muted">🔒 Próximo: <b>{next.name}</b> no nível {next.level}.</div>}
+              {next && <div className="small muted">🔒 {translate('Próximo:')} <b>{translate(next.name)}</b> {translate('no nível')} {next.level}.</div>}
             </div>
           );
         })()}
