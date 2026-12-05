@@ -193,7 +193,8 @@ Muita gente passa por isso|Many people go through this|Mucha gente pasa por esto
 Você não está sozinha!|You're not alone!|¡No estás sola!
 Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
 E se eu me enganar?|What if I make a mistake?|¿Y si me equivoco?
-É o meu dinheiro de verdade…|It's my real money…|Es mi dinero de verdad…
+É o meu dinheiro…|It's my money…|Es mi dinero…
+E se eu me enganar? É o meu dinheiro…|What if I make a mistake? It's my money…|¿Y si me equivoco? Es mi dinero…
 Invest World!|Invest World!|¡Invest World!
 Versão Glina!|Glina Edition!|¡Versión Glina!
 Clique para começar!|Click to start!|¡Haz clic para comenzar!
@@ -206,7 +207,8 @@ Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo fu
 Então eu posso treinar, tentar de novo,|So I can practice, try again,|Entonces puedo practicar, intentarlo de nuevo,
 entender o porquê… e só depois decidir?|understand why… and only then decide?|entender por qué… ¿y solo después decidir?
 Desafio 01|Challenge 01|Desafío 01
-Exato! Vamos descobrir juntos:|Exactly! Let's find out together:|¡Exacto! Vamos a descubrirlo juntos:
+Exato! Vamos descobrir juntos termos como|Exactly! Let's discover together terms like|¡Exacto! Vamos a descubrir juntos términos como
+Exato! Vamos descobrir juntos termos como cota, tokenização, carteira, registro e risco.|Exactly! Let's discover together terms like shares, tokenization, portfolio, registration and risk.|¡Exacto! Vamos a descubrir juntos términos como cuota, tokenización, cartera, registro y riesgo.
 cota, tokenização, carteira, registro e risco.|shares, tokenization, portfolio, records and risk.|cuota, tokenización, cartera, registro y riesgo.
 Vem com a gente!|Come with us!|¡Ven con nosotros!
 Antes de investir, a gente aprende a perguntar.|Before investing, we learn to ask.|Antes de invertir, aprendemos a preguntar.
