@@ -148,7 +148,14 @@ export const VOICE_DEFAULTS = { voiceVolume: 0.9, voiceRate: 1, voicePitch: 1.05
 
 const QUALITY_HINTS = ['natural', 'neural', 'online', 'google', 'francisca', 'luciana', 'thalita', 'antonio', 'premium', 'enhanced'];
 
-export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | undefined {
+// nomes e códigos de vozes conhecidas por gênero (Microsoft, Apple, Google no Android), para nunca dar voz de homem à Lina
+const MALE_VOICE = /\b(pablo|raul|jorge|juan|diego|carlos|alvaro|alonso|gonzalo|jose|antonio|daniel|felipe|duarte|ricardo|julio|david|mark|george|alex|aaron|fred|tom|evan|arthur|andrew|brian|guy|eric|christopher|roger|steffan|ryan|thomas|oliver|male|masculin[oa]?|hombre|homem)\b|x-(eed|eef|esd|esf|esh|ptd|pte|iom|iol|tpd|tpc|rjs)/i;
+const FEMALE_VOICE = /\b(helena|laura|sabina|monica|paulina|marisol|angelica|elvira|dalia|lucia|elena|paloma|francisca|thalita|maria|luciana|joana|catarina|fernanda|zira|hazel|samantha|allison|susan|karen|serena|ava|emma|jenny|aria|michelle|female|femenin[oa]|feminin[oa]|mujer|mulher)\b|x-(eea|eec|eee|sfb|esc|afs|ptc|ptb|sfg|tpf|iob|iog)/i;
+export const voiceGender = (v: SpeechSynthesisVoice): 'F' | 'M' | null => {
+  const n = (v.name + ' ' + v.voiceURI).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return MALE_VOICE.test(n) ? 'M' : FEMALE_VOICE.test(n) ? 'F' : null;
+};
+export function pickVoice(lang: string, name?: string, gender?: 'F' | 'M'): SpeechSynthesisVoice | undefined {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return undefined;
   const voices = window.speechSynthesis.getVoices();
   if (name) {
@@ -157,7 +164,14 @@ export function pickVoice(lang: string, name?: string): SpeechSynthesisVoice | u
   }
   const same = voices.filter((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
   const family = voices.filter((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
-  const pool = same.length ? same : family;
+  let pool = same.length ? same : family;
+  if (gender) {
+    // primeiro as vozes do gênero pedido; depois as de gênero desconhecido; a do outro gênero só em último caso
+    const rank = (v: SpeechSynthesisVoice) => { const g = voiceGender(v); return g === gender ? 0 : g === null ? 1 : 2; };
+    const all = [...same, ...family.filter((v) => !same.includes(v))];
+    const best = Math.min(...all.map(rank));
+    if (all.length) pool = all.filter((v) => rank(v) === best);
+  }
   return pool.find((v) => QUALITY_HINTS.some((h) => v.name.toLowerCase().includes(h))) ?? pool[0];
 }
 
@@ -255,12 +269,13 @@ function findNamedVoice(name: string, lang: string): SpeechSynthesisVoice | unde
  * A voz que vai falar: a natural da Microsoft (Edge); se o navegador não tiver, a reserva pelo nome
  * (Windows no Chrome/Firefox, Apple no Mac e no iPhone); e, por último (Android), a melhor voz do aparelho no idioma.
  */
+const msGender = (o: MsVoice): 'F' | 'M' => (Object.values(MS_VOICES).some((L) => L.F.some((x) => x.id === o.id)) ? 'F' : 'M');
 export function resolveMsVoice(o: MsVoice): { voice: SpeechSynthesisVoice; backup: boolean; generic?: boolean } | null {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
   const nat = findMsVoice(o.id, o.lang);
   if (nat) return { voice: nat, backup: false };
   for (const b of o.backup) { const v = findNamedVoice(b, o.lang); if (v) return { voice: v, backup: true }; }
-  const any = pickVoice(o.lang);
+  const any = pickVoice(o.lang, undefined, msGender(o));
   return any ? { voice: any, backup: true, generic: true } : null;
 }
 /** avisa a tela quando a lista de vozes do navegador fica pronta (as vozes online do Edge chegam depois) */
@@ -316,9 +331,12 @@ export function resolveGgVoice(o: GgVoice): { voice: SpeechSynthesisVoice; pitch
   for (const re of o.match) { const v = vs.find((x) => re.test(x.name) || re.test(x.voiceURI)); if (v) return { voice: v, pitch: o.pitch, exact: true, google: true }; }
   const l2 = o.lang.slice(0, 2).toLowerCase();
   const sameLang = vs.filter((x) => x.lang.replace('_', '-').toLowerCase().startsWith(l2));
-  const g = sameLang.find((x) => x.lang.toLowerCase() === o.lang.toLowerCase() && /google/i.test(x.name + x.voiceURI)) ?? sameLang.find((x) => /google/i.test(x.name + x.voiceURI));
+  const gg: 'F' | 'M' = Object.values(GOOGLE_VOICES).some((L) => L.F.some((x) => x.id === o.id)) ? 'F' : 'M';
+  const okG = (x: SpeechSynthesisVoice) => voiceGender(x) !== (gg === 'F' ? 'M' : 'F');
+  const isG = (x: SpeechSynthesisVoice) => /google/i.test(x.name + x.voiceURI) && okG(x);
+  const g = sameLang.find((x) => x.lang.toLowerCase() === o.lang.toLowerCase() && isG(x)) ?? sameLang.find(isG);
   if (g) return { voice: g, pitch: o.fallbackPitch, exact: false, google: true };
-  const any = pickVoice(o.lang);
+  const any = pickVoice(o.lang, undefined, gg);
   return any ? { voice: any, pitch: o.fallbackPitch, exact: false, google: false } : null;
 }
 
@@ -346,7 +364,7 @@ function deviceSpeak(text: string, lang: string, gender: string, isLina: boolean
     const u = new SpeechSynthesisUtterance(text);
     const full = lang === 'en' ? 'en-US' : lang === 'es' ? 'es-ES' : 'pt-BR';
     u.lang = full;
-    const v = pickVoice(full);
+    const v = pickVoice(full, undefined, isLina ? 'F' : gender === 'M' ? 'M' : 'F');
     if (v) u.voice = v;
     u.rate = rate;
     u.volume = vol;
@@ -425,7 +443,7 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const pick = who?.npc !== undefined ? opts[who.npc % opts.length] : opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
   const r = resolveMsVoice(pick);
   // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
-  if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : 1.1) : 1); return; }
+  if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : voiceGender(r.voice) === 'M' ? 1.45 : 1.1) : 1); return; }
   deviceSpeak(clean, lang, gender, ch === 'lina', rate, vol, token);
 }
 /** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
