@@ -16,9 +16,21 @@ import { setLang, startTranslator } from './i18n';
 import { EN } from './i18n/en';
 import { ES } from './i18n/es';
 import { registerLibraryPairs } from './i18n/library';
+import { registerBankPairs } from './i18n/bank';
+import { GQS } from './games/qbank';
+import { BANK_1 } from './data/questionBank1';
+import { BANK_2 } from './data/questionBank2';
+import { BANK_3 } from './data/questionBank3';
 import { TOPICS } from './data/library';
 // leituras e cartões da Biblioteca: traduções inglês/espanhol de cada conteúdo
 registerLibraryPairs(TOPICS, EN, ES);
+// perguntas dos testes (inicial, final e desafios) em inglês e espanhol
+{
+  const rows: Record<string, string[]> = {};
+  GQS.forEach((q, i) => { rows['g' + i] = [q.topic, q.q, ...q.options, q.why]; });
+  for (const q of [...BANK_1, ...BANK_2, ...BANK_3]) rows[q.id] = [q.q, ...q.options, q.explanation];
+  registerBankPairs(rows, EN, ES);
+}
 import IntroFilm from './screens/IntroFilm';
 import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';

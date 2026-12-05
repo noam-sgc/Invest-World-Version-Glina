@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import { earn } from './earn';
 import { useState } from 'react';
 import { GQS, mixed, shuffle } from './qbank';
@@ -32,7 +33,7 @@ export default function TesteInicial({ onExit, onDone }: { onExit: () => void; o
   }
   return (
     <div className="panel col" style={{ maxWidth: 560, margin: '16px auto', gap: 10 }}>
-      <div className="tiny muted">Pergunta {i + 1} de {qs.length} · tema: <b>{q.topic}</b></div>
+      <div className="tiny muted">{translate(`Pergunta ${i + 1} de ${qs.length} · tema:`)} <b>{q.topic}</b></div>
       <h2 style={{ fontSize: 18, margin: 0 }}>{q.q}</h2>
       {q.options.map((o, k) => (
         <button

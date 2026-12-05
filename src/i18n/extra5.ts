@@ -380,4 +380,24 @@ Resposta registrada. O gabarito não aparece no teste inicial: você vai aprende
 Ver resultado|See result|Ver resultado
 Próxima ➜|Next ➜|Siguiente ➜
 Bem-vindo ao Mercado de Cotas! Aqui você compra e vende cotas tokenizadas de empresas FICTÍCIAS do jogo, vê preços e variações e acompanha sua participação em cada empresa. Atenção: cota tokenizada fictícia não é ação real da bolsa!|Welcome to the Share Market! Here you buy and sell tokenized shares of the game's FICTIONAL companies, see prices and changes and track your stake in each company. Note: a fictional tokenized share is not a real stock on the exchange!|¡Bienvenido al Mercado de Cuotas! Aquí compras y vendes cuotas tokenizadas de empresas FICTICIAS del juego, ves precios y variaciones y sigues tu participación en cada empresa. Atención: ¡una cuota tokenizada ficticia no es una acción real de la bolsa!
+tokenização|tokenization|tokenización
+câmbio|currency exchange|cambio
+custódia|custody|custodia
+oscilação|volatility|oscilación
+📊 Relatório: teste inicial × teste final|📊 Report: initial test × final test|📊 Informe: prueba inicial × prueba final
+não feito|not done|no hecho
+· Evolução:|· Progress:|· Evolución:
+🔑 Palavras-chave para revisar|🔑 Keywords to review|🔑 Palabras clave para repasar
+Você acertou todos os temas. Parabéns! 🎉|You got every topic right. Congratulations! 🎉|Acertaste todos los temas. ¡Felicitaciones! 🎉
+❌ Veja a explicação:|❌ See the explanation:|❌ Mira la explicación:
+Teste final concluído|Final test complete|Prueba final completada
+Ver relatório|See report|Ver informe
+Teste inicial concluído|Initial test complete|Prueba inicial completada
+Responda com o que você já sabe — não tem problema errar! Ao final da jornada você faz de novo e compara.|Answer with what you already know — it's fine to get things wrong! At the end of the journey you'll take it again and compare.|Responde con lo que ya sabes: ¡no pasa nada si te equivocas! Al final del recorrido lo haces de nuevo y comparas.
+Agora vamos ver o quanto você aprendeu!|Now let's see how much you've learned!|¡Ahora veamos cuánto aprendiste!
+Próxima|Next|Siguiente
+Antes de começar…|Before we start…|Antes de empezar…
+Guardei seu resultado. Ao final da jornada, você fará o teste de novo e verá sua evolução no relatório.|I saved your result. At the end of the journey, you'll take the test again and see your progress in the report.|Guardé tu resultado. Al final del recorrido, harás la prueba de nuevo y verás tu evolución en el informe.
+🔎 O que o Lume aprendeu pesquisando para você|🔎 What Lume learned by researching for you|🔎 Lo que Lume aprendió investigando para ti
+Suas explicações com suas palavras|Your explanations in your own words|Tus explicaciones con tus palabras
 `;

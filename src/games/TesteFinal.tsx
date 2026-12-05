@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import { useMemo, useState } from 'react';
 import { earn } from './earn';
 import { GQS, mixed } from './qbank';
@@ -93,7 +94,7 @@ export default function TesteFinal({ onExit }: { onExit: () => void }) {
   const q = qs[i];
   return (
     <div className="panel col" style={{ maxWidth: 580, margin: '16px auto', gap: 8 }}>
-      <div className="tiny muted">Pergunta {i + 1} de {qs.length} · tema: <b>{q.topic}</b></div>
+      <div className="tiny muted">{translate(`Pergunta ${i + 1} de ${qs.length} · tema:`)} <b>{q.topic}</b></div>
       <div className="small">🔑 Palavras-chave: {KEYWORDS[q.topic]?.join(' · ')}</div>
       <h2 style={{ fontSize: 18, margin: 0 }}>{q.q}</h2>
       {q.options.map((o, k) => (
