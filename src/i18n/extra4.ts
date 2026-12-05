@@ -191,11 +191,11 @@ Só que nem sei o que é cota, token, registro ou câmbio.|But I don't even know
 Muita gente passa por isso|Many people go through this|Mucha gente pasa por esto
 Você não está sozinha!|You're not alone!|¡No estás sola!
 Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
-E se eu errar?|What if I make a mistake?|¿Y si me equivoco?
+E se eu me enganar?|What if I make a mistake?|¿Y si me equivoco?
 É o meu dinheiro de verdade…|It's my real money…|Es mi dinero de verdad…
 Por isso existe o Planeta Lume!|That's why Planet Lume exists!|¡Por eso existe el Planeta Lume!
 Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.|A complete simulation: banks, stock exchanges, currency, news and companies, all working together.|Una simulación completa: bancos, bolsas, cambio, noticias y empresas, todo funcionando junto.
-Então eu posso treinar, errar,|So I can practice, make mistakes,|Entonces puedo practicar, equivocarme,
+Então eu posso treinar, tentar de novo,|So I can practice, try again,|Entonces puedo practicar, intentarlo de nuevo,
 entender o porquê… e só depois decidir?|understand why… and only then decide?|entender por qué… ¿y solo después decidir?
 Desafio 01|Challenge 01|Desafío 01
 Exato! Vamos descobrir juntos:|Exactly! Let's find out together:|¡Exacto! Vamos a descubrirlo juntos:

@@ -190,6 +190,13 @@ const cleanText = (text: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Correções de pronúncia das vozes em português (só na fala; o texto na tela não muda). */
+const PRONUNCIATION: [RegExp, string][] = [
+  // "consequência" e "consequente": o "u" é falado (con-se-QUEN), não "con-se-KEN"
+  [/\b([Cc])onsequ/g, '$1onseqü'],
+];
+const fixPronunciation = (t: string) => PRONUNCIATION.reduce((s, [re, to]) => s.replace(re, to), t);
+
 /** Divide em pedaços de até ~600 caracteres, cortando nas frases. */
 function chunkText(t: string, max = 600): string[] {
   const out: string[] = [];
@@ -394,7 +401,7 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const lang = (String(st.lang ?? '') || String(st.voiceLang).slice(0, 2)).slice(0, 2).toLowerCase();
   const apiLang = ['pt', 'en', 'es'].includes(lang) ? lang : 'pt';
   if (st.lang && st.lang !== 'pt') text = translate(text, st.lang as 'en' | 'es');
-  const clean = cleanText(text);
+  const clean = apiLang === 'pt' ? fixPronunciation(cleanText(text)) : cleanText(text);
   if (!clean) return;
   const ch = who?.character ?? 'lume';
   const cv = ((ch === 'lina' ? st.linaVoice : st.lumeVoice) ?? {}) as CharVoiceSettings;
