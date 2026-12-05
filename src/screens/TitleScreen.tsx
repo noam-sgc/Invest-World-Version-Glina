@@ -36,6 +36,8 @@ export default function TitleScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const lumeTalking = !!cheer && cheer.who === 'lume' && (!voiceOn || (sp.speaking && sp.who === 'lume'));
+  // a Lina só mexe a boca enquanto fala; depois para (boca fechada)
+  const linaTalking = !!cheer && cheer.who === 'lina' && (!voiceOn || (sp.speaking && sp.who === 'lina'));
 
   return (
     <div className="screen title-bg">
@@ -60,7 +62,7 @@ export default function TitleScreen() {
         </div>
         <div className="title-hero">
           <div className="hero-lina">
-            <LinaVideo clip="inteira" alt="Lina, sua guia" talking />
+            <LinaVideo clip="inteira" alt="Lina, sua guia" talking={linaTalking} />
             {cheer?.who === 'lina' && !hi && <div className="cheer-bubble lina-cheer" role="status" aria-live="polite" key={cheer.text}>{cheer.text}</div>}
             {hi && (
               <div className="school-bubble" role="status" aria-live="polite">
