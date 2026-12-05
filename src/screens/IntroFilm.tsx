@@ -30,8 +30,8 @@ const FRAMES: Frame[] = [
   { scene: 'planeta', who: 'lina', secs: 5.5, lines: ['Ali, o dinheiro não é um fim.', 'É uma ferramenta para realizar sonhos.'] },
   { scene: 'cidade', who: 'lume', secs: 6, lines: ['Cidades que nunca dormem.', 'Bolsas, moedas e empresas ligadas pelo mundo.', 'Tudo para aprender.'] },
   { scene: 'moedas', who: 'lina', secs: 6, lines: ['Cada decisão tem risco, tempo e consequência.', 'Quem entende, escolhe melhor.'] },
-  { scene: 'lume', who: 'lina', secs: 6, lines: ['Este é o Lume!', 'Ele vai te guiar neste mundo de investimentos.'] },
-  { scene: 'lina', who: 'lume', secs: 6, lines: ['E esta é a Lina!', 'Juntos, vamos aprender e entender como investir pelo mundo.'] },
+  { scene: 'lume', who: 'lume', secs: 6, lines: ['Eu sou o Lume!', 'Vou te guiar neste mundo de investimentos.'] },
+  { scene: 'lina', who: 'lina', secs: 6, lines: ['Eu sou a Lina!', 'Vamos aprender e entender como investir pelo mundo.'] },
   // HQ: o problema que o jogo resolve, contado pela Lina e pelo Lume
   { scene: 'hq', who: 'lina', secs: 6, caption: 'Numa tarde qualquer…', sfx: 'PLIM!', phone: '🚀 Invista em token internacional e ganhe 30% por mês. Garantido!', lines: ['Lume, olha essa mensagem que chegou no meu celular!', 'Ganhar 30% por mês, garantido?'] },
   { scene: 'hq', who: 'lume', secs: 6, sfx: 'GOLPE?!', lines: ['Hmm… lucro alto e garantido?', 'Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.'] },

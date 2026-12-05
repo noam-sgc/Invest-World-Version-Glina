@@ -204,4 +204,5 @@ Vem com a gente!|Come with us!|¡Ven con nosotros!
 Antes de investir, a gente aprende a perguntar.|Before investing, we learn to ask.|Antes de invertir, aprendemos a preguntar.
 E esta é a Lina!|And this is Lina!|¡Y esta es Lina!
 Juntos, vamos aprender e entender como investir pelo mundo.|Together, let's learn and understand how to invest around the world.|Juntos, vamos a aprender y entender cómo invertir por el mundo.
+Eu sou o Lume!|I'm Lume!|¡Soy Lume!
 `;
