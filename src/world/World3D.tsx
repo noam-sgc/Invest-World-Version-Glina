@@ -340,17 +340,19 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
       group.rotation.y = Math.atan2(dx, dz);
       if (LEAN) {
         // nome do edifício na fachada, acima da porta
-        const nameSign = holoSign(env.name, env.color, 8, 1.3);
+        const nameSign = holoSign(env.name.replace(/^[①②③④⑤⑥]\s*/, ''), env.color, 8, 1.3);
         nameSign.position.set(0, 3.4, 0.35);
         nameSign.renderOrder = 5;
         group.add(nameSign);
-        // número grande do edifício (1 a 6), flutuando bem visível na frente
+        // número grande do edifício (1 a 6), colado na placa com o nome
         const num = SLOT_PLACES.indexOf(id as PlaceId) >= 0 ? SLOT_PLACES.indexOf(id as PlaceId) + 1 : id === 'financeiro' ? 6 : 0;
         if (num) {
           const badge = numberBadge(num, env.color);
-          badge.position.set(x + dx * 3.2, 12.5, z + dz * 3.2);
-          scene.add(badge);
-          animators.push((t) => { badge.position.y = 12.5 + Math.sin(t * 1.6 + num) * 0.25; });
+          badge.position.set(-4.9, 3.4, 0.5);
+          badge.scale.set(2.3, 2.3, 1);
+          (badge.material as THREE.SpriteMaterial).depthTest = true;
+          badge.renderOrder = 6;
+          group.add(badge);
         }
         if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'ibirapuera', 'centralpark', 'beach', 'sphinx'].includes(lm.kind)) {
           // porta na fachada dos pontos turísticos: batente, folha de madeira, maçaneta, degrau e toldo
@@ -781,7 +783,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
     const jumpSt = { y: 0, v: 0 };
     if (typeof navigator !== 'undefined' && navigator.webdriver) {
       // gancho só para testes automatizados
-      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }) };
+      (window as unknown as Record<string, unknown>).__iwTest = { doors, jump: jumpSt, teleport: (x: number, z: number) => { rig.group.position.x = x; rig.group.position.z = z; }, face: (yaw: number) => { rig.group.rotation.y = yaw; fpYaw = yaw; }, hideCitizens: () => citizens.objects.forEach((o) => { o.scale.setScalar(0.0001); }), cam: (yaw: number) => { moveFlags.camYaw = yaw; } };
     }
     let target: THREE.Vector3 | null = null;
     let route: THREE.Vector3[] = [];
