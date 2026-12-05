@@ -1,14 +1,16 @@
+import { useEffect, useState } from 'react';
 import { useUI } from '../store/ui';
 import { moveFlags, turnCamera } from '../world/moveFlags';
 
-/** Celular (C) e Pular (J); correr segue na tecla Shift. Funciona na cidade, nos prédios, nas lojas e na primeira pessoa. */
+/** Correr (Shift segura; o botão liga/desliga) e Pular (J). Funciona na cidade, nos prédios, nas lojas e na primeira pessoa. */
 export function MoveButtons() {
-  // correr continua na tecla Shift; no lugar do botão de correr fica o celular (mesmo tamanho)
+  const [run, setRun] = useState(moveFlags.run);
+  useEffect(() => { moveFlags.run = run; return () => { moveFlags.run = false; }; }, [run]);
   return (
     <div className="view-btns" role="group" aria-label="Movimento">
-      <button className="view-btn" onClick={() => useUI.getState().openPhone()} aria-label="Abrir o celular" title="Celular (tecla C)">
-        <span aria-hidden="true">📱</span>
-        <span className="lbl">Celular <kbd>C</kbd></span>
+      <button className={`view-btn ${run ? 'on' : ''}`} onClick={() => setRun((v) => !v)} aria-pressed={run} aria-label="Correr" title="Correr (segure Shift)">
+        <span aria-hidden="true">🏃</span>
+        <span className="lbl">Correr <kbd>Shift</kbd></span>
       </button>
       <button className="view-btn" onPointerDown={(e) => { e.preventDefault(); moveFlags.jump = true; }} onKeyDown={(e) => { if (e.key === 'Enter') moveFlags.jump = true; }} aria-label="Pular" title="Pular (tecla J)">
         <span aria-hidden="true">⤴️</span>
@@ -25,6 +27,13 @@ export function ViewButtons() {
   const set = (v: boolean) => useUI.getState().setFirstPerson(v);
   return (
     <div className="ctl-dock" role="toolbar" aria-label="Controles de visão e movimento">
+    {/* celular em cima da Visão aérea, no mesmo tamanho dos outros botões */}
+    <div className="view-btns" role="group" aria-label="Celular">
+      <button className="view-btn" onClick={() => useUI.getState().openPhone()} aria-label="Abrir o celular" title="Celular (tecla C)">
+        <span aria-hidden="true">📱</span>
+        <span className="lbl">Celular <kbd>C</kbd></span>
+      </button>
+    </div>
     <div className="view-btns" role="group" aria-label="Tipo de visão">
       <button className={`view-btn ${!firstPerson ? 'on' : ''}`} onClick={() => set(false)} aria-pressed={!firstPerson} aria-label="Visão aérea" title="Visão aérea (V alterna)">
         <span aria-hidden="true">🗺️</span>
