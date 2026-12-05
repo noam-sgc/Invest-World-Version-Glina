@@ -186,8 +186,9 @@ Lume, olha essa mensagem que chegou no meu celular!|Lume, look at this message I
 Ganhar 30% por mês, garantido?|Earn 30% a month, guaranteed?|¿Ganar 30% al mes, garantizado?
 Hmm… lucro alto e garantido?|Hmm… high and guaranteed profit?|Hmm… ¿ganancia alta y garantizada?
 Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.|That looks like a scam, Lina! Nobody can guarantee profit.|¡Eso parece una estafa, Lina! Nadie puede garantizar ganancias.
-Mas eu quero investir fora do país…|But I want to invest abroad…|Pero quiero invertir fuera del país…
-Só que nem sei o que é cota, token, registro ou câmbio.|But I don't even know what a share, token, record or exchange rate is.|Pero ni sé qué es cuota, token, registro o tipo de cambio.
+Eu quero investir fora do país,|I want to invest abroad,|Quiero invertir fuera del país,
+mas existem termos que não conheço.|but there are terms I don't know.|pero hay términos que no conozco.
+Eu quero investir fora do país, mas existem termos que não conheço.|I want to invest abroad, but there are terms I don't know.|Quiero invertir fuera del país, pero hay términos que no conozco.
 Muita gente passa por isso|Many people go through this|Mucha gente pasa por esto
 Você não está sozinha!|You're not alone!|¡No estás sola!
 Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
@@ -205,4 +206,7 @@ Antes de investir, a gente aprende a perguntar.|Before investing, we learn to as
 E esta é a Lina!|And this is Lina!|¡Y esta es Lina!
 Juntos, vamos aprender e entender como investir pelo mundo.|Together, let's learn and understand how to invest around the world.|Juntos, vamos a aprender y entender cómo invertir por el mundo.
 Eu sou o Lume!|I'm Lume!|¡Soy Lume!
+Ltda × S.A.: cotas, ações e sócios|Ltda vs. S.A.: quotas, shares and partners|Ltda vs. S.A.: cuotas, acciones y socios
+Impostos internacionais: offshore, cotas tokenizadas e obrigações|International taxes: offshore, tokenized quotas and obligations|Impuestos internacionales: offshore, cuotas tokenizadas y obligaciones
+Vamos juntos? Escolha por onde começar!|Shall we go together? Choose where to start!|¿Vamos juntos? ¡Elige por dónde empezar!
 `;

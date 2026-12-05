@@ -22,6 +22,8 @@ let idx = 0;
  * Chamada quando a pessoa entra no lugar ("title" ou "games"). Na primeira entrada não fala nada (já tem a abertura
  * ou as boas-vindas), a não ser com firstToo; nas voltas seguintes devolve uma fala, no máximo uma a cada 20 segundos ("de vez em quando").
  */
+export const TITLE_WELCOME: Cheer = { who: 'lina', text: 'Vamos juntos? Escolha por onde começar!' };
+
 export function cheerOnEnter(place: string, firstToo = false): Cheer | null {
   const now = Date.now();
   // o React (modo estrito) chama o efeito duas vezes seguidas: devolve a mesma resposta da primeira
@@ -29,6 +31,8 @@ export function cheerOnEnter(place: string, firstToo = false): Cheer | null {
   last[`${place}:stamp`] = now;
   lastCheer[place] = null;
   visits[place] = (visits[place] ?? 0) + 1;
+  // primeira vez na página inicial (logo depois da abertura): a Lina convida a escolher por onde começar
+  if (visits[place] === 1 && place === 'title' && !firstToo) { last[place] = now; lastCheer[place] = TITLE_WELCOME; return TITLE_WELCOME; }
   if (visits[place] === 1 && !firstToo) return null;
   if (now - (last[place] ?? 0) < 20000) return null;
   last[place] = now;

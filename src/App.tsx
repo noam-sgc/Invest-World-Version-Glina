@@ -13,6 +13,12 @@ import { clockSpeed, toast, useUI } from './store/ui';
 import { levelFromXp, setLocalCurrency, setLocalNation } from './utils';
 import { currentNation, homeNationOf } from './data/places';
 import { setLang, startTranslator } from './i18n';
+import { EN } from './i18n/en';
+import { ES } from './i18n/es';
+import { registerLibraryPairs } from './i18n/library';
+import { TOPICS } from './data/library';
+// leituras e cartões da Biblioteca: traduções inglês/espanhol de cada conteúdo
+registerLibraryPairs(TOPICS, EN, ES);
 import IntroFilm from './screens/IntroFilm';
 import { applyHomeNation } from './data/localMarket';
 import TitleScreen from './screens/TitleScreen';

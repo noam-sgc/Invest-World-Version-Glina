@@ -35,7 +35,7 @@ const FRAMES: Frame[] = [
   // HQ: o problema que o jogo resolve, contado pela Lina e pelo Lume
   { scene: 'hq', who: 'lina', secs: 6, caption: 'Numa tarde qualquer…', sfx: 'PLIM!', phone: '🚀 Invista em token internacional e ganhe 30% por mês. Garantido!', lines: ['Lume, olha essa mensagem que chegou no meu celular!', 'Ganhar 30% por mês, garantido?'] },
   { scene: 'hq', who: 'lume', secs: 6, sfx: 'GOLPE?!', lines: ['Hmm… lucro alto e garantido?', 'Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.'] },
-  { scene: 'hq', who: 'lina', secs: 6, lines: ['Mas eu quero investir fora do país…', 'Só que nem sei o que é cota, token, registro ou câmbio.'] },
+  { scene: 'hq', who: 'lina', secs: 6, lines: ['Eu quero investir fora do país,', 'mas existem termos que não conheço.'] },
   { scene: 'hq', who: 'lume', secs: 6.5, caption: 'Muita gente passa por isso', lines: ['Você não está sozinha!', 'Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.'] },
   { scene: 'hq', who: 'lina', secs: 5.5, sfx: 'GLUP!', lines: ['E se eu me enganar?', 'É o meu dinheiro de verdade…'] },
   { scene: 'hq', who: 'lume', secs: 6.5, sfx: 'TCHARAM!', lines: ['Por isso existe o Planeta Lume!', 'Uma simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.'] },
@@ -152,24 +152,44 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // Quem fala mexe a boca, e a linha dita acende.
   const [talker, setTalker] = useState<'lina' | 'lume' | null>(null);
   const [say, setSay] = useState(-1); // linha sendo dita (as anteriores ficam acesas)
-  useEffect(() => {
-    if (started) return;
-    const script: ['lina' | 'lume', string][] = [['lina', 'Invest World!'], ['lume', 'Versão Glina!'], ['lina', 'Clique para começar!']];
+  // o navegador só deixa falar depois de um toque: sem toque, a dupla "fala" só na tela (linhas acendendo)
+  // e, no clique em Começar, a Lina e o Lume dizem a fala com voz antes de o filme começar
+  const heard = useRef(false);
+  const duetCancel = useRef<() => void>(() => {});
+  const runDuet = useCallback((lines: ['lina' | 'lume', string][], voice: boolean, onEnd?: () => void) => {
+    duetCancel.current();
     let alive = true;
     let cancel = () => {};
     const step = (k: number) => {
       if (!alive) return;
-      if (k >= script.length) { setTalker(null); setSay(script.length); return; }
-      const [who, txt] = script[k];
+      if (k >= lines.length) { setTalker(null); setSay(3); onEnd?.(); return; }
+      const [who, txt] = lines[k];
       setTalker(who); setSay(k);
-      if (lumeSpeaks) {
+      if (voice) {
         speak(txt, true, 'main', { character: who });
         cancel = whenSpeechDone(() => step(k + 1), 5000);
       } else { const t2 = setTimeout(() => step(k + 1), 1300); cancel = () => clearTimeout(t2); }
     };
-    const t = setTimeout(() => step(0), 600);
-    return () => { alive = false; clearTimeout(t); cancel(); };
-  }, [started, lumeSpeaks]);
+    step(0);
+    duetCancel.current = () => { alive = false; cancel(); };
+  }, []);
+  useEffect(() => {
+    if (started) return;
+    const canTalk = lumeSpeaks && ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? false);
+    const t = setTimeout(() => {
+      heard.current = canTalk;
+      runDuet([['lina', 'Invest World!'], ['lume', 'Versão Glina!'], ['lina', 'Clique para começar!']], canTalk);
+    }, 600);
+    return () => { clearTimeout(t); duetCancel.current(); };
+  }, [started, lumeSpeaks, runDuet]);
+  const begun = useRef(false);
+  const begin = useCallback(() => {
+    if (begun.current) return;
+    begun.current = true;
+    stopSpeaking();
+    if (heard.current || !lumeSpeaks) { setStarted(true); return; }
+    runDuet([['lina', 'Invest World!'], ['lume', 'Versão Glina!']], true, () => setStarted(true));
+  }, [lumeSpeaks, runDuet]);
 
   // o filme anda sozinho
   useEffect(() => {
@@ -189,7 +209,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (!started) { if (e.key === 'Escape') finish(); else { stopSpeaking(); setStarted(true); } return; }
+      if (!started) { if (e.key === 'Escape') finish(); else begin(); return; }
       if (e.key === 'Escape') finish();
       else if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') {
         e.preventDefault();
@@ -198,11 +218,11 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [finish, next, started]);
+  }, [finish, next, started, begin]);
 
   if (!started) {
     return (
-      <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={() => { stopSpeaking(); setStarted(true); }}>
+      <div className="film scene-titulo" role="region" aria-label="Abertura do Invest World" onClick={begin}>
         <div className="film-bg" />
         <Stars />
         <div className="film-start">
@@ -219,7 +239,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
         <div className="film-bar film-bar-top" aria-hidden="true" />
         <div className="film-bar film-bar-bottom" aria-hidden="true" />
         <div className="film-ui" onClick={(e) => e.stopPropagation()}>
-          <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={() => { stopSpeaking(); setStarted(true); }}>▶ Começar abertura</button>
+          <button className="film-btn" style={{ marginRight: 'auto', fontSize: 15, padding: '10px 22px', background: 'rgba(251,191,36,.9)', color: '#1e293b' }} onClick={begin}>▶ Começar abertura</button>
           <button className="film-btn film-btn-skip" onClick={finish}>Pular abertura ✕</button>
         </div>
       </div>

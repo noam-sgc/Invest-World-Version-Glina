@@ -11,6 +11,57 @@ import { toast } from '../store/ui';
 import LinaVideo from './LinaVideo';
 import { useLearn } from '../store/learn';
 import { altFor, conceptOf } from '../data/adapt';
+import { localTopic } from '../i18n/library';
+
+/** Frases da aula (o que a Lina e o Lume dizem em volta do conteúdo) em cada idioma. */
+type Lng = 'pt' | 'en' | 'es';
+const PH: Record<Lng, {
+  open: (tl: string) => string[]; hello: (tl: string) => string; helloDuo: (tl: string) => string; nextDuo: (o: string) => string;
+  agree: string; part: (a: number, b: number) => string; newTopic: string; reveal: string; revealDuo: string; think: string; example: string;
+  all: string; some: (c: number, t: number) => string; right: string; almost: (a: string) => string;
+}> = {
+  pt: {
+    open: (tl) => [`Chegou a hora de aprender sobre ${tl}!`, `Agora vamos falar sobre ${tl}. Presta atenção, que é importante!`, `Pessoal, chegou a hora de entender ${tl}.`],
+    hello: (tl) => `Olá, pessoal! Nesta aula vamos falar sobre ${tl}. Bora aprender juntos?`,
+    helloDuo: (tl) => `Olá, pessoal! Nesta aula, eu e o Lume vamos falar sobre ${tl}. Vamos começar, Lume?`,
+    nextDuo: (o) => `${o} Né, Lume?`,
+    agree: 'É isso aí, Lina!', part: (a, b) => `Parte ${a} de ${b}: `, newTopic: 'Novo assunto',
+    reveal: 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.',
+    revealDuo: 'Pessoal, agora é com vocês: toquem em cada cartão para ver como funciona, passo a passo.',
+    think: 'Pense assim:', example: 'Olha um exemplo, Lume:',
+    all: 'Parabéns! Você acertou tudo. Mandou muito bem!', some: (c, t) => `Aula concluída! Você acertou ${c} de ${t}. Vamos rever o que faltou?`,
+    right: 'Isso mesmo!', almost: (a) => `Quase! A resposta certa é ${a}.`,
+  },
+  en: {
+    open: (tl) => [`It's time to learn about ${tl}!`, `Now let's talk about ${tl}. Pay attention, this is important!`, `Everyone, it's time to understand ${tl}.`],
+    hello: (tl) => `Hi, everyone! In this lesson we're going to talk about ${tl}. Shall we learn together?`,
+    helloDuo: (tl) => `Hi, everyone! In this lesson, Lume and I are going to talk about ${tl}. Shall we start, Lume?`,
+    nextDuo: (o) => `${o} Right, Lume?`,
+    agree: "That's right, Lina!", part: (a, b) => `Part ${a} of ${b}: `, newTopic: 'New topic',
+    reveal: "Now it's your turn: tap each card to see how it works, step by step.",
+    revealDuo: "Now it's your turn, everyone: tap each card to see how it works, step by step.",
+    think: 'Think of it this way:', example: "Here's an example, Lume:",
+    all: 'Congratulations! You got everything right. Great job!', some: (c, t) => `Lesson complete! You got ${c} out of ${t} right. Shall we review what you missed?`,
+    right: "That's right!", almost: (a) => `Almost! The right answer is: ${a}.`,
+  },
+  es: {
+    open: (tl) => [`¡Llegó la hora de aprender sobre ${tl}!`, `Ahora vamos a hablar de ${tl}. ¡Presta atención, que es importante!`, `Chicos, llegó la hora de entender ${tl}.`],
+    hello: (tl) => `¡Hola a todos! En esta clase vamos a hablar de ${tl}. ¿Aprendemos juntos?`,
+    helloDuo: (tl) => `¡Hola a todos! En esta clase, Lume y yo vamos a hablar de ${tl}. ¿Empezamos, Lume?`,
+    nextDuo: (o) => `${o} ¿Verdad, Lume?`,
+    agree: '¡Así es, Lina!', part: (a, b) => `Parte ${a} de ${b}: `, newTopic: 'Nuevo tema',
+    reveal: 'Ahora te toca a ti: toca cada tarjeta para ver cómo funciona, paso a paso.',
+    revealDuo: 'Ahora les toca a ustedes: toquen cada tarjeta para ver cómo funciona, paso a paso.',
+    think: 'Piénsalo así:', example: 'Mira un ejemplo, Lume:',
+    all: '¡Felicidades! Acertaste todo. ¡Muy bien hecho!', some: (c, t) => `¡Clase terminada! Acertaste ${c} de ${t}. ¿Repasamos lo que faltó?`,
+    right: '¡Exacto!', almost: (a) => `¡Casi! La respuesta correcta es: ${a}.`,
+  },
+};
+const LABELS: Record<Lng, Record<string, string>> = {
+  pt: {},
+  en: { '📘 Explicação simples': '📘 Simple explanation', '👆 Toque em cada etapa': '👆 Tap each step', '💡 Pense assim': '💡 Think of it this way', '🧩 Na prática': '🧩 In practice', '🎒 No seu dia a dia': '🎒 In your everyday life', '❓ Pausa para pensar': '❓ Time to think' },
+  es: { '📘 Explicação simples': '📘 Explicación sencilla', '👆 Toque em cada etapa': '👆 Toca cada etapa', '💡 Pense assim': '💡 Piénsalo así', '🧩 Na prática': '🧩 En la práctica', '🎒 No seu dia a dia': '🎒 En tu día a día', '❓ Pausa para pensar': '❓ Pausa para pensar' },
+};
 
 type Who = 'lina' | 'lume';
 type Kind = 'intro' | 'talk' | 'reveal' | 'quiz' | 'lenses';
@@ -30,7 +81,9 @@ const RELATED: Partial<Record<ArtKey, ArtKey[]>> = {
 };
 const artAt = (base: ArtKey, n: number) => { const l = RELATED[base] ?? [base, 'analysis', 'wallet']; return l[n % l.length]; };
 
-function buildSteps(topics: Topic[], _lessonId?: string, conversa = false, escola = false): Step[] {
+function buildSteps(topics: Topic[], _lessonId?: string, conversa = false, escola = false, lang: Lng = 'pt'): Step[] {
+  const P = PH[lang];
+  const lb = (l: string) => LABELS[lang][l] ?? l;
   const out: Step[] = [];
   topics.forEach((t, ti) => {
     const base = artFor(t.id);
@@ -38,34 +91,34 @@ function buildSteps(topics: Topic[], _lessonId?: string, conversa = false, escol
     const art0 = base;
     const nextArt = () => (conversa ? artAt(base, ++n) : base);
     let lumeFirst = true;
-    const lumeSays = (txt: string) => { if (!conversa || !lumeFirst) return txt; lumeFirst = false; return `É isso aí, Lina! ${txt}`; };
-    const n0 = topics.length > 1 ? `Parte ${ti + 1} de ${topics.length}: ` : '';
+    const lumeSays = (txt: string) => { if (!conversa || !lumeFirst) return txt; lumeFirst = false; return `${P.agree} ${txt}`; };
+    const n0 = topics.length > 1 ? P.part(ti + 1, topics.length) : '';
     const art = art0;
     // abertura de cada assunto falando com quem assiste
     const tl = t.title.toLowerCase();
-    const OPEN = [`Chegou a hora de aprender sobre ${tl}!`, `Agora vamos falar sobre ${tl}. Presta atenção, que é importante!`, `Pessoal, chegou a hora de entender ${tl}.`];
+    const OPEN = P.open(tl);
     if (conversa) {
-      const intro = ti === 0 ? `Olá, pessoal! Nesta aula, eu e o Lume vamos falar sobre ${tl}. Vamos começar, Lume?` : `${OPEN[(ti - 1) % OPEN.length]} Né, Lume?`;
-      out.push({ kind: 'intro', who: 'lina', label: `🎬 ${n0 || 'Novo assunto'}`.replace(/: $/, ''), topic: ti, art, text: intro });
-    } else out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: `🎬 ${n0 || 'Novo assunto'}`.replace(/: $/, ''), topic: ti, art, text: ti === 0 ? `Olá, pessoal! Nesta aula vamos falar sobre ${tl}. Bora aprender juntos?` : OPEN[(ti - 1) % OPEN.length] });
+      const intro = ti === 0 ? P.helloDuo(tl) : P.nextDuo(OPEN[(ti - 1) % OPEN.length]);
+      out.push({ kind: 'intro', who: 'lina', label: `🎬 ${n0 || P.newTopic}`.replace(/: $/, ''), topic: ti, art, text: intro });
+    } else out.push({ kind: 'intro', who: ti % 2 ? 'lume' : 'lina', label: `🎬 ${n0 || P.newTopic}`.replace(/: $/, ''), topic: ti, art, text: ti === 0 ? P.hello(tl) : OPEN[(ti - 1) % OPEN.length] });
     const ss = sentences(t.explanation);
     const half = Math.ceil(ss.length / 2);
     const a = ss.slice(0, half).join(' '), b = ss.slice(half).join(' ');
     if (conversa) {
       // o Lume responde primeiro ("É isso aí, Lina!") e a Lina completa
-      out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art: nextArt(), text: lumeSays(a) });
-      if (b) out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art: nextArt(), text: b });
+      out.push({ kind: 'talk', who: 'lume', label: lb('📘 Explicação simples'), topic: ti, art: nextArt(), text: lumeSays(a) });
+      if (b) out.push({ kind: 'talk', who: 'lina', label: lb('📘 Explicação simples'), topic: ti, art: nextArt(), text: b });
     } else {
-      out.push({ kind: 'talk', who: 'lina', label: '📘 Explicação simples', topic: ti, art, text: a });
-      if (b) out.push({ kind: 'talk', who: 'lume', label: '📘 Explicação simples', topic: ti, art, text: b });
+      out.push({ kind: 'talk', who: 'lina', label: lb('📘 Explicação simples'), topic: ti, art, text: a });
+      if (b) out.push({ kind: 'talk', who: 'lume', label: lb('📘 Explicação simples'), topic: ti, art, text: b });
     }
-    if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: '👆 Toque em cada etapa', topic: ti, art: nextArt(), items: t.illustration, text: conversa ? 'Pessoal, agora é com vocês: toquem em cada cartão para ver como funciona, passo a passo.' : 'Agora é com você: toque em cada cartão para ver como funciona, passo a passo.' });
-    out.push({ kind: 'talk', who: 'lume', label: '💡 Pense assim', topic: ti, art: nextArt(), text: conversa ? lumeSays(`Pense assim: ${t.analogy}`) : t.analogy });
-    out.push({ kind: 'talk', who: 'lina', label: '🧩 Na prática', topic: ti, art: nextArt(), text: conversa ? `Olha um exemplo, Lume: ${t.situation}` : t.situation });
+    if (t.illustration?.length) out.push({ kind: 'reveal', who: 'lume', label: lb('👆 Toque em cada etapa'), topic: ti, art: nextArt(), items: t.illustration, text: conversa ? P.revealDuo : P.reveal });
+    out.push({ kind: 'talk', who: 'lume', label: lb('💡 Pense assim'), topic: ti, art: nextArt(), text: conversa ? lumeSays(`${P.think} ${t.analogy}`) : t.analogy });
+    out.push({ kind: 'talk', who: 'lina', label: lb('🧩 Na prática'), topic: ti, art: nextArt(), text: conversa ? `${P.example} ${t.situation}` : t.situation });
     // Modo Escola: a Lina dá um exemplo do dia a dia de adolescentes
-    const teen = escola ? altFor(conceptOf(t.id, t.title), true) : null;
-    if (teen) out.push({ kind: 'talk', who: 'lina', label: '🎒 No seu dia a dia', topic: ti, art: nextArt(), text: teen });
-    out.push({ kind: 'quiz', who: 'lina', label: '❓ Pausa para pensar', topic: ti, art: conversa ? 'analysis' : art, text: t.question.q });
+    const teen = escola && lang === 'pt' ? altFor(conceptOf(t.id, t.title), true) : null; // exemplos do Modo Escola ainda só em português
+    if (teen) out.push({ kind: 'talk', who: 'lina', label: lb('🎒 No seu dia a dia'), topic: ti, art: nextArt(), text: teen });
+    out.push({ kind: 'quiz', who: 'lina', label: lb('❓ Pausa para pensar'), topic: ti, art: conversa ? 'analysis' : art, text: t.question.q });
   });
   return out;
 }
@@ -113,9 +166,10 @@ export const VIDEO_LESSONS = new Set(['a20']);
 export default function InteractiveLesson({ lessonId, topicIds, onClose }: { lessonId?: string; topicIds?: string[]; onClose: () => void }) {
   const videoMode = !!lessonId && VIDEO_LESSONS.has(lessonId);
   const lesson = lessonId ? LESSON_MAP[lessonId] : undefined;
-  const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean), [lessonId, topicIds?.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lng = (useGame((s) => s.settings.lang) ?? 'pt') as Lng;
+  const topics = useMemo(() => (topicIds ?? lesson?.topics ?? []).map((t) => TOPIC_MAP[t]).filter(Boolean).map((t) => localTopic(t, lng)), [lessonId, topicIds?.join('|'), lng]); // eslint-disable-line react-hooks/exhaustive-deps
   const escola = useLearn((s) => s.escola);
-  const steps = useMemo(() => buildSteps(topics, lessonId, !!lessonId && VIDEO_LESSONS.has(lessonId), escola), [topics, lessonId, escola]);
+  const steps = useMemo(() => buildSteps(topics, lessonId, !!lessonId && VIDEO_LESSONS.has(lessonId), escola, lng), [topics, lessonId, escola, lng]);
   const module = lessonId ? moduleOfLesson(lessonId) : undefined;
   const narration = useGame((s) => s.settings.narration !== false);
 
@@ -182,7 +236,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
       toast({ icon: '🎓', title: `Aula ${lesson.number || ''} concluída!`.replace('  ', ' '), body: `Perguntas: ${correct}/${topics.length} · +${60 + correct * 10} XP`, kind: 'success' });
     }
     const all = correct === topics.length;
-    setTimeout(() => say(all ? 'Parabéns! Você acertou tudo. Mandou muito bem!' : `Aula concluída! Você acertou ${correct} de ${topics.length}. Vamos rever o que faltou?`, 'lina'), 300);
+    setTimeout(() => say(all ? PH[lng].all : PH[lng].some(correct, topics.length), 'lina'), 300);
   };
 
   if (!topics.length) return <div className="notice warn">Aula sem conteúdo.</div>;
@@ -237,11 +291,11 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
   const speaker: Who = step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who;
   const subText = step.kind === 'quiz' && answered
     ? quizAnswer === topic.question.answer
-      ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
-      : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
+      ? <span>🎉 {PH[lng].right} {topic.question.explanation}</span>
+      : <span>{PH[lng].almost(topic.question.options[topic.question.answer])} {topic.question.explanation}</span>
     : <Typewriter text={step.text} />;
   // errou? a Lina explica de outro jeito (no Modo Escola, com exemplo da idade) e dá para tentar de novo
-  const altText = topic ? altFor(conceptOf(topic.id, topic.title), escola) : null;
+  const altText = topic && lng === 'pt' ? altFor(conceptOf(topic.id, topic.title), escola) : null; // outros idiomas: usa a analogia traduzida
   const retry = step.kind === 'quiz' && answered && quizAnswer !== topic.question.answer ? (
     altOn[step.topic] ? (
       <div className="adapt-box" role="status">
@@ -315,7 +369,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
                     setAnswers((a) => ({ ...a, [step.topic]: k }));
                     const ok = k === topic.question.answer;
                     useLearn.getState().note(conceptOf(topic.id, topic.title), ok);
-                    say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
+                    say(ok ? `${PH[lng].right} ${topic.question.explanation}` : `${PH[lng].almost(topic.question.options[topic.question.answer])} ${topic.question.explanation}`, ok ? 'lume' : 'lina');
                   }}>
                   {String.fromCharCode(65 + k)}) {o}
                 </button>
@@ -354,8 +408,8 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
             <b>{(step.kind === 'quiz' && answered ? (quizAnswer === topic.question.answer ? 'lume' : 'lina') : step.who) === 'lina' ? 'Lina' : 'Lume'}</b>
             {step.kind === 'quiz' && answered
               ? quizAnswer === topic.question.answer
-                ? <span>🎉 Isso mesmo! {topic.question.explanation}</span>
-                : <span>Quase! A resposta certa é <b>{topic.question.options[topic.question.answer]}</b>. {topic.question.explanation}</span>
+                ? <span>🎉 {PH[lng].right} {topic.question.explanation}</span>
+                : <span>{PH[lng].almost(topic.question.options[topic.question.answer])} {topic.question.explanation}</span>
               : <span>{step.text}</span>}
           </div>
 
@@ -389,7 +443,7 @@ export default function InteractiveLesson({ lessonId, topicIds, onClose }: { les
                     setAnswers((a) => ({ ...a, [step.topic]: k }));
                     const ok = k === topic.question.answer;
                     useLearn.getState().note(conceptOf(topic.id, topic.title), ok);
-                    say(ok ? `Isso mesmo! ${topic.question.explanation}` : `Quase! A resposta certa é ${topic.question.options[topic.question.answer]}. ${topic.question.explanation}`, ok ? 'lume' : 'lina');
+                    say(ok ? `${PH[lng].right} ${topic.question.explanation}` : `${PH[lng].almost(topic.question.options[topic.question.answer])} ${topic.question.explanation}`, ok ? 'lume' : 'lina');
                   }}>
                   {String.fromCharCode(65 + k)}) {o}
                 </button>
