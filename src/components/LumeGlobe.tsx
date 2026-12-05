@@ -255,10 +255,26 @@ export default function LumeGlobe({ cities, selected, current, onSelect, flat }:
       if (moved > 8) return;
       const r = renderer.domElement.getBoundingClientRect();
       ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ptr, camera);
-      const hit = ray.intersectObjects(pins.map((p) => p.g), true)[0];
-      const id = hit?.object.userData.city as string | undefined;
-      if (id) state.current.onSelect(id);
+      // escolhe o pino mais perto do toque (as etiquetas de cidades vizinhas, como Sydney, cobriam Wellington)
+      const cd = camera.position.clone().normalize();
+      let best: string | undefined;
+      let bd = 26;
+      for (const p of pins) {
+        const wp = p.head.getWorldPosition(new THREE.Vector3());
+        if (!state.current.flat && wp.clone().normalize().dot(cd) < 0.1) continue;
+        const v = wp.project(camera);
+        const d = Math.hypot(((v.x + 1) / 2) * r.width - (e.clientX - r.left), ((1 - v.y) / 2) * r.height - (e.clientY - r.top));
+        if (d < bd) { bd = d; best = p.k.id; }
+      }
+      if (!best) {
+        ray.setFromCamera(ptr, camera);
+        const hit = ray.intersectObjects(pins.map((p) => p.g), true)[0];
+        best = hit?.object.userData.city as string | undefined;
+      }
+      if (best) state.current.onSelect(best);
+    };
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__iwGlobe = {
+      screen: (id: string) => { const p = pins.find((q) => q.k.id === id); if (!p) return null; const v = p.head.getWorldPosition(new THREE.Vector3()).project(camera); const r = renderer.domElement.getBoundingClientRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height, z: v.z }; },
     };
     const el = renderer.domElement;
     el.style.touchAction = 'none';
