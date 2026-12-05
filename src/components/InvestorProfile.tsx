@@ -25,10 +25,10 @@ const ICON: Record<string, string> = { Conservador: '🛡️', Moderado: '⚖️
 const COLOR: Record<string, string> = { Conservador: '#16a34a', Moderado: '#f59e0b', Agressivo: '#dc2626' };
 
 /** Questionário "Meu perfil de investidor" (antes ficava no Tabuleiro do Investidor). */
-export default function InvestorProfile({ onSim }: { onSim?: () => void } = {}) {
-  const escola = useLearn((s) => s.escola);
+export default function InvestorProfile({ onSim, kids = false, onResult, skipIntro = false }: { onSim?: () => void; kids?: boolean; onResult?: (nome: string) => void; skipIntro?: boolean } = {}) {
+  const escola = useLearn((s) => s.escola) || kids;
   const [ans, setAns] = useState<number[]>([]);
-  const [i, setI] = useState(-1); // -1 = apresentação
+  const [i, setI] = useState(skipIntro ? 0 : -1); // -1 = apresentação
   const qs: Perg[] = escola ? TEEN : P.perguntas;
   const MAX = maxOf(qs);
   const score = ans.reduce((s, a, k) => s + (qs[k]?.opts[a]?.p ?? 0), 0);
@@ -71,6 +71,7 @@ export default function InvestorProfile({ onSim }: { onSim?: () => void } = {}) 
           <button className="btn yellow" onClick={restart}>↻ Refazer</button>
           <button className="btn ghost" onClick={() => setI(-1)}>← Voltar ao início</button>
           {onSim && <button className="btn green" onClick={onSim}>🌎 Se quiser, teste no simulador Real × Dólar</button>}
+          {onResult && <button className="btn green big" onClick={() => onResult(faixa.nome)}>Continuar ➜</button>}
         </div>
       </section>
     );

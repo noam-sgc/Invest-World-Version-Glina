@@ -146,6 +146,8 @@ export interface GameState {
   market: MarketState;
   news: NewsItem[];
   usedNews: string[];
+  /** perfil de investidor escolhido antes de entrar na cidade: define a renda mensal e a orientação principal */
+  investor?: InvestorSetup;
   ledger: Block[];
   tokensMinted: number;
   preTest: TestResult | null;
@@ -464,6 +466,7 @@ export interface GameActions {
   markGuide: (id: string) => void;
   setGuideOff: (off: boolean) => void;
   setTutorialDone: (v: boolean) => void;
+  setInvestor: (inv: InvestorSetup) => void;
   setProfile: (p: Profile) => void;
   setMode: (m: JourneyMode) => void;
   setCountry: (c: CountryId) => void;
@@ -572,6 +575,7 @@ export const useGame = create<GameState & GameActions>()(
       started: false,
 
       setTutorialDone: (v) => set({ tutorialDone: v }),
+      setInvestor: (inv) => set({ investor: inv }),
       exchangeHome: (buy, amount) => {
         const s = get();
         const home = homeNationOf(s);
@@ -1516,6 +1520,21 @@ function applyCotaEffect(list: CotaListing[], t: NewsTemplate): CotaListing[] {
 /** Salário mensal-base, em unidades da moeda local (multiplicado pela renda da nação). */
 export const SALARY_LOCAL = 2400;
 
+export type InvestorAge = 'crianca' | 'adolescente' | 'adulto';
+export type InvestorProfileName = 'Conservador' | 'Moderado' | 'Agressivo';
+export interface InvestorSetup { age: InvestorAge; profile: InvestorProfileName }
+/** renda mensal-base de cada idade (moeda local, antes do ajuste da renda do país) */
+export const INCOME_BASE: Record<InvestorAge, { local: number; label: string; who: string }> = {
+  crianca: { local: 300, label: 'Mesada', who: 'Criança' },
+  adolescente: { local: 700, label: 'Mesada + bico', who: 'Adolescente' },
+  adulto: { local: SALARY_LOCAL, label: 'Salário', who: 'Adulto' },
+};
+/** quanto o jogador ganha por mês na moeda local (e o nome: salário ou mesada) */
+export function monthlyIncome(s: Pick<GameState, 'investor'> & Parameters<typeof currentNation>[0]): { local: number; label: string } {
+  const b = INCOME_BASE[s.investor?.age ?? 'adulto'];
+  return { local: Math.round(b.local * econOf(currentNation(s).name).inc), label: b.label };
+}
+
 type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;
 
 function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem | null {
@@ -1562,13 +1581,19 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
   // 4) dividendos simplificados (a cada 20 dias)
   let cash = s.cash;
   const newTx: Transaction[] = [];
+  let incomeNews: NewsItem | null = null;
   // 4a) salário mensal (a cada 30 dias) pago na MOEDA LOCAL de onde você vive, ajustado ao custo de renda da nação
   if (s.started && day % 30 === 0) {
-    const ec = econOf(currentNation(s).name);
-    const localAmount = Math.round(SALARY_LOCAL * ec.inc);
-    const amount = localAmount * localRate();
+    const inc = monthlyIncome(s);
+    const amount = inc.local * localRate();
     cash += amount;
-    newTx.push({ id: uid(), day, description: `Salário do mês (${money(amount, false)})`, amount, category: 'receita' });
+    newTx.push({ id: uid(), day, description: `${inc.label} do mês (${money(amount, false)})`, amount, category: 'receita' });
+    incomeNews = {
+      id: uid(), day, tone: 'positivo', sectors: ['Renda mensal'], effect: {},
+      title: `💰 Você recebeu ${inc.label === 'Salário' ? 'seu salário' : 'sua ' + inc.label.toLowerCase()}: ${money(amount, false)}`,
+      body: `Todo mês entra ${money(amount, false)} na sua carteira. Antes de gastar, separe uma parte para a reserva e outra para investir de acordo com o seu perfil${s.investor ? ' (' + s.investor.profile + ')' : ''}.`,
+      lesson: 'Renda que entra todo mês é a base do planejamento: pague o essencial, guarde a reserva e só depois invista.',
+    };
   }
   if (day % 20 === 0) {
     for (const [id, pos] of Object.entries(s.positions)) {
@@ -1645,12 +1670,12 @@ function simulateDay(set: SetFn, get: () => GameState & GameActions): NewsItem |
     company,
     otherCompanies,
     cotaMarket: nextCota,
-    news: news ? [news, ...s.news].slice(0, 60) : s.news,
+    news: [...(news ? [news] : []), ...(incomeNews ? [incomeNews] : []), ...s.news].slice(0, 60),
     usedNews: !t ? s.usedNews : s.usedNews.length >= 170 ? [t.key] : [...s.usedNews, t.key],
     transactions: newTx.length ? [...newTx, ...s.transactions].slice(0, 300) : s.transactions,
     lastSaved: Date.now(),
   });
-  return news;
+  return news ?? incomeNews;
 }
 
 /** Moradores (NPCs) compram e às vezes vendem cotas das empresas do jogador, mesmo jogando sozinho. */

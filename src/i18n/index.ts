@@ -38,6 +38,13 @@ const RADAR_I = /^ 📡 Radar: hoje a melhor oportunidade está em (.+?) \((.+?)
 const RADAR_N = /^ 📡 Radar: no seu mercado, hoje o melhor sinal é (.+?)\.$/;
 const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
   en: [
+    [/^Antes de entrar em (.+)$/, (m, tr) => `Before entering ${tr(m[1])}`],
+    [/^💰 Você recebeu seu salário: (.+)$/, (m) => `💰 You got your salary: ${m[1]}`],
+    [/^💰 Você recebeu sua mesada \+ bico: (.+)$/, (m) => `💰 You got your allowance + side job: ${m[1]}`],
+    [/^💰 Você recebeu sua mesada: (.+)$/, (m) => `💰 You got your allowance: ${m[1]}`],
+    [/^Todo mês entra (.+?) na sua carteira\. Antes de gastar, separe uma parte para a reserva e outra para investir de acordo com o seu perfil(?: \((\w+)\))?\.$/, (m, tr) => `Every month ${m[1]} goes into your wallet. Before spending, set aside part for your emergency fund and part to invest according to your profile${m[2] ? ' (' + tr(m[2]) + ')' : ''}.`],
+    [/^Perfil (Conservador|Moderado|Agressivo): sua orientação$/, (m, tr) => `${tr(m[1])} profile: your guidance`],
+    [/^(Salário|Mesada|Mesada \+ bico) do mês \((.+)\)$/, (m) => `${{ 'Salário': 'Salary', 'Mesada': 'Allowance', 'Mesada + bico': 'Allowance + side job' }[m[1]]} for the month (${m[2]})`],
     [/^Entrar em (.+)$/, (m, tr) => `Enter ${tr(m[1])}`],
     [/^Viajar para (.+)$/, (m, tr) => `Travel to ${tr(m[1])}`],
     [/^Morar em (.+)$/, (m, tr) => `Live in ${tr(m[1])}`],
@@ -112,6 +119,13 @@ const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
     [/^A bolsa de (.+?) reúne as maiores empresas do país\.$/, (m, tr) => `The stock exchange of ${tr(m[1])} brings together the country's biggest companies.`],
   ],
   es: [
+    [/^Antes de entrar em (.+)$/, (m, tr) => `Antes de entrar en ${tr(m[1])}`],
+    [/^💰 Você recebeu seu salário: (.+)$/, (m) => `💰 Recibiste tu salario: ${m[1]}`],
+    [/^💰 Você recebeu sua mesada \+ bico: (.+)$/, (m) => `💰 Recibiste tu mesada + changa: ${m[1]}`],
+    [/^💰 Você recebeu sua mesada: (.+)$/, (m) => `💰 Recibiste tu mesada: ${m[1]}`],
+    [/^Todo mês entra (.+?) na sua carteira\. Antes de gastar, separe uma parte para a reserva e outra para investir de acordo com o seu perfil(?: \((\w+)\))?\.$/, (m, tr) => `Cada mes entra ${m[1]} en tu cartera. Antes de gastar, separa una parte para la reserva y otra para invertir según tu perfil${m[2] ? ' (' + tr(m[2]) + ')' : ''}.`],
+    [/^Perfil (Conservador|Moderado|Agressivo): sua orientação$/, (m, tr) => `Perfil ${tr(m[1])}: tu orientación`],
+    [/^(Salário|Mesada|Mesada \+ bico) do mês \((.+)\)$/, (m) => `${{ 'Salário': 'Salario', 'Mesada': 'Mesada', 'Mesada + bico': 'Mesada + changa' }[m[1]]} del mes (${m[2]})`],
     [/^Entrar em (.+)$/, (m, tr) => `Entrar en ${tr(m[1])}`],
     [/^Viajar para (.+)$/, (m, tr) => `Viajar a ${tr(m[1])}`],
     [/^Morar em (.+)$/, (m, tr) => `Vivir en ${tr(m[1])}`],

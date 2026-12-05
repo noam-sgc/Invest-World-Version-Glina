@@ -33,10 +33,10 @@ import { ASSETS, ASSET_MAP } from '../data/assets';
 import { radarCities, radarLocal } from '../lume/radar';
 import { nextMission } from '../data/missions';
 import { useNet } from '../net/multiplayer';
-import { useGame } from '../store/game';
+import { monthlyIncome, useGame } from '../store/game';
 import { useClockBadge, useUI } from '../store/ui';
 import type { EnvId, PlaceId } from '../types';
-import { dayOfMonth, levelFromXp, monthLabel, money, xpInLevel } from '../utils';
+import { dayOfMonth, levelFromXp, localRate, monthLabel, money, xpInLevel } from '../utils';
 import { currentStreet, doorPosition, RING_ORDER, setStreetLayout } from '../world/layout';
 import { ROAD_HALF, WALK_EDGE } from '../world/streetPlan';
 import { LEAN } from '../edition';
@@ -514,6 +514,7 @@ export default function WorldScreen() {
           <button className="hud-money-val" onClick={() => ui.openPhone('carteira')} aria-label="Minha carteira">{money(cash, false).replace(/^\S+ /, '')}</button>
           <button className="plus" onClick={() => ui.openPhone('banco')} aria-label="Banco">+</button>
         </div>
+        <IncomePill />
         <PhoneButton />
         {!LEAN && (<button className="icon-btn" onClick={() => useGame.getState().setTutorialDone(false)} aria-label="Rever o tutorial" title="Rever o tutorial">
           🎓
@@ -747,4 +748,21 @@ function Ticker() {
   );
 }
 
-
+/** renda do mês sempre à vista: quanto entra e em quantos dias */
+function IncomePill() {
+  const day = useGame((s) => s.day);
+  const inv = useGame((s) => s.investor);
+  const country = useGame((s) => s.country);
+  const lng = useGame((s) => s.settings.lang) ?? 'pt';
+  const T = (pt: string, en: string, es: string) => (lng === 'en' ? en : lng === 'es' ? es : pt);
+  const inc = monthlyIncome(useGame.getState());
+  void country;
+  const left = 30 - (day % 30);
+  const v = money(inc.local * localRate(), false);
+  return (
+    <button className="hud-day income-pill" onClick={() => useUI.getState().openPhone('carteira')}
+      title={T(`${inc.label}: entra ${v} na sua carteira todo mês${inv ? ` · perfil ${inv.profile}` : ''}. Faltam ${left} dias.`, `Monthly income: ${v} goes into your wallet every month. ${left} days to go.`, `Ingreso mensual: entra ${v} en tu cartera cada mes. Faltan ${left} días.`)}>
+      {`💰 +${v}`}<span className="lbl tiny" style={{ opacity: 0.8 }}>{`${T('/mês', '/month', '/mes')} · ${left}d`}</span>
+    </button>
+  );
+}

@@ -8,6 +8,8 @@ import { useGame } from '../store/game';
 import { translate } from '../i18n';
 import { useUI } from '../store/ui';
 import { useSaves } from '../store/saves';
+import TravelProfile, { GUIDE } from '../components/TravelProfile';
+import { toast } from '../store/ui';
 
 
 function Flag({ c, size = 34 }: { c: Country | { flag: [string, string, string] }; size?: number }) {
@@ -28,6 +30,7 @@ export default function WorldMapScreen() {
   const homeCity = currentCity({ country: current, city: cityNow }).id;
   const [sel, setSel] = useState<string>(homeCity);
   const [travel, setTravel] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [flat, setFlat] = useState(false);
   const [q, setQ] = useState('');
   const [countryF, setCountryF] = useState('');
@@ -40,7 +43,10 @@ export default function WorldMapScreen() {
   }, [q, countryF]);
 
   const go = () => {
+    setAsk(false);
     setTravel(true);
+    const inv = useGame.getState().investor;
+    if (inv) setTimeout(() => toast({ icon: '🧭', title: `Perfil ${inv.profile}: sua orientação`, body: GUIDE[inv.profile][inv.age], kind: 'info' }), 3200);
     setTimeout(() => {
       useGame.getState().setCity(city.id);
       const ui = useUI.getState();
@@ -52,6 +58,7 @@ export default function WorldMapScreen() {
 
   return (
     <div className="page worldmap-page">
+      {ask && <TravelProfile cityName={city.name} nation={{ name: nation.name, sym: nation.sym }} onGo={go} onClose={() => setAsk(false)} />}
       <div className="page-head" role="banner">
         <button className="btn sm ghost" onClick={() => useUI.getState().back()} aria-label="Voltar">
           ←
@@ -78,7 +85,7 @@ export default function WorldMapScreen() {
                 <h2 style={{ margin: 0 }}>{city.name}</h2>
               </div>
             </div>
-            <button className="btn yellow big block" disabled={travel} onClick={go}>
+            <button className="btn yellow big block" disabled={travel} onClick={() => setAsk(true)}>
               {travel ? `✈️ Viajando para ${city.name}…` : city.id === homeCity ? `Entrar em ${city.name}` : started ? `Viajar para ${city.name}` : `Morar em ${city.name}`}
             </button>
             <div className="row wrap" style={{ gap: 6 }}>

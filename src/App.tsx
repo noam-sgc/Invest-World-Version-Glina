@@ -107,8 +107,13 @@ function useDayClock(active: boolean) {
       acc += dt * clockSpeed(useUI.getState());
       if (acc < Math.min(dayLength, 5)) return;
       acc = 0;
-      const news = useGame.getState().tick(1);
-      if (news) toast({ icon: '📰', title: news.title, body: news.sectors.slice(0, 3).join(' · '), kind: 'news' });
+      useGame.getState().tick(1);
+      const gs = useGame.getState();
+      // notícias do dia: a renda do mês aparece com destaque, mostrando quanto você ganhou
+      for (const n of gs.news.filter((x) => x.day === gs.day)) {
+        if (n.sectors[0] === 'Renda mensal') toast({ icon: '💰', title: n.title, body: n.body, kind: 'success' });
+        else toast({ icon: '📰', title: n.title, body: n.sectors.slice(0, 3).join(' · '), kind: 'news' });
+      }
       useNet.getState().publishListing();
     }, STEP);
     return () => clearInterval(id);
