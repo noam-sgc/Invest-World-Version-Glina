@@ -72,7 +72,8 @@ export function neonRings(group: THREE.Object3D, radius: number, y0: number, cou
 // Texturas em canvas (placas holográficas, telões)
 // ------------------------------------------------------------------
 
-export function signTexture(text: string, bg: string, fg = '#fff', w = 512, h = 128, glow = true) {
+export function signTexture(textPt: string, bg: string, fg = '#fff', w = 512, h = 128, glow = true) {
+  const text = translate(textPt);
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -144,7 +145,7 @@ function chartScreen(w: number, h: number, title: string, color = '#22c55e') {
   }
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '800 64px "Baloo 2", Nunito, sans-serif';
-  ctx.fillText(title, 40, 72);
+  ctx.fillText(translate(title), 40, 72);
   let y = 400;
   ctx.beginPath();
   ctx.moveTo(40, y);
@@ -162,7 +163,8 @@ function chartScreen(w: number, h: number, title: string, color = '#22c55e') {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
 }
 
-export function tickerBand(text: string, w: number, h: number, color = '#4ade80') {
+export function tickerBand(textPt: string, w: number, h: number, color = '#4ade80') {
+  const text = translate(textPt);
   const c = document.createElement('canvas');
   c.width = 2048;
   c.height = 96;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CITIZENS, setCitizenAvatar, type Citizen } from '../data/citizens';
 import type { Look } from '../art/look';
 import { animateCharacter, makeCharacter, makeLabel, type CharacterRig } from './builders';
+import { translate } from '../i18n';
 
 /**
  * Moradores que caminham por toda a cidade seguindo um grafo de caminhos
@@ -158,7 +159,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookF
           n.line++;
         }
         const show = !moving && distPlayer < 16 && n.c.id !== talkingTo;
-        setBubble(n, show ? n.c.lines[n.line % n.c.lines.length] : null);
+        setBubble(n, show ? translate(n.c.lines[n.line % n.c.lines.length]) : null);
         n.label.visible = false; // o nome só aparece na rua para quem é gente jogando (não para os bots)
       }
     },

@@ -4,9 +4,10 @@ import { EXTRA1 } from './extra1';
 import { EXTRA2 } from './extra2';
 import { EXTRA3 } from './extra3';
 import { EXTRA4 } from './extra4';
+import { EXTRA5 } from './extra5';
 
 // junta as traduções extras (português | inglês | espanhol) nos dicionários, sem sobrescrever as que já existem
-for (const line of (EXTRA1 + EXTRA2 + EXTRA3 + EXTRA4).split('\n')) {
+for (const line of (EXTRA1 + EXTRA2 + EXTRA3 + EXTRA4 + EXTRA5).split('\n')) {
   const [pt, en, es] = line.split('|').map((x) => x?.replace(/\\n/g, '\n'));
   if (!pt || !en || !es) continue;
   if (!(pt in EN)) EN[pt] = en;
@@ -32,6 +33,16 @@ const RADAR_I = /^ 📡 Radar: hoje a melhor oportunidade está em (.+?) \((.+?)
 const RADAR_N = /^ 📡 Radar: no seu mercado, hoje o melhor sinal é (.+?)\.$/;
 const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
   en: [
+    [/^Bem-vindo a (.+?)! Vamos visitar os pontos turísticos\.$/, (m, tr) => `Welcome to ${tr(m[1])}! Let's visit the landmarks.`],
+    [/^Bem-vindo a (.+?)!$/, (m, tr) => `Welcome to ${tr(m[1])}!`],
+    [/^Cada prédio é um ponto turístico famoso e ensina um tema: (.+)\. Depois, a bolsa de valores da cidade\.$/, (m, tr) => `Each building is a famous landmark and teaches a topic: ${m[1].split(', ').map(tr).join(', ')}. Then, the city's stock exchange.`],
+    [/^Passo concluído! Próximo: (.+)$/, (m, tr) => `Step complete! Next: ${tr(m[1])}`],
+    [/^Próximo: (.+)$/, (m, tr) => `Next: ${tr(m[1])}`],
+    [/^Estou te levando até (.+?)\. Siga o farol amarelo\.$/, (m, tr) => `I'm taking you to ${tr(m[1])}. Follow the yellow beacon.`],
+    [/^(.+?) ainda está fechado$/, (m, tr) => `${tr(m[1])} is still closed`],
+    [/^⭐ Missão: (.+)$/, (m, tr) => `⭐ Mission: ${tr(m[1])}`],
+    [/^🎉 Parabéns! Você acertou todas as (\d+)! Mandou muito bem\.$/, (m) => `🎉 Congratulations! You got all ${m[1]} right! Great job.`],
+    [/^Pergunta (\d+) de (\d+) · tema:$/, (m) => `Question ${m[1]} of ${m[2]} · topic:`],
     [/^Nível (\d+)$/, (m) => `Level ${m[1]}`],
     [/^Mês (\d+)$/, (m) => `Month ${m[1]}`],
     [/^Planeta Lume — (\d+) cidades para conhecer$/, (m) => `Planet Lume — ${m[1]} cities to discover`],
@@ -51,6 +62,16 @@ const PATTERNS: Record<Exclude<Lang, 'pt'>, Pat[]> = {
     [/^Dividindo, você nunca fica com o melhor resultado, mas também nunca com o pior\. A diferença entre o melhor e o pior cenário cai para (.+)\. Isso é diversificar!$/, (m) => `By splitting, you never get the best result, but never the worst either. The gap between the best and worst scenario drops to ${m[1]}. That's diversifying!`],
   ],
   es: [
+    [/^Bem-vindo a (.+?)! Vamos visitar os pontos turísticos\.$/, (m, tr) => `¡Bienvenido a ${tr(m[1])}! Vamos a visitar los lugares turísticos.`],
+    [/^Bem-vindo a (.+?)!$/, (m, tr) => `¡Bienvenido a ${tr(m[1])}!`],
+    [/^Cada prédio é um ponto turístico famoso e ensina um tema: (.+)\. Depois, a bolsa de valores da cidade\.$/, (m, tr) => `Cada edificio es un lugar turístico famoso y enseña un tema: ${m[1].split(', ').map(tr).join(', ')}. Después, la bolsa de valores de la ciudad.`],
+    [/^Passo concluído! Próximo: (.+)$/, (m, tr) => `¡Paso completado! Siguiente: ${tr(m[1])}`],
+    [/^Próximo: (.+)$/, (m, tr) => `Siguiente: ${tr(m[1])}`],
+    [/^Estou te levando até (.+?)\. Siga o farol amarelo\.$/, (m, tr) => `Te estoy llevando hasta ${tr(m[1])}. Sigue el faro amarillo.`],
+    [/^(.+?) ainda está fechado$/, (m, tr) => `${tr(m[1])} todavía está cerrado`],
+    [/^⭐ Missão: (.+)$/, (m, tr) => `⭐ Misión: ${tr(m[1])}`],
+    [/^🎉 Parabéns! Você acertou todas as (\d+)! Mandou muito bem\.$/, (m) => `🎉 ¡Felicitaciones! ¡Acertaste las ${m[1]}! Muy bien.`],
+    [/^Pergunta (\d+) de (\d+) · tema:$/, (m) => `Pregunta ${m[1]} de ${m[2]} · tema:`],
     [/^Nível (\d+)$/, (m) => `Nivel ${m[1]}`],
     [/^Mês (\d+)$/, (m) => `Mes ${m[1]}`],
     [/^Planeta Lume — (\d+) cidades para conhecer$/, (m) => `Planeta Lume — ${m[1]} ciudades por conocer`],
@@ -89,7 +110,7 @@ export function translate(s: string, lang: Lang = current): string {
     if (hit) return fn(hit, (x) => translate(x, lang));
   }
   // em desenvolvimento, guarda os textos sem tradução (para completar os dicionários)
-  if (import.meta.env.DEV && /[a-zà-ú]{3}/i.test(s)) ((window as unknown as { __iwMiss?: Set<string> }).__iwMiss ??= new Set()).add(m[2]);
+  if (import.meta.env?.DEV && /[a-zà-ú]{3}/i.test(s)) ((window as unknown as { __iwMiss?: Set<string> }).__iwMiss ??= new Set()).add(m[2]);
   return s;
 }
 export const t = translate;
