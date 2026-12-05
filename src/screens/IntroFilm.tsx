@@ -23,6 +23,10 @@ interface Frame {
   sfx?: string;
   /** HQ: mensagem que aparece no celular da Lina */
   phone?: string;
+  /** o que é falado, quando difere do texto na tela (ex.: o título, para a voz não soletrar) */
+  say?: string;
+  /** voz do quadro sem balão */
+  voice?: 'lina' | 'lume';
 }
 
 const FRAMES: Frame[] = [
@@ -42,7 +46,7 @@ const FRAMES: Frame[] = [
   { scene: 'hq', who: 'lina', secs: 6, lines: ['Então eu posso treinar, tentar de novo,', 'entender o porquê… e só depois decidir?'] },
   { scene: 'hq', who: 'lume', secs: 6, sfx: 'BORA!', caption: 'Desafio 01', lines: ['Exato! Vamos descobrir juntos:', 'cota, tokenização, carteira, registro e risco.'] },
   { scene: 'hq', who: 'lina', secs: 5.5, lines: ['Vem com a gente!', 'Antes de investir, a gente aprende a perguntar.'] },
-  { scene: 'titulo', secs: 5.5, lines: ['INVEST WORLD', 'Versão Glina', 'Aprenda • Explore • Invista'] },
+  { scene: 'titulo', secs: 5.5, voice: 'lume', say: 'Invest World, Versão Glina! Aprenda, explore e invista.', lines: ['INVEST WORLD', 'Versão Glina', 'Aprenda • Explore • Invista'] },
 ];
 
 function Stars() {
@@ -203,7 +207,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) speak(f.lines.join(' '), true, 'main', f.who ? { character: f.who } : undefined);
+    if (lumeSpeaks) { const c = f.who ?? f.voice; speak(f.say ?? f.lines.join(' '), true, 'main', c ? { character: c } : undefined); }
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 

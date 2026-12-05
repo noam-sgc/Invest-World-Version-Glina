@@ -194,6 +194,8 @@ const cleanText = (text: string) =>
 const PRONUNCIATION: [RegExp, string][] = [
   // "consequência" e "consequente": o "u" é falado (con-se-QUEN), não "con-se-KEN"
   [/\b([Cc])onsequ/g, '$1onseqü'],
+  // "Invest World" em inglês (a voz em português lia "invéste uórlde" letra a letra quando em maiúsculas)
+  [/\bINVEST WORLD\b/g, 'Invest World'],
 ];
 const fixPronunciation = (t: string) => PRONUNCIATION.reduce((s, [re, to]) => s.replace(re, to), t);
 

@@ -1,7 +1,7 @@
 // Traduções extras (português | inglês | espanhol): Invest Games e apps do celular.
 export const EXTRA4 = String.raw`
 ✅ Concluído|✅ Done|✅ Completado
-Passeie, aprenda e invista|Stroll, learn and invest|Pasea, aprende e invierte
+Passeie, aprenda e invista|Explore, learn and invest|Pasea, aprende e invierte
 Colete e fuja dos impostos|Collect and escape the taxes|Recolecta y escapa de los impuestos
 Uma porta por alternativa|One door per answer|Una puerta por alternativa
 Dólar, IOF e spread|Dollar, IOF and spread|Dólar, IOF y spread
@@ -91,7 +91,7 @@ perfil · objetivo · prazo · reserva|profile · goal · term · reserve|perfil
 Corretora|Broker|Corredora
 corretora · ordem · custódia · regulada|broker · order · custody · regulated|corredora · orden · custodia · regulada
 Impostos|Taxes|Impuestos
-imposto · IOF · declarar · ganho de capital|tax · IOF · declare · capital gain|impuesto · IOF · declarar · ganancia de capital
+imposto · IOF · declarar · ganho de capital|tax · IOF · report · capital gain|impuesto · IOF · declarar · ganancia de capital
 ação · sócio · empresa · oscilação|stock · partner · company · swing|acción · socio · empresa · oscilación
 blockchain · registro · rede · carteira · contrato inteligente|blockchain · record · network · wallet · smart contract|blockchain · registro · red · billetera · contrato inteligente
 Começar o teste final|Start the final test|Empezar la prueba final
@@ -194,6 +194,11 @@ Você não está sozinha!|You're not alone!|¡No estás sola!
 Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
 E se eu me enganar?|What if I make a mistake?|¿Y si me equivoco?
 É o meu dinheiro de verdade…|It's my real money…|Es mi dinero de verdad…
+Invest World!|Invest World!|¡Invest World!
+Versão Glina!|Glina Edition!|¡Versión Glina!
+Clique para começar!|Click to start!|¡Haz clic para comenzar!
+INVEST WORLD|INVEST WORLD|INVEST WORLD
+Invest World, Versão Glina! Aprenda, explore e invista.|Invest World, Glina Edition! Learn, explore and invest.|¡Invest World, Versión Glina! Aprende, explora e invierte.
 Por isso, aqui no Invest World,|That's why, here in Invest World,|Por eso, aquí en Invest World,
 você aprende numa simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.|you learn in a complete simulation: banks, stock exchanges, currency exchange, news and companies, all working together.|aprendes en una simulación completa: bancos, bolsas, cambio, noticias y empresas, todo funcionando junto.
 Por isso, aqui no Invest World, você aprende numa simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.|That's why, here in Invest World, you learn in a complete simulation: banks, stock exchanges, currency exchange, news and companies, all working together.|Por eso, aquí en Invest World, aprendes en una simulación completa: bancos, bolsas, cambio, noticias y empresas, todo funcionando junto.
@@ -210,5 +215,5 @@ Juntos, vamos aprender e entender como investir pelo mundo.|Together, let's lear
 Eu sou o Lume!|I'm Lume!|¡Soy Lume!
 Ltda × S.A.: cotas, ações e sócios|Ltda vs. S.A.: quotas, shares and partners|Ltda vs. S.A.: cuotas, acciones y socios
 Impostos internacionais: offshore, cotas tokenizadas e obrigações|International taxes: offshore, tokenized quotas and obligations|Impuestos internacionales: offshore, cuotas tokenizadas y obligaciones
-Vamos juntos? Escolha por onde começar!|Shall we go together? Choose where to start!|¿Vamos juntos? ¡Elige por dónde empezar!
+Vamos juntos? Escolha por onde começar!|Let's do this together! Choose where to start.|¿Vamos juntos? ¡Elige por dónde empezar!
 `;

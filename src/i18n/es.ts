@@ -928,7 +928,7 @@ export const ES: Record<string, string> = {
   "Para investir lá fora você paga na moeda de lá. O Câmbio troca a sua moeda por outra, com um pequeno custo (o spread). Sua moeda da casa é a da cidade onde você está.": "Para invertir afuera pagas en la moneda de allá. El Cambio cambia tu moneda por otra, con un pequeño costo (el spread). Tu moneda de casa es la de la ciudad donde estás.",
   "Abra o Câmbio, escolha uma moeda, digite um valor e toque em Converter.": "Abre el Cambio, elige una moneda, escribe un monto y toca Convertir.",
   "Conheça a Bolsa Mundial": "Conoce la Bolsa Mundial",
-  "A Bolsa Mundial é a corretora internacional: ela negocia ações das bolsas dos Estados Unidos, França e Japão. Funciona como as grandes bolsas do mundo real, mas fictícia.": "La Bolsa Mundial es la corredora internacional: negocia acciones de las bolsas dos Estados Unidos, França y Japão. Funciona como las grandes bolsas del mundo real, pero ficticia.",
+  "A Bolsa Mundial é a corretora internacional: ela negocia ações das bolsas dos Estados Unidos, França e Japão. Funciona como as grandes bolsas do mundo real, mas fictícia.": "La Bolsa Mundial es la corredora internacional: negocia acciones de las bolsas de Estados Unidos, Francia y Japón. Funciona como las grandes bolsas del mundo real, pero ficticia.",
   "Abra a Bolsa Mundial e leia a aba 🎓 Como funciona.": "Abre la Bolsa Mundial y lee la pestaña 🎓 Cómo funciona.",
   "Mercado → ativo → Comprar": "Mercado → activo → Comprar",
   "Compre uma ação estrangeira": "Compra una acción extranjera",
