@@ -128,6 +128,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookF
           // para e olha para o jogador
           n.idle = Math.max(n.idle, 1.5);
           sdx = (player.x - n.pos.x) * Math.cos(camYaw) - (player.z - n.pos.y) * Math.sin(camYaw);
+          n.rig.group.rotation.y = Math.atan2(player.x - n.pos.x, player.z - n.pos.y); // (bonecos de blocos olham para o jogador)
         } else if (n.idle > 0) {
           n.idle -= dt;
         } else if (!n.path.length) {
@@ -148,6 +149,7 @@ export function createCitizens(scene: THREE.Scene, g: WalkGraph, seed = 1, lookF
             n.pos.y += (tmp.y / d) * step;
             moving = true;
             sdx = (tmp.x / d) * Math.cos(camYaw) - (tmp.y / d) * Math.sin(camYaw);
+            n.rig.group.rotation.y = Math.atan2(tmp.x, tmp.y);
           }
         }
         n.rig.group.position.set(n.pos.x, 0, n.pos.y);

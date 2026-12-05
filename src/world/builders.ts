@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { AvatarConfig } from '../types';
 import { BASES, DEFAULT_CHARACTER, renderCharacter } from '../art/characters';
 import { translate } from '../i18n';
+import { currentCityId } from '../data/landmarks';
 
 // ------------------------------------------------------------------
 // Materiais (estilo futurista: vidro refletivo, fachadas claras, neon)
@@ -1025,7 +1026,62 @@ function silhouetteShadow(tex: THREE.Texture, aspect: number, height: number) {
   return mesh;
 }
 
+
+/** Cidade de teste com personagens "de blocos" (estilo voxel): só para ver como fica. */
+export const BLOCKY_CITY = 'porto-solar';
+type BlockyParts = { legL: THREE.Object3D; legR: THREE.Object3D; armL: THREE.Object3D; armR: THREE.Object3D; body: THREE.Object3D };
+const PRESET_COLORS: Record<string, { skin: string; hair: string; top: string; bottom: string; shoes: string; long?: boolean; glasses?: boolean }> = {
+  lina: { skin: '#f1c7a5', hair: '#7a3e1d', top: '#ffffff', bottom: '#2f5d9b', shoes: '#f97316', long: true, glasses: true },
+  menino: { skin: '#e8b48f', hair: '#3b2416', top: '#f8fafc', bottom: '#1e3a8a', shoes: '#111827' },
+  andando: { skin: '#c68b62', hair: '#1f1309', top: '#22c55e', bottom: '#334155', shoes: '#f8fafc' },
+};
+function blockyFace(skin: string, glasses: boolean): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 16;
+  const x = c.getContext('2d')!;
+  x.fillStyle = skin; x.fillRect(0, 0, 16, 16);
+  x.fillStyle = '#ffffff'; x.fillRect(3, 6, 3, 2); x.fillRect(10, 6, 3, 2);
+  x.fillStyle = '#1e3a8a'; x.fillRect(4, 6, 2, 2); x.fillRect(10, 6, 2, 2);
+  if (glasses) { x.strokeStyle = '#b45309'; x.lineWidth = 1; x.strokeRect(2.5, 5.5, 4, 3); x.strokeRect(9.5, 5.5, 4, 3); x.fillStyle = '#b45309'; x.fillRect(6, 6, 4, 1); }
+  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(7, 9, 2, 1);
+  x.fillStyle = '#7f1d1d'; x.fillRect(6, 11, 4, 1); x.fillRect(5, 10, 1, 1); x.fillRect(10, 10, 1, 1);
+  const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/** Boneco de blocos: cabeça cúbica com rosto pixelado, tronco, braços e pernas que balançam ao andar. */
+function makeBlockyCharacter(cfg: AvatarConfig, height: number): CharacterRig {
+  const look = (cfg as { look?: { skin?: string; hairColor?: string; topColor?: string; bottomColor?: string; hair?: string } }).look;
+  const pc = PRESET_COLORS[cfg.preset ?? 'menino'] ?? PRESET_COLORS.menino;
+  const col = look ? { skin: look.skin ?? pc.skin, hair: look.hairColor ?? pc.hair, top: look.topColor ?? pc.top, bottom: look.bottomColor ?? pc.bottom, shoes: '#1f2937', long: ['lisolongo', 'rabo', 'trancas', 'ondulado', 'dreads'].includes(look.hair ?? ''), glasses: false, bald: look.hair === 'careca' || look.hair === 'raspado' } : { ...pc, bald: false };
+  const u = height / 32; // 32 "pixels" de altura
+  const M = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true });
+  const box = (w: number, h: number, d: number, m: THREE.Material | THREE.Material[]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w * u, h * u, d * u), m); b.castShadow = true; return b; };
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const skin = M(col.skin), top = M(col.top), bottom = M(col.bottom), hair = M(col.hair), shoes = M(col.shoes);
+  // pernas (pivô no quadril)
+  const leg = (sx: number) => { const p = new THREE.Group(); p.position.set(sx * 2 * u, 12 * u, 0); const l = box(4, 10, 4, bottom); l.position.y = -5 * u; p.add(l); const sh = box(4.2, 2, 4.4, shoes); sh.position.set(0, -11 * u, 0.2 * u); p.add(sh); body.add(p); return p; };
+  const legL = leg(-1), legR = leg(1);
+  const torso = box(8, 12, 4, top); torso.position.y = 18 * u; body.add(torso);
+  // braços (pivô no ombro)
+  const arm = (sx: number) => { const p = new THREE.Group(); p.position.set(sx * 6 * u, 23 * u, 0); const sl = box(4, 5, 4, top); sl.position.y = -2.5 * u; p.add(sl); const a = box(3.8, 7, 3.8, skin); a.position.y = -8.5 * u; p.add(a); body.add(p); return p; };
+  const armL = arm(-1), armR = arm(1);
+  // cabeça com o rosto na frente (+z)
+  const face = new THREE.MeshStandardMaterial({ map: blockyFace(col.skin, !!col.glasses), roughness: 0.8 });
+  const head = box(8, 8, 8, [skin, skin, col.bald ? skin : hair, skin, face, col.bald ? skin : hair]); head.position.y = 28 * u; body.add(head);
+  if (!col.bald) {
+    const cap = box(8.6, 2.4, 8.6, hair); cap.position.y = 31.3 * u; body.add(cap);
+    const back = box(8.6, col.long ? 10 : 5, 1.2, hair); back.position.set(0, (col.long ? 26 : 28.5) * u, -4.2 * u); body.add(back);
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.75, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.2, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.9, 0.6, 1); shadow.position.y = 0.03; root.add(shadow);
+  const rig: CharacterRig = { group: root, legL, legR, armL, armR, update: () => {}, sprite: null, facing: 1 };
+  (rig as unknown as { blocky: BlockyParts }).blocky = { legL, legR, armL, armR, body };
+  rig.update = (c) => { const n = makeBlockyCharacter(c, height); root.clear(); n.group.children.slice().forEach((ch) => root.add(ch)); Object.assign(rig, { legL: n.legL, legR: n.legR, armL: n.armL, armR: n.armR }); (rig as unknown as { blocky: BlockyParts }).blocky = (n as unknown as { blocky: BlockyParts }).blocky; };
+  return rig;
+}
+
 export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
+  if (!cfg.photo && currentCityId() === BLOCKY_CITY) return makeBlockyCharacter(cfg, height);
   const root = new THREE.Group();
   const inner = new THREE.Group();
   root.add(inner);
@@ -1107,6 +1163,15 @@ export function makeCharacter(cfg: AvatarConfig, height = 3.3): CharacterRig {
 
 /** Anima o personagem 3D inflado. `screenDx` = direção horizontal na tela (para virar para o lado certo). */
 export function animateCharacter(rig: CharacterRig, t: number, moving: boolean, screenDx = 0) {
+  const bk = (rig as unknown as { blocky?: BlockyParts }).blocky;
+  if (bk) {
+    // boneco de blocos: balança braços e pernas ao andar e respira parado
+    const sw = moving ? Math.sin(t * 9) * 0.7 : 0;
+    bk.legL.rotation.x = sw; bk.legR.rotation.x = -sw;
+    bk.armL.rotation.x = -sw * 0.9; bk.armR.rotation.x = sw * 0.9;
+    bk.body.position.y = moving ? Math.abs(Math.sin(t * 9)) * 0.06 : Math.sin(t * 2) * 0.015;
+    return;
+  }
   const h = rig.sprite;
   const sg = h?.parent?.getObjectByName('char-shadow');
   if (sg) {
