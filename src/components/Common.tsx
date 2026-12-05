@@ -430,20 +430,23 @@ function speakNow(text: string, enabled: boolean, kind: 'main' | 'hint', who: Vo
   const vol = Math.min(1, Number(cv.volume ?? st.voiceVolume));
   const rate = Number(cv.rate ?? st.voiceRate) || 1;
   useSpeech.setState({ who: who?.npc !== undefined ? 'npc' : ch });
+  // a Lina é adolescente: em inglês e espanhol as vozes femininas são de adulta, então o tom fica mais agudo (como a voz fina do português)
+  const l3pre = ['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt';
+  const teen = ch === 'lina' && who?.npc === undefined && gender === 'F' && l3pre !== 'pt' ? 1.22 : 1;
   // todas as vozes vêm do navegador: Microsoft (padrão) ou Google (se escolhido nas configurações); sem ElevenLabs
   const l3 = (['pt', 'en', 'es'].includes(apiLang) ? apiLang : 'pt') as 'pt' | 'en' | 'es';
   if (who?.npc === undefined && cv.engine === 'google') {
     const opts = GOOGLE_VOICES[l3][gender];
     const pick = opts.find((o) => o.id === cv.gg?.[`${l3}${gender}`]) ?? opts[0];
     const r = resolveGgVoice(pick);
-    if (r) { msSpeak(clean, r.voice, rate, vol, token, r.pitch); return; }
+    if (r) { msSpeak(clean, r.voice, rate, vol, token, r.pitch * teen); return; }
   }
   const opts = MS_VOICES[l3][gender];
   // moradores: cada número usa uma das duas vozes do gênero (sempre a mesma)
   const pick = who?.npc !== undefined ? opts[who.npc % opts.length] : opts.find((o) => o.id === cv.ms?.[`${l3}${gender}`]) ?? opts[0];
   const r = resolveMsVoice(pick);
   // voz genérica do aparelho (Android): ajusta o tom para soar masculino ou feminino
-  if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : voiceGender(r.voice) === 'M' ? 1.45 : 1.1) : 1); return; }
+  if (r) { msSpeak(clean, r.voice, rate, vol, token, r.generic ? (gender === 'M' ? 0.8 : voiceGender(r.voice) === 'M' ? 1.45 : 1.1 * teen) : teen); return; }
   deviceSpeak(clean, lang, gender, ch === 'lina', rate, vol, token);
 }
 /** Chama cb quando o Lume terminar de falar (ou após maxMs). Retorna função para cancelar. */
