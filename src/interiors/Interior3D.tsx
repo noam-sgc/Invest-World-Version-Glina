@@ -1,3 +1,4 @@
+import { cobbleTexture, graffitiTexture } from '../world/graffiti';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useUI } from '../store/ui';
@@ -324,6 +325,51 @@ const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4
 
 /** Paisagem de parque em volta da área das atividades: gramado até o horizonte, árvores, lago, flores, bancos e postes. */
 /** Praias (Tarkwa Bay, Bondi, Ilhas de Toronto…): ao entrar, a pessoa está na areia, de frente para o mar */
+/** Beco do Batman por dentro: um beco a céu aberto com muros e casinhas cobertos de grafite por todo lado */
+function buildBecoScenery(scene: THREE.Scene) {
+  const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o; };
+  const gm = (seed: number, rx: number, ry = 1) => { const t = graffitiTexture(seed).clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };
+  const ct = cobbleTexture().clone(); ct.needsUpdate = true; ct.repeat.set(8, 14);
+  const street = new THREE.Mesh(new THREE.PlaneGeometry(40, 70), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.95 }));
+  street.rotation.x = -Math.PI / 2; street.position.set(0, -0.02, -14); street.receiveShadow = true; scene.add(street);
+  // muros laterais em blocos de alturas diferentes, cada um com um grafite
+  let seed = 31;
+  for (const sx of [-1, 1]) {
+    let z = 10;
+    while (z > -40) {
+      const len = 5 + ((seed * 7) % 4);
+      const h = 5 + ((seed * 3) % 4);
+      const zc = z - len / 2;
+      const x = sx * (zc < -8.5 ? 5.5 : 13.6);
+      add(new THREE.Mesh(new THREE.BoxGeometry(1.2, h, len), gm(seed++, len / 7)), x, h / 2, zc);
+      add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.25, len + 0.1), mat('#7c2d12')), x, h + 0.12, zc);
+      if (seed % 2) for (let k = 0; k < 3; k++) add(sph(0.5 + (k % 2) * 0.2, mat(k % 2 ? '#16a34a' : '#22c55e', { roughness: 0.9 }), 10), x + sx * 0.3, h + 0.5, zc - len / 3 + k * len / 3);
+      z -= len;
+    }
+  }
+  // muro do fundo do pátio com o beco continuando atrás (perspectiva) e fundo do beco
+  for (const sx of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(8.4, 7, 1), gm(60 + sx, 1.2)), sx * 9.6, 3.5, -8.9);
+  add(new THREE.Mesh(new THREE.BoxGeometry(12, 8, 1), gm(70, 1.6)), 0, 4, -40);
+  // casinhas com portas e janelas, também grafitadas, nos cantos da frente
+  for (const [x, z, s] of [[-11.5, 7.5, 71], [11.5, 7.5, 72]] as [number, number, number][]) {
+    add(new THREE.Mesh(new THREE.BoxGeometry(4, 4.4, 3), gm(s, 0.6)), x, 2.2, z);
+    add(cylM(0.01, 2.9, 1.3, mat('#991b1b'), 4), x, 5.05, z).rotation.y = Math.PI / 4;
+  }
+  // varal de luzinhas atravessando o beco
+  for (let i = 0; i < 4; i++) {
+    const z = -2 - i * 8;
+    const w = i === 0 ? 27 : 11;
+    add(rbox(w, 0.04, 0.04, mat('#111827'), 0.01), 0, 5.6, z);
+    for (let k = 0; k < (i === 0 ? 14 : 6); k++) add(sph(0.12, mat('#fff7d6', { emissive: ['#fde68a', '#f472b6', '#67e8f9'][k % 3], emissiveIntensity: 1.3 }), 8), -w / 2 + 1 + k * ((w - 2) / ((i === 0 ? 14 : 6) - 1)), 5.45, z);
+  }
+  // latas de spray, escada e um banquinho
+  for (const [x, z, c] of [[-10, 3, '#ec4899'], [-9.6, 3.3, '#22d3ee'], [10.2, -5, '#facc15'], [9.8, -5.3, '#a3e635']] as [number, number, string][]) add(cylM(0.12, 0.12, 0.42, mat(c, { metalness: 0.4 }), 10), x, 0.21, z);
+  for (let k = 0; k < 5; k++) add(rbox(1, 0.07, 0.08, mat('#a16207'), 0.01), 11.6, 0.5 + k * 0.6, 1).rotation.z = 0;
+  for (const dx of [-0.5, 0.5]) add(rbox(0.08, 3.2, 0.08, mat('#a16207'), 0.01), 11.6 + dx, 1.6, 1);
+  // céu: algumas nuvens
+  for (const [x, y, z] of [[-14, 18, -50], [10, 20, -55], [26, 17, -45]] as [number, number, number][]) { const cl = add(sph(4, mat('#ffffff', { roughness: 1 }), 12), x, y, z); cl.scale.set(1.8, 0.6, 1); cl.castShadow = false; }
+}
+
 function buildBeachScenery(scene: THREE.Scene, animators: ((t: number) => void)[]) {
   const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; scene.add(o); return o; };
   const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 70), mat('#f1dcaa', { roughness: 1 }));
@@ -624,7 +670,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     // parques não são prédios: o "interior" vira uma paisagem ao ar livre (gramado, céu, árvores, lago e bancos)
     const parkKind = landmarkOf(interior.id)?.kind;
     const beach = parkKind === 'beach';
-    const outdoor = beach || parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten' || parkKind === 'lekki';
+    const beco = parkKind === 'beco';
+    const outdoor = beach || beco || parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten' || parkKind === 'lekki';
     scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
     if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -647,7 +694,16 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const c = document.createElement('canvas');
     c.width = c.height = 512;
     const ctx = c.getContext('2d')!;
-    if (beach) {
+    if (beco) {
+      // paralelepípedo cinza do beco
+      ctx.fillStyle = '#4b5563';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let j = 0; j < 16; j++) for (let i = 0; i < 17; i++) {
+        const g = 115 + Math.floor(Math.random() * 55);
+        ctx.fillStyle = `rgb(${g},${g - 4},${g - 10})`;
+        ctx.fillRect(i * 32 - (j % 2) * 16 + 2, j * 32 + 2, 28, 28);
+      }
+    } else if (beach) {
       // areia clarinha com grãos
       ctx.fillStyle = '#f3dfb0';
       ctx.fillRect(0, 0, 512, 512);
@@ -682,7 +738,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     floor.receiveShadow = true;
     scene.add(floor);
     const beachAnims: ((t: number) => void)[] = [];
-    if (beach) buildBeachScenery(scene, beachAnims);
+    if (beco) buildBecoScenery(scene);
+    else if (beach) buildBeachScenery(scene, beachAnims);
     else if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera', parkKind === 'centralpark', parkKind === 'lekki');
     else {
     // paredes (fundo e laterais) com faixa de luz
@@ -727,7 +784,9 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     if (!outdoor && !interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];
     const colliders: { x: number; z: number; r: number }[] = [];
-    if (outdoor) {
+    if (beco) {
+      // beco: muros ficam fora da área de passeio
+    } else if (outdoor) {
       // árvores, lago e bancos do parque: ninguém atravessa
       for (const c of PARK_COLLIDERS) colliders.push(c);
     } else if (!interior.stations.some((st) => st.model === 'bed')) {

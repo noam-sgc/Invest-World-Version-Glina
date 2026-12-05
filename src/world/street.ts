@@ -267,6 +267,8 @@ export function buildStreet(plan: StreetPlan, scene: THREE.Scene, animators: ((t
       const fx = p.x + nx * 22, fz = p.z + nz * 22;
       if (fz < -60) continue; // rio e marginais
       if (fx > -20 && fz > -20) continue; // miolo da curva
+      // não tapar os pontos turísticos baixos (Mercadão, Beco do Batman): nada de torre em cima deles
+      if (doors.some((d) => { const bx = d.x - d.dx * 8, bz = d.z - d.dz * 8; const tx = fx + nx * 5, tz = fz + nz * 5; return Math.hypot(bx - tx, bz - tz) < 14; })) continue;
       const w = 9.5, depth = 10, h = 34 + rnd() * 26;
       const rot = Math.atan2(-nx, -nz);
       const col = palette[Math.floor(rnd() * palette.length)];

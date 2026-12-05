@@ -10,7 +10,7 @@ const FAMOUS: Partial<Record<LandmarkKind, (a: ((t: number, dt: number) => void)
   opera: M2.operaHouse, fijimuseum: M2.fijiMuseum, gateway: M2.gatewayOfIndia, beehive: M2.beehive,
   toweroflondon: M2.towerOfLondon, casarosada: M2.casaRosada,
   empire: M2.empireState, brooklyn: M2.brooklynBridge, louvre: M2.louvre, arctriomphe: M2.arcTriomphe, notredame: M2.notreDame, sacrecoeur: M2.sacreCoeur,
-  chapultepec: M2.chapultepec, bellasartes: M2.bellasArtes, kaiserdom: M2.kaiserdom,
+  chapultepec: M2.chapultepec, bellasartes: M2.bellasArtes, kaiserdom: M2.kaiserdom, mercadao: M2.mercadao, beco: M2.becoBatman,
 };
 
 /** Pontos turísticos estilizados (lúdicos). Origem na frente do prédio; o corpo fica atrás (z negativo); a porta fica na frente. */

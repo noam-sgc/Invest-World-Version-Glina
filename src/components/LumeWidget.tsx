@@ -228,6 +228,7 @@ export default function LumeWidget({ variant = 'world' }: { variant?: 'world' | 
           </button>
         )}
         <button className={`lume-fab ${variant === 'title' ? 'title-lume' : ''} ${LEAN && variant !== 'title' ? 'with-lina' : ''}`} onClick={() => useUI.getState().setLume(true, null)} aria-label="Conversar com o Lume">
+          <span className="lume-tag">🤖 Chatbot</span>
           <div className="bob">
             <LumeSVG size={118} talking={!!hint && !LEAN} />
           </div>

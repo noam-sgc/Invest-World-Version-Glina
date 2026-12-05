@@ -352,6 +352,7 @@ table.tbl th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.03e
 .lume-fab { position: fixed; right: 12px; bottom: calc(96px + var(--safe-b)); z-index: 25; width: 108px; height: 108px; border: 0; background: none; padding: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
 .lume-fab .bubble { position: absolute; right: 114px; bottom: 18px; width: max-content; max-width: 230px; text-align: left; font-size: 12.5px; animation: rise 0.3s; }
 .lume-fab .bubble::after { left: auto; right: -10px; top: 14px; bottom: auto; border: 10px solid transparent; border-left-color: #fff; border-right: 0; }
+.lume-fab .lume-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); z-index: 2; white-space: nowrap; padding: 3px 9px; border-radius: 999px; background: #1d4ed8; color: #fff; border: 2px solid #fff; font: 800 12px/1.2 var(--font-body, sans-serif); letter-spacing: 0.3px; box-shadow: 0 2px 6px rgba(0,0,0,0.35); pointer-events: none; }
 .title-lume { bottom: calc(60px + var(--safe-b)); }
 .lume-panel {
   position: fixed; right: 12px; bottom: calc(12px + var(--safe-b)); z-index: 35; width: min(400px, calc(100vw - 24px)); height: min(600px, calc(100vh - 90px));

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { latticeTexture } from './monuments';
+import { cobbleTexture, graffitiTexture } from './graffiti';
 
 /**
  * O monumento mais famoso de cada cidade, parecido com o original (estilizado, mas reconhecível).
@@ -856,4 +857,137 @@ export function kaiserdom(): Monument {
     for (const z of [-7.6, -13.2]) { const ww = add(g, new THREE.Mesh(lancet(0.9, 3), dark), s * 3.01, 1.8, z); ww.rotation.y = s * Math.PI / 2; }
   }
   return { g, doorZ: -1.2 };
+}
+
+/** vitral colorido (painéis com chumbo escuro), aceso por dentro */
+function stainedTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 192;
+  const x = c.getContext('2d')!;
+  const cols = ['#f59e0b', '#fbbf24', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#fde68a', '#f97316'];
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { x.fillStyle = cols[(i * 3 + j * 5 + ((i * j) % 3)) % cols.length]; x.fillRect(i * 21.3, j * 24, 21.3, 24); }
+  x.strokeStyle = '#1f2937'; x.lineWidth = 3;
+  for (let i = 0; i <= 6; i++) { x.beginPath(); x.moveTo(i * 21.3, 0); x.lineTo(i * 21.3, 192); x.stroke(); }
+  for (let j = 0; j <= 8; j++) { x.beginPath(); x.moveTo(0, j * 24); x.lineTo(128, j * 24); x.stroke(); }
+  x.lineWidth = 6; x.beginPath(); x.moveTo(64, 0); x.lineTo(64, 192); x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/** janela em arco redondo (retângulo + meia-lua), com UV de 0..1 */
+function roundArch(w: number, h: number) {
+  const s = new THREE.Shape();
+  const r = w / 2;
+  s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, Math.PI, false); s.lineTo(-r, 0);
+  const geo = new THREE.ShapeGeometry(s, 16);
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + r) / w, uv.getY(i) / h);
+  return geo;
+}
+
+/** Mercado Municipal de São Paulo (Mercadão): fachada neoclássica cor de areia com arcos e vitrais,
+ *  pilastras, cornija, cúpulas escuras nos pavilhões das pontas e luzes quentes iluminando de baixo para cima */
+export function mercadao(): Monument {
+  const g = new THREE.Group();
+  const stone = M('#e9d6ab', { roughness: 0.75, emissive: '#5a4320', emissiveIntensity: 0.12 });
+  const stone2 = M('#d9c08c', { roughness: 0.8 });
+  const trim = M('#f5ead0', { roughness: 0.6 });
+  const darkDome = M('#2c3442', { metalness: 0.55, roughness: 0.35 });
+  const glassM = new THREE.MeshStandardMaterial({ map: stainedTex(), emissive: '#ffffff', emissiveMap: stainedTex(), emissiveIntensity: 0.55, roughness: 0.3 });
+  const frame = M('#3b2f22');
+  const warm = M('#fff1c1', { emissive: '#ffd27a', emissiveIntensity: 1.4 });
+  const FZ = -1.2; // plano da fachada
+  // corpo comprido
+  add(g, box(12, 0.5, 7.4, stone2), 0, 0.25, -4.7);
+  add(g, box(11.6, 4.6, 7, stone), 0, 2.75, -4.7);
+  add(g, box(12.2, 0.45, 7.6, trim), 0, 5.2, -4.7); // cornija
+  add(g, box(11.6, 0.55, 7, stone2), 0, 5.7, -4.7); // platibanda
+  for (let i = -11; i <= 11; i++) add(g, box(0.18, 0.45, 0.18, trim), i * 0.5, 6.15, FZ + 0.05); // balaústres
+  add(g, box(11.6, 0.12, 0.25, trim), 0, 6.42, FZ + 0.05);
+  // telhado (clarabóia longa)
+  add(g, box(9, 0.8, 4.4, M('#94a3b8', { metalness: 0.4, roughness: 0.4 })), 0, 6.4, -5.2);
+  // arcos: dois de cada lado do pavilhão central
+  const bay = (x: number, w: number, h: number) => {
+    add(g, new THREE.Mesh(roundArch(w + 0.36, h + 0.18), frame), x, 0.7, FZ + 0.03);
+    add(g, new THREE.Mesh(roundArch(w, h), glassM), x, 0.79, FZ + 0.06);
+    const ring = add(g, new THREE.Mesh(new THREE.TorusGeometry(w / 2 + 0.22, 0.13, 6, 20, Math.PI), trim), x, 0.79 + h - w / 2, FZ + 0.1);
+    ring.castShadow = false;
+    add(g, box(0.5, 0.42, 0.22, trim), x, 0.79 + h + 0.12, FZ + 0.14); // pedra-chave
+  };
+  for (const x of [-4.3, -2.25, 2.25, 4.3]) bay(x, 1.45, 3.4);
+  // pilastras entre os arcos
+  for (const x of [-5.55, -3.28, -1.3, 1.3, 3.28, 5.55]) { add(g, box(0.42, 4.6, 0.3, stone2), x, 2.75, FZ + 0.12); add(g, box(0.6, 0.3, 0.4, trim), x, 4.9, FZ + 0.14); }
+  // pavilhão central: avança na frente, arco grande com vitral, frontão e a cúpula
+  add(g, box(2.6, 6.2, 1.2, stone), 0, 3.1, FZ + 0.25);
+  add(g, new THREE.Mesh(roundArch(1.9, 4.6), frame), 0, 0.6, FZ + 0.86);
+  add(g, new THREE.Mesh(roundArch(1.7, 4.4), glassM), 0, 0.7, FZ + 0.88);
+  add(g, new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.15, 6, 22, Math.PI), trim), 0, 0.7 + 4.4 - 0.85, FZ + 0.92);
+  add(g, box(2.9, 0.4, 1.4, trim), 0, 6.35, FZ + 0.25);
+  const ped = new THREE.Shape(); ped.moveTo(-1.45, 0); ped.lineTo(1.45, 0); ped.lineTo(0, 0.9); ped.closePath();
+  add(g, new THREE.Mesh(new THREE.ExtrudeGeometry(ped, { depth: 0.3, bevelEnabled: false }), trim), 0, 6.55, FZ + 0.7);
+  for (const sx of [-1, 1]) add(g, box(0.36, 6.2, 0.4, stone2), sx * 1.25, 3.1, FZ + 0.85);
+  // pavilhões das pontas (torres) com cúpula escura e mastro
+  const pav = (x: number, z: number, s: number) => {
+    add(g, box(2.4 * s, 6.6 * s, 2.4 * s, stone), x, 3.3 * s, z);
+    add(g, box(2.6 * s, 0.35 * s, 2.6 * s, trim), x, 6.7 * s, z);
+    add(g, cyl(1.0 * s, 1.05 * s, 0.6 * s, stone2, 16), x, 7.15 * s, z);
+    const d = add(g, new THREE.Mesh(new THREE.SphereGeometry(1.0 * s, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), darkDome), x, 7.45 * s, z);
+    d.scale.y = 1.25;
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; add(g, box(0.06 * s, 0.9 * s, 0.06 * s, M('#cbd5e1', { metalness: 0.6 })), x + Math.sin(a) * 0.8 * s, 7.85 * s, z + Math.cos(a) * 0.8 * s).rotation.set(Math.cos(a) * 0.6, 0, -Math.sin(a) * 0.6); }
+    add(g, cyl(0.2 * s, 0.25 * s, 0.5 * s, trim, 10), x, 8.95 * s, z);
+    add(g, cyl(0.03, 0.03, 1.6 * s, M('#475569'), 6), x, 9.9 * s, z);
+    const flag = add(g, box(0.5, 0.3, 0.02, M('#f8fafc')), x + 0.26, 10.4 * s, z); flag.castShadow = false;
+    add(g, new THREE.Mesh(roundArch(0.8 * s, 2.0 * s), glassM), x, 3.4 * s, z + 1.21 * s);
+  };
+  pav(-5.6, FZ - 1.0, 0.9);
+  pav(5.6, FZ - 1.0, 0.9);
+  pav(0, -7.2, 1.15); // cúpula maior ao fundo, sobre o salão
+  // luzes quentes no chão iluminando a fachada (como à noite)
+  for (const x of [-5.55, -3.28, -1.3, 1.3, 3.28, 5.55]) add(g, ball(0.12, warm, 8), x, 0.12, FZ + 0.45);
+  const glow = new THREE.PointLight('#ffcf7a', 6, 9, 2); glow.position.set(0, 1.2, FZ + 2.2); g.add(glow);
+  return { g, doorZ: FZ + 0.9 };
+}
+
+/** Beco do Batman (Vila Madalena): um beco estreito de paralelepípedo entre muros e casinhas
+ *  totalmente cobertos de grafite colorido; a entrada do "lugar" fica no fundo do beco */
+export function becoBatman(): Monument {
+  const g = new THREE.Group();
+  const gm = (seed: number, rx = 1, ry = 1) => { const t = graffitiTexture(seed).clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }); };
+  const plain = M('#e7e5e4', { roughness: 0.9 });
+  // chão de paralelepípedo do beco, saindo da calçada
+  const ct = cobbleTexture().clone(); ct.needsUpdate = true; ct.repeat.set(2, 5);
+  const floor = add(g, new THREE.Mesh(new THREE.PlaneGeometry(3.6, 10), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.95 })), 0, 0.03, -4.8);
+  floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
+  // os dois lados do beco: blocos baixos com o grafite nas faces de dentro, de fora e da frente
+  const side = (sx: number, z0: number, len: number, h: number, seed: number) => {
+    const mats = [gm(seed, len / 6, 1), gm(seed + 1, len / 6, 1), plain, plain, gm(seed + 2, 0.45, 1), plain];
+    // ordem das faces do BoxGeometry: +x, -x, +y, -y, +z, -z
+    const b = add(g, new THREE.Mesh(new THREE.BoxGeometry(2.6, h, len), mats), sx * 3.1, h / 2, z0 - len / 2);
+    // telhadinho/beiral e plantas em cima
+    add(g, box(2.9, 0.18, len + 0.2, M('#7c2d12')), sx * 3.1, h + 0.09, z0 - len / 2);
+    for (let k = 0; k < Math.floor(len / 2.2); k++) add(g, ball(0.45 + (k % 2) * 0.15, M(k % 2 ? '#16a34a' : '#22c55e'), 10), sx * (3.1 + (k % 2 ? 0.6 : -0.5)), h + 0.5, z0 - 1 - k * 2.2);
+    return b;
+  };
+  side(-1, -0.4, 4.4, 3.4, 3);
+  side(-1, -4.8, 4.6, 4.4, 7);
+  side(1, -0.4, 5.2, 3.8, 11);
+  side(1, -5.6, 3.8, 3.0, 17);
+  // muro do fundo, grafitado, com a entrada pequena
+  add(g, box(4.0, 3.6, 0.5, gm(23, 0.7, 1)), 0, 1.8, -9.6);
+  add(g, box(4.2, 0.18, 0.7, M('#7c2d12')), 0, 3.66, -9.6);
+  // árvore saindo por cima do muro e uma luminária pendurada
+  add(g, cyl(0.12, 0.16, 3, M('#5b3a1f'), 8), 1.3, 3.9, -10.4);
+  for (const [dx, dy, r] of [[0, 5.6, 1.1], [-0.7, 5.2, 0.8], [0.7, 5.3, 0.8]] as [number, number, number][]) add(g, ball(r, M('#15803d'), 12), 1.3 + dx, dy, -10.4);
+  add(g, box(4.4, 0.05, 0.05, M('#111827')), 0, 3.4, -3.2);
+  add(g, ball(0.18, M('#fff7d6', { emissive: '#fde68a', emissiveIntensity: 1.2 }), 8), 0, 3.15, -3.2);
+  // placa azul de rua "Beco do Batman"
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96;
+  const x = c.getContext('2d')!; x.fillStyle = '#1d4ed8'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(6, 6, 244, 84);
+  x.fillStyle = '#fff'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BECO DO', 128, 34); x.fillText('BATMAN', 128, 68);
+  const st = new THREE.CanvasTexture(c); st.colorSpace = THREE.SRGBColorSpace;
+  add(g, cyl(0.05, 0.05, 2.8, M('#6b7280', { metalness: 0.6 }), 8), -1.95, 1.4, 0.3);
+  add(g, new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.38), new THREE.MeshStandardMaterial({ map: st })), -1.95, 2.6, 0.36).castShadow = false;
+  // latas de spray no chão
+  for (const [px, pz, col] of [[-1.2, -2, '#ec4899'], [-1.0, -2.2, '#22d3ee'], [1.3, -6.5, '#facc15']] as [number, number, string][]) add(g, cyl(0.07, 0.07, 0.26, M(col, { metalness: 0.4 }), 10), px, 0.16, pz);
+  return { g, doorZ: -9.3 };
 }
