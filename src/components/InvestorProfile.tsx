@@ -25,7 +25,7 @@ const ICON: Record<string, string> = { Conservador: '🛡️', Moderado: '⚖️
 const COLOR: Record<string, string> = { Conservador: '#16a34a', Moderado: '#f59e0b', Agressivo: '#dc2626' };
 
 /** Questionário "Meu perfil de investidor" (antes ficava no Tabuleiro do Investidor). */
-export default function InvestorProfile({ onSim, kids = false, onResult, skipIntro = false, goLabel, onGo }: { onSim?: () => void; kids?: boolean; onResult?: (nome: string) => void; skipIntro?: boolean; goLabel?: string; onGo?: (nome: string) => void } = {}) {
+export default function InvestorProfile({ onSim, kids = false, onResult, skipIntro = false, goLabel, onGo, onBack }: { onBack?: () => void; onSim?: () => void; kids?: boolean; onResult?: (nome: string) => void; skipIntro?: boolean; goLabel?: string; onGo?: (nome: string) => void } = {}) {
   const escola = useLearn((s) => s.escola) || kids;
   const [ans, setAns] = useState<number[]>([]);
   const [i, setI] = useState(skipIntro ? 0 : -1); // -1 = apresentação
@@ -70,7 +70,7 @@ export default function InvestorProfile({ onSim, kids = false, onResult, skipInt
         {onGo && <button className="btn yellow big block" onClick={() => onGo(faixa.nome)}>{goLabel ?? '✈️ Viajar'}</button>}
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn yellow" onClick={restart}>↻ Refazer</button>
-          <button className="btn ghost" onClick={() => setI(-1)}>← Voltar ao início</button>
+          <button className="btn ghost" onClick={() => { if (onBack) onBack(); else { setAns([]); setI(-1); } }}>← Voltar ao início</button>
           {onSim && <button className="btn green" onClick={onSim}>🌎 Se quiser, teste no simulador Real × Dólar</button>}
           {onResult && <button className="btn green" onClick={() => onResult(faixa.nome)}>{onGo ? '🧭 Ver minha orientação' : 'Continuar ➜'}</button>}
         </div>
@@ -82,7 +82,7 @@ export default function InvestorProfile({ onSim, kids = false, onResult, skipInt
   return (
     <section className="ip-card col" aria-labelledby="ip-q">
       <div className="row" style={{ gap: 8 }}>
-        {i > 0 ? <button className="btn sm ghost" onClick={() => setI(i - 1)}>← Anterior</button> : <button className="btn sm ghost" onClick={() => setI(-1)}>← Início</button>}
+        {i > 0 ? <button className="btn sm ghost" onClick={() => setI(i - 1)}>← Anterior</button> : <button className="btn sm ghost" onClick={() => (onBack ? onBack() : setI(-1))}>← Início</button>}
         <span className="spacer" />
         <small className="muted">Pergunta {i + 1} de {qs.length}</small>
       </div>

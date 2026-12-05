@@ -8,7 +8,7 @@ export const INICIAL_KEY = 'iw-teste-inicial';
 function saveInicial(topic: string, ok: boolean, first: boolean) {
   try {
     const cur: Record<string, boolean> = first ? {} : JSON.parse(localStorage.getItem(INICIAL_KEY) ?? '{}');
-    cur[topic] = ok; localStorage.setItem(INICIAL_KEY, JSON.stringify(cur));
+    cur[topic] = ok; try { localStorage.setItem(INICIAL_KEY, JSON.stringify(cur)); } catch { /* sem espaço */ }
   } catch { /* sem armazenamento */ }
 }
 export const TEST_TOPICS = ['Cota tokenizada', 'Cota', 'Token', 'Offshore', 'Riscos', 'Golpe', 'Primeiro passo', 'Corretora', 'Impostos', 'Ações', 'Blockchain'];

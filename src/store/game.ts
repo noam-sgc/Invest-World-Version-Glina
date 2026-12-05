@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { safeJSONStorage } from './safeStorage';
 import type {
   AvatarConfig,
   Block,
@@ -1457,6 +1458,7 @@ export const useGame = create<GameState & GameActions>()(
     }),
     {
       name: 'invest-world-save-v1',
+      storage: safeJSONStorage,
       version: 3,
       merge: (persisted, current) => repairState({ ...current, ...(persisted as object) }) as GameState & GameActions,
       migrate: (persisted) => {

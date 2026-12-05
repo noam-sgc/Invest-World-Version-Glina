@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { safeJSONStorage } from './safeStorage';
 
 /**
  * Fichas anônimas de teste com participantes (P01, P02…): tempo, acertos antes/depois por conceito,
@@ -40,7 +41,7 @@ export const useFichas = create<FichasState>()(
       update: (code, patch) => set({ fichas: get().fichas.map((x) => (x.code === code ? { ...x, ...patch } : x)) }),
       remove: (code) => set({ fichas: get().fichas.filter((x) => x.code !== code) }),
     }),
-    { name: 'invest-world-fichas-v1' },
+    { name: 'invest-world-fichas-v1', storage: safeJSONStorage },
   ),
 );
 

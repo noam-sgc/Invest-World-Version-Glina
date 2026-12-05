@@ -86,7 +86,7 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
         </div>
       )}
       {step === 'quiz' && (
-        <InvestorProfile kids={age !== 'adulto'} skipIntro goLabel={`✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}`} onGo={(n) => go(n as InvestorProfileName)} onResult={(n) => { setProfile(n as InvestorProfileName); setStep('fim'); }} />
+        <InvestorProfile kids={age !== 'adulto'} skipIntro onBack={() => setStep('idade')} goLabel={`✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}`} onGo={(n) => go(n as InvestorProfileName)} onResult={(n) => { setProfile(n as InvestorProfileName); setStep('fim'); }} />
       )}
       {step === 'fim' && (
         <div className="col" style={{ gap: 12 }}>

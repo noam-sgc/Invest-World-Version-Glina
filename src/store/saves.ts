@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import type { AvatarConfig, JourneyMode } from '../types';
 import { repairState, useGame } from './game';
 import { levelFromXp, uid } from '../utils';
+import { pack, safeSet, unpack } from './safeStorage';
 
 export interface SlotMeta {
   id: string;
@@ -34,11 +35,7 @@ function readIndex(): { slots: SlotMeta[]; active: string | null } {
 }
 
 function writeIndex(slots: SlotMeta[], active: string | null) {
-  try {
-    localStorage.setItem(INDEX_KEY, JSON.stringify({ slots, active }));
-  } catch {
-    /* sem espaço ou bloqueado */
-  }
+  safeSet(INDEX_KEY, JSON.stringify({ slots, active }));
 }
 
 function snapshot() {
@@ -91,8 +88,7 @@ export const useSaves = create<SavesState>((set, get) => {
   };
   const writeSlot = (id: string) => {
     try {
-      localStorage.setItem(slotKey(id), JSON.stringify(snapshot()));
-      return true;
+      return safeSet(slotKey(id), pack(JSON.stringify(snapshot())));
     } catch {
       return false;
     }
@@ -122,7 +118,7 @@ export const useSaves = create<SavesState>((set, get) => {
     },
     load: (id) => {
       try {
-        const raw = localStorage.getItem(slotKey(id));
+        const raw = unpack(localStorage.getItem(slotKey(id)));
         if (!raw) return false;
         const data = JSON.parse(raw);
         // salva a partida atual antes de trocar
@@ -139,7 +135,7 @@ export const useSaves = create<SavesState>((set, get) => {
       if (!id) return;
       try {
         const raw = localStorage.getItem(slotKey(id));
-        if (raw) localStorage.setItem(slotKey(id) + '-cp', raw);
+        if (raw) safeSet(slotKey(id) + '-cp', raw);
       } catch {
         /* sem espaço: ignora */
       }
@@ -150,8 +146,10 @@ export const useSaves = create<SavesState>((set, get) => {
       try {
         const raw = localStorage.getItem(slotKey(id) + '-cp');
         if (!raw) return false;
-        localStorage.setItem(slotKey(id), raw);
-        useGame.setState(repairState(JSON.parse(raw)));
+        safeSet(slotKey(id), raw);
+        const json = unpack(raw);
+        if (!json) return false;
+        useGame.setState(repairState(JSON.parse(json)));
         return true;
       } catch {
         return false;

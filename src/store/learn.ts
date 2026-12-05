@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { safeJSONStorage } from './safeStorage';
 
 /**
  * Aprendizagem adaptativa: Modo Escola (versão da Lina para adolescentes) e
@@ -27,7 +28,7 @@ export const useLearn = create<LearnState>()(
         set((s) => (ok ? { hit: { ...s.hit, [c]: (s.hit[c] ?? 0) + 1 } } : { miss: { ...s.miss, [c]: (s.miss[c] ?? 0) + 1 } }));
       },
     }),
-    { name: 'invest-world-learn-v1' },
+    { name: 'invest-world-learn-v1', storage: safeJSONStorage },
   ),
 );
 

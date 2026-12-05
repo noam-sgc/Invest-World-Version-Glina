@@ -13,9 +13,12 @@ import { startAutosave, useSaves } from './store/saves';
 import { startDeviceWatcher } from './device';
 import { startFloatDismiss } from './floatDismiss';
 import './styles.css';
+import { compactOldSaves } from './store/safeStorage';
 
 // Gancho para testes automatizados e depuração no console.
 (window as unknown as { __iw: unknown }).__iw = { useGame, useUI, useNet, useSaves, radarCities, think, speak, useSpeech };
+// saves antigos sem compactação enchiam o armazenamento do navegador e travavam a tela
+compactOldSaves();
 startAutosave();
 startDeviceWatcher();
 startFloatDismiss();
