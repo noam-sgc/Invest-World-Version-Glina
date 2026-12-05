@@ -5,9 +5,10 @@ import { EXTRA2 } from './extra2';
 import { EXTRA3 } from './extra3';
 import { EXTRA4 } from './extra4';
 import { EXTRA5 } from './extra5';
+import { EXTRA6 } from './extra6';
 
 // junta as traduções extras (português | inglês | espanhol) nos dicionários, sem sobrescrever as que já existem
-for (const line of (EXTRA1 + EXTRA2 + EXTRA3 + EXTRA4 + EXTRA5).split('\n')) {
+for (const line of (EXTRA1 + EXTRA2 + EXTRA3 + EXTRA4 + EXTRA5 + '\n' + EXTRA6).split('\n')) {
   const [pt, en, es] = line.split('|').map((x) => x?.replace(/\\n/g, '\n'));
   if (!pt || !en || !es) continue;
   if (!(pt in EN)) EN[pt] = en;

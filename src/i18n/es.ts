@@ -956,7 +956,7 @@ export const ES: Record<string, string> = {
   "Guia do Lume ·": "Guía de Lume ·",
   "🧭 Guia do Lume ·": "🧭 Guía de Lume ·",
   "Nova York": "Nueva York",
-  "Cidade do México": "Ciudad do México",
+  "Cidade do México": "Ciudad de México",
   "Londres": "Londres",
   "Frankfurt": "Fráncfort",
   "Tóquio": "Tokio",
