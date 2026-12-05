@@ -13,7 +13,7 @@ import { buildStreet } from './street';
 import { isRunning, moveFlags, RUN_MULT, stepJump, turnCamera } from './moveFlags';
 import { nightAmount } from './dayNight';
 import { LEAN } from '../edition';
-import { currentCityId, landmarkOf } from '../data/landmarks';
+import { currentCityId, landmarkOf, SLOT_PLACES } from '../data/landmarks';
 import { makeLandmark } from './landmarks3d';
 import { addCitySet, makeExchange } from './citySets';
 import { makeAngel } from './monuments';
@@ -124,6 +124,21 @@ function makeCoinSprite(): THREE.Sprite {
 
 const lastPos = { ...spawnPoint(), layout: 'praca' };
 if (typeof window !== 'undefined') (window as unknown as { __iwPos: typeof lastPos }).__iwPos = lastPos;
+
+/** Plaquinha redonda com o número do edifício (sempre de frente para a câmera e por cima de tudo). */
+function numberBadge(n: number, color: string): THREE.Sprite {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d')!;
+  x.beginPath(); x.arc(128, 128, 116, 0, Math.PI * 2); x.fillStyle = '#fde047'; x.fill();
+  x.lineWidth = 16; x.strokeStyle = '#0f1d4a'; x.stroke();
+  x.beginPath(); x.arc(128, 128, 92, 0, Math.PI * 2); x.lineWidth = 8; x.strokeStyle = color; x.stroke();
+  x.fillStyle = '#0f1d4a'; x.font = '900 150px Nunito, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(String(n), 128, 140);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(3.4, 3.4, 1); sp.renderOrder = 20;
+  return sp;
+}
 
 export default function World3D({ onEnterPlace, avatar, name, level, unlocked, lockOf, visited = [], input, onNear, paused, lowQuality, beacon = null, theme = COUNTRY_MAP[DEFAULT_COUNTRY].theme, companies = [], ownedLots = [], onNearSpot, talkingTo = null, firstPerson = false }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -329,6 +344,14 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         nameSign.position.set(0, 3.4, 0.35);
         nameSign.renderOrder = 5;
         group.add(nameSign);
+        // número grande do edifício (1 a 6), flutuando bem visível na frente
+        const num = SLOT_PLACES.indexOf(id as PlaceId) >= 0 ? SLOT_PLACES.indexOf(id as PlaceId) + 1 : id === 'financeiro' ? 6 : 0;
+        if (num) {
+          const badge = numberBadge(num, env.color);
+          badge.position.set(x + dx * 3.2, 12.5, z + dz * 3.2);
+          scene.add(badge);
+          animators.push((t) => { badge.position.y = 12.5 + Math.sin(t * 1.6 + num) * 0.25; });
+        }
         if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'ibirapuera', 'centralpark', 'beach', 'sphinx'].includes(lm.kind)) {
           // porta na fachada dos pontos turísticos: batente, folha de madeira, maçaneta, degrau e toldo
           const dm = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
