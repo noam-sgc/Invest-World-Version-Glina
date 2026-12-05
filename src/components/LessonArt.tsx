@@ -2,6 +2,8 @@
  * Ilustrações animadas (SVG) para as aulas da Biblioteca: uma cena por assunto.
  * Tudo desenhado aqui, sem imagens externas, para funcionar offline e carregar na hora.
  */
+import { translate } from '../i18n';
+
 export type ArtKey =
   | 'money' | 'budget' | 'goals' | 'inflation' | 'compound' | 'bond' | 'stock' | 'funds' | 'company' | 'cota'
   | 'token' | 'chain' | 'registry' | 'globe' | 'exchange' | 'risk' | 'wallet' | 'offshore' | 'tax' | 'security' | 'analysis' | 'lenses';
@@ -76,9 +78,9 @@ function Scene({ k }: { k: ArtKey }) {
           <rect x="143" y="142" width="34" height="0" fill="#ef4444" className="la-bar d2" style={{ ['--h' as string]: '62px' }} />
           <rect x="190" y="142" width="34" height="0" fill="#f59e0b" className="la-bar d3" style={{ ['--h' as string]: '30px' }} />
           <line x1="88" y1="142" x2="234" y2="142" stroke="#334155" strokeWidth="3" />
-          <text x="113" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">entra</text>
-          <text x="160" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#991b1b">sai</text>
-          <text x="207" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#92400e">sobra</text>
+          <text x="113" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#166534">{translate('entra')}</text>
+          <text x="160" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#991b1b">{translate('sai')}</text>
+          <text x="207" y="162" textAnchor="middle" fontSize="12" fontWeight="800" fill="#92400e">{translate('sobra')}</text>
         </g>
       );
     case 'goals':
@@ -92,7 +94,7 @@ function Scene({ k }: { k: ArtKey }) {
           <g className="la-drop"><Coin x={137} y={40} r={13} /></g>
           <line x1="262" y1="40" x2="262" y2="184" stroke="#334155" strokeWidth="4" />
           <path d="M262 40 L300 52 L262 64 Z" fill="#22c55e" className="la-wave" />
-          <text x="262" y="196" textAnchor="middle" fontSize="12" fontWeight="800" fill="#e2e8f0">META</text>
+          <text x="262" y="196" textAnchor="middle" fontSize="12" fontWeight="800" fill="#e2e8f0">{translate('META')}</text>
         </g>
       );
     case 'inflation':
@@ -127,11 +129,11 @@ function Scene({ k }: { k: ArtKey }) {
           <path d="M60 70 L130 34 L200 70 Z" fill="#cbd5e1" stroke="#334155" strokeWidth="3" />
           {[0, 1, 2, 3].map((i) => <rect key={i} x={72 + i * 34} y="76" width="14" height="70" fill="#e2e8f0" stroke="#334155" strokeWidth="2" />)}
           <rect x="60" y="146" width="140" height="14" fill="#94a3b8" stroke="#334155" strokeWidth="3" />
-          <text x="130" y="62" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1e293b">BANCO</text>
+          <text x="130" y="62" textAnchor="middle" fontSize="13" fontWeight="900" fill="#1e293b">{translate('BANCO')}</text>
           <g className="la-float">
             <rect x="200" y="74" width="92" height="66" rx="8" fill="#fef9c3" stroke="#a16207" strokeWidth="3" />
-            <text x="246" y="98" textAnchor="middle" fontSize="12" fontWeight="900" fill="#713f12">TÍTULO</text>
-            <text x="246" y="118" textAnchor="middle" fontSize="16" fontWeight="900" fill="#15803d">+ juros</text>
+            <text x="246" y="98" textAnchor="middle" fontSize="12" fontWeight="900" fill="#713f12">{translate('TÍTULO')}</text>
+            <text x="246" y="118" textAnchor="middle" fontSize="16" fontWeight="900" fill="#15803d">{translate('+ juros')}</text>
             <circle cx="276" cy="130" r="7" fill="#dc2626" />
           </g>
           <g className="la-orbit" style={{ transformOrigin: '200px 110px' }}><Coin x={230} y={168} r={11} /></g>
@@ -170,7 +172,7 @@ function Scene({ k }: { k: ArtKey }) {
           <rect x="140" y="118" width="40" height="60" fill="#60a5fa" stroke="#1e3a8a" strokeWidth="3" />
           <rect x="96" y="100" width="34" height="28" fill="#bae6fd" stroke="#1e3a8a" strokeWidth="3" />
           <rect x="190" y="100" width="34" height="28" fill="#bae6fd" stroke="#1e3a8a" strokeWidth="3" />
-          <g className="la-float"><rect x="250" y="40" width="58" height="34" rx="8" fill="#22c55e" /><text x="279" y="62" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">LUCRO</text></g>
+          <g className="la-float"><rect x="250" y="40" width="58" height="34" rx="8" fill="#22c55e" /><text x="279" y="62" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fff">{translate('LUCRO')}</text></g>
         </g>
       );
     case 'cota':
@@ -210,24 +212,24 @@ function Scene({ k }: { k: ArtKey }) {
           {[0, 1, 2, 3].map((i) => (
             <g key={i} className="la-pop" style={{ animationDelay: `${i * 0.3}s` }}>
               <rect x={30 + i * 72} y="70" width="54" height="64" rx="10" fill={['#6366f1', '#8b5cf6', '#0ea5e9', '#14b8a6'][i]} stroke="#fff" strokeWidth="3" />
-              <text x={57 + i * 72} y="98" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">BLOCO</text>
+              <text x={57 + i * 72} y="98" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">{translate('BLOCO')}</text>
               <text x={57 + i * 72} y="118" textAnchor="middle" fontSize="16" fontWeight="900" fill="#fff">#{i + 1}</text>
               {i < 3 && <path d={`M${84 + i * 72} 102 L${102 + i * 72} 102`} stroke="#facc15" strokeWidth="6" strokeLinecap="round" />}
             </g>
           ))}
-          <text x="160" y="170" textAnchor="middle" fontSize="11" fontWeight="800" fill="#e2e8f0">cada bloco guarda a “impressão digital” do anterior</text>
+          <text x="160" y="170" textAnchor="middle" fontSize="11" fontWeight="800" fill="#e2e8f0">{translate('cada bloco guarda a “impressão digital” do anterior')}</text>
         </g>
       );
     case 'registry':
       return (
         <g>
           <rect x="84" y="24" width="152" height="160" rx="8" fill="#fff" stroke="#334155" strokeWidth="4" />
-          <text x="160" y="52" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1e293b">REGISTRO</text>
+          <text x="160" y="52" textAnchor="middle" fontSize="15" fontWeight="900" fill="#1e293b">{translate('REGISTRO')}</text>
           {[0, 1, 2, 3].map((i) => <rect key={i} x="104" y={66 + i * 18} width={i === 3 ? 70 : 112} height="7" rx="3" fill="#cbd5e1" />)}
           <path d="M108 150 Q130 136 150 152" fill="none" stroke="#1e40af" strokeWidth="3" />
           <g className="la-stamp" style={{ transformOrigin: '204px 148px' }}>
             <circle cx="204" cy="148" r="28" fill="rgba(255,255,255,.85)" stroke="#dc2626" strokeWidth="5" />
-            <text x="204" y="152" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#dc2626">DONO ✓</text>
+            <text x="204" y="152" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#dc2626">{translate('DONO ✓')}</text>
           </g>
         </g>
       );
@@ -249,7 +251,7 @@ function Scene({ k }: { k: ArtKey }) {
           <g className="la-float d2"><Coin x={224} y={104} r={44} sym="US$" fill="#86efac" /></g>
           <path d="M140 80 Q160 60 180 80" fill="none" stroke="#fff" strokeWidth="5" markerEnd="url(#la-arrow-w)" />
           <path d="M180 128 Q160 148 140 128" fill="none" stroke="#fff" strokeWidth="5" markerEnd="url(#la-arrow-w)" />
-          <rect x="120" y="164" width="80" height="26" rx="8" fill="#fef08a" /><text x="160" y="182" textAnchor="middle" fontSize="12" fontWeight="900" fill="#713f12">+ spread</text>
+          <rect x="120" y="164" width="80" height="26" rx="8" fill="#fef08a" /><text x="160" y="182" textAnchor="middle" fontSize="12" fontWeight="900" fill="#713f12">{translate('+ spread')}</text>
         </g>
       );
     case 'risk':
@@ -262,8 +264,8 @@ function Scene({ k }: { k: ArtKey }) {
             <line x1="84" y1="50" x2="84" y2="96" stroke="#94a3b8" strokeWidth="2" /><line x1="236" y1="50" x2="236" y2="96" stroke="#94a3b8" strokeWidth="2" />
             <path d="M56 96 L112 96 Q84 124 56 96Z" fill="#fca5a5" stroke="#991b1b" strokeWidth="3" />
             <path d="M208 96 L264 96 Q236 124 208 96Z" fill="#86efac" stroke="#166534" strokeWidth="3" />
-            <text x="84" y="90" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fecaca">RISCO</text>
-            <text x="236" y="90" textAnchor="middle" fontSize="12" fontWeight="900" fill="#bbf7d0">RETORNO</text>
+            <text x="84" y="90" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fecaca">{translate('RISCO')}</text>
+            <text x="236" y="90" textAnchor="middle" fontSize="12" fontWeight="900" fill="#bbf7d0">{translate('RETORNO')}</text>
           </g>
         </g>
       );
@@ -300,7 +302,7 @@ function Scene({ k }: { k: ArtKey }) {
           <path d="M96 24 L224 24 L224 176 L210 166 L196 176 L182 166 L168 176 L154 166 L140 176 L126 166 L112 176 L96 166 Z" fill="#fff" stroke="#334155" strokeWidth="4" />
           {[0, 1, 2].map((i) => <g key={i}><rect x="112" y={48 + i * 22} width="60" height="7" rx="3" fill="#cbd5e1" /><rect x="184" y={48 + i * 22} width="26" height="7" rx="3" fill="#94a3b8" /></g>)}
           <line x1="112" y1="122" x2="210" y2="122" stroke="#334155" strokeWidth="2" strokeDasharray="4 4" />
-          <text x="112" y="146" fontSize="14" fontWeight="900" fill="#1e293b">IMPOSTO</text>
+          <text x="112" y="146" fontSize="14" fontWeight="900" fill="#1e293b">{translate('IMPOSTO')}</text>
           <g className="la-pulse" style={{ transformOrigin: '262px 70px' }}><circle cx="262" cy="70" r="30" fill="#ef4444" /><text x="262" y="81" textAnchor="middle" fontSize="30" fontWeight="900" fill="#fff">%</text></g>
         </g>
       );
@@ -320,7 +322,7 @@ function Scene({ k }: { k: ArtKey }) {
       return (
         <g>
           <rect x="60" y="34" width="150" height="140" rx="8" fill="#fff" stroke="#334155" strokeWidth="4" />
-          <text x="135" y="58" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1e293b">NOTÍCIAS</text>
+          <text x="135" y="58" textAnchor="middle" fontSize="14" fontWeight="900" fill="#1e293b">{translate('NOTÍCIAS')}</text>
           {[0, 1, 2, 3, 4].map((i) => <rect key={i} x="76" y={70 + i * 18} width={i % 2 ? 90 : 118} height="7" rx="3" fill="#cbd5e1" />)}
           <g className="la-scan">
             <circle cx="200" cy="110" r="34" fill="rgba(186,230,253,.55)" stroke="#1e3a8a" strokeWidth="6" />
@@ -350,7 +352,7 @@ function Scene({ k }: { k: ArtKey }) {
 /** Cena ilustrativa do assunto, com legenda. */
 export default function LessonArt({ k, caption = true }: { k: ArtKey; caption?: boolean }) {
   return (
-    <figure className="lesson-art" aria-label={ART_CAPTION[k]}>
+    <figure className="lesson-art" aria-label={translate(ART_CAPTION[k])}>
       <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
         <defs>
           <radialGradient id="la-bg" cx="50%" cy="40%" r="75%"><stop offset="0" stopColor="#1e3a8a" /><stop offset="1" stopColor="#0b1a4a" /></radialGradient>
@@ -361,7 +363,7 @@ export default function LessonArt({ k, caption = true }: { k: ArtKey; caption?: 
         {[[30, 30], [290, 24], [40, 180], [300, 170], [250, 190]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2" fill="#fff" opacity=".5" />)}
         <Scene k={k} />
       </svg>
-      {caption && <figcaption>{ART_CAPTION[k]}</figcaption>}
+      {caption && <figcaption>{translate(ART_CAPTION[k])}</figcaption>}
     </figure>
   );
 }

@@ -400,4 +400,43 @@ Antes de começar…|Before we start…|Antes de empezar…
 Guardei seu resultado. Ao final da jornada, você fará o teste de novo e verá sua evolução no relatório.|I saved your result. At the end of the journey, you'll take the test again and see your progress in the report.|Guardé tu resultado. Al final del recorrido, harás la prueba de nuevo y verás tu evolución en el informe.
 🔎 O que o Lume aprendeu pesquisando para você|🔎 What Lume learned by researching for you|🔎 Lo que Lume aprendió investigando para ti
 Suas explicações com suas palavras|Your explanations in your own words|Tus explicaciones con tus palabras
+O dinheiro circula pela cidade|Money flows through the city|El dinero circula por la ciudad
+Receitas, despesas e a sobra|Income, expenses and what's left|Ingresos, gastos y lo que sobra
+Guardar um pouco para chegar à meta|Save a little to reach the goal|Ahorrar un poco para llegar a la meta
+Os preços sobem com a inflação|Prices rise with inflation|Los precios suben con la inflación
+Juros sobre juros: a bola de neve|Interest on interest: the snowball|Interés sobre interés: la bola de nieve
+Emprestar dinheiro e receber juros|Lend money and earn interest|Prestar dinero y recibir intereses
+O sobe e desce da Bolsa|The ups and downs of the Stock Exchange|Las subidas y bajadas de la Bolsa
+Uma cesta com vários investimentos|A basket with many investments|Una canasta con varias inversiones
+Uma empresa: custos, vendas e lucro|A company: costs, sales and profit|Una empresa: costos, ventas y ganancias
+A empresa dividida em fatias (cotas)|The company split into slices (shares)|La empresa dividida en porciones (cuotas)
+Um bem real vira um registro digital|A real asset becomes a digital record|Un bien real se convierte en un registro digital
+Blocos ligados: ninguém apaga escondido|Linked blocks: no one erases anything in secret|Bloques enlazados: nadie borra a escondidas
+O registro prova quem é o dono|The record proves who the owner is|El registro prueba quién es el dueño
+Moedas e economias pelo mundo|Currencies and economies around the world|Monedas y economías por el mundo
+Trocando uma moeda por outra|Exchanging one currency for another|Cambiando una moneda por otra
+Pesar risco e retorno|Weighing risk and return|Sopesar riesgo y retorno
+Uma carteira bem dividida|A well-diversified portfolio|Una cartera bien dividida
+Investir e ter empresas fora do país|Investing and owning companies abroad|Invertir y tener empresas fuera del país
+Impostos fazem parte da conta|Taxes are part of the math|Los impuestos son parte de la cuenta
+Guardar bem: custódia e segurança|Keep it safe: custody and security|Guardar bien: custodia y seguridad
+Analisar antes de decidir|Analyze before deciding|Analizar antes de decidir
+Os seis conteúdos do módulo|The module's six topics|Los seis contenidos del módulo
++ juros|+ interest|+ intereses
++ spread|+ spread|+ spread
+BANCO|BANK|BANCO
+BLOCO|BLOCK|BLOQUE
+DONO ✓|OWNER ✓|DUEÑO ✓
+IMPOSTO|TAX|IMPUESTO
+LUCRO|PROFIT|GANANCIA
+META|GOAL|META
+NOTÍCIAS|NEWS|NOTICIAS
+REGISTRO|RECORD|REGISTRO
+RETORNO|RETURN|RETORNO
+RISCO|RISK|RIESGO
+TÍTULO|BOND|TÍTULO
+cada bloco guarda a “impressão digital” do anterior|each block keeps the previous one's “fingerprint”|cada bloque guarda la “huella digital” del anterior
+entra|in|entra
+sai|out|sale
+sobra|left|sobra
 `;

@@ -9,6 +9,8 @@ import { appInText } from './HqPhoneLink';
 import LessonArt, { artFor } from './LessonArt';
 import { useLearn } from '../store/learn';
 import { altFor, conceptOf } from '../data/adapt';
+import { localTopic } from '../i18n/library';
+import { translate } from '../i18n';
 
 /** A leitura vira uma HQ da Lina e do Lume (com o MESMO texto, sem mudar o conteúdo). */
 const firstEmoji = (x: string) => x.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/u)?.[0];
@@ -22,10 +24,10 @@ function topicScenes(t: Topic): HqScene[] {
     else chunks.push(sn);
   }
   const arts = t.illustration.map((x) => firstEmoji(x) ?? t.icon);
-  const out: HqScene[] = chunks.map((c, i) => ({ who: i % 2 ? 'lume' : 'lina', art: arts[i % arts.length] ?? t.icon, caption: i === 0 ? `${t.icon} ${t.title}` : i === 1 ? '📘 Explicação simples' : undefined, text: c }));
-  out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '💡', caption: '💡 Analogia', text: t.analogy });
+  const out: HqScene[] = chunks.map((c, i) => ({ who: i % 2 ? 'lume' : 'lina', art: arts[i % arts.length] ?? t.icon, caption: i === 0 ? `${t.icon} ${t.title}` : i === 1 ? translate('📘 Explicação simples') : undefined, text: c }));
+  out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '💡', caption: translate('💡 Analogia'), text: t.analogy });
   t.illustration.forEach((x, i) => out.push({ who: out.length % 2 ? 'lume' : 'lina', art: firstEmoji(x) ?? t.icon, caption: i === 0 ? '🎨 Ilustração' : undefined, text: x.replace(firstEmoji(x) ?? '', '').trim() || x }));
-  out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '🧩', caption: '🧩 Situação prática', text: t.situation });
+  out.push({ who: out.length % 2 ? 'lume' : 'lina', art: '🧩', caption: translate('🧩 Situação prática'), text: t.situation });
   // quando uma fala cita o celular, o quadrinho ao lado é um link que abre o app
   return out.flatMap((sc) => { const a = appInText(sc.text); return a ? [sc, { who: sc.who, text: '', phoneLink: a }] : [sc]; });
 }
@@ -48,13 +50,15 @@ export function EscolaExample({ topic, card }: { topic: Topic; card?: boolean })
 export function TopicCard({ topic, onAnswered, quiet }: { topic: Topic; onAnswered?: (correct: boolean) => void; quiet?: boolean }) {
   // quiet: ambiente só de leitura (Biblioteca) — Lina e Lume não falam sozinhos
   const narration = useGame((s) => s.settings.narration) && !quiet;
+  const lng = useGame((s) => s.settings.lang) ?? 'pt';
+  const lt = localTopic(topic, lng);
   useEffect(() => {
     useGame.getState().markTopic(topic.id);
   }, [topic.id]);
   // toda leitura da Biblioteca é uma história em quadrinhos estática da Lina e do Lume (sem vídeo e sem áudio; o texto é o mesmo)
   return (
       <div className="col" style={{ gap: 10 }}>
-        <HqComic key={topic.id} title={topic.title} scenes={topicScenes(topic)} art={<LessonArt k={artFor(topic.id)} />} />
+        <HqComic key={topic.id + lng} title={lt.title} scenes={topicScenes(lt)} art={<LessonArt k={artFor(topic.id)} />} />
         <EscolaExample topic={topic} card />
         <QuestionCard q={topic.question} onAnswered={onAnswered} narration={narration} hint={`${topic.id} ${topic.title}`} />
       </div>
