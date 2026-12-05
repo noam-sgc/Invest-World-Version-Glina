@@ -40,7 +40,7 @@ const FRAMES: Frame[] = [
   { scene: 'hq', who: 'lina', secs: 6, caption: 'Numa tarde qualquer…', sfx: 'PLIM!', phone: '🚀 Invista em token internacional e ganhe 30% por mês. Garantido!', lines: ['Lume, olha essa mensagem que chegou no meu celular!', 'Ganhar 30% por mês, garantido?'] },
   { scene: 'hq', who: 'lume', secs: 6, sfx: 'GOLPE?!', lines: ['Hmm… lucro alto e garantido?', 'Isso tem cara de golpe, Lina! Ninguém pode garantir lucro.'] },
   { scene: 'hq', who: 'lina', secs: 6, lines: ['Eu quero investir fora do país,', 'mas existem termos que não conheço.'] },
-  { scene: 'hq', who: 'lume', secs: 6.5, caption: 'Muita gente passa por isso', lines: ['Você não está sozinha!', 'Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.'] },
+  { scene: 'hq', who: 'lume', secs: 6.5, caption: 'Muita gente passa por isso', lines: ['Você não está sozinha!', 'Essas palavras assustam, e quase ninguém explica o risco antes de você investir.'] },
   { scene: 'hq', who: 'lina', secs: 5.5, sfx: 'GLUP!', lines: ['E se eu me enganar?', 'É o meu dinheiro…'] },
   { scene: 'hq', who: 'lume', secs: 6.5, sfx: 'TCHARAM!', lines: ['Por isso, aqui no Invest World,', 'você aprende numa simulação completa: bancos, bolsas, câmbio, notícias e empresas, tudo funcionando junto.'] },
   { scene: 'hq', who: 'lina', secs: 6, lines: ['Então eu posso treinar, tentar de novo,', 'entender o porquê… e só depois decidir?'] },

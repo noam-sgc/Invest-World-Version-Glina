@@ -191,7 +191,8 @@ mas existem termos que não conheço.|but there are terms I don't know.|pero hay
 Eu quero investir fora do país, mas existem termos que não conheço.|I want to invest abroad, but there are terms I don't know.|Quiero invertir fuera del país, pero hay términos que no conozco.
 Muita gente passa por isso|Many people go through this|Mucha gente pasa por esto
 Você não está sozinha!|You're not alone!|¡No estás sola!
-Essas palavras assustam, e quase ninguém explica o risco antes do dinheiro de verdade.|These words are scary, and almost nobody explains the risk before real money is involved.|Estas palabras asustan, y casi nadie explica el riesgo antes del dinero de verdad.
+Essas palavras assustam, e quase ninguém explica o risco antes de você investir.|These words are scary, and almost nobody explains the risk before you invest.|Estas palabras asustan, y casi nadie explica el riesgo antes de que inviertas.
+Você não está sozinha! Essas palavras assustam, e quase ninguém explica o risco antes de você investir.|You're not alone! These words are scary, and almost nobody explains the risk before you invest.|¡No estás sola! Estas palabras asustan, y casi nadie explica el riesgo antes de que inviertas.
 E se eu me enganar?|What if I make a mistake?|¿Y si me equivoco?
 É o meu dinheiro…|It's my money…|Es mi dinero…
 E se eu me enganar? É o meu dinheiro…|What if I make a mistake? It's my money…|¿Y si me equivoco? Es mi dinero…
