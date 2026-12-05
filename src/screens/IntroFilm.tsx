@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LumeSVG } from '../components/Characters';
 import { speak, stopSpeaking, useSpeech, whenSpeechDone } from '../components/Common';
@@ -207,7 +208,7 @@ export default function IntroFilm({ onDone }: { onDone: () => void }) {
   // narração (só toca se o navegador já liberou o áudio)
   useEffect(() => {
     if (!started) return;
-    if (lumeSpeaks) { const c = f.who ?? f.voice; speak(f.say ?? f.lines.join(' '), true, 'main', c ? { character: c } : undefined); }
+    if (lumeSpeaks) { const c = f.who ?? f.voice; speak(f.say ?? f.lines.map((l) => translate(l)).join(' '), true, 'main', c ? { character: c } : undefined); }
     return () => stopSpeaking();
   }, [i, lumeSpeaks, f, started]);
 
