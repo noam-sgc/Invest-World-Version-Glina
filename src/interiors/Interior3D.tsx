@@ -320,6 +320,19 @@ export function decorFurniture(interior: Interior) {
   return { cabinets: free(-wx + 0.6, -2.8, 1.2), sofa: free(-wx + 1.2, 2.2, 1.8), cooler: free(wx - 0.5, 6.6, 0.6) };
 }
 
+/** obstáculos das paisagens abertas (árvores, bancos, quiosques...): preenchido ao montar a cena */
+const SCN_COLS: { x: number; z: number; r: number }[] = [];
+const col = (x: number, z: number, r: number) => { SCN_COLS.push({ x, z, r }); };
+/** área onde dá para andar: nos lugares abertos vai até o final da avenida/parque/praia/beco */
+type Area = { minX: number; maxX: number; minZ: number; maxZ: number; alley?: { z: number; hw: number } };
+function areaOf(kind: string | undefined): Area | null {
+  if (kind === 'paulista') return { minX: -19.5, maxX: 19.5, minZ: -100, maxZ: 7.9 };
+  if (kind === 'beco') return { minX: -12.3, maxX: 12.3, minZ: -38.5, maxZ: 7.9, alley: { z: -8.3, hw: 4.2 } };
+  if (kind === 'beach') return { minX: -30, maxX: 30, minZ: -13, maxZ: 26 };
+  if (kind === 'park' || kind === 'ibirapuera' || kind === 'centralpark' || kind === 'palmengarten' || kind === 'lekki') return { minX: -28, maxX: 28, minZ: -30, maxZ: 21 };
+  return null;
+}
+
 /** obstáculos do parque dentro da área de passeio (os enfeites ficam nos cantos e fora dela) */
 const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4, r: 0.9 }, { x: 12, z: -7.4, r: 0.9 }];
 
@@ -371,6 +384,7 @@ function buildPaulistaScenery(scene: THREE.Scene) {
   // canteiros com ipês e postes
   for (let z = 6; z > -80; z -= 9) for (const sx of [-1, 1]) {
     const x = sx * 14.6;
+    col(x, z, 0.6); col(sx * 18.5, z - 4.5, 0.35);
     add(cylM(0.18, 0.25, 2.6, mat('#5b3a1f'), 8), x, 1.5, z);
     add(sph(1.4, mat((Math.abs(z) / 9 + (sx > 0 ? 1 : 0)) % 2 < 1 ? '#facc15' : '#d946ef', { roughness: 0.85 }), 12), x, 3.6, z);
     add(cylM(0.08, 0.1, 6, mat('#475569', { metalness: 0.6 }), 8), sx * 18.5, 3.2, z - 4.5);
@@ -379,6 +393,7 @@ function buildPaulistaScenery(scene: THREE.Scene) {
   // semáforos e faixa de pedestre no começo da avenida
   for (let i = 0; i < 8; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4), mat('#ffffff')); zb.rotation.x = -Math.PI / 2; zb.position.set(-9 + i * 2.6 > 12 ? 12 : -9.1 + i * 2.6, -0.005, 10); zb.rotation.z = Math.PI / 2; scene.add(zb); }
   for (const sx of [-1, 1]) {
+    col(sx * 13.4, -11, 0.35);
     add(cylM(0.1, 0.1, 4.5, mat('#1f2937'), 8), sx * 13.4, 2.25, -11);
     const box = add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.3, 0.5), mat('#111827')), sx * 13.4, 4.6, -11);
     box.castShadow = false;
@@ -386,9 +401,25 @@ function buildPaulistaScenery(scene: THREE.Scene) {
   }
   // carros parados mais ao fundo
   for (const [x, z, c] of [[-9, -24, '#ef4444'], [9, -34, '#f8fafc'], [-9, -46, '#facc15'], [9, -58, '#3b82f6']] as [number, number, string][]) {
+    col(x, z - 1, 1.3); col(x, z + 1, 1.3);
     add(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 4.2), mat(c, { metalness: 0.3, roughness: 0.4 })), x, 0.7, z);
     add(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.8, 2.2), mat('#0f172a', { metalness: 0.4, roughness: 0.2 })), x, 1.5, z + 0.2);
   }
+  // pelas calçadas: bancas de jornal, carrinho de pipoca, bancos, bicicletário e ponto de ônibus
+  const banca = (x: number, z: number) => {
+    col(x, z, 1.6);
+    add(rbox(2.6, 2.2, 1.6, mat('#166534'), 0.08), x, 1.1, z);
+    add(rbox(2.9, 0.15, 2.0, mat('#14532d'), 0.03), x, 2.3, z);
+    for (let i = 0; i < 6; i++) add(rbox(0.35, 0.45, 0.04, mat(['#ef4444', '#facc15', '#3b82f6', '#f8fafc', '#ec4899', '#22c55e'][i]), 0.01), x - 1.0 + i * 0.4, 1.4, z + Math.sign(-x) * 0.82);
+  };
+  banca(-17.5, -20); banca(17.5, -44); banca(-17.5, -66);
+  { const x = 17, z = -16; col(x, z, 1.1); add(rbox(1.4, 1.0, 0.9, mat('#dc2626'), 0.08), x, 0.9, z); add(rbox(1.2, 0.6, 0.8, mat('#fef3c7', { transparent: true, opacity: 0.8 }), 0.04), x, 1.7, z); for (const dz of [-0.5, 0.5]) { const w = add(new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.06, 6, 14), mat('#111827')), x, 0.3, z + dz); w.rotation.y = Math.PI / 2; } }
+  const bench2 = (x: number, z: number) => { col(x, z, 1.0); add(rbox(0.5, 0.1, 2, mat('#b45309'), 0.02), x, 0.5, z); add(rbox(0.1, 0.4, 2, mat('#b45309'), 0.02), x + Math.sign(x) * 0.25, 0.8, z); for (const dz of [-0.8, 0.8]) add(rbox(0.4, 0.5, 0.08, mat('#1f2937'), 0.01), x, 0.25, z + dz); };
+  for (const z of [-28, -52, -76, -90]) { bench2(-17, z); bench2(17, z - 6); }
+  { const x = -17.5, z = -40; col(x, z, 0.8); for (let i = 0; i < 4; i++) { const r = add(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.04, 6, 14, Math.PI), mat('#64748b', { metalness: 0.6 })), x, 0, z - 0.9 + i * 0.6); r.rotation.y = Math.PI / 2; } }
+  { const x = 17.6, z = -60; col(x, z - 1, 1.1); col(x, z + 1, 1.1); add(rbox(0.12, 2.6, 3.2, mat('#bae6fd', { transparent: true, opacity: 0.5 }), 0.02), x + 0.6, 1.3, z); add(rbox(1.4, 0.12, 3.4, mat('#334155'), 0.02), x, 2.65, z); add(rbox(0.4, 0.08, 2.6, mat('#475569'), 0.02), x + 0.3, 0.5, z); }
+  // faixas de pedestre no meio da avenida
+  for (const zc of [-38, -70]) for (let i = 0; i < 8; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3), mat('#ffffff')); zb.rotation.x = -Math.PI / 2; zb.rotation.z = Math.PI / 2; zb.position.set(-9.1 + i * 2.6, -0.004, zc); scene.add(zb); }
   for (const [x, y, z] of [[-20, 30, -90], [16, 34, -100], [40, 28, -80]] as [number, number, number][]) { const cl = add(sph(5, mat('#ffffff', { roughness: 1 }), 12), x, y, z); cl.scale.set(1.8, 0.6, 1); cl.castShadow = false; }
 }
 
@@ -422,6 +453,18 @@ function buildBecoScenery(scene: THREE.Scene) {
     add(new THREE.Mesh(new THREE.BoxGeometry(4, 4.4, 3), gm(s, 0.6)), x, 2.2, z);
     add(cylM(0.01, 2.9, 1.3, mat('#991b1b'), 4), x, 5.05, z).rotation.y = Math.PI / 4;
   }
+  col(-11.5, 7.5, 2.4); col(11.5, 7.5, 2.4); col(11.6, 1, 0.8);
+  // ao longo do beco: vasos com plantas, bicicleta, artista com cavalete, banquinho e latas de spray
+  for (const [x, z] of [[-3.6, -12], [3.6, -16], [-3.6, -22], [3.6, -28], [-3.6, -34]] as [number, number][]) {
+    col(x, z, 0.6);
+    add(cylM(0.4, 0.3, 0.7, mat('#c2410c'), 12), x, 0.35, z);
+    add(sph(0.6, mat('#16a34a', { roughness: 0.9 }), 10), x, 1.1, z);
+  }
+  { col(3.4, -20, 0.9); for (const dz of [-0.5, 0.5]) { const w = add(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 6, 16), mat('#111827')), 3.4, 0.38, -20 + dz); w.rotation.y = 0; } add(rbox(0.06, 0.06, 1.0, mat('#0ea5e9'), 0.01), 3.4, 0.6, -20); }
+  { col(-3.2, -26, 1.0); const legs = mat('#78350f'); for (const dx of [-0.3, 0.3]) add(cylM(0.04, 0.04, 1.6, legs, 5), -3.2 + dx, 0.8, -26); const cv = add(rbox(1.0, 0.8, 0.05, gm(91, 0.2), 0.01), -3.2, 1.5, -25.9); cv.rotation.x = -0.15;
+    add(cylM(0.18, 0.2, 0.9, mat('#7c3aed'), 8), -2.2, 0.75, -25.6); add(sph(0.2, mat('#a16207'), 8), -2.2, 1.4, -25.6); }
+  { col(3.4, -32, 1.0); add(rbox(1.6, 0.1, 0.5, mat('#a16207'), 0.02), 3.4, 0.5, -32); for (const dx of [-0.6, 0.6]) add(rbox(0.08, 0.5, 0.4, mat('#1f2937'), 0.01), 3.4 + dx, 0.25, -32); }
+  for (const [x, z, c] of [[-3.2, -18, '#f472b6'], [-3.0, -18.3, '#22d3ee'], [3.1, -36, '#a3e635']] as [number, number, string][]) add(cylM(0.1, 0.1, 0.36, mat(c, { metalness: 0.4 }), 10), x, 0.18, z);
   // varal de luzinhas atravessando o beco
   for (let i = 0; i < 4; i++) {
     const z = -2 - i * 8;
@@ -454,6 +497,7 @@ function buildBeachScenery(scene: THREE.Scene, animators: ((t: number) => void)[
   animators.push((t) => foams.forEach((f, i) => { f.position.z = -11.8 - i * 2.5 + Math.sin(t * 0.9 + i * 1.3) * 0.8; (f.material as THREE.MeshStandardMaterial).opacity = 0.55 + 0.35 * Math.sin(t * 0.9 + i * 1.3 + 1); }));
   // coqueiros
   const palm = (x: number, z: number, h = 5, lean = 0.15) => {
+    col(x, z, 0.5);
     const tr = add(cylM(0.16, 0.24, h, mat('#a0703c'), 7), x, h / 2, z); tr.rotation.z = lean;
     const tx = x - Math.sin(lean) * h / 2;
     for (let i = 0; i < 8; i++) { const lf = add(rbox(2.6, 0.06, 0.5, mat(i % 2 ? '#15803d' : '#16a34a'), 0.02), tx + Math.cos(i * 0.8) * 1.1, h - 0.1, z + Math.sin(i * 0.8) * 1.1); lf.rotation.y = -i * 0.8; lf.rotation.z = -0.45; }
@@ -463,17 +507,31 @@ function buildBeachScenery(scene: THREE.Scene, animators: ((t: number) => void)[
   // guarda-sóis listrados, cangas e espreguiçadeiras (fora da área de passeio)
   const cols = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e', '#ec4899'];
   const umbrella = (x: number, z: number, k: number) => {
+    col(x, z, 0.35);
     add(cylM(0.05, 0.05, 2.6, mat('#f8fafc'), 6), x, 1.3, z);
     const top = add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.7, 10), mat(cols[k % cols.length])), x, 2.7, z);
     top.castShadow = true;
     const towel = add(rbox(1.0, 0.03, 1.9, mat(cols[(k + 2) % cols.length]), 0.01), x + 1.2, 0.02, z + 0.3); towel.rotation.y = 0.2;
   };
-  [[-13, 9], [-9, 11.5], [9.5, 11.5], [13, 9], [-20, 4], [20, 3]].forEach(([x, z], k) => umbrella(x, z, k));
+  [[-13, 9], [-9, 11.5], [9.5, 11.5], [13, 9], [-20, 4], [20, 3], [-24, 18], [-14, 22], [-4, 19], [6, 24], [16, 20], [26, 14], [-27, -4], [27, -6], [0, 28]].forEach(([x, z], k) => umbrella(x, z, k));
+  // barracas de coco, rede de vôlei, pranchas fincadas e bolas
+  const stall = (x: number, z: number, c: string) => {
+    col(x, z, 1.7);
+    add(rbox(2.4, 1.1, 1.4, mat('#a16207'), 0.06), x, 0.55, z);
+    for (const sx of [-1.1, 1.1]) add(cylM(0.06, 0.06, 2.4, mat('#78350f'), 6), x + sx, 1.2, z + 0.6);
+    const roof = add(rbox(2.8, 0.12, 2.0, mat(c), 0.03), x, 2.45, z); roof.rotation.x = 0.12;
+    for (let i = 0; i < 4; i++) add(sph(0.2, mat('#65a30d'), 8), x - 0.8 + i * 0.5, 1.25, z);
+  };
+  stall(-18, 26, '#22c55e'); stall(19, 27, '#f59e0b');
+  { col(-2, 14, 0.4); col(4, 14, 0.4); for (const x of [-2, 4]) add(cylM(0.06, 0.06, 2.6, mat('#f8fafc'), 6), x, 1.3, 14); const net = add(rbox(6, 0.9, 0.03, mat('#e5e7eb', { transparent: true, opacity: 0.75 }), 0.01), 1, 2.1, 14); net.castShadow = false; }
+  for (const [x, z, c] of [[24, 24, '#ef4444'], [25, 24.6, '#3b82f6'], [-28, 12, '#facc15']] as [number, number, string][]) { col(x, z, 0.4); const b = add(rbox(0.55, 2.2, 0.1, mat(c), 0.2), x, 1.0, z); b.rotation.z = 0.12; }
+  for (const [x, z] of [[3, 17], [-12, 16], [14, 6]] as [number, number][]) add(sph(0.3, mat('#f8fafc'), 12), x, 0.3, z);
   for (const [x, z] of [[-11, 10.5], [11, 10.5]] as [number, number][]) { const ch = add(rbox(0.7, 0.08, 1.8, mat('#fafafa'), 0.02), x, 0.45, z); ch.rotation.x = -0.25; }
   // posto de salva-vidas, barcos no mar e um castelo de areia
   add(cylM(0.08, 0.08, 3, mat('#f8fafc'), 6), -20.5, 1.5, -6); add(cylM(0.08, 0.08, 3, mat('#f8fafc'), 6), -19.3, 1.5, -6);
   add(rbox(2, 1.2, 1.6, mat('#ef4444'), 0.05), -19.9, 3.4, -6);
   add(rbox(2.2, 0.15, 1.8, mat('#f8fafc'), 0.02), -19.9, 4.1, -6);
+  col(-19.9, -6, 1.4); col(8, -9.6, 0.9);
   const boats: THREE.Object3D[] = [];
   for (const [x, z, c] of [[-8, -24, '#f97316'], [10, -30, '#2563eb'], [26, -40, '#16a34a']] as [number, number, string][]) {
     const b = new THREE.Group();
@@ -500,11 +558,13 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
   }
   const greens = ['#15803d', '#16a34a', '#22c55e', '#4d7c0f', '#65a30d', '#166534'];
   const tree = (x: number, z: number, s: number, k: number) => {
+    col(x, z, 0.55 * s + 0.25);
     add(cylM(0.22 * s, 0.32 * s, 2.2 * s, mat('#7c4a21'), 8), x, 1.1 * s, z);
     const c1 = add(sph(1.5 * s, mat(greens[k % greens.length], { roughness: 0.85 }), 12), x, 2.9 * s, z); c1.scale.y = 0.85;
     add(sph(1.0 * s, mat(greens[(k + 2) % greens.length], { roughness: 0.85 }), 10), x + 0.7 * s, 3.4 * s, z + 0.3 * s);
   };
   const palm = (x: number, z: number) => {
+    col(x, z, 0.5);
     add(cylM(0.14, 0.2, 4.2, mat('#a16207'), 6), x, 2.1, z);
     for (let i = 0; i < 7; i++) { const lf = add(rbox(2.2, 0.06, 0.45, mat('#15803d'), 0.02), x + Math.cos(i) * 0.9, 4.1, z + Math.sin(i) * 0.9); lf.rotation.y = -i; lf.rotation.z = -0.4; }
   };
@@ -519,6 +579,7 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
   const lake = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 40), glass('#38bdf8')); lake.scale.set(6, 1, 3.6); lake.position.set(21, 0.04, -6); scene.add(lake);
   const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.08, 40), mat('#9ca3af')); rim.scale.set(6.3, 1, 3.9); rim.position.set(21, 0.02, -6); scene.add(rim);
   add(cylM(0.08, 0.25, 3, mat('#e0f2fe', { transparent: true, opacity: 0.8 }), 8), 21, 1.5, -6);
+  col(21, -6, 3.9); col(17.5, -6, 3.2); col(24.5, -6, 3.2);
   // canteiros de flores nos cantos
   for (const [x, z] of [[-11.6, 7.2], [11.6, 7.2], [-12, -7.4], [12, -7.4]] as [number, number][]) {
     add(cylM(1.1, 1.2, 0.35, mat('#a16207'), 18), x, 0.17, z);
@@ -532,9 +593,11 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
     for (let i = 0; i < 2; i++) { const bk = rbox(2.2, 0.16, 0.06, wood, 0.02); bk.position.set(0, 0.8 + i * 0.22, -0.32); b.add(bk); }
     for (const sx of [-0.95, 0.95]) { const lg = rbox(0.08, 0.55, 0.5, iron, 0.01); lg.position.set(sx, 0.27, -0.05); b.add(lg); }
     b.position.set(x, 0, z); b.rotation.y = ry; scene.add(b);
+    col(x, z, 1.1);
   };
   bench(-6, 8.3, Math.PI); bench(6, 8.3, Math.PI); bench(-13.4, 0, Math.PI / 2); bench(13.4, 0, -Math.PI / 2);
   for (const [x, z] of [[-13.5, 4], [13.5, 4], [-13.5, -4], [13.5, -4], [-9, -9], [9, -9]] as [number, number][]) {
+    col(x, z, 0.35);
     add(cylM(0.07, 0.09, 3.6, mat('#1f2937'), 8), x, 1.8, z);
     add(sph(0.3, neon('#fef3c7', 1.2), 10), x, 3.7, z);
   }
@@ -543,7 +606,7 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
     const rope = mat('#a16207'), plank = mat('#8b5a2b'), net = mat('#f59e0b');
     for (let i = 0; i < 30; i++) { const x = -30 + i * 2.1; tree(x, -18 - (i % 3) * 2, 1.9 + (i % 4) * 0.3, i); }
     const pts: [number, number, number][] = [[-22, 9, -15], [-12, 11, -17], [-2, 9.5, -15.5], [8, 11.5, -17.5], [18, 9, -15]];
-    for (const [x, y, z] of pts) { add(cylM(0.35, 0.45, y, mat('#5b3a1f'), 8), x, y / 2, z); add(rbox(2.4, 0.3, 2.4, plank, 0.05), x, y, z); }
+    for (const [x, y, z] of pts) { col(x, z, 0.8); add(cylM(0.35, 0.45, y, mat('#5b3a1f'), 8), x, y / 2, z); add(rbox(2.4, 0.3, 2.4, plank, 0.05), x, y, z); }
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, ay, az] = pts[i], [bx, by, bz] = pts[i + 1];
       const n = 14;
@@ -567,6 +630,7 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
     // Ibirapuera: a Oca, a Marquise e o Obelisco ao fundo
     const white = mat('#f8fafc', { roughness: 0.55 });
     const oca = add(sph(5, white, 32), -15, 0, -22); oca.scale.set(1, 0.6, 1);
+    col(-15, -22, 5.3); col(-2, -34, 1.8);
     for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.22; const w = add(cylM(0.35, 0.35, 0.1, mat('#1e293b'), 12), -15 + Math.sin(a) * 4.5, 1.6, -22 + Math.cos(a) * 4.5); w.rotation.x = Math.PI / 2; w.rotation.z = -a; }
     const shp = new THREE.Shape(); shp.moveTo(-9, 0); shp.bezierCurveTo(-5, 3, -2, -2, 2, 1); shp.bezierCurveTo(5, 3, 8, 0, 9, -1.5); shp.lineTo(9, -3.5); shp.bezierCurveTo(6, -1.5, 4, -0.5, 2, -1.5); shp.bezierCurveTo(-2, -4, -5, 0.5, -9, -2.5); shp.closePath();
     const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: 0.25, bevelEnabled: false }), white); slab.rotation.x = -Math.PI / 2; add(slab, 6, 3, -19);
@@ -582,11 +646,37 @@ function buildParkScenery(scene: THREE.Scene, ibira: boolean, cpark = false, lek
     add(rbox(12.4, 0.2, 1.6, mat('#d6cfbd'), 0.05), -2, 1.75, -21);
     for (let x = -7.6; x <= 3.6; x += 0.8) add(cylM(0.05, 0.05, 0.7, iron, 6), x, 2.2, -20.3), add(cylM(0.05, 0.05, 0.7, iron, 6), x, 2.2, -21.7);
     add(rbox(4, 4, 4, mat('#8a8578'), 0.3), 14, 2, -24);
+    col(14, -24, 3); for (const x of [-15, -12, 7, 10]) col(x, -21, 2.6);
     add(rbox(2.4, 3.2, 2.4, mat('#a8a29e'), 0.05), 14, 5.6, -24);
     add(cylM(0.8, 0.8, 4.4, mat('#a8a29e'), 12), 15.4, 6.2, -23);
     add(new THREE.Mesh(new THREE.ConeGeometry(1, 1.6, 12), mat('#475569')), 15.4, 9.2, -23);
     for (let i = 0; i < 7; i++) { const sky = add(rbox(5, 18 + (i % 3) * 8, 5, mat(['#cbd5e1', '#94a3b8', '#e2e8f0', '#a3b1c6'][i % 4]), 0.1), -30 + i * 10, 9 + (i % 3) * 4, -52); sky.castShadow = false; }
   }
+  // coisas espalhadas pelo parque inteiro: piqueniques, quiosque de sorvete, parquinho, bicicletas e canteiros
+  const picnic = (x: number, z: number, c: string) => {
+    const bl = add(rbox(2.2, 0.03, 1.6, mat(c), 0.01), x, 0.03, z); bl.rotation.y = (x * 7) % 1.5;
+    add(rbox(0.6, 0.4, 0.4, mat('#a16207'), 0.05), x + 0.5, 0.22, z); add(sph(0.12, mat('#ef4444'), 8), x - 0.4, 0.13, z + 0.3); add(sph(0.12, mat('#facc15'), 8), x - 0.2, 0.13, z - 0.3);
+  };
+  [[-20, 16, '#ef4444'], [8, 22, '#3b82f6'], [22, 18, '#f59e0b'], [-24, -6, '#ec4899'], [-6, 26, '#22c55e']].forEach(([x, z, c]) => picnic(x as number, z as number, c as string));
+  const kiosk = (x: number, z: number, top: string, label: string) => {
+    col(x, z, 1.6);
+    add(rbox(2.2, 1.2, 1.6, mat('#f8fafc'), 0.08), x, 0.6, z);
+    add(new THREE.Mesh(new THREE.ConeGeometry(1.8, 0.9, 4), mat(top)), x, 2.3, z).rotation.y = Math.PI / 4;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(cylM(0.05, 0.05, 1.2, mat('#94a3b8'), 6), x + sx * 1.0, 1.8, z + sz * 0.7);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g2 = c.getContext('2d')!; g2.fillStyle = top; g2.fillRect(0, 0, 256, 64); g2.fillStyle = '#fff'; g2.font = 'bold 34px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(label, 128, 34);
+    const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace;
+    add(new THREE.Mesh(new THREE.PlaneGeometry(2, 0.5), new THREE.MeshStandardMaterial({ map: tt })), x, 1.0, z + 0.82).castShadow = false;
+  };
+  kiosk(-22, 22, '#ec4899', '🍦 SORVETE'); kiosk(24, -20, '#16a34a', '🥥 ÁGUA DE COCO');
+  // parquinho: balanço e escorregador
+  { const px = 20, pz = 24; col(px, pz, 2.4);
+    for (const sx of [-1.4, 1.4]) add(cylM(0.07, 0.07, 3, mat('#ef4444'), 6), px + sx, 1.5, pz);
+    add(cylM(0.07, 0.07, 3, mat('#ef4444'), 6), px, 3, pz).rotation.z = Math.PI / 2;
+    for (const sx of [-0.6, 0.6]) add(rbox(0.6, 0.06, 0.3, mat('#facc15'), 0.02), px + sx, 0.7, pz);
+    const sl = add(rbox(0.8, 0.08, 3, mat('#3b82f6'), 0.03), px - 4, 1.0, pz); sl.rotation.x = 0.55; col(px - 4, pz, 1.4); }
+  // bicicletas paradas e mais canteiros
+  for (const [x, z] of [[-27, 10], [27, 6], [-10, -26]] as [number, number][]) { col(x, z, 0.8); for (const dx of [-0.5, 0.5]) { const w = add(new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 6, 16), mat('#111827')), x + dx, 0.38, z); w.rotation.y = Math.PI / 2; } add(rbox(1.0, 0.06, 0.06, mat('#dc2626'), 0.01), x, 0.6, z); }
+  for (const [x, z] of [[-26, 26], [12, 28], [-28, -24], [27, 28]] as [number, number][]) { col(x, z, 1.3); add(cylM(1.1, 1.2, 0.35, mat('#a16207'), 18), x, 0.17, z); for (let f = 0; f < 10; f++) { const a = f * 0.63; add(sph(0.18, mat(['#f472b6', '#facc15', '#f87171', '#a78bfa'][f % 4]), 8), x + Math.cos(a) * 0.7, 0.5, z + Math.sin(a) * 0.7); } }
   // nuvens
   for (let i = 0; i < 8; i++) {
     const cl = new THREE.Group();
@@ -817,6 +907,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     floor.receiveShadow = true;
     scene.add(floor);
     const beachAnims: ((t: number) => void)[] = [];
+    SCN_COLS.length = 0;
+    const area = outdoor ? areaOf(parkKind) : null;
     if (paulista) buildPaulistaScenery(scene);
     else if (beco) buildBecoScenery(scene);
     else if (beach) buildBeachScenery(scene, beachAnims);
@@ -864,11 +956,10 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     if (!outdoor && !interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];
     const colliders: { x: number; z: number; r: number }[] = [];
-    if (beco || paulista) {
-      // beco e avenida: prédios e muros ficam fora da área de passeio
-    } else if (outdoor) {
-      // árvores, lago e bancos do parque: ninguém atravessa
-      for (const c of PARK_COLLIDERS) colliders.push(c);
+    if (outdoor) {
+      // árvores, lago, bancos, quiosques e carros: ninguém atravessa
+      for (const c of SCN_COLS) colliders.push(c);
+      if (!beco && !paulista) for (const c of PARK_COLLIDERS) colliders.push(c);
     } else if (!interior.stations.some((st) => st.model === 'bed')) {
       const wx = ROOM_W / 2 - 0.2;
       const df = decorFurniture(interior);
@@ -997,6 +1088,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     renderer.domElement.addEventListener('pointerup', onUp);
 
     const camOffset = new THREE.Vector3(0, 13.5, 14);
+    let followK = 0;
     const onResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight;
       const portrait = mount.clientHeight > mount.clientWidth;
@@ -1032,7 +1124,7 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     // jogadores remotos que estão neste mesmo lugar
     const remotes = new Map<string, { rig: CharacterRig; avatarKey: string }>();
     let lastSend = -1;
-    if (typeof navigator !== 'undefined' && navigator.webdriver) (window as unknown as Record<string, unknown>).__iwInt = { remotes, id: interior.id };
+    if (typeof navigator !== 'undefined' && navigator.webdriver) (window as unknown as Record<string, unknown>).__iwInt = { remotes, id: interior.id, pos: () => [pl.x, pl.z], cols: () => colliders };
     const loop = () => {
       setCharacterCameraYaw(0);
       raf = requestAnimationFrame(loop);
@@ -1121,8 +1213,20 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
             }
           }
         }
-        pl.x = Math.max(-ROOM_W / 2 + 1, Math.min(ROOM_W / 2 - 1, nx));
-        pl.z = Math.max(-ROOM_D / 2 + 1, Math.min(ROOM_D / 2 - 0.6, nz));
+        if (area) {
+          // lugar aberto: dá para ir até o final (no beco, só pelo corredor estreito lá atrás)
+          let cx = Math.max(area.minX, Math.min(area.maxX, nx));
+          let cz = Math.max(area.minZ, Math.min(area.maxZ, nz));
+          if (area.alley && cz < area.alley.z && Math.abs(cx) > area.alley.hw) {
+            if (pl.z >= area.alley.z) cz = area.alley.z;
+            else cx = Math.sign(cx) * area.alley.hw;
+          }
+          pl.x = cx;
+          pl.z = cz;
+        } else {
+          pl.x = Math.max(-ROOM_W / 2 + 1, Math.min(ROOM_W / 2 - 1, nx));
+          pl.z = Math.max(-ROOM_D / 2 + 1, Math.min(ROOM_D / 2 - 0.6, nz));
+        }
       }
       animateCharacter(rig, t, moving, moving ? mx / len : 0);
       // estação mais próxima
@@ -1178,9 +1282,13 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
         }
       } else {
         rig.group.visible = true;
-        const desired = new THREE.Vector3(pl.x * 0.6, camOffset.y, pl.z * 0.5 + camOffset.z);
+        // lugar aberto e longe do começo: a câmera acompanha o jogador de perto
+        const far = area && (Math.abs(pl.x) > ROOM_W / 2 || Math.abs(pl.z) > ROOM_D / 2) ? 1 : 0;
+        followK += (far - followK) * Math.min(1, dt * 1.5);
+        const fx = pl.x * (0.6 + 0.4 * followK), fz = pl.z * (0.5 + 0.5 * followK);
+        const desired = new THREE.Vector3(fx, camOffset.y - 3 * followK, fz + camOffset.z - 3 * followK);
         camera.position.lerp(desired, Math.min(1, dt * 4));
-        camera.lookAt(pl.x * 0.6, 1, pl.z * 0.5 - 1.5);
+        camera.lookAt(fx, 1, fz - 1.5);
         if (camera.fov === 72) onResize();
       }
       // outros jogadores no mesmo ambiente (multiplayer)
