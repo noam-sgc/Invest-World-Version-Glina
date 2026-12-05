@@ -183,6 +183,67 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       door(g, -0.4, 2.4, 2.6);
       break;
     }
+    case 'ibirapuera': {
+      // Parque Ibirapuera (São Paulo): gramado com o lago e a fonte, a Oca (cúpula branca de Niemeyer),
+      // a Marquise (laje branca sinuosa sobre pilares finos), o Auditório (cunha branca com a "labareda" vermelha),
+      // o Obelisco de São Paulo e muitas árvores tropicais
+      const white = mat('#f8fafc', { roughness: 0.55 });
+      const concrete = mat('#e7e5e4', { roughness: 0.8 });
+      put(g, rbox(12, 0.3, 9.5, mat('#86efac'), 0.1), 0, 0.15, -4.6);
+      // caminhos de terra
+      for (const [x, z, w, d, r] of [[0, -1.8, 1.4, 3.4, 0], [-2.8, -4.4, 6.5, 1.1, 0.35], [3, -6.2, 5.5, 1, -0.3]] as [number, number, number, number, number][]) {
+        const pth = put(g, rbox(w, 0.06, d, mat('#d6c7a8'), 0.02), x, 0.33, z); pth.rotation.y = r;
+      }
+      // lago: duas manchas de água com borda e a fonte luminosa no meio
+      const water = glass('#38bdf8');
+      for (const [x, z, sx, sz] of [[-3.4, -7, 2.4, 1.3], [-1.4, -8.1, 1.8, 1]] as [number, number, number, number][]) {
+        const rim = put(g, cylM(1, 1, 0.12, mat('#a3a3a3'), 28), x, 0.33, z); rim.scale.set(sx + 0.15, 1, sz + 0.15);
+        const w = put(g, cylM(1, 1, 0.14, water, 28), x, 0.37, z); w.scale.set(sx, 1, sz);
+      }
+      const jets: THREE.Mesh[] = [];
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        jets.push(put(g, cylM(0.05, 0.12, 1.6, mat('#e0f2fe', { transparent: true, opacity: 0.75 }), 8), -3.4 + Math.cos(a) * 0.5, 1.2, -7 + Math.sin(a) * 0.3));
+      }
+      jets.push(put(g, cylM(0.06, 0.16, 2.4, mat('#e0f2fe', { transparent: true, opacity: 0.8 }), 8), -3.4, 1.6, -7));
+      animators.push((t) => jets.forEach((j, i) => { j.scale.y = 0.8 + 0.25 * Math.sin(t * 3 + i); }));
+      // Oca: cúpula branca achatada com janelas redondas
+      const oca = put(g, sph(2.1, white, 28), 3.2, 0.3, -6.6); oca.scale.set(1, 0.62, 1);
+      for (let i = 0; i < 7; i++) {
+        const a = -0.6 + (i / 6) * 1.8;
+        const wnd = put(g, cylM(0.17, 0.17, 0.06, mat('#1e293b'), 12), 3.2 + Math.sin(a) * 1.85, 0.95, -6.6 + Math.cos(a) * 1.85);
+        wnd.rotation.x = Math.PI / 2; wnd.rotation.z = -a;
+      }
+      // Marquise: laje branca e fina, em curvas, sobre pilares finos
+      const marq = new THREE.Shape();
+      marq.moveTo(-5.2, 0); marq.bezierCurveTo(-3.5, 1.4, -1.8, -1.2, 0, 0.2); marq.bezierCurveTo(1.6, 1.4, 2.6, -0.3, 1.6, -1.2);
+      marq.lineTo(1.0, -0.5); marq.bezierCurveTo(1.6, 0.3, 0.6, 0.9, 0, -0.6); marq.bezierCurveTo(-1.8, -2.1, -3.6, 0.4, -5.2, -1.0); marq.closePath();
+      const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(marq, { depth: 0.16, bevelEnabled: false }), white);
+      slab.rotation.x = -Math.PI / 2; slab.castShadow = true; put(g, slab, 0.4, 1.9, -2.6);
+      for (const [x, z] of [[-4.2, -2.8], [-2.6, -3.0], [-1, -2.4], [0.6, -2.9], [1.8, -3.4], [-3.4, -2.2]] as [number, number][]) put(g, cylM(0.06, 0.06, 1.6, concrete, 8), x, 1.1, z);
+      // Auditório: cunha branca com a "labareda" vermelha saindo da entrada
+      const audS = new THREE.Shape(); audS.moveTo(0, 0); audS.lineTo(2.6, 0); audS.lineTo(2.6, 1.4); audS.lineTo(0, 2.6); audS.closePath();
+      const aud = new THREE.Mesh(new THREE.ExtrudeGeometry(audS, { depth: 2.2, bevelEnabled: false }), white);
+      aud.castShadow = true; aud.rotation.y = Math.PI / 2; put(g, aud, 3.6, 0.3, -1.6);
+      const lab = new THREE.Shape(); lab.moveTo(0, 0); lab.bezierCurveTo(0.6, 0.5, 1.0, 1.3, 0.5, 2.0); lab.bezierCurveTo(0.9, 1.2, 0.5, 0.6, -0.1, 0.2); lab.closePath();
+      const flame = new THREE.Mesh(new THREE.ExtrudeGeometry(lab, { depth: 0.7, bevelEnabled: false }), mat('#dc2626', { roughness: 0.4 }));
+      put(g, flame, 4.3, 0.4, -1.55);
+      // Obelisco de São Paulo, ao fundo
+      put(g, rbox(0.9, 0.5, 0.9, concrete, 0.05), -5.2, 0.55, -8.4);
+      put(g, cylM(0.18, 0.42, 8, mat('#e5e0d4', { roughness: 0.7 }), 4), -5.2, 4.8, -8.4);
+      put(g, cone(0.2, 0.8, mat('#e5e0d4'), 4), -5.2, 9.2, -8.4);
+      // árvores tropicais variadas (copas de tons diferentes e algumas palmeiras)
+      const greens = ['#16a34a', '#22c55e', '#15803d', '#4d7c0f', '#65a30d'];
+      for (const [x, z, s, k] of [[-5.2, -2.2, 1, 0], [-5.4, -5.6, 1.2, 1], [5.4, -4.2, 1.1, 2], [5.3, -8.6, 1.3, 3], [1.2, -9.0, 1, 4], [-0.5, -5.4, 0.8, 1], [2.0, -4.6, 0.7, 0], [-2.0, -9.4, 1.1, 2], [4.4, -0.6, 0.7, 3], [-4.6, -0.5, 0.8, 4]] as [number, number, number, number][]) {
+        put(g, cylM(0.18 * s, 0.24 * s, 1.8 * s, mat('#7c4a21'), 8), x, 0.3 + 0.9 * s, z);
+        const crown = put(g, sph(1.05 * s, mat(greens[k]), 12), x, 0.3 + 2.3 * s, z); crown.scale.y = 0.8;
+      }
+      for (const [x, z] of [[-1.6, -0.7], [1.6, -0.7]] as [number, number][]) {
+        put(g, cylM(0.1, 0.13, 3, mat('#a16207'), 6), x, 1.8, z);
+        for (let i = 0; i < 6; i++) { const lf = put(g, rbox(1.5, 0.05, 0.35, mat('#15803d'), 0.02), x + Math.cos(i) * 0.6, 3.3, z + Math.sin(i) * 0.6); lf.rotation.y = -i; lf.rotation.z = -0.35; }
+      }
+      break;
+    }
     case 'park': {
       put(g, rbox(9, 0.3, 7, mat('#86efac'), 0.1), 0, 0.15, -3.6);
       const pond = cylM(2.2, 2.2, 0.1, glass('#38bdf8'), 24); put(g, pond, -2, 0.35, -3.2);

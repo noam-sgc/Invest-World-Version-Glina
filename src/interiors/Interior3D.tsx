@@ -319,6 +319,78 @@ export function decorFurniture(interior: Interior) {
   return { cabinets: free(-wx + 0.6, -2.8, 1.2), sofa: free(-wx + 1.2, 2.2, 1.8), cooler: free(wx - 0.5, 6.6, 0.6) };
 }
 
+/** obstáculos do parque dentro da área de passeio (os enfeites ficam nos cantos e fora dela) */
+const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4, r: 0.9 }, { x: 12, z: -7.4, r: 0.9 }];
+
+/** Paisagem de parque em volta da área das atividades: gramado até o horizonte, árvores, lago, flores, bancos e postes. */
+function buildParkScenery(scene: THREE.Scene, ibira: boolean) {
+  const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; scene.add(o); return o; };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mat('#57b35a', { roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
+  // trilhas de terra que saem da área central
+  for (const [x, z, w, d] of [[0, 12, 3, 8], [-19, -1, 12, 2.6], [19, 1, 12, 2.6], [0, -13, 3, 9]] as [number, number, number, number][]) {
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat('#d6c29a', { roughness: 1 }));
+    t.rotation.x = -Math.PI / 2; t.position.set(x, 0.01, z); t.receiveShadow = true; scene.add(t);
+  }
+  const greens = ['#15803d', '#16a34a', '#22c55e', '#4d7c0f', '#65a30d', '#166534'];
+  const tree = (x: number, z: number, s: number, k: number) => {
+    add(cylM(0.22 * s, 0.32 * s, 2.2 * s, mat('#7c4a21'), 8), x, 1.1 * s, z);
+    const c1 = add(sph(1.5 * s, mat(greens[k % greens.length], { roughness: 0.85 }), 12), x, 2.9 * s, z); c1.scale.y = 0.85;
+    add(sph(1.0 * s, mat(greens[(k + 2) % greens.length], { roughness: 0.85 }), 10), x + 0.7 * s, 3.4 * s, z + 0.3 * s);
+  };
+  const palm = (x: number, z: number) => {
+    add(cylM(0.14, 0.2, 4.2, mat('#a16207'), 6), x, 2.1, z);
+    for (let i = 0; i < 7; i++) { const lf = add(rbox(2.2, 0.06, 0.45, mat('#15803d'), 0.02), x + Math.cos(i) * 0.9, 4.1, z + Math.sin(i) * 0.9); lf.rotation.y = -i; lf.rotation.z = -0.4; }
+  };
+  // fileiras de árvores em volta (fora da área de passeio) e bosques no horizonte
+  let k = 0;
+  for (let x = -24; x <= 24; x += 4) { tree(x + (k % 2), -12.5 - (k % 3), 1 + (k % 3) * 0.15, k); k++; }
+  for (let x = -24; x <= 24; x += 5) { if (Math.abs(x) > 3) tree(x, 12 + (k % 3), 0.9 + (k % 2) * 0.2, k); k++; }
+  for (let z = -9; z <= 9; z += 3.5) { tree(-16 - (k % 2), z, 1.1, k++); tree(16 + (k % 2), z, 1.05, k++); }
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; tree(Math.cos(a) * (36 + (i % 4) * 3), Math.sin(a) * (34 + (i % 3) * 3), 1.6 + (i % 3) * 0.3, i); }
+  palm(-14, 7.5); palm(14, 7.5);
+  // lago com fonte (lado direito, fora da área)
+  const lake = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 40), glass('#38bdf8')); lake.scale.set(6, 1, 3.6); lake.position.set(21, 0.04, -6); scene.add(lake);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.08, 40), mat('#9ca3af')); rim.scale.set(6.3, 1, 3.9); rim.position.set(21, 0.02, -6); scene.add(rim);
+  add(cylM(0.08, 0.25, 3, mat('#e0f2fe', { transparent: true, opacity: 0.8 }), 8), 21, 1.5, -6);
+  // canteiros de flores nos cantos
+  for (const [x, z] of [[-11.6, 7.2], [11.6, 7.2], [-12, -7.4], [12, -7.4]] as [number, number][]) {
+    add(cylM(1.1, 1.2, 0.35, mat('#a16207'), 18), x, 0.17, z);
+    for (let f = 0; f < 12; f++) { const a = f * 0.52; add(sph(0.18, mat(['#f472b6', '#facc15', '#f87171', '#a78bfa'][f % 4]), 8), x + Math.cos(a) * 0.7, 0.5, z + Math.sin(a) * 0.7); }
+  }
+  // bancos de praça e postes de luz pela borda
+  const bench = (x: number, z: number, ry: number) => {
+    const b = new THREE.Group();
+    const wood = mat('#b45309'), iron = mat('#1f2937');
+    for (let i = 0; i < 3; i++) { const sl = rbox(2.2, 0.08, 0.18, wood, 0.02); sl.position.set(0, 0.55, -0.2 + i * 0.2); b.add(sl); }
+    for (let i = 0; i < 2; i++) { const bk = rbox(2.2, 0.16, 0.06, wood, 0.02); bk.position.set(0, 0.8 + i * 0.22, -0.32); b.add(bk); }
+    for (const sx of [-0.95, 0.95]) { const lg = rbox(0.08, 0.55, 0.5, iron, 0.01); lg.position.set(sx, 0.27, -0.05); b.add(lg); }
+    b.position.set(x, 0, z); b.rotation.y = ry; scene.add(b);
+  };
+  bench(-6, 8.3, Math.PI); bench(6, 8.3, Math.PI); bench(-13.4, 0, Math.PI / 2); bench(13.4, 0, -Math.PI / 2);
+  for (const [x, z] of [[-13.5, 4], [13.5, 4], [-13.5, -4], [13.5, -4], [-9, -9], [9, -9]] as [number, number][]) {
+    add(cylM(0.07, 0.09, 3.6, mat('#1f2937'), 8), x, 1.8, z);
+    add(sph(0.3, neon('#fef3c7', 1.2), 10), x, 3.7, z);
+  }
+  if (ibira) {
+    // Ibirapuera: a Oca, a Marquise e o Obelisco ao fundo
+    const white = mat('#f8fafc', { roughness: 0.55 });
+    const oca = add(sph(5, white, 32), -15, 0, -22); oca.scale.set(1, 0.6, 1);
+    for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.22; const w = add(cylM(0.35, 0.35, 0.1, mat('#1e293b'), 12), -15 + Math.sin(a) * 4.5, 1.6, -22 + Math.cos(a) * 4.5); w.rotation.x = Math.PI / 2; w.rotation.z = -a; }
+    const shp = new THREE.Shape(); shp.moveTo(-9, 0); shp.bezierCurveTo(-5, 3, -2, -2, 2, 1); shp.bezierCurveTo(5, 3, 8, 0, 9, -1.5); shp.lineTo(9, -3.5); shp.bezierCurveTo(6, -1.5, 4, -0.5, 2, -1.5); shp.bezierCurveTo(-2, -4, -5, 0.5, -9, -2.5); shp.closePath();
+    const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: 0.25, bevelEnabled: false }), white); slab.rotation.x = -Math.PI / 2; add(slab, 6, 3, -19);
+    for (let x = -1; x <= 14; x += 2.5) add(cylM(0.1, 0.1, 3, mat('#e7e5e4'), 8), x, 1.5, -20 + Math.sin(x) * 0.8);
+    add(cylM(0.5, 1.2, 22, mat('#e5e0d4'), 4), -2, 11, -34);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.55, 2, 4), mat('#e5e0d4')), -2, 23, -34);
+  }
+  // nuvens
+  for (let i = 0; i < 8; i++) {
+    const cl = new THREE.Group();
+    for (let j = 0; j < 4; j++) { const p = sph(1.4 + (j % 2) * 0.6, mat('#ffffff', { roughness: 1 }), 10); p.position.set(j * 1.5, (j % 2) * 0.5, 0); cl.add(p); }
+    cl.position.set(-40 + i * 11, 18 + (i % 3) * 3, -45 + (i % 2) * 10); scene.add(cl);
+  }
+}
+
 function decorateBusiness(scene: THREE.Scene, accent: string, animators: ((t: number) => void)[], free: (x: number, z: number, r: number) => boolean) {
   const wallX = ROOM_W / 2 - 0.2;
   // letreiro de cotações correndo no alto da parede do fundo
@@ -458,7 +530,11 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     };
     renderer.domElement.addEventListener('webglcontextlost', onLost);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(interior.wall).multiplyScalar(0.55);
+    // parques não são prédios: o "interior" vira uma paisagem ao ar livre (gramado, céu, árvores, lago e bancos)
+    const parkKind = landmarkOf(interior.id)?.kind;
+    const outdoor = parkKind === 'park' || parkKind === 'ibirapuera';
+    scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
+    if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.5;
@@ -479,21 +555,34 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const c = document.createElement('canvas');
     c.width = c.height = 512;
     const ctx = c.getContext('2d')!;
-    ctx.fillStyle = interior.floor;
-    ctx.fillRect(0, 0, 512, 512);
-    for (let y = 0; y < 8; y++)
-      for (let x = 0; x < 8; x++) {
-        ctx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.05)';
-        ctx.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+    if (outdoor) {
+      // grama com tufos de tons diferentes
+      ctx.fillStyle = '#5cb85c';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 2600; i++) {
+        ctx.fillStyle = ['#4caf50', '#66bb6a', '#7cc96f', '#43a047', '#8bd27a'][i % 5];
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 6);
       }
+    } else {
+      ctx.fillStyle = interior.floor;
+      ctx.fillRect(0, 0, 512, 512);
+      for (let y = 0; y < 8; y++)
+        for (let x = 0; x < 8; x++) {
+          ctx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.05)';
+          ctx.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+        }
+    }
     const floorTex = new THREE.CanvasTexture(c);
     floorTex.colorSpace = THREE.SRGBColorSpace;
     floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
     floorTex.repeat.set(3, 2);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.35, metalness: 0.1 }));
+    if (outdoor) floorTex.repeat.set(6, 4);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: outdoor ? 0.95 : 0.35, metalness: outdoor ? 0 : 0.1 }));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
+    if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera');
+    else {
     // paredes (fundo e laterais) com faixa de luz
     const wallM = new THREE.MeshStandardMaterial({ color: interior.wall, roughness: 0.6 });
     const back = new THREE.Mesh(new RoundedWall(ROOM_W, 6), wallM);
@@ -529,13 +618,17 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
       scene.add(leaf);
     });
 
+    }
     // estações
     const animators: ((t: number) => void)[] = [];
     // decoração de escritório/negócio (menos em casa): letreiro de cotações, quadros com gráficos, relógio, arquivos, sofá e tapete
-    if (!interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
+    if (!outdoor && !interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];
     const colliders: { x: number; z: number; r: number }[] = [];
-    if (!interior.stations.some((st) => st.model === 'bed')) {
+    if (outdoor) {
+      // árvores, lago e bancos do parque: ninguém atravessa
+      for (const c of PARK_COLLIDERS) colliders.push(c);
+    } else if (!interior.stations.some((st) => st.model === 'bed')) {
       const wx = ROOM_W / 2 - 0.2;
       const df = decorFurniture(interior);
       if (df.sofa) colliders.push({ x: -wx + 0.9, z: 1.4, r: 0.9 }, { x: -wx + 0.9, z: 3.0, r: 0.9 }, { x: -wx + 2.1, z: 2.2, r: 0.55 });

@@ -329,7 +329,7 @@ export default function World3D({ onEnterPlace, avatar, name, level, unlocked, l
         nameSign.position.set(0, 3.4, 0.35);
         nameSign.renderOrder = 5;
         group.add(nameSign);
-        if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'beach', 'sphinx'].includes(lm.kind)) {
+        if (lm && ['obelisk', 'bridge', 'arch', 'wheel', 'park', 'ibirapuera', 'beach', 'sphinx'].includes(lm.kind)) {
           // porta na fachada dos pontos turísticos: batente, folha de madeira, maçaneta, degrau e toldo
           const dm = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
           const door = new THREE.Group();
