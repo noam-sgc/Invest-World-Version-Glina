@@ -84,6 +84,65 @@ export function makeLandmark(kind: LandmarkKind, color: string, animators: ((t: 
       door(g, -1.4);
       break;
     }
+    case 'paulista': {
+      // Avenida Paulista: não é um prédio, é um portal que leva para a avenida
+      const conc = mat('#e5e7eb', { roughness: 0.6 });
+      put(g, rbox(7.6, 0.3, 3.2, mat('#94a3b8'), 0.08), 0, 0.15, -1.6);
+      for (const sx of [-1, 1]) {
+        put(g, rbox(1.0, 6.4, 1.0, conc, 0.12), sx * 3.0, 3.3, -1.6);
+        put(g, rbox(0.12, 5.6, 0.06, neon('#38bdf8', 1.4), 0.02), sx * 3.0, 3.3, -1.07);
+        put(g, rbox(1.3, 0.3, 1.3, mat('#64748b'), 0.06), sx * 3.0, 0.45, -1.6);
+      }
+      // placa azul de rua no alto
+      const sc = document.createElement('canvas'); sc.width = 512; sc.height = 96;
+      const sx2 = sc.getContext('2d')!; sx2.fillStyle = '#1d4ed8'; sx2.fillRect(0, 0, 512, 96); sx2.strokeStyle = '#fff'; sx2.lineWidth = 6; sx2.strokeRect(6, 6, 500, 84);
+      sx2.fillStyle = '#fff'; sx2.font = 'bold 50px sans-serif'; sx2.textAlign = 'center'; sx2.textBaseline = 'middle'; sx2.fillText('AV. PAULISTA', 256, 50);
+      const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+      put(g, rbox(7.2, 1.1, 1.1, conc, 0.1), 0, 7.0, -1.6);
+      put(g, new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.0), new THREE.MeshStandardMaterial({ map: st, emissive: '#ffffff', emissiveMap: st, emissiveIntensity: 0.35 })), 0, 7.0, -1.03);
+      // a "janela" do portal mostra a avenida: céu, prédios dos dois lados, a ciclovia vermelha no meio
+      const vc = document.createElement('canvas'); vc.width = 256; vc.height = 320;
+      const v = vc.getContext('2d')!;
+      const sky = v.createLinearGradient(0, 0, 0, 180); sky.addColorStop(0, '#60a5fa'); sky.addColorStop(1, '#dbeafe'); v.fillStyle = sky; v.fillRect(0, 0, 256, 320);
+      v.fillStyle = '#4b5563'; v.beginPath(); v.moveTo(0, 320); v.lineTo(118, 170); v.lineTo(138, 170); v.lineTo(256, 320); v.fill();
+      v.fillStyle = '#dc2626'; v.beginPath(); v.moveTo(110, 320); v.lineTo(126, 170); v.lineTo(130, 170); v.lineTo(146, 320); v.fill();
+      v.strokeStyle = '#fef08a'; v.lineWidth = 3; for (const x0 of [60, 196]) { v.beginPath(); v.moveTo(x0, 320); v.lineTo(x0 < 128 ? 122 : 134, 170); v.stroke(); }
+      const tcol = ['#cbd5e1', '#94a3b8', '#e2e8f0', '#7fb3d5', '#a8a29e', '#d6d3d1'];
+      for (let i = 0; i < 6; i++) for (const sd of [-1, 1]) {
+        const x0 = 128 + sd * (14 + i * 18), w = 10 + i * 6, h = 60 + ((i * 37) % 70) + i * 12;
+        v.fillStyle = tcol[(i + (sd > 0 ? 2 : 0)) % tcol.length]; const bx = sd > 0 ? x0 : x0 - w; v.fillRect(bx, 175 - h + i * 14, w, h);
+        v.fillStyle = 'rgba(30,58,138,0.55)'; for (let yy = 180 - h + i * 14; yy < 170 + i * 14; yy += 7) v.fillRect(bx + 2, yy, w - 4, 3);
+      }
+      // MASP vermelho ao longe e a FIESP (pirâmide)
+      v.fillStyle = '#ef4444'; v.fillRect(100, 150, 4, 22); v.fillRect(118, 150, 4, 22); v.fillRect(98, 148, 26, 4);
+      v.fillStyle = '#334155'; v.beginPath(); v.moveTo(140, 172); v.lineTo(150, 120); v.lineTo(160, 172); v.fill();
+      const vt = new THREE.CanvasTexture(vc); vt.colorSpace = THREE.SRGBColorSpace;
+      const view = put(g, new THREE.Mesh(new THREE.PlaneGeometry(5.0, 6.0), new THREE.MeshStandardMaterial({ map: vt, emissive: '#ffffff', emissiveMap: vt, emissiveIntensity: 0.75 })), 0, 3.45, -1.62);
+      view.castShadow = false;
+      // brilho do portal: anel e redemoinho girando
+      const swirlC = document.createElement('canvas'); swirlC.width = swirlC.height = 256;
+      const sw = swirlC.getContext('2d')!;
+      for (let k = 0; k < 5; k++) { sw.strokeStyle = ['#67e8f9', '#a78bfa', '#f0abfc', '#fde68a', '#38bdf8'][k]; sw.lineWidth = 7; sw.globalAlpha = 0.7; sw.beginPath(); for (let a = 0; a < Math.PI * 3; a += 0.05) { const r = 20 + a * 11; const x = 128 + Math.cos(a + k * 1.25) * r, y = 128 + Math.sin(a + k * 1.25) * r; a === 0 ? sw.moveTo(x, y) : sw.lineTo(x, y); } sw.stroke(); }
+      const swT = new THREE.CanvasTexture(swirlC); swT.colorSpace = THREE.SRGBColorSpace;
+      const swirl = put(g, new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), new THREE.MeshBasicMaterial({ map: swT, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })), 0, 3.45, -1.5);
+      const frame = put(g, rbox(5.4, 0.25, 0.25, neon('#67e8f9', 1.6), 0.05), 0, 6.5, -1.45);
+      const frameB = put(g, rbox(5.4, 0.25, 0.25, neon('#67e8f9', 1.6), 0.05), 0, 0.42, -1.45);
+      const sparks: THREE.Mesh[] = [];
+      for (let k = 0; k < 14; k++) sparks.push(put(g, sph(0.09, neon(['#fde68a', '#67e8f9', '#f0abfc'][k % 3], 2), 6), 0, 3, -1.4));
+      animators.push((t) => {
+        swirl.rotation.z = -t * 0.9;
+        (swirl.material as THREE.MeshBasicMaterial).opacity = 0.4 + Math.sin(t * 2) * 0.15;
+        const e = 1.2 + Math.sin(t * 3) * 0.5;
+        [frame, frameB].forEach((f) => ((f.material as THREE.MeshStandardMaterial).emissiveIntensity = e));
+        sparks.forEach((s, k) => { const a = t * 0.8 + (k / sparks.length) * Math.PI * 2; s.position.set(Math.cos(a) * 2.6, 3.45 + Math.sin(a) * 3.0, -1.35 + Math.sin(t * 2 + k) * 0.1); });
+      });
+      // ipês nas laterais do portal
+      for (const [x, col] of [[-4.6, '#facc15'], [4.6, '#d946ef']] as [number, string][]) {
+        put(g, cylM(0.14, 0.2, 2.4, mat('#5b3a1f'), 8), x, 1.5, -1.4);
+        put(g, sph(1.1, mat(col), 12), x, 3.2, -1.4);
+      }
+      break;
+    }
     case 'crystal': {
       put(g, rbox(6.4, 16, 5, glass(color), 0.3), 0, 8, -4).rotation.z = 0.04;
       put(g, rbox(2.8, 6, 2.2, glass('#bae6fd'), 0.3), 2.6, 3, -1.8);

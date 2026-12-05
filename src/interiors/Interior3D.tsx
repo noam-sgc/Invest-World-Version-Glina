@@ -325,6 +325,73 @@ const PARK_COLLIDERS: { x: number; z: number; r: number }[] = [{ x: -12, z: -7.4
 
 /** Paisagem de parque em volta da área das atividades: gramado até o horizonte, árvores, lago, flores, bancos e postes. */
 /** Praias (Tarkwa Bay, Bondi, Ilhas de Toronto…): ao entrar, a pessoa está na areia, de frente para o mar */
+/** Avenida Paulista por dentro: a avenida a céu aberto, com calçadas largas, prédios altos dos dois lados,
+ *  ciclovia vermelha no meio, semáforos, ipês, o MASP e a FIESP (pirâmide) lá no fundo */
+function buildPaulistaScenery(scene: THREE.Scene) {
+  const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o; };
+  // avenida que continua até o horizonte e calçadas
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(26, 120), mat('#4b5563', { roughness: 0.9 }));
+  road.rotation.x = -Math.PI / 2; road.position.set(0, -0.03, -50); road.receiveShadow = true; scene.add(road);
+  const bike = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 120), mat('#b91c1c'));
+  bike.rotation.x = -Math.PI / 2; bike.position.set(0, -0.02, -50); scene.add(bike);
+  for (let z = -10; z > -110; z -= 6) for (const x of [-6.5, 6.5]) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 2.6), mat('#ffffff')); ln.rotation.x = -Math.PI / 2; ln.position.set(x, -0.01, z); scene.add(ln); }
+  for (const sx of [-1, 1]) {
+    const walk = new THREE.Mesh(new THREE.BoxGeometry(8, 0.2, 140), mat('#cbd5e1', { roughness: 0.85 }));
+    walk.position.set(sx * 17, 0.1, -40); walk.receiveShadow = true; scene.add(walk);
+  }
+  // prédios dos dois lados: torres de vidro, prédios de concreto, Conjunto Nacional (baixo e comprido)
+  const winTex = (base: string, glassC: string) => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const x = c.getContext('2d')!; x.fillStyle = base; x.fillRect(0, 0, 64, 128);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 4; i++) { x.fillStyle = (i * 5 + j * 3) % 7 === 0 ? '#fde68a' : glassC; x.fillRect(i * 16 + 3, j * 8 + 2, 10, 5); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  };
+  const looks: [string, string][] = [['#e2e8f0', '#1e3a8a'], ['#94a3b8', '#0f172a'], ['#7fb3d5', '#1e40af'], ['#d6d3d1', '#334155'], ['#cbd5e1', '#0c4a6e'], ['#a8a29e', '#1f2937']];
+  let k = 0;
+  for (const sx of [-1, 1]) {
+    let z = 10;
+    while (z > -110) {
+      const w = 8 + (k % 3) * 2, d = 9 + (k % 2) * 3, h = 18 + ((k * 13) % 26);
+      const [b, gl] = looks[k % looks.length];
+      const t = winTex(b, gl); t.repeat.set(Math.round(d / 4), Math.round(h / 8));
+      const tw = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, metalness: 0.15 })), sx * (21 + w / 2), h / 2, z - d / 2);
+      tw.castShadow = false;
+      if (k % 3 === 0) add(cylM(0.15, 0.15, 6, mat('#e2e8f0', { metalness: 0.6 }), 6), sx * (21 + w / 2), h + 3, z - d / 2); // antena
+      if (k % 4 === 1) add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.6, 3, d * 0.6), mat(b)), sx * (21 + w / 2), h + 1.5, z - d / 2);
+      z -= d + 1.5;
+      k++;
+    }
+  }
+  // FIESP (pirâmide escura com a fachada inclinada) no fundo, à direita, e o MASP vermelho à esquerda
+  const fiesp = add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 9, 26, 4), mat('#334155', { metalness: 0.4, roughness: 0.35 })), 30, 13, -96); fiesp.rotation.y = Math.PI / 4;
+  const red = mat('#dc2626');
+  for (const x of [-38, -24]) add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 9, 1.4), red), x, 4.5, -70);
+  add(new THREE.Mesh(new THREE.BoxGeometry(16, 1.2, 1.6), red), -31, 9.2, -70);
+  add(new THREE.Mesh(new THREE.BoxGeometry(14, 4, 7), mat('#1f2937')), -31, 6.2, -72);
+  // canteiros com ipês e postes
+  for (let z = 6; z > -80; z -= 9) for (const sx of [-1, 1]) {
+    const x = sx * 14.6;
+    add(cylM(0.18, 0.25, 2.6, mat('#5b3a1f'), 8), x, 1.5, z);
+    add(sph(1.4, mat((Math.abs(z) / 9 + (sx > 0 ? 1 : 0)) % 2 < 1 ? '#facc15' : '#d946ef', { roughness: 0.85 }), 12), x, 3.6, z);
+    add(cylM(0.08, 0.1, 6, mat('#475569', { metalness: 0.6 }), 8), sx * 18.5, 3.2, z - 4.5);
+    add(sph(0.3, mat('#fff7d6', { emissive: '#fde68a', emissiveIntensity: 0.8 }), 8), sx * 18.2, 6.2, z - 4.5);
+  }
+  // semáforos e faixa de pedestre no começo da avenida
+  for (let i = 0; i < 8; i++) { const zb = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 4), mat('#ffffff')); zb.rotation.x = -Math.PI / 2; zb.position.set(-9 + i * 2.6 > 12 ? 12 : -9.1 + i * 2.6, -0.005, 10); zb.rotation.z = Math.PI / 2; scene.add(zb); }
+  for (const sx of [-1, 1]) {
+    add(cylM(0.1, 0.1, 4.5, mat('#1f2937'), 8), sx * 13.4, 2.25, -11);
+    const box = add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.3, 0.5), mat('#111827')), sx * 13.4, 4.6, -11);
+    box.castShadow = false;
+    [['#ef4444', 0.4], ['#facc15', 0], ['#22c55e', -0.4]].forEach(([c, dy]) => add(sph(0.14, mat(c as string, { emissive: c as string, emissiveIntensity: c === '#22c55e' ? 1.4 : 0.15 }), 8), sx * 13.4, 4.6 + (dy as number), -10.72));
+  }
+  // carros parados mais ao fundo
+  for (const [x, z, c] of [[-9, -24, '#ef4444'], [9, -34, '#f8fafc'], [-9, -46, '#facc15'], [9, -58, '#3b82f6']] as [number, number, string][]) {
+    add(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 4.2), mat(c, { metalness: 0.3, roughness: 0.4 })), x, 0.7, z);
+    add(new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.8, 2.2), mat('#0f172a', { metalness: 0.4, roughness: 0.2 })), x, 1.5, z + 0.2);
+  }
+  for (const [x, y, z] of [[-20, 30, -90], [16, 34, -100], [40, 28, -80]] as [number, number, number][]) { const cl = add(sph(5, mat('#ffffff', { roughness: 1 }), 12), x, y, z); cl.scale.set(1.8, 0.6, 1); cl.castShadow = false; }
+}
+
 /** Beco do Batman por dentro: um beco a céu aberto com muros e casinhas cobertos de grafite por todo lado */
 function buildBecoScenery(scene: THREE.Scene) {
   const add = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number) => { o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; scene.add(o); return o; };
@@ -671,7 +738,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const parkKind = landmarkOf(interior.id)?.kind;
     const beach = parkKind === 'beach';
     const beco = parkKind === 'beco';
-    const outdoor = beach || beco || parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten' || parkKind === 'lekki';
+    const paulista = parkKind === 'paulista';
+    const outdoor = beach || beco || paulista || parkKind === 'park' || parkKind === 'ibirapuera' || parkKind === 'centralpark' || parkKind === 'palmengarten' || parkKind === 'lekki';
     scene.background = outdoor ? new THREE.Color('#9fd8ff') : new THREE.Color(interior.wall).multiplyScalar(0.55);
     if (outdoor) scene.fog = new THREE.Fog('#c7ecff', 30, 70);
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -694,7 +762,17 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     const c = document.createElement('canvas');
     c.width = c.height = 512;
     const ctx = c.getContext('2d')!;
-    if (beco) {
+    if (paulista) {
+      // asfalto da avenida com faixas brancas e a ciclovia vermelha no canteiro central
+      ctx.fillStyle = '#4b5563';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 2500; i++) { ctx.fillStyle = ['#525c6b', '#434c59', '#5a6473'][i % 3]; ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(224, 0, 64, 512);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(222, 0, 3, 512); ctx.fillRect(287, 0, 3, 512);
+      for (const x of [96, 400]) for (let y = 0; y < 512; y += 64) ctx.fillRect(x, y, 6, 34);
+    } else if (beco) {
       // paralelepípedo cinza do beco
       ctx.fillStyle = '#4b5563';
       ctx.fillRect(0, 0, 512, 512);
@@ -733,12 +811,14 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
     floorTex.repeat.set(3, 2);
     if (outdoor) floorTex.repeat.set(6, 4);
+    if (paulista) floorTex.repeat.set(1, 2);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_D), new THREE.MeshStandardMaterial({ map: floorTex, roughness: outdoor ? 0.95 : 0.35, metalness: outdoor ? 0 : 0.1 }));
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
     const beachAnims: ((t: number) => void)[] = [];
-    if (beco) buildBecoScenery(scene);
+    if (paulista) buildPaulistaScenery(scene);
+    else if (beco) buildBecoScenery(scene);
     else if (beach) buildBeachScenery(scene, beachAnims);
     else if (outdoor) buildParkScenery(scene, parkKind === 'ibirapuera', parkKind === 'centralpark', parkKind === 'lekki');
     else {
@@ -784,8 +864,8 @@ export default function Interior3D({ interior, avatar, name, input, onNear, paus
     if (!outdoor && !interior.stations.some((st) => st.model === 'bed')) decorateBusiness(scene, interior.accent, animators, freeSpot(interior));
     const spots: { id: string; x: number; z: number; ring: THREE.Mesh; beacon: THREE.Group; label: THREE.Sprite }[] = [];
     const colliders: { x: number; z: number; r: number }[] = [];
-    if (beco) {
-      // beco: muros ficam fora da área de passeio
+    if (beco || paulista) {
+      // beco e avenida: prédios e muros ficam fora da área de passeio
     } else if (outdoor) {
       // árvores, lago e bancos do parque: ninguém atravessa
       for (const c of PARK_COLLIDERS) colliders.push(c);
