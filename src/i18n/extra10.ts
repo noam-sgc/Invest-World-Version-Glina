@@ -33,4 +33,5 @@ Com a reserva pronta, você aceita mais oscilação: ações, BDRs e cotas token
 Renda que entra todo mês é a base do planejamento: pague o essencial, guarde a reserva e só depois invista.|Income that comes in every month is the basis of planning: pay the essentials, build your reserve and only then invest.|El ingreso que entra cada mes es la base de la planificación: paga lo esencial, guarda la reserva y solo después invierte.
 Renda mensal|Monthly income|Ingreso mensual
 Continuar ➜|Continue ➜|Continuar ➜
+🧭 Ver minha orientação|🧭 See my guidance|🧭 Ver mi orientación
 `;
