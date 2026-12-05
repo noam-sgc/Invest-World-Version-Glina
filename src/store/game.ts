@@ -1532,7 +1532,8 @@ export const SALARY_LOCAL = 2400;
 
 export type InvestorAge = 'crianca' | 'adolescente' | 'adulto';
 export type InvestorProfileName = 'Conservador' | 'Moderado' | 'Agressivo';
-export interface InvestorSetup { age: InvestorAge; profile: InvestorProfileName }
+/** base: valor que a pessoa digitou, convertido para a renda-base (antes do ajuste do país) */
+export interface InvestorSetup { age: InvestorAge; profile: InvestorProfileName; base?: number }
 /** renda mensal-base de cada idade (moeda local, antes do ajuste da renda do país) */
 export const INCOME_BASE: Record<InvestorAge, { local: number; label: string; who: string }> = {
   crianca: { local: 300, label: 'Mesada', who: 'Criança' },
@@ -1542,7 +1543,8 @@ export const INCOME_BASE: Record<InvestorAge, { local: number; label: string; wh
 /** quanto o jogador ganha por mês na moeda local (e o nome: salário ou mesada) */
 export function monthlyIncome(s: Pick<GameState, 'investor'> & Parameters<typeof currentNation>[0]): { local: number; label: string } {
   const b = INCOME_BASE[s.investor?.age ?? 'adulto'];
-  return { local: Math.round(b.local * econOf(currentNation(s).name).inc), label: b.label };
+  const base = s.investor?.base && s.investor.base > 0 ? s.investor.base : b.local;
+  return { local: Math.round(base * econOf(currentNation(s).name).inc), label: b.label };
 }
 
 type SetFn = (partial: Partial<GameState> | ((s: GameState) => Partial<GameState>)) => void;

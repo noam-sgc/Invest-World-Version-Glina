@@ -38,9 +38,24 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
   const [age, setAge] = useState<InvestorAge>(saved?.age ?? 'adulto');
   const [profile, setProfile] = useState<InvestorProfileName>(saved?.profile ?? 'Moderado');
   const ages: InvestorAge[] = escola ? ['crianca', 'adolescente', 'adulto'] : ['crianca', 'adulto'];
-  const inc = (a: InvestorAge) => `${nation.sym} ${Math.round(INCOME_BASE[a].local * econOf(nation.name).inc).toLocaleString('pt-BR')}`;
+  const k = econOf(nation.name).inc;
+  const defAmt = (a: InvestorAge) => Math.round(INCOME_BASE[a].local * k);
+  // a pessoa digita a própria mesada ou salário (na moeda da cidade)
+  const [amt, setAmt] = useState<string>(String(saved?.base ? Math.round(saved.base * k) : defAmt(saved?.age ?? 'adulto')));
+  const amtNum = Math.min(10_000_000, Math.round(Number(amt.replace(/[^\d]/g, '')) || 0));
+  const inc = (a: InvestorAge) => `${nation.sym} ${(a === age ? amtNum : defAmt(a)).toLocaleString('pt-BR')}`;
+  const field = (
+    <label className="col" style={{ gap: 4 }}>
+      <b className="small">{age === 'adulto' ? T('Quanto é o seu salário por mês?', 'How much is your monthly salary?', '¿Cuánto es tu salario al mes?') : T('Quanto é a sua mesada por mês?', 'How much is your monthly allowance?', '¿Cuánto es tu mesada al mes?')}</b>
+      <span className="row" style={{ gap: 6, alignItems: 'center' }}>
+        <span className="bold">{nation.sym}</span>
+        <input className="input grow" inputMode="numeric" aria-label={lab(age)} value={amt} onChange={(e) => setAmt(e.target.value.replace(/[^\d]/g, '').slice(0, 8))} placeholder={String(defAmt(age))} style={{ color: '#0f172a', background: '#fff' }} />
+      </span>
+      <small className="muted">{T('Digite o valor que você recebe (ou imagina receber). Ele entra na sua carteira todo mês no jogo.', 'Type the amount you get (or imagine getting). It goes into your in-game wallet every month.', 'Escribe el valor que recibes (o imaginas recibir). Entra en tu cartera del juego cada mes.')}</small>
+    </label>
+  );
   const goText = cityName ? `✈️ ${T('Viajar para', 'Travel to', 'Viajar a')} ${cityName}` : `✅ ${T('Salvar meu perfil', 'Save my profile', 'Guardar mi perfil')}`;
-  const go = (p: InvestorProfileName = profile) => { useGame.getState().setInvestor({ age, profile: p }); onGo(); };
+  const go = (p: InvestorProfileName = profile) => { useGame.getState().setInvestor({ age, profile: p, base: (amtNum || defAmt(age)) / k }); onGo(); };
 
   const summary = (
     <div className="col" style={{ gap: 10 }}>
@@ -54,6 +69,7 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
       <div className="notice small" style={{ background: '#dcfce7', color: '#14532d', borderColor: '#86efac' }}>
         💰 <b>{`${lab(age)}: ${inc(age)} ${T('por mês', 'a month', 'al mes')}`}</b> {T('— entra na sua carteira todo mês, e chega uma notícia mostrando quanto você ganhou.', '— it goes into your wallet every month, and a news alert shows how much you earned.', '— entra en tu cartera cada mes y llega una noticia que muestra cuánto ganaste.')}
       </div>
+      {field}
       <div className="notice small" style={{ background: '#e0f2fe', color: '#0c4a6e', borderColor: '#7dd3fc' }}>
         🧭 <b>{T('Sua orientação principal:', 'Your main guidance:', 'Tu orientación principal:')}</b> {GUIDE[profile][age]}
       </div>
@@ -77,12 +93,14 @@ export default function TravelProfile({ cityName, nation, onGo, onClose }: { cit
           <p style={{ margin: 0 }}>{T('Quem vai jogar? Isso define quanto você ganha por mês e as perguntas do perfil de investidor.', "Who's playing? This sets how much you earn each month and the investor profile questions.", '¿Quién va a jugar? Esto define cuánto ganas por mes y las preguntas del perfil de inversor.')}{escola ? ' ' + T('🎒 Modo Escola: perfis para crianças e adolescentes.', '🎒 School Mode: profiles for children and teens.', '🎒 Modo Escuela: perfiles para niños y adolescentes.') : ''}</p>
           <div className="col" style={{ gap: 8 }}>
             {ages.map((a) => (
-              <button key={a} className={`btn light ip-opt ${age === a ? 'sel' : ''}`} style={{ textAlign: 'left' }} onClick={() => { setAge(a); setStep('quiz'); }}>
+              <button key={a} className={`btn light ip-opt ${age === a ? 'sel' : ''}`} style={{ textAlign: 'left' }} onClick={() => { setAge(a); setAmt(String(defAmt(a))); }}>
                 <span style={{ fontSize: 24, marginRight: 8 }} aria-hidden="true">{AGE_ICON[a]}</span>
                 <b>{who(a)}</b>{` · ${lab(a)} ${T('de', 'of', 'de')} ${inc(a)} ${T('por mês', 'a month', 'al mes')}`}
               </button>
             ))}
           </div>
+          {field}
+          <button className="btn yellow big" disabled={!amtNum} onClick={() => setStep('quiz')}>{T('Continuar ➜', 'Continue ➜', 'Continuar ➜')}</button>
           {!escola && <small className="muted">{T('No 🎒 Modo Escola (tela inicial) também aparece o perfil para adolescentes.', 'In 🎒 School Mode (start screen) there is also a profile for teens.', 'En el 🎒 Modo Escuela (pantalla de inicio) también aparece el perfil para adolescentes.')}</small>}
         </div>
       )}
